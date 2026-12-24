@@ -4,6 +4,7 @@ import { returnRefundCents } from '../src/returns/refund.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { startInvoiceService, type Running } from './helpers/invoice-service.js';
 import { newOrder, newProduct, SHIPMENT } from './helpers/orders.js';
+import { formatCents } from '../src/shared/text.js';
 
 /** One returned line as the report query gives it; the fields not given take the values of the rounding cases. */
 function entry(fields: Partial<ReturnsEntry> & Pick<ReturnsEntry, 'returnId' | 'orderLineId'>): ReturnsEntry {
@@ -170,5 +171,86 @@ describe('returns report from the database', () => {
     const before = await snapshot();
     await returnsReport(app.db.pool);
     expect(await snapshot()).toEqual(before);
+  });
+});
+
+/** The text of each cell of the table's header row. */
+function headerCells(page: string): string[] {
+  const head = page.slice(page.indexOf('<thead>'), page.indexOf('</thead>'));
+  return [...head.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]!);
+}
+
+/** The cells of each row of the table's body, as text. */
+function bodyRows(page: string): string[][] {
+  const body = page.slice(page.indexOf('<tbody>'), page.indexOf('</tbody>'));
+  return [...body.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((row) =>
+    [...row[1]!.matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map((m) => m[1]!),
+  );
+}
+
+function product(code: string, name: string, priceCents: number, taxRate: number, stock: number) {
+  return { code, name, priceCents, taxRate, stock, reorderLevel: 0, weightGrams: 0 };
+}
+
+describe('returns report page', () => {
+  let app: TestApp;
+
+  beforeAll(async () => {
+    app = await startApp();
+    const apple = (await app.post('/api/products', product('RR-A', 'Apple', 333, 2000, 10))).json;
+    const bolt = (await app.post('/api/products', product('RR-B', 'Bolt', 100, 0, 10))).json;
+    await app.post('/api/products', product('RR-C', 'Cable', 100, 0, 10));
+
+    const order = await newOrder(app);
+    await app.post(`/api/orders/${order.id}/lines`, { productId: apple.id, quantity: 3 });
+    await app.post(`/api/orders/${order.id}/lines`, { productId: bolt.id, quantity: 2 });
+    await app.post(`/api/orders/${order.id}/place`);
+    const shipped = await app.post(`/api/orders/${order.id}/ship`, SHIPMENT);
+    expect(shipped.status).toBe(200);
+    const [appleLine, boltLine] = shipped.json.lines;
+
+    const returns = [
+      { condition: 'unopened', lines: [{ lineId: appleLine.id, quantity: 2 }] },
+      { condition: 'damaged', lines: [{ lineId: appleLine.id, quantity: 1 }] },
+      { condition: 'damaged', lines: [{ lineId: boltLine.id, quantity: 1 }] },
+    ];
+    for (const body of returns) {
+      const response = await app.post(`/api/orders/${order.id}/returns`, body);
+      expect(response.status).toBe(201);
+    }
+  });
+  afterAll(() => app.stop());
+
+  it('answers 200 with the title (AC1)', async () => {
+    const response = await app.get('/reports/returns');
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('<h1>Returns report</h1>');
+  });
+
+  it('has the headers Code, Name, Unopened, Damaged, Refunds', async () => {
+    const page = (await app.get('/reports/returns')).text;
+    expect(headerCells(page)).toEqual(['Code', 'Name', 'Unopened', 'Damaged', 'Refunds']);
+  });
+
+  it('lists the products with returns, most returned pieces first, and leaves out RR-C (AC1, AC2)', async () => {
+    const page = (await app.get('/reports/returns')).text;
+    expect(bodyRows(page)).toEqual([
+      ['RR-A', 'Apple', '2', '1', formatCents(1199)],
+      ['RR-B', 'Bolt', '0', '1', formatCents(100)],
+    ]);
+  });
+});
+
+describe('returns report page with no returns', () => {
+  it('has the headers and no body rows', async () => {
+    const app = await startApp();
+    try {
+      const page = (await app.get('/reports/returns')).text;
+      expect(page).toContain('<h1>Returns report</h1>');
+      expect(headerCells(page)).toEqual(['Code', 'Name', 'Unopened', 'Damaged', 'Refunds']);
+      expect(page.slice(page.indexOf('<tbody>'), page.indexOf('</tbody>'))).not.toContain('<tr>');
+    } finally {
+      await app.stop();
+    }
   });
 });

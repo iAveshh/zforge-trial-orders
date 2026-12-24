@@ -1,9 +1,40 @@
 import type { Route } from '../http/router.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
-import { stockReport } from './store.js';
+import { formatCents } from '../shared/text.js';
+import { returnsReport, stockReport, type ReturnsRow } from './store.js';
 
 type Report = Awaited<ReturnType<typeof stockReport>>;
+
+function returnsReportPage(rows: ReturnsRow[]): Html {
+  return layout(
+    'Returns report',
+    html`<div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Name</th>
+              <th class="number">Unopened</th>
+              <th class="number">Damaged</th>
+              <th class="number">Refunds</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(
+              (row) => html`<tr>
+                <td>${row.code}</td>
+                <td class="name">${row.name}</td>
+                <td class="number">${row.unopened}</td>
+                <td class="number">${row.damaged}</td>
+                <td class="number">${formatCents(row.refundCents)}</td>
+              </tr>`,
+            )}
+          </tbody>
+        </table>
+      </div>`,
+  );
+}
 
 function stockReportPage({ warehouses, rows }: Report): Html {
   return layout(
@@ -38,5 +69,10 @@ export const reportRoutes: Route[] = [
     method: 'GET',
     path: '/reports/stock',
     handle: async ({ pool }) => ({ page: stockReportPage(await stockReport(pool)) }),
+  },
+  {
+    method: 'GET',
+    path: '/reports/returns',
+    handle: async ({ pool }) => ({ page: returnsReportPage(await returnsReport(pool)) }),
   },
 ];
