@@ -1,0 +1,147 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { startApp, type TestApp } from './helpers/app.js';
+import { startInvoiceService, type Running } from './helpers/invoice-service.js';
+import { newOrder, newProduct, placedOrder, SHIPMENT } from './helpers/orders.js';
+
+let service: Running;
+let app: TestApp;
+let productId: number;
+beforeAll(async () => {
+  service = await startInvoiceService();
+  app = await startApp({ invoiceServiceUrl: service.url });
+  productId = (await newProduct(app, { priceCents: 1250, taxRate: 2000, stock: 100 })).id;
+});
+afterAll(async () => {
+  await app.stop();
+  await service.stop();
+});
+
+const year = new Date().getUTCFullYear();
+const numberAt = (position: number) => `INV-${year}-${String(position).padStart(5, '0')}`;
+const invoiceFor = (orderId: number) => app.post(`/api/orders/${orderId}/invoice`);
+const newInvoice = async () => (await invoiceFor((await placedOrder(app, productId, 2)).id)).json;
+const pay = (invoiceId: number, cardToken: unknown) => app.post(`/api/invoices/${invoiceId}/pay`, { cardToken });
+const payments = async (invoiceId: number) =>
+  (await app.db.pool.query('SELECT status, amount_cents FROM payments WHERE invoice_id = $1 ORDER BY id', [invoiceId]))
+    .rows;
+const count = async () => (await app.db.pool.query('SELECT count(*) AS n FROM invoices')).rows[0].n as number;
+
+describe('invoices', () => {
+  it('numbers invoices made at the same moment without a gap or a repeat', async () => {
+    const orders = [];
+    for (let i = 0; i < 12; i += 1) orders.push(await placedOrder(app, productId));
+    // Two of them are asked for twice: the refused calls must not use up a number.
+    const responses = await Promise.all([...orders, orders[0], orders[5]].map((order) => invoiceFor(order.id)));
+    const made = responses.filter((response) => response.status === 201);
+    expect(made).toHaveLength(12);
+    expect(responses.filter((response) => response.status === 409)).toHaveLength(2);
+    expect(made.map((response) => response.json.number).sort()).toEqual(orders.map((_, i) => numberAt(i + 1)));
+  });
+
+  it('saves the totals with shipping', async () => {
+    const before = await count();
+    const invoice = await newInvoice();
+    expect(invoice).toMatchObject({
+      number: numberAt(before + 1),
+      netCents: 3250,
+      taxCents: 500,
+      totalCents: 3750,
+      status: 'open',
+    });
+  });
+
+  it('can be made for a shipped order', async () => {
+    const order = await placedOrder(app, productId);
+    await app.post(`/api/orders/${order.id}/ship`, SHIPMENT);
+    expect((await invoiceFor(order.id)).status).toBe(201);
+  });
+
+  it('cannot be made for a draft or a cancelled order', async () => {
+    const draft = await newOrder(app);
+    const cancelled = await placedOrder(app, productId);
+    await app.post(`/api/orders/${cancelled.id}/cancel`);
+    for (const order of [draft, cancelled]) expect((await invoiceFor(order.id)).status).toBe(409);
+    expect((await invoiceFor(999999)).status).toBe(404);
+  });
+
+  it('keeps an invoiced order from being cancelled', async () => {
+    const order = await placedOrder(app, productId);
+    await invoiceFor(order.id);
+    const response = await app.post(`/api/orders/${order.id}/cancel`);
+    expect(response.status).toBe(409);
+    expect(response.json.error.code).toBe('invoiced');
+  });
+});
+
+describe('payments', () => {
+  it('pays the whole invoice', async () => {
+    const invoice = await newInvoice();
+    const response = await pay(invoice.id, 'tok_ok');
+    expect(response.status).toBe(200);
+    expect(response.json.invoice.status).toBe('paid');
+    expect(response.json.payment).toMatchObject({ status: 'succeeded', amountCents: 3750 });
+  });
+
+  it('refuses to pay a paid invoice again', async () => {
+    const invoice = await newInvoice();
+    await pay(invoice.id, 'tok_ok');
+    const again = await pay(invoice.id, 'tok_ok');
+    expect(again.status).toBe(409);
+    expect(again.json.error.code).toBe('already_paid');
+    expect(await payments(invoice.id)).toHaveLength(1);
+  });
+
+  it('takes the money once when two payments arrive together', async () => {
+    const invoice = await newInvoice();
+    const responses = await Promise.all([pay(invoice.id, 'tok_ok'), pay(invoice.id, 'tok_ok')]);
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+    expect(await payments(invoice.id)).toEqual([{ status: 'succeeded', amount_cents: 3750 }]);
+  });
+
+  it('records a declined and a failed payment and leaves the invoice open', async () => {
+    const invoice = await newInvoice();
+    const declined = await pay(invoice.id, 'tok_declined');
+    expect([declined.status, declined.json.error.code]).toEqual([409, 'payment_declined']);
+    const failed = await pay(invoice.id, 'tok_error');
+    expect([failed.status, failed.json.error.code]).toEqual([502, 'payment_failed']);
+    expect((await payments(invoice.id)).map((payment) => payment.status)).toEqual(['declined', 'error']);
+    expect((await pay(invoice.id, 'tok_ok')).status).toBe(200);
+  });
+
+  it('needs a card token and a known invoice', async () => {
+    const invoice = await newInvoice();
+    expect((await pay(invoice.id, '')).status).toBe(400);
+    expect((await pay(999999, 'tok_ok')).status).toBe(404);
+  });
+});
+
+describe('invoice pages', () => {
+  it('makes an invoice and pays it through the forms', async () => {
+    const order = await placedOrder(app, productId, 2);
+    const made = await app.form(`/orders/${order.id}/invoice`);
+    expect(made.status).toBe(303);
+    const path = made.location;
+    expect((await app.get(`/orders/${order.id}`)).text).toContain(`<a href="${path}">Invoice</a>`);
+
+    let page = await app.get(path);
+    for (const text of [`INV-${year}-`, 'Blue widget', '32.50', '5.00', '37.50', 'open']) {
+      expect(page.text).toContain(text);
+    }
+    expect((await app.form(`${path}/pay`, { cardToken: 'tok_declined' })).status).toBe(409);
+    expect((await app.form(`${path}/pay`, { cardToken: 'tok_ok' })).location).toBe(path);
+    page = await app.get(path);
+    expect(page.text).toContain('paid');
+    expect(page.text).not.toContain(`action="${path}/pay"`);
+
+    const print = await app.get(`${path}/print`);
+    expect(print.status).toBe(200);
+    expect(print.text).toContain('Harbour Hardware');
+    expect(print.text).toContain('37.50');
+  });
+
+  it('answers 404 for an unknown invoice', async () => {
+    for (const path of ['/invoices/999999', '/invoices/x', '/invoices/999999/print']) {
+      expect((await app.get(path)).status).toBe(404);
+    }
+  });
+});

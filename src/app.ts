@@ -4,6 +4,7 @@ import { customerRoutes } from './customers/routes.js';
 import { readFields } from './http/body.js';
 import { AppError, notFound } from './http/errors.js';
 import { findRoute, type Reply, type Route } from './http/router.js';
+import { invoiceRoutes } from './invoices/routes.js';
 import { orderRoutes } from './orders/routes.js';
 import { productRoutes } from './products/routes.js';
 import { errorPage } from './web/layout.js';
@@ -11,6 +12,7 @@ import { overviewRoutes } from './web/overview.js';
 
 export interface AppOptions {
   pool: pg.Pool;
+  invoiceServiceUrl?: string;
 }
 
 const HEALTH: Route = { method: 'GET', path: '/health', handle: async () => ({ json: { status: 'ok' } }) };
@@ -43,7 +45,9 @@ function failure(error: unknown, api: boolean): Reply {
 }
 
 export function createApp(options: AppOptions): Server {
-  const routes = [HEALTH, ...overviewRoutes, ...productRoutes, ...customerRoutes, ...orderRoutes];
+  const routes = [HEALTH, ...overviewRoutes, ...productRoutes, ...customerRoutes, ...orderRoutes, ...invoiceRoutes];
+
+  const invoiceServiceUrl = options.invoiceServiceUrl ?? 'http://127.0.0.1:3100';
 
   return createServer(async (request, response) => {
     const path = (request.url ?? '/').split('?', 1)[0]!;
@@ -56,7 +60,7 @@ export function createApp(options: AppOptions): Server {
         fields = await readFields(request, api ? 'json' : 'form');
       }
       if (!found) throw notFound();
-      send(response, await found.route.handle({ pool: options.pool, id: found.id, fields }));
+      send(response, await found.route.handle({ pool: options.pool, invoiceServiceUrl, id: found.id, fields }));
     } catch (error) {
       send(response, failure(error, api));
     } finally {

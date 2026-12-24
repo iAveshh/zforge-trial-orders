@@ -4,6 +4,7 @@ import { MAX_ID, type Fields } from './input.js';
 
 export interface Context {
   pool: pg.Pool;
+  invoiceServiceUrl: string;
   /** The :id of the path, or 0 when the route has none. */
   id: number;
   /** The posted fields; empty for GET. */

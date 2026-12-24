@@ -1,0 +1,67 @@
+import type { Customer } from '../customers/store.js';
+import type { Order } from '../orders/store.js';
+import { lineNetCents } from '../pricing/price.js';
+import { formatCents } from '../shared/text.js';
+import { html, type Html } from '../web/html.js';
+import { layout } from '../web/layout.js';
+import type { Invoice, Payment } from './store.js';
+
+export function invoicePage(invoice: Invoice, order: Order, customer: Customer, payments: Payment[]): Html {
+  return layout(
+    `Invoice ${invoice.number}`,
+    html`<dl>
+        <dt>Customer</dt>
+        <dd>${customer.name}</dd>
+        <dt>Order</dt>
+        <dd><a href="/orders/${order.id}">#${order.id}</a></dd>
+        <dt>Issued</dt>
+        <dd>${invoice.issuedAt.toISOString().slice(0, 10)}</dd>
+        <dt>Status</dt>
+        <dd>${invoice.status}</dd>
+      </dl>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th class="number">Quantity</th>
+              <th class="number">Unit price</th>
+              <th class="number">Net</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${order.lines.map(
+              (line) => html`<tr>
+                <td class="name">${line.code} ${line.name}</td>
+                <td class="number">${line.quantity}</td>
+                <td class="number">${formatCents(line.unitPriceCents)}</td>
+                <td class="number">${formatCents(lineNetCents(line))}</td>
+              </tr>`,
+            )}
+          </tbody>
+        </table>
+      </div>
+      <dl>
+        <dt>Net, with shipping</dt>
+        <dd>${formatCents(invoice.netCents)}</dd>
+        <dt>Tax</dt>
+        <dd>${formatCents(invoice.taxCents)}</dd>
+        <dt>Total</dt>
+        <dd>${formatCents(invoice.totalCents)}</dd>
+      </dl>
+      <p><a href="/invoices/${invoice.id}/print">Printable invoice</a></p>
+      ${invoice.status === 'open' &&
+      html`<form class="fields" method="post" action="/invoices/${invoice.id}/pay">
+        <label>Card token <input name="cardToken" required maxlength="100" /></label>
+        <button>Pay ${formatCents(invoice.totalCents)}</button>
+      </form>`}
+      ${payments.length > 0 &&
+      html`<h2>Payments</h2>
+        <ul>
+          ${payments.map(
+            (payment) =>
+              html`<li>${payment.createdAt.toISOString().slice(0, 10)}: ${formatCents(payment.amountCents)}, ${payment.status}</li>`,
+          )}
+        </ul>`}`,
+  );
+}

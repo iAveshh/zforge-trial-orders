@@ -32,6 +32,7 @@ export interface Shipment {
 }
 
 export interface Order extends OrderSummary {
+  invoiceId: number | null;
   lines: OrderLine[];
   shipment: Shipment | null;
 }
@@ -64,7 +65,13 @@ export async function getOrder(db: Queryable, id: number): Promise<Order> {
     `SELECT carrier, tracking_code AS "trackingCode", shipped_at AS "shippedAt" FROM shipments WHERE order_id = $1`,
     [id],
   );
-  return { ...summary, lines: await listLines(db, id), shipment: shipment.rows[0] ?? null };
+  const invoice = await db.query('SELECT id FROM invoices WHERE order_id = $1', [id]);
+  return {
+    ...summary,
+    invoiceId: invoice.rows[0]?.id ?? null,
+    lines: await listLines(db, id),
+    shipment: shipment.rows[0] ?? null,
+  };
 }
 
 export async function createOrder(pool: pg.Pool, customerId: number, note: string): Promise<Order> {
@@ -120,6 +127,10 @@ export function placeOrder(pool: pg.Pool, id: number): Promise<Order> {
 export function cancelOrder(pool: pg.Pool, id: number): Promise<Order> {
   return inTransaction(pool, async (client) => {
     await checkMove(client, id, 'cancelled');
+    // Invoice numbers have no gaps, so an invoice is never taken back.
+    if ((await client.query('SELECT 1 FROM invoices WHERE order_id = $1', [id])).rowCount) {
+      throw conflict('invoiced', 'An order with an invoice cannot be cancelled');
+    }
     await client.query(`UPDATE orders SET status = 'cancelled' WHERE id = $1`, [id]);
     return getOrder(client, id);
   });

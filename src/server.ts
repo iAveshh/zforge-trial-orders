@@ -10,7 +10,8 @@ const host = process.env.HOST || '127.0.0.1';
 const pool = createPool(databaseUrl());
 await migrate(pool, fileURLToPath(new URL('../db/migrations', import.meta.url)));
 
-const server = createApp({ pool });
+const invoiceServiceUrl = `http://127.0.0.1:${process.env.INVOICE_PORT || 3100}`;
+const server = createApp({ pool, invoiceServiceUrl });
 server.listen(port, host, () => console.log(`Order desk on http://${host}:${port}`));
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

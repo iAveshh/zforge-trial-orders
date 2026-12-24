@@ -83,7 +83,12 @@ function actions(order: Order): Html {
       <label>Tracking code <input name="trackingCode" required maxlength="100" /></label>
       <button>Ship order</button>
     </form>`}
-    ${(order.status === 'draft' || order.status === 'placed') && button('cancel', 'Cancel order')}
+    ${order.invoiceId === null &&
+    (order.status === 'placed' || order.status === 'shipped') &&
+    button('invoice', 'Create invoice')}
+    ${order.invoiceId === null &&
+    (order.status === 'draft' || order.status === 'placed') &&
+    button('cancel', 'Cancel order')}
   </div>`;
 }
 
@@ -131,6 +136,7 @@ export function orderPage(order: Order, products: Product[]): Html {
           </tbody>
         </table>
       </div>
+      ${order.invoiceId !== null && html`<p><a href="/invoices/${order.invoiceId}">Invoice</a></p>`}
       ${actions(order)} ${order.status === 'draft' && addLineForm(order, products)}`,
   );
 }

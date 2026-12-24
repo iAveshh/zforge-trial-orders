@@ -12,7 +12,8 @@ export const overviewRoutes: Route[] = [
           `SELECT (SELECT count(*) FROM products) AS products,
              (SELECT count(*) FROM customers) AS customers,
              (SELECT count(*) FROM orders WHERE status = 'draft') AS draft,
-             (SELECT count(*) FROM orders WHERE status = 'placed') AS placed`,
+             (SELECT count(*) FROM orders WHERE status = 'placed') AS placed,
+             (SELECT count(*) FROM invoices WHERE status = 'open') AS unpaid`,
         )
       ).rows[0];
       return {
@@ -23,6 +24,8 @@ export const overviewRoutes: Route[] = [
             <dd>${counts.draft}</dd>
             <dt><a href="/orders">Orders to ship</a></dt>
             <dd>${counts.placed}</dd>
+            <dt>Unpaid invoices</dt>
+            <dd>${counts.unpaid}</dd>
             <dt><a href="/products">Products</a></dt>
             <dd>${counts.products}</dd>
             <dt><a href="/customers">Customers</a></dt>
