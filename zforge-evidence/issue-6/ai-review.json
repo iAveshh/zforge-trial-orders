@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "bbdd59bc64914f7c05248e6796038fc6bf1fbc2a80bfb1fdc80ce9fd2a7b266a",
-  "at": "2026-12-24T13:00:01.823Z",
+  "at": "2026-12-24T13:06:48.300Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -61,10 +61,19 @@
       "outside": true,
       "evidence": "spec.md Risks: 'The export shows a total for orders that were never billed'; the export row for a draft order: `1,...,draft,2026-12-24,,7.50`.",
       "raisedRound": 1
+    },
+    {
+      "id": "e2e-app-start",
+      "severity": "high",
+      "file": "PR description",
+      "title": "the app did not start",
+      "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\nnode:internal/modules/cjs/loader:1580\n  throw err;\n  ^\n\nError: Cannot find module '/home/runner/work/_temp/home-zforge-code/review-app/dist/server.js'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1343:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.24.0\nInvoice service on http://127.0.0.1:3100",
+      "status": "open",
+      "raisedRound": 2
     }
   ],
   "e2e": {
-    "passed": 10,
+    "passed": 0,
     "failed": 0
   },
   "green": false,
@@ -81,68 +90,23 @@
         "low": 0,
         "decision": 5
       }
-    }
-  ],
-  "criteria": [
-    {
-      "criterion": 1,
-      "verdict": "met",
-      "evidence": "Spec: 200, text/csv, attachment orders.csv. review http GET /api/orders.csv: HTTP 200, content-type text/csv; charset=utf-8, content-disposition attachment; filename=\"orders.csv\". src/orders/routes.ts:54-61, src/app.ts send()."
     },
     {
-      "criterion": 2,
-      "verdict": "met",
-      "evidence": "Spec: exact header with CRLF, every row CRLF. e2e header line matches; csvLine (src/orders/csv.ts:60-62) ends each row with \\r\\n. Test 'has the header, CRLF line endings and six fields on every row' passed (test-output.txt)."
-    },
-    {
-      "criterion": 3,
-      "verdict": "met",
-      "evidence": "Spec: all orders, newest first, same as GET /api/orders, no line rows. e2e: rows for order 2 then order 1 only; listOrders uses ORDER BY created_at DESC, id DESC (src/orders/store.ts). Test 'has one row per order, in the order of the orders list' passed."
-    },
-    {
-      "criterion": 4,
-      "verdict": "met",
-      "evidence": "Spec: YYYY-MM-DD dates, empty delivery is an empty field. e2e: 2026-12-24 and 2026-12-29; draft row has `,,` for delivery, not null (review http GET /api/orders.csv)."
-    },
-    {
-      "criterion": 5,
-      "verdict": "met",
-      "evidence": "Spec: NNN.NN equal to orderTotals/100. e2e order 2 (one line 1000 at 20% tax, shipping 750): total 1950 cents, exported 19.50 (src/orders/csv.ts:75 formatCents). Test 'writes each total with shipping...' passed."
-    },
-    {
-      "criterion": 6,
-      "verdict": "met",
-      "evidence": "Spec: unfilled total never empty; no lines gives 7.50. e2e order 1 (draft, no lines, no invoice) exports 7.50. Test 'has one row per order, newest first, with the totals' (totalCents 750) passed."
-    },
-    {
-      "criterion": 7,
-      "verdict": "met",
-      "evidence": "Spec: invoiced order total equals invoice total_cents/100. I invoiced order 2 (POST /api/orders/2/invoice: INV-2026-00001, totalCents 1950); the export then showed 19.50 for order 2 (review http GET /api/orders.csv)."
-    },
-    {
-      "criterion": 8,
-      "verdict": "met",
-      "evidence": "Spec: comma/quote/line-break fields quoted with doubled quotes; other fields unchanged, including leading =. e2e: customer 'Smith, \"Ltd\"&lt;LF>Dept' exported as \"Smith, \"\"Ltd\"\"&lt;LF>Dept\". csv.ts:55-57. e2e: customer '=SUM(A1)' exported unchanged as `3,=SUM(A1),draft,...`. Tests 'quotes a comma...', 'parses back the tricky values' and 'writes a customer name that starts with = unchanged' passed."
-    },
-    {
-      "criterion": 9,
-      "verdict": "met",
-      "evidence": "Spec: empty database returns only the header. e2e GET /api/orders.csv before any data was created returned exactly `order,customer,status,created,delivery,total`. Test 'answers only the header for an empty database' passed."
-    },
-    {
-      "criterion": 10,
-      "verdict": "met",
-      "evidence": "Spec: GET /orders has a link with href /api/orders.csv. review http GET /orders contains `&lt;a href=\"/api/orders.csv\">Download CSV&lt;/a>` (src/orders/pages.ts:14). Screenshot zforge-work/e2e/review-e2e-1.png shows the link."
-    },
-    {
-      "criterion": 11,
-      "verdict": "met",
-      "evidence": "Spec: docs/api.md lists GET /api/orders.csv under Orders. docs/api.md:49 is inside '## Orders' (line 45) and before '## Invoices' (line 61)."
-    },
-    {
-      "criterion": 12,
-      "verdict": "met",
-      "evidence": "Spec: bash scripts/test.sh and npm run build pass. zforge-evidence/issue-6/test-result.json: exitCode 0 for 'bash scripts/test.sh && npm run build'. test-output.txt: 12 of 12 files, 120 of 120 tests passed; build exit 0."
+      "round": 2,
+      "codeSig": "bbdd59bc64914f7c05248e6796038fc6bf1fbc2a80bfb1fdc80ce9fd2a7b266a",
+      "at": "2026-12-24T13:06:48.300Z",
+      "open": [
+        "PR description\u0000the app did not start"
+      ],
+      "serious": [
+        "PR description\u0000the app did not start"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 5
+      }
     }
   ]
 }
