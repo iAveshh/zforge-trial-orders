@@ -9,23 +9,23 @@
       "id": "d-1",
       "severity": "decision",
       "file": "docs/api.md",
+      "line": 10,
       "title": "Raw plus in q is read as a space: keep it, or match a literal plus?",
       "body": "The spec's criterion 7 says each character of q is matched literally, and names % and _. The change reads q with URLSearchParams, so a raw + in the URL becomes a space: q=Hex+bolt finds BOLT-M6, while q=Hex%2Bbolt finds nothing. The docs and the PR description say a literal plus must be sent as %2B. Options: (a) keep form decoding, as now, so a typed space and a browser form's + work and a literal plus is sent as %2B (current behaviour, documented); (b) read a raw + as a literal plus on the API, which breaks the browser form's space encoding for multi-word searches unless the form and the API differ. The spec does not settle which; a person should decide before approval. The builder did not act on this.",
-      "status": "open",
       "suggestion": "Decide: keep form decoding (no code change, docs stay as written) or change the API to read a raw + literally. Answer on the pull request.",
+      "status": "open",
       "evidence": "GET /api/products?q=Hex+bolt -> 200, products [BOLT-M6]; GET /api/products?q=Hex%2Bbolt -> 200, products []. src/app.ts:24 `new URLSearchParams(...)` decodes + as space. docs/api.md:10 documents the %2B rule.",
-      "line": 10,
       "raisedRound": 3
     },
     {
       "id": "f-1",
       "severity": "low",
       "file": "src/products/routes.ts",
+      "line": 2,
       "title": "Two imports from the same module",
       "body": "The two imports from '../http/input.js' are now one line, as the previous round suggested.",
       "status": "fixed",
       "evidence": "src/products/routes.ts:2 `import { formWhole, readText, type Fields } from '../http/input.js';` (no second import from that module).",
-      "line": 2,
       "raisedRound": 1,
       "closedRound": 2,
       "closedBy": "fix"
@@ -38,8 +38,8 @@
       "file": "PR description",
       "title": "PR description says AC7 failed and cites a renamed test",
       "body": "The 'How verified' section says AC7 failed, and names the test 'matches a plus sign only when it is sent as %2B'. The trusted run (zforge-evidence/issue-4/test-output.txt) passed all 22 tests in test/products-search.test.ts, including 'matches % and _ literally' (store and API), and the plus test is now named 'matches a plus sign sent as %2B'. The description also gives the test run as commit b36c0ae, which is older than the reviewed HEAD. Replace the AC7 line with the passing test names, and state that the raw plus behaviour is an open decision (d-1) rather than a failure of the % and _ requirement.",
-      "status": "open",
       "suggestion": "Rewrite the AC7 line: 'AC7: test/products-search.test.ts \"matches % and _ literally\" (store and API) - passed'. Note the raw plus question as open for the approver.",
+      "status": "open",
       "evidence": "pr.md 'AC7: ... - failed'; test/products-search.test.ts 'matches a plus sign sent as %2B' (line 243); zforge-evidence/issue-4/test-output.txt: 'test/products-search.test.ts (22 tests) passed'.",
       "raisedRound": 3
     },
@@ -181,5 +181,9 @@
       "verdict": "met",
       "evidence": "GET /products markup: &lt;form method=\"get\" action=\"/products\"> with &lt;input type=\"search\" name=\"q\"> and &lt;button>Search&lt;/button> above the table; GET /products?q=bolt produces the filtered page (criterion 1)."
     }
-  ]
+  ],
+  "fixNoop": {
+    "codeSig": "06991a6bac8d7a194655f9ad03b41bb9a2e74dd489722b1528ffe62ad6ec2bf1",
+    "at": "2026-12-24T13:55:44.039Z"
+  }
 }
