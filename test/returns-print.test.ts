@@ -161,6 +161,7 @@ describe('credit note page', () => {
       expect(response.status).toBe(404);
       expect(response.type).toContain('text/html');
       expect(response.text).toContain('Not found');
+      expect(response.text).toContain('data-code="not_found"');
     }
     await expect(getReturn(app.db.pool, 999999)).rejects.toMatchObject({ status: 404, code: 'not_found' });
     await expect(getReturn(app.db.pool, Number('abc'))).rejects.toMatchObject({ status: 404, code: 'not_found' });
@@ -188,6 +189,7 @@ describe('invoice service disagrees or does not answer', () => {
       expect(response.status).toBe(502);
       expect(response.type).toContain('text/html');
       expect(response.text).toContain('The invoice service computed other totals, so nothing was saved');
+      expect(response.text).toContain('data-code="totals_differ"');
       expect(response.text).not.toContain('<html>other</html>');
       expect(response.text).not.toContain('<title>Credit note</title>');
       await expect(creditNote(target.db.pool, other.url, ret.id)).rejects.toMatchObject({
@@ -226,6 +228,7 @@ describe('invoice service disagrees or does not answer', () => {
       expect(response.status).toBe(502);
       expect(response.type).toContain('text/html');
       expect(response.text).toContain('The invoice service did not answer');
+      expect(response.text).toContain('data-code="invoice_service_unavailable"');
       expect(response.text).not.toContain('<title>Credit note</title>');
       await expect(creditNote(target.db.pool, url, ret.id)).rejects.toMatchObject({
         status: 502,
