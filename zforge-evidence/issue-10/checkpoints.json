@@ -10,5 +10,31 @@
     "source": "advisor",
     "summary": "Advisor reviewed the draft across several calls. Applied: API key list in Task 5 taken from listOrders columns (no invoiceId, lines, shipment, totals); Task 2 query parsed with new URL(...).searchParams so every parameter is kept, and Task 2 named as the exception to test-first; Task 3 test wording corrected to one map key; environment note on the pip step added and the run stops there if PyPI is refused, without working around it; test scope checked (vitest includes test/**/*.test.ts, tsconfig includes test); src/db/url.ts checked (reads DATABASE_URL or ZFORGE_DB_URL); Task 1 red step corrected to type-check or import failure. Last advisor reply asked for a further call and a task count of seven: the plan has seven tasks (Task 0 to Task 6), used in the PR comment.",
     "at": "2026-12-24T13:31:57.909Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T13:54:00.981Z",
+    "advisorError": "advisor tool call did not run in this session after repeated attempts; falling back to the reviewer subagent"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP: human review can go ahead with AC8 disclosed as open (not verified; test checks field set and order only; no pre-change response recorded; API handler outside the changed hunks). A staged-only AC8 assertion in the git index is not committed and not in the working tree; it is not evidence. Review and security scans were manual (the review skills were denied in this session).",
+    "at": "2026-12-24T13:54:14.937Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T13:54:18.092Z",
+    "advisorError": "advisor tool call did not run in this session; falling back to the reviewer subagent"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP: evidence complete for a sandbox deploy; AC8 remains disclosed as not verified. The deploy script uses a random temporary database and local ports, drops it on exit, and changes no schema. Before the PR is updated, the staged-only AC8 assertion in test/orders.test.ts should be staged or removed so the index matches the tested working tree.",
+    "at": "2026-12-24T13:54:31.759Z"
   }
 ]
