@@ -30,6 +30,18 @@ describe('order page: the warehouse of the order', () => {
     expect(placedPage).not.toContain('No warehouse chosen');
   });
 
+  it('says the order was cancelled before placing, not that it waits for placing', async () => {
+    app = await startApp();
+    const cancelled = await newOrder(app);
+    await app.post(`/api/orders/${cancelled.id}/cancel`);
+
+    const page = (await app.get(`/orders/${cancelled.id}`)).text;
+    expect(page).toMatch(
+      /<dt>Warehouse<\/dt>\s*<dd>None: the order was cancelled before it was placed<\/dd>/,
+    );
+    expect(page).not.toContain('until the order is placed');
+  });
+
   it('has no warehouse selector or input on a draft or a placed order', async () => {
     app = await startApp();
     const product = await newProduct(app, { stock: 10 });

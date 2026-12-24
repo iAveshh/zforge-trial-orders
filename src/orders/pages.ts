@@ -138,7 +138,10 @@ export function orderPage(order: Order, products: Product[], totals: Totals, ema
         <dt>Status</dt>
         <dd>${order.status}</dd>
         <dt>Warehouse</dt>
-        <dd>${order.warehouseName ?? 'No warehouse chosen until the order is placed'}</dd>
+        <dd>${order.warehouseName ??
+          (order.status === 'cancelled'
+            ? 'None: the order was cancelled before it was placed'
+            : 'No warehouse chosen until the order is placed')}</dd>
         <dt>Created</dt>
         <dd>${day(order.createdAt)}</dd>
         ${order.deliveryDate &&
