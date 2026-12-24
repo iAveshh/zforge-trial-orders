@@ -1,0 +1,65 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { addCustomer, setCustomerPriceList } from '../src/customers/store.js';
+import { addLine, createOrder, getOrder, listLines, placeOrder } from '../src/orders/store.js';
+import { addPriceList } from '../src/price-lists/store.js';
+import { addProduct } from '../src/products/store.js';
+import { createTestDatabase, type TestDatabase } from './helpers/database.js';
+import { CUSTOMER, WIDGET } from './helpers/fixtures.js';
+
+let db: TestDatabase;
+beforeAll(async () => {
+  db = await createTestDatabase();
+});
+afterAll(() => db.drop());
+
+async function rejected(promise: Promise<unknown>): Promise<unknown> {
+  try {
+    await promise;
+  } catch (error) {
+    return error;
+  }
+  throw new Error('the promise did not reject');
+}
+
+describe('line prices: customers without a list, missing product, placed order', () => {
+  let productId: number;
+  beforeAll(async () => {
+    productId = (await addProduct(db.pool, { ...WIDGET, priceCents: 500 })).id;
+  });
+
+  it('a customer with no list gets the normal product price on a new line', async () => {
+    const customer = await addCustomer(db.pool, CUSTOMER);
+    const order = await createOrder(db.pool, customer.id, '');
+    const updated = await addLine(db.pool, order.id, productId, 2);
+    expect(updated.lines).toEqual([expect.objectContaining({ productId, quantity: 2, unitPriceCents: 500 })]);
+  });
+
+  it('a customer whose list does not contain the product gets the normal product price', async () => {
+    const list = await addPriceList(db.pool, 'Only other products');
+    const customer = await addCustomer(db.pool, { ...CUSTOMER, email: 'list@harbour.example.com' });
+    await setCustomerPriceList(db.pool, customer.id, list.id);
+    const order = await createOrder(db.pool, customer.id, '');
+    const updated = await addLine(db.pool, order.id, productId, 1);
+    expect(updated.lines).toEqual([expect.objectContaining({ productId, unitPriceCents: 500 })]);
+  });
+
+  it('refuses a missing product with not_found and saves no line', async () => {
+    const customer = await addCustomer(db.pool, { ...CUSTOMER, email: 'missing@harbour.example.com' });
+    const order = await createOrder(db.pool, customer.id, '');
+    const error = await rejected(addLine(db.pool, order.id, 999_999, 1));
+    expect(error).toMatchObject({ status: 404, code: 'not_found' });
+    expect(await listLines(db.pool, order.id)).toEqual([]);
+  });
+
+  it('refuses a line on an order that is placed, with not_draft, and saves no line', async () => {
+    const customer = await addCustomer(db.pool, { ...CUSTOMER, email: 'placed@harbour.example.com' });
+    const order = await createOrder(db.pool, customer.id, '');
+    await addLine(db.pool, order.id, productId, 1);
+    await placeOrder(db.pool, order.id);
+    const before = await listLines(db.pool, order.id);
+    const error = await rejected(addLine(db.pool, order.id, productId, 1));
+    expect(error).toMatchObject({ status: 409, code: 'not_draft' });
+    expect(await listLines(db.pool, order.id)).toEqual(before);
+    expect((await getOrder(db.pool, order.id)).status).toBe('placed');
+  });
+});
