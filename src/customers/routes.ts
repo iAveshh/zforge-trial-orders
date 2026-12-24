@@ -1,4 +1,4 @@
-import { notFound } from '../http/errors.js';
+import { invalid, notFound } from '../http/errors.js';
 import { formWhole, MAX_ID, readWhole } from '../http/input.js';
 import type { Route } from '../http/router.js';
 import { listOrdersOfCustomer, type OrderSummary } from '../orders/store.js';
@@ -61,6 +61,7 @@ function customersPage(customers: Customer[]): Html {
 
 /** The form takes the list id; an empty choice removes the list. */
 function readFormPriceList(fields: { priceListId?: unknown }): number | null {
+  if (!('priceListId' in fields)) throw invalid('Price list is required; send an empty value for none');
   const text = String(fields.priceListId ?? '').trim();
   if (text === '') return null;
   return readWhole({ priceListId: formWhole(text) }, 'priceListId', 'Price list', { min: 1, max: MAX_ID });

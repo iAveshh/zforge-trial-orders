@@ -170,6 +170,16 @@ describe('choosing the price list of a customer', () => {
     expect(await priceListOf(customer.id)).toBe(list.id);
   });
 
+  it('refuses a form post without the price list field, and keeps the current list', async () => {
+    const list = await createList('Missing Field Choice');
+    const customer = await newCustomer({ name: 'Missing Field Ltd', email: 'missingfield@example.com' });
+    await app.form(`/customers/${customer.id}/price-list`, { priceListId: String(list.id) });
+    const response = await app.form(`/customers/${customer.id}/price-list`, { other: '1' });
+    expect(response.status).toBe(400);
+    expect(response.text).toContain('Price list is required');
+    expect(await priceListOf(customer.id)).toBe(list.id);
+  });
+
   it('keeps the customers list without a price list column', async () => {
     const response = await app.get('/customers');
     expect(response.status).toBe(200);
