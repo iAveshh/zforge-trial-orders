@@ -17,5 +17,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer (CONCERNS) asked for: a deterministic concurrency test for criterion 6 (now: uncommitted list change on a second connection, committed old value stored); criterion 4 to name the price_list_prices entry; Design to name the locked order's customer_id and customer price_list_id lookup. Applied all three. Seed script call to addLine confirmed in src/seed.ts.",
     "at": "2026-12-24T18:18:26.511Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS, 5 points) checked the plan against the spec and the schema. Added an HTTP test for criterion 1 (task 2), removed the open column-name step (names verified in migrations), gave the concurrency test an explicit 5000 ms timeout, pointed the docs check at test/orders-csv.test.ts, and named the store modules for the test imports. The plan has 6 tasks.",
+    "at": "2026-12-24T18:24:48.131Z"
   }
 ]
