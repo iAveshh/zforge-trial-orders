@@ -1,0 +1,119 @@
+{
+  "round": 2,
+  "codeSig": "2e7397c18da6dbbc638d2343cab41e030119eca25fdd067c0249e0320b8c37e6",
+  "at": "2026-12-24T16:26:17.131Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "high",
+      "file": "docs/api.md",
+      "title": "invalid_input row omits GET /api/products, which can return it",
+      "body": "The invalid_input row now lists GET /api/products for its q query parameter. The code path is src/products/routes.ts:27 (readText with max 200, no zero byte, src/http/input.ts:19-20), and the live request GET /api/products?q=%00 returned 400 invalid_input. The previous finding is f​ixed.",
+      "status": "fixed",
+      "criterion": 4,
+      "evidence": "docs/api.md:90 now reads 'GET /api/products (the q query parameter)' in the invalid_input Calls column. Request: GET /api/products?q=%00 returned HTTP 400 {\"error\":{\"code\":\"invalid_input\",\"message\":\"Search has a character that is not allowed\"}}.",
+      "line": 90,
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "f-2",
+      "severity": "medium",
+      "file": "PR description",
+      "title": "pr.md says every call was traced and all match, but one is missing",
+      "body": "The previous finding is f​ixed. The table now lists GET /api/products under invalid_input, so the pr.md statement that every Calls column was checked against the throw sites and matches is accurate for this round.",
+      "status": "fixed",
+      "criterion": 4,
+      "evidence": "pr.md 'How verified' says each Calls column was checked and all match. docs/api.md:90 now includes GET /api/products, which src/products/routes.ts:27 can answer with invalid_input.",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    }
+  ],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "174b8101533041b816d9f8e3ad9877bde7ae076b1eeec734569dcd9deeee9000",
+      "at": "2026-12-24T15:33:58.552Z",
+      "open": [
+        "docs/api.md\u0000invalid_input row omits GET /api/products, which can return it",
+        "PR description\u0000pr.md says every call was traced and all match, but one is missing"
+      ],
+      "serious": [
+        "docs/api.md\u0000invalid_input row omits GET /api/products, which can return it",
+        "PR description\u0000pr.md says every call was traced and all match, but one is missing"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 1,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "2e7397c18da6dbbc638d2343cab41e030119eca25fdd067c0249e0320b8c37e6",
+      "at": "2026-12-24T16:26:17.131Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec requires a ## Errors section showing { \"error\": { \"code\", \"message\" } }. docs/api.md:80 is '## Errors' with the body at lines 84-86; src/app.ts:102 (failure) builds { error: { code, message } }."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "docs/api.md:90-106 has 17 rows, one per code: invalid_input, too_large, foreign_origin, not_found, code_taken, wrong_status, no_lines, not_draft, invoiced, not_enough_stock, already_invoiced, already_paid, payment_declined, invoice_service_unavailable, totals_differ, payment_failed, internal_error. Each appears once in the table."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Statuses match throw sites: 400 invalid (src/http/body.ts:28,31; src/http/input.ts:16-20); 413 src/http/body.ts:15; 403 src/app.ts:121; 404 not_found (src/orders/store.ts:108,135; src/products/store.ts; src/app.ts:124); 409 src/products/store.ts:59, src/orders/store.ts:142,156,162,178,203, src/invoices/store.ts:77,79,132,146; 502 src/invoices/service.ts:19, src/invoices/store.ts:71,148; 500 src/app.ts:100."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Every Calls entry is METHOD /path, including GET /api/products for invalid_input (docs/api.md:90). Live check: GET /api/products?q=%00 gave 400 invalid_input. All app POSTs read a body (src/app.ts:120-122), so invalid_input applies to each POST row. Route list has 13 /api/ calls, all used in the internal_error row."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "docs/api.md:93 not_found row names the record lookups and says a missing path, wrong method or invalid :id also returns it. src/http/router.ts:40 enforces ^[1-9]\\d{0,9}$ and MAX_ID (src/http/input.ts:6). Live: POST /api/orders/999999/place gave 404 'Order not found'; GET /api/orders/1/place gave 404 not_found; GET /api/orders/0/place gave 404 not_found."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "zforge-work/changed-files.txt lists only docs/api.md, and zforge-work/review/diff.patch touches only docs/api.md."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "diff.patch has one hunk '@​@​ -76,3 +76,31 @​@​' with added lines only; no '-' lines, so existing text is unchanged. The Invoices section (docs/api.md:61-78) is as before."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "zforge-evidence/issue-12/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0, at 2026-12-24T16:24:52.999Z. Trusted result read, not re-run here."
+    }
+  ]
+}
