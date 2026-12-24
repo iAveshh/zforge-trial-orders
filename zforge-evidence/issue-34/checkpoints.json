@@ -63,5 +63,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. (1) Migration number: 006 follows the requester's revision in feedback; kept. (2) Ordering risk if 005 lands after 006 is applied: added to build notes for the requester to sequence; not worked around. (3) setPrice return was underspecified: added loadPriceList helper with explicit queries to plan Task 2. Buildable; all criteria mapped; only listed project commands used.",
     "at": "2026-12-24T17:42:33.682Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, all resolved: pr.md rewritten to the built state; concurrent duplicate-name case stated as untested in review.md; migration 006 ordering documented in pr.md risks as a requester decision. Acceptance criteria AC1-AC11 map to passing tests or checks; test run passed; security review read by hand, no finding.",
+    "at": "2026-12-24T17:53:41.890Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Evidence complete and test run passed. Migration 006 is additive (two tables, nullable customers column). Rollback note corrected in pr.md to delete the schema_migrations row first and to state that API-entered lists are lost. Open for the requester: migration 005 must land before 006 or be renumbered, because the migration runner refuses a lower-numbered migration after 006 has applied. This is the documented sequencing risk and is not changed by this deploy.",
+    "at": "2026-12-24T17:54:14.222Z"
   }
 ]
