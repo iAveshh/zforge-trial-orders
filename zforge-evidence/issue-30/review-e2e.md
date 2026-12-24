@@ -1,33 +1,30 @@
-# End to end: issue-30 (PR 71)
+# End to end check, issue-30 (round 2)
 
-The app at http://127.0.0.1:3000 answered throughout. Data was created through the API for this run: product 1 (REV-1 Bolt, 643, 20%), customer 1, orders 1 and 2 (shipped), invoice 1 (order 1), returns 1 to 3.
+App at http://127.0.0.1:3000. Live checks were sent with `node .zforge/zforge.mjs review http` and `review screenshot`. Checks that need a service failure or a line named twice are covered by the trusted test run and are marked as such.
 
-## Criterion by criterion
+| AC | Check | Result | Evidence |
+|----|-------|--------|----------|
+| 1 | GET /returns/1/print: 200, title and h1 "Credit note" | pass | HTTP response; review-e2e-1.png |
+| 2 | Page shows customer, the line (1 x 6.43, 20.00%, tax 1.29, net 6.43) and total 7.72 = refundCents 772 | pass | HTTP response; review-e2e-1.png |
+| 3 | Request to service and totals check | test only | test/returns-print.test.ts "sends the service a credit note" (passed) |
+| 4 | No Shipping row on credit note; GET /invoices/1/print keeps Shipping 7.50 | pass | GET /returns/1/print and GET /invoices/1/print responses |
+| 5 | Return 1 total 7.72 (772), return 2 total 7.71 (771) | pass | GET /api/orders/1/returns; GET /returns/2/print response |
+| 6 | Line named twice, one row, total = refund | test only | test/returns-print.test.ts AC6 (passed); no such return in live data, no write made |
+| 7 | Mismatch: 502, data-code totals_differ, no page | test only | test/returns-print.test.ts AC7 (passed) |
+| 8 | Service down or silent: 502, data-code invoice_service_unavailable | test only | test/returns-print.test.ts AC8 (passed) |
+| 9 | Malformed and unknown id: 404, data-code not_found | pass | GET /returns/abc/print and GET /returns/999999/print responses |
+| 10 | POST with state and no condition: 400 with the message | pass | POST /api/orders/1/returns response |
+| 11 | GET returns list has condition and no state | pass | GET /api/orders/1/returns response |
+| 12 | Column is condition (migration 013) | test only | test/returns-condition-migration.test.ts (passed) |
+| 13 | Print changes no stock | pass | GET /api/products/1/stock: 18 before and after |
+| 14 | Print works before refund (refundedAt null) | pass | GET /api/orders/1/returns; GET /returns/1/print |
+| 15 | Service refuses bad before, title, show_shipping | test only | invoice-service Python tests: 43 passed |
+| 16 | docs/api.md has condition and the print route | read only | diff of docs/api.md |
 
-- AC1 pass: GET /returns/1/print gave 200 text/html, title and h1 "Credit note". Evidence: review-e2e-1.png.
-- AC2 pass: the page shows Harbour Hardware, 1 Quay Street, the row REV-1 Bolt 1 | 6.43 | 20.00% | 1.29 | 6.43 and Total 7.72, equal to the POST answer refundCents 772. Evidence: review-e2e-1.png (a second capture of return 1 was taken as review-e2e-2.png by mistake; it is the same page).
-- AC3 partly: the request to the invoice service is not visible from here. Read in print.ts and checked by test 'sends the service a credit note'.
-- AC4 pass: /returns/1/print has no Shipping row; GET /invoices/1/print keeps its Shipping row (7.50), Net 20.36, Total 22.93.
-- AC5 pass: return 1 refundCents 772 and page total 7.72; return 2 refundCents 771 and page total 7.71 with row tax 1.28.
-- AC6 pass: return 3 names line 2 as 1 and 2 pieces. One row, quantity 3, tax 3.86, net 19.29, total 23.15 = refundCents 2315. Evidence: review-e2e-3.png.
-- AC7 not exercised live: a mismatch cannot be forced from here. Checked by test and by reading the code. The code totals_differ is missing from the answer: fail, see f-1.
-- AC8 not exercised live: the invoice service cannot be stopped from here. Checked by the passing tests. The code invoice_service_unavailable is missing from the answer: fail, see f-2.
-- AC9 fail: GET /returns/abc/print and GET /returns/999999/print gave 404 text/html "Return not found" with no not_found code. See f-3.
-- AC10 pass: a body with state gave 400 invalid_input "Condition must be unopened or damaged"; condition lost gave the same; condition damaged gave 201 with condition.
-- AC11 partly: GET /api/orders/1/returns shows condition and no state. POST /api/returns/1/refund gave 409 not_paid (invoice unpaid), so the refund answer was not seen live; the refund test asserts condition.
-- AC12 pass: the API reads and returns the condition column (migration test passed in the trusted run).
-- AC13 pass: product 1 stock stayed 18 across the prints; orders 1 and 2 stayed shipped.
-- AC14 pass: return 1 has refundedAt null; its credit note printed 200.
-- AC15 not exercised live: checked by reading server.py and by the tests.
-- AC16 pass: docs/api.md uses condition, describes the print route and lists it in the error table; no "state" in docs/api.md.
-- Decision f-4 (not a criterion): GET /returns/1/print answered 200 with customer name and address and no credentials. Recorded for a person to decide.
+Live checks passed: 9 (AC1, AC2, AC4, AC5, AC9, AC10, AC11, AC13, AC14). Failed: 0.
 
-## Screenshots
+Not exercised live: the 502 cases (AC7, AC8), which need the invoice service to fail or disagree, and the line named twice (AC6). These are covered by the trusted test run, which passed.
 
-- review-e2e-1.png: credit note of return 1.
-- review-e2e-2.png: the same page of return 1, captured again by mistake.
-- review-e2e-3.png: credit note of return 3 (the line named twice).
+Previous findings f-1, f-2 and f-3: the 502 and 404 pages now carry data-code. f-3 was checked live; f-1 and f-2 are checked in the code and the passing tests.
 
-## Totals
-
-Passed: 8 (AC1, AC2, AC4, AC5, AC6, AC10, AC13, AC14). Failed: 1 (AC9). AC3, AC7, AC8, AC11, AC12, AC15 and AC16 are checked by code or test, not by the app alone; AC7, AC8 and AC9 fail on the missing error codes.
+Screenshots: review-e2e-1.png (credit note of return 1).
