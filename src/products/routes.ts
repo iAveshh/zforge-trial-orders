@@ -1,5 +1,5 @@
 import type { Route } from '../http/router.js';
-import { formWhole, type Fields } from '../http/input.js';
+import { formWhole, readText, type Fields } from '../http/input.js';
 import { invalid } from '../http/errors.js';
 import { formatCents, parseHundredths } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
@@ -22,10 +22,16 @@ function fromForm(fields: Fields): Fields {
   };
 }
 
-function productsPage(products: Product[]): Html {
+/** The search text of the query string `q`, trimmed; empty when there is none. */
+function searchText(query: URLSearchParams): string {
+  return readText({ q: query.get('q') ?? '' }, 'q', 'Search', { max: 200, optional: true });
+}
+
+function productsPage(products: Product[], search: string): Html {
   return layout(
     'Products',
-    html`<div class="table">
+    html`<form method="get" action="/products"><label>Search <input type="search" name="q" value="${search}" /></label> <button>Search</button></form>
+      <div class="table">
         <table>
           <thead>
             <tr>
@@ -71,7 +77,7 @@ export const productRoutes: Route[] = [
   {
     method: 'GET',
     path: '/api/products',
-    handle: async ({ pool }) => ({ json: { products: await listProducts(pool) } }),
+    handle: async ({ pool, query }) => ({ json: { products: await listProducts(pool, searchText(query)) } }),
   },
   {
     method: 'POST',
@@ -81,7 +87,10 @@ export const productRoutes: Route[] = [
   {
     method: 'GET',
     path: '/products',
-    handle: async ({ pool }) => ({ page: productsPage(await listProducts(pool)) }),
+    handle: async ({ pool, query }) => {
+      const search = searchText(query);
+      return { page: productsPage(await listProducts(pool, search), search) };
+    },
   },
   {
     method: 'POST',

@@ -1,0 +1,71 @@
+{
+  "round": 1,
+  "codeSig": "964d96b1228942f536f52c4599a3ee7da56be197ef216f2d91346921bada5c8a",
+  "at": "2026-12-24T14:24:23.512Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 3,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "964d96b1228942f536f52c4599a3ee7da56be197ef216f2d91346921bada5c8a",
+      "at": "2026-12-24T14:24:23.512Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: GET /health gives 200 with all three ok when DB and invoice service are up. Live: GET /health -> HTTP 200 {\"status\":\"ok\",\"database\":\"ok\",\"invoiceService\":\"ok\"} (review http). src/app.ts HEALTH route returns 200 when allOk. test/catalogue.test.ts 'health' passed (trusted test-output.txt)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: DB not answering -> database down, status down, 503. src/app.ts databaseUp returns 'down' on reject or 2000 ms race timeout; HEALTH returns 503 when not allOk. test/health.test.ts 'answers 503 when the database query fails' passed (trusted test-output.txt). Not exercised live: the e2e app cannot be stopped from here."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: invoice refused / non-200 / body not {status:ok} -> invoiceService down, status down, 503. src/app.ts invoiceServiceUp: non-200 -> 'down', exact-body check (1 key, status 'ok'), catch -> 'down'. test/health.test.ts 'invoice service is stopped', 'fails' (500), 'gives the wrong body' cases; 'invoice service is stopped' passed in trusted test-output.txt. Not exercised live."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: invoice service accepts but never answers -> 503 with invoiceService down within 3 s. src/app.ts uses AbortSignal.timeout(2000) on fetch. test/health.test.ts 'answers 503 within 3 seconds when the invoice service never answers' passed in 2187 ms (trusted test-output.txt)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: DB query not finished in 2 s -> 503, database down, within 3 s. src/app.ts databaseUp races pool.query against a 2000 ms timer that rejects. test/health.test.ts 'answers 503 within 3 seconds when the database query never answers' passed in 2249 ms (trusted test-output.txt)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: answer has only status, database, invoiceService; no error text. Live /health body has exactly those three keys (review http). src/app.ts logs errors with console.error and sends only the three-key json. test/health.test.ts down cases use toEqual on the whole body (DOWN_INVOICE, DOWN_DATABASE)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: query object carries query_timeout 2000, nothing else changes, build and test pass. src/app.ts line 34: { text: 'SELECT 1', query_timeout: CHECK_TIMEOUT_MS } typed QueryConfig & { query_timeout: number }, no any cast. test/health.test.ts 'gives the query a 2 second timeout...' passed (recording fake pool asserts query_timeout 2000). trusted test-output.txt: npm run build exit 0. Diff touches no pool settings or other routes."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: docs/api.md describes new body and 503; scripts/test.sh passes including updated catalogue health test, shutdown assertion and new health tests. docs/api.md line 10 in the diff describes the body, the 200/503 answer and no error details. trusted test-output.txt: 14 files, 138 tests passed, exit 0; shutdown tests passed."
+    }
+  ]
+}
