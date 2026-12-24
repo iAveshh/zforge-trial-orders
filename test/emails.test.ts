@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { placedEmail, shippedEmail } from '../src/orders/emails.js';
+import { listEmailsOfOrder, resendEmail } from '../src/emails/store.js';
 import { placeOrder, shipOrder, type Order } from '../src/orders/store.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { createTestDatabase } from './helpers/database.js';
@@ -226,6 +227,94 @@ describe('the e-mail and its order change are saved together or not at all', () 
         await db.pool.query('SELECT count(*)::int AS n FROM shipments WHERE order_id = $1', [orderId])
       ).rows[0];
       expect(shipments.n).toBe(0);
+    } finally {
+      await db.drop();
+    }
+  });
+});
+
+describe('the e-mail store: list by order and resend', () => {
+  /** An e-mail of the order, with the given status, inserted with SQL. */
+  async function insertEmailRow(pool: pg.Pool, orderId: number, subject: string, status: string): Promise<number> {
+    const result = await pool.query(
+      `INSERT INTO emails (order_id, to_address, subject, body, status)
+       VALUES ($1, 'orders@harbour.example.com', $2, 'the body', $3) RETURNING id`,
+      [orderId, subject, status],
+    );
+    return result.rows[0].id;
+  }
+
+  it('lists only the e-mails of the given order, oldest first, with the documented fields', async () => {
+    const db = await createTestDatabase();
+    try {
+      const orderId = await insertOrder(db.pool);
+      const otherId = await insertOrder(db.pool);
+      const first = await insertEmailRow(db.pool, orderId, 'first', 'sent');
+      await insertEmailRow(db.pool, otherId, 'other order', 'waiting');
+      const second = await insertEmailRow(db.pool, orderId, 'second', 'failed');
+
+      const listed = await listEmailsOfOrder(db.pool, orderId);
+      expect(listed.map((email) => email.id)).toEqual([first, second]);
+      for (const email of listed) {
+        expect(Object.keys(email).sort()).toEqual(['body', 'id', 'orderId', 'status', 'subject', 'to']);
+        expect(email.orderId).toBe(orderId);
+        expect(email.to).toBe('orders@harbour.example.com');
+      }
+      expect(listed.map((email) => email.status)).toEqual(['sent', 'failed']);
+    } finally {
+      await db.drop();
+    }
+  });
+
+  it('lists nothing for an order with no e-mails', async () => {
+    const db = await createTestDatabase();
+    try {
+      expect(await listEmailsOfOrder(db.pool, await insertOrder(db.pool))).toEqual([]);
+    } finally {
+      await db.drop();
+    }
+  });
+
+  it.each(['sent', 'failed'])('resends a %s e-mail: it becomes waiting and keeps its subject and body', async (status) => {
+    const db = await createTestDatabase();
+    try {
+      const orderId = await insertOrder(db.pool);
+      const id = await insertEmailRow(db.pool, orderId, 'the subject', status);
+
+      const resent = await resendEmail(db.pool, id);
+      expect(resent).toEqual({
+        id,
+        orderId,
+        to: 'orders@harbour.example.com',
+        subject: 'the subject',
+        body: 'the body',
+        status: 'waiting',
+      });
+      const stored = (await db.pool.query('SELECT status FROM emails WHERE id = $1', [id])).rows[0];
+      expect(stored.status).toBe('waiting');
+    } finally {
+      await db.drop();
+    }
+  });
+
+  it('refuses to resend a waiting e-mail and leaves it unchanged', async () => {
+    const db = await createTestDatabase();
+    try {
+      const orderId = await insertOrder(db.pool);
+      const id = await insertEmailRow(db.pool, orderId, 'the subject', 'waiting');
+
+      await expect(resendEmail(db.pool, id)).rejects.toMatchObject({ status: 409, code: 'wrong_status' });
+      const stored = (await db.pool.query('SELECT status FROM emails WHERE id = $1', [id])).rows[0];
+      expect(stored.status).toBe('waiting');
+    } finally {
+      await db.drop();
+    }
+  });
+
+  it('reports not_found for an e-mail that does not exist', async () => {
+    const db = await createTestDatabase();
+    try {
+      await expect(resendEmail(db.pool, 999999)).rejects.toMatchObject({ status: 404, code: 'not_found' });
     } finally {
       await db.drop();
     }
