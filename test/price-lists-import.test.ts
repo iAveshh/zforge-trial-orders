@@ -58,6 +58,7 @@ describe('price list import: prices', () => {
     ['negative', '-1'],
     ['in exponent form', '1e2'],
     ['with three decimals', '1.234'],
+    ['with nine whole digits', '000000001.5'],
     ['with a thousands separator', '1,000'],
     ['with a space before', ' 5.90'],
     ['with a space after', '5.90 '],

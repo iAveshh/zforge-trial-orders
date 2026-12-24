@@ -72,7 +72,7 @@ function parseLine(content: string): LineResult {
   if (key.includes('\u0000')) return { reason: 'a character that is not allowed' };
   if (key.length > MAX_CODE_LENGTH) return { reason: `code longer than ${MAX_CODE_LENGTH} characters` };
 
-  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(rest);
+  const match = /^(\d{1,8})(?:\.(\d{1,2}))?$/.exec(rest);
   if (!match) return { reason: 'wrong price' };
   const priceCents = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
   if (priceCents > MAX_PRICE_CENTS) return { reason: 'price above 100000.00' };
