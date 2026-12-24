@@ -5,3 +5,4 @@ cd "$(dirname "$0")/.."
 
 npm run typecheck
 npm test
+.venv/bin/python -m pytest -q -p no:cacheprovider invoice-service

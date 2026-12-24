@@ -1,0 +1,78 @@
+import json
+import threading
+from http.client import HTTPConnection
+
+import pytest
+
+from server import create_server
+
+INVOICE = {
+    "number": "INV-2026-00001",
+    "issued_on": "2026-03-02",
+    "customer": ["Harbour <Hardware>", "1 Quay Street"],
+    "lines": [{"description": "Bolt & nut", "quantity": 2, "unit_price_cents": 1250, "tax_rate": 2000}],
+    "shipping_cents": 750,
+}
+
+
+@pytest.fixture(scope="module")
+def port():
+    server = create_server(0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield server.server_address[1]
+    server.shutdown()
+    server.server_close()
+
+
+def call(port, method, path, body=None):
+    connection = HTTPConnection("127.0.0.1", port, timeout=5)
+    try:
+        connection.request(method, path, body)
+        response = connection.getresponse()
+        return response.status, json.loads(response.read())
+    finally:
+        connection.close()
+
+
+def test_health(port):
+    assert call(port, "GET", "/health") == (200, {"status": "ok"})
+
+
+def test_returns_totals_and_a_printable_invoice(port):
+    status, result = call(port, "POST", "/invoices", json.dumps(INVOICE))
+    assert status == 200
+    assert (result["net_cents"], result["tax_cents"], result["total_cents"]) == (3250, 500, 3750)
+    page = result["html"]
+    for text in ["INV-2026-00001", "2026-03-02", "Harbour &lt;Hardware&gt;", "Bolt &amp; nut", "12.50", "37.50"]:
+        assert text in page
+    assert "<Hardware>" not in page
+
+
+def test_number_and_customer_are_optional(port):
+    status, result = call(port, "POST", "/invoices", json.dumps({"lines": [], "shipping_cents": 750}))
+    assert status == 200
+    assert result["total_cents"] == 750
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "{",
+        "[]",
+        json.dumps({"shipping_cents": 750}),
+        json.dumps({**INVOICE, "shipping_cents": 7.5}),
+        json.dumps({**INVOICE, "lines": [{"quantity": 1, "unit_price_cents": "5", "tax_rate": 0}]}),
+        json.dumps({**INVOICE, "lines": [{"quantity": True, "unit_price_cents": 5, "tax_rate": 0}]}),
+        json.dumps({**INVOICE, "customer": "me"}),
+    ],
+)
+def test_refuses_bad_input(port, body):
+    status, result = call(port, "POST", "/invoices", body)
+    assert status == 400
+    assert result["error"]["code"] == "invalid_input"
+
+
+def test_unknown_path(port):
+    assert call(port, "GET", "/nothing")[0] == 404
+    assert call(port, "POST", "/nothing", "{}")[0] == 404
