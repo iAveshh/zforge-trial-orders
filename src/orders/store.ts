@@ -1,0 +1,157 @@
+import type pg from 'pg';
+import { inTransaction } from '../db/pool.js';
+import { conflict, notFound } from '../http/errors.js';
+import { deliveryDate } from './delivery.js';
+import { canMove, type Status } from './status.js';
+
+export interface OrderSummary {
+  id: number;
+  customerId: number;
+  customerName: string;
+  status: Status;
+  deliveryDate: string | null;
+  note: string;
+  createdAt: Date;
+  placedAt: Date | null;
+}
+
+export interface OrderLine {
+  id: number;
+  productId: number;
+  code: string;
+  name: string;
+  quantity: number;
+  unitPriceCents: number;
+  taxRate: number;
+}
+
+export interface Shipment {
+  carrier: string;
+  trackingCode: string;
+  shippedAt: Date;
+}
+
+export interface Order extends OrderSummary {
+  lines: OrderLine[];
+  shipment: Shipment | null;
+}
+
+type Queryable = pg.Pool | pg.PoolClient;
+
+const SUMMARY = `SELECT o.id, o.customer_id AS "customerId", c.name AS "customerName", o.status,
+    o.delivery_date AS "deliveryDate", o.note, o.created_at AS "createdAt", o.placed_at AS "placedAt"
+  FROM orders o JOIN customers c ON c.id = o.customer_id`;
+
+export async function listOrders(pool: pg.Pool): Promise<OrderSummary[]> {
+  return (await pool.query(`${SUMMARY} ORDER BY o.created_at DESC, o.id DESC`)).rows;
+}
+
+export async function listLines(db: Queryable, orderId: number): Promise<OrderLine[]> {
+  const result = await db.query(
+    `SELECT l.id, l.product_id AS "productId", p.code, p.name, l.quantity,
+       l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
+     FROM order_lines l JOIN products p ON p.id = l.product_id
+     WHERE l.order_id = $1 ORDER BY l.id`,
+    [orderId],
+  );
+  return result.rows;
+}
+
+export async function getOrder(db: Queryable, id: number): Promise<Order> {
+  const summary = (await db.query(`${SUMMARY} WHERE o.id = $1`, [id])).rows[0];
+  if (!summary) throw notFound('Order');
+  const shipment = await db.query(
+    `SELECT carrier, tracking_code AS "trackingCode", shipped_at AS "shippedAt" FROM shipments WHERE order_id = $1`,
+    [id],
+  );
+  return { ...summary, lines: await listLines(db, id), shipment: shipment.rows[0] ?? null };
+}
+
+export async function createOrder(pool: pg.Pool, customerId: number, note: string): Promise<Order> {
+  const result = await pool.query(
+    'INSERT INTO orders (customer_id, note) SELECT id, $2 FROM customers WHERE id = $1 RETURNING id',
+    [customerId, note],
+  );
+  if (!result.rows[0]) throw notFound('Customer');
+  return getOrder(pool, result.rows[0].id);
+}
+
+/** Holds the order until the transaction ends, so that changes to one order take turns. */
+export async function lockOrder(client: pg.PoolClient, id: number): Promise<Status> {
+  const result = await client.query('SELECT status FROM orders WHERE id = $1 FOR UPDATE', [id]);
+  if (!result.rows[0]) throw notFound('Order');
+  return result.rows[0].status;
+}
+
+export function addLine(pool: pg.Pool, orderId: number, productId: number, quantity: number): Promise<Order> {
+  return inTransaction(pool, async (client) => {
+    if ((await lockOrder(client, orderId)) !== 'draft') {
+      throw conflict('not_draft', 'Lines can be added to a draft order only');
+    }
+    const result = await client.query(
+      `INSERT INTO order_lines (order_id, product_id, quantity, unit_price_cents, tax_rate)
+       SELECT $1, id, $3, price_cents, tax_rate FROM products WHERE id = $2`,
+      [orderId, productId, quantity],
+    );
+    if (result.rowCount === 0) throw notFound('Product');
+    return getOrder(client, orderId);
+  });
+}
+
+async function checkMove(client: pg.PoolClient, id: number, to: Status): Promise<void> {
+  const from = await lockOrder(client, id);
+  if (!canMove(from, to)) throw conflict('wrong_status', `An order that is ${from} cannot become ${to}`);
+}
+
+export function placeOrder(pool: pg.Pool, id: number): Promise<Order> {
+  return inTransaction(pool, async (client) => {
+    await checkMove(client, id, 'placed');
+    if ((await listLines(client, id)).length === 0) throw conflict('no_lines', 'The order has no lines');
+    const now = new Date();
+    await client.query(`UPDATE orders SET status = 'placed', placed_at = $2, delivery_date = $3 WHERE id = $1`, [
+      id,
+      now,
+      deliveryDate(now),
+    ]);
+    return getOrder(client, id);
+  });
+}
+
+export function cancelOrder(pool: pg.Pool, id: number): Promise<Order> {
+  return inTransaction(pool, async (client) => {
+    await checkMove(client, id, 'cancelled');
+    await client.query(`UPDATE orders SET status = 'cancelled' WHERE id = $1`, [id]);
+    return getOrder(client, id);
+  });
+}
+
+export function shipOrder(pool: pg.Pool, id: number, carrier: string, trackingCode: string): Promise<Order> {
+  return inTransaction(pool, async (client) => {
+    await checkMove(client, id, 'shipped');
+    // Always in product order, so that two shipments cannot wait for each other.
+    const needed = await client.query(
+      `SELECT product_id AS "productId", sum(quantity) AS quantity FROM order_lines
+       WHERE order_id = $1 GROUP BY product_id ORDER BY product_id`,
+      [id],
+    );
+    for (const { productId, quantity } of needed.rows) {
+      // The condition is checked again after waiting for another shipment of the same product.
+      const taken = await client.query('UPDATE products SET stock = stock - $2 WHERE id = $1 AND stock >= $2', [
+        productId,
+        quantity,
+      ]);
+      if (taken.rowCount === 0) {
+        const product = await client.query('SELECT code, stock FROM products WHERE id = $1', [productId]);
+        const { code, stock } = product.rows[0];
+        throw conflict('not_enough_stock', `Not enough stock of ${code}: ${stock} left, ${quantity} needed`);
+      }
+    }
+    await client.query('INSERT INTO shipments (order_id, carrier, tracking_code) VALUES ($1, $2, $3)', [
+      id,
+      carrier,
+      trackingCode,
+    ]);
+    await client.query(`UPDATE orders SET status = 'shipped' WHERE id = $1`, [id]);
+    return getOrder(client, id);
+  });
+}

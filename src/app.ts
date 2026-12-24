@@ -4,6 +4,7 @@ import { customerRoutes } from './customers/routes.js';
 import { readFields } from './http/body.js';
 import { AppError, notFound } from './http/errors.js';
 import { findRoute, type Reply, type Route } from './http/router.js';
+import { orderRoutes } from './orders/routes.js';
 import { productRoutes } from './products/routes.js';
 import { errorPage } from './web/layout.js';
 import { overviewRoutes } from './web/overview.js';
@@ -42,7 +43,7 @@ function failure(error: unknown, api: boolean): Reply {
 }
 
 export function createApp(options: AppOptions): Server {
-  const routes = [HEALTH, ...overviewRoutes, ...productRoutes, ...customerRoutes];
+  const routes = [HEALTH, ...overviewRoutes, ...productRoutes, ...customerRoutes, ...orderRoutes];
 
   return createServer(async (request, response) => {
     const path = (request.url ?? '/').split('?', 1)[0]!;

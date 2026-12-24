@@ -1,0 +1,170 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { deliveryDate } from '../src/orders/delivery.js';
+import { startApp, type TestApp } from './helpers/app.js';
+import { newOrder, newProduct, placedOrder, SHIPMENT, stockOf } from './helpers/orders.js';
+
+let app: TestApp;
+beforeAll(async () => {
+  app = await startApp();
+});
+afterAll(() => app.stop());
+
+describe('orders', () => {
+  it('starts as a draft and lists the newest first', async () => {
+    const first = await newOrder(app, 'first');
+    const second = await newOrder(app, 'second');
+    expect(first).toMatchObject({ status: 'draft', note: 'first', deliveryDate: null, lines: [], shipment: null });
+    const list = (await app.get('/api/orders')).json.orders;
+    expect(list.slice(0, 2).map((order: { id: number }) => order.id)).toEqual([second.id, first.id]);
+  });
+
+  it('copies price and tax rate from the product to the line', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 700 });
+    const order = await newOrder(app);
+    const response = await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 4 });
+    expect(response.status).toBe(201);
+    expect(response.json.lines).toEqual([
+      expect.objectContaining({ productId: product.id, quantity: 4, unitPriceCents: 333, taxRate: 700 }),
+    ]);
+  });
+
+  it('sets the delivery date when the order is placed', async () => {
+    const product = await newProduct(app);
+    const order = await placedOrder(app, product.id);
+    expect(order.status).toBe('placed');
+    expect(order.deliveryDate).toBe(deliveryDate(new Date(order.placedAt)));
+  });
+
+  it('refuses to place an order without lines', async () => {
+    const order = await newOrder(app);
+    const response = await app.post(`/api/orders/${order.id}/place`);
+    expect(response.status).toBe(409);
+    expect(response.json.error.code).toBe('no_lines');
+  });
+
+  it('changes lines only in a draft', async () => {
+    const product = await newProduct(app);
+    const order = await placedOrder(app, product.id);
+    const response = await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 1 });
+    expect(response.status).toBe(409);
+  });
+
+  it('takes the stock when the order ships', async () => {
+    const product = await newProduct(app, { stock: 10 });
+    const order = await newOrder(app);
+    for (const quantity of [3, 4]) {
+      await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity });
+    }
+    await app.post(`/api/orders/${order.id}/place`);
+    const response = await app.post(`/api/orders/${order.id}/ship`, SHIPMENT);
+    expect(response.status).toBe(200);
+    expect(response.json).toMatchObject({ status: 'shipped', shipment: SHIPMENT });
+    expect(await stockOf(app, product.id)).toBe(3);
+  });
+
+  it('ships nothing when one product is short', async () => {
+    const plenty = await newProduct(app, { stock: 10 });
+    const short = await newProduct(app, { stock: 1 });
+    const order = await newOrder(app);
+    await app.post(`/api/orders/${order.id}/lines`, { productId: plenty.id, quantity: 2 });
+    await app.post(`/api/orders/${order.id}/lines`, { productId: short.id, quantity: 2 });
+    await app.post(`/api/orders/${order.id}/place`);
+    const response = await app.post(`/api/orders/${order.id}/ship`, SHIPMENT);
+    expect(response.status).toBe(409);
+    expect(response.json.error.code).toBe('not_enough_stock');
+    expect(await stockOf(app, plenty.id)).toBe(10);
+    expect(await stockOf(app, short.id)).toBe(1);
+  });
+
+  it('ships only one of two orders for the last item at the same moment', async () => {
+    for (let round = 0; round < 5; round += 1) {
+      const product = await newProduct(app, { stock: 1 });
+      const orders = [await placedOrder(app, product.id), await placedOrder(app, product.id)];
+      const responses = await Promise.all(orders.map((order) => app.post(`/api/orders/${order.id}/ship`, SHIPMENT)));
+      expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+      expect(await stockOf(app, product.id)).toBe(0);
+    }
+  });
+
+  it('ships one order only once', async () => {
+    const product = await newProduct(app, { stock: 5 });
+    const order = await placedOrder(app, product.id);
+    const responses = await Promise.all([1, 2].map(() => app.post(`/api/orders/${order.id}/ship`, SHIPMENT)));
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+    expect(await stockOf(app, product.id)).toBe(4);
+  });
+
+  it('cancels a draft or a placed order, and nothing moves afterwards', async () => {
+    const product = await newProduct(app);
+    for (const order of [await newOrder(app), await placedOrder(app, product.id)]) {
+      expect((await app.post(`/api/orders/${order.id}/cancel`)).json.status).toBe('cancelled');
+      for (const move of ['cancel', 'place', 'ship']) {
+        expect((await app.post(`/api/orders/${order.id}/${move}`, SHIPMENT)).status).toBe(409);
+      }
+    }
+  });
+
+  it.each([
+    ['a fraction', 1.5],
+    ['text', '2'],
+    ['far too large', 100_001],
+    ['missing', undefined],
+  ])('refuses a quantity that is %s', async (_name, quantity) => {
+    const product = await newProduct(app);
+    const order = await newOrder(app);
+    const response = await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity });
+    expect(response.status).toBe(400);
+  });
+
+  it('answers 404 for an unknown order, customer or product', async () => {
+    const order = await newOrder(app);
+    const product = await newProduct(app);
+    const calls = [
+      app.post('/api/orders', { customerId: 999999 }),
+      app.post(`/api/orders/${order.id}/lines`, { productId: 999999, quantity: 1 }),
+      app.post('/api/orders/999999/lines', { productId: product.id, quantity: 1 }),
+      app.post('/api/orders/999999/place'),
+      app.post('/api/orders/abc/cancel'),
+      app.post('/api/orders/0/ship', SHIPMENT),
+      app.post('/api/orders/99999999999/place'),
+      app.get('/orders/999999'),
+      app.get('/orders/abc'),
+    ];
+    for (const response of await Promise.all(calls)) expect(response.status).toBe(404);
+  });
+});
+
+describe('order pages', () => {
+  it('takes an order from new to shipped through the forms', async () => {
+    const product = await newProduct(app, { name: 'Steel <bracket>', priceCents: 1999, stock: 8 });
+    await newOrder(app);
+    const customer = (await app.get('/api/customers')).json.customers[0];
+
+    const start = await app.get('/orders/new');
+    expect(start.text).toContain(customer.name);
+    const created = await app.form('/orders', { customerId: String(customer.id), note: 'Back door' });
+    expect(created.status).toBe(303);
+    const path = created.location;
+
+    const added = await app.form(`${path}/lines`, { productId: String(product.id), quantity: '2' });
+    expect(added.location).toBe(path);
+    let page = await app.get(path);
+    expect(page.text).toContain('Steel &lt;bracket&gt;');
+    expect(page.text).toContain('19.99');
+    expect(page.text).toContain('Back door');
+
+    await app.form(`${path}/place`);
+    expect((await app.form(`${path}/ship`, SHIPMENT)).status).toBe(303);
+    page = await app.get(path);
+    expect(page.text).toContain('shipped');
+    expect(page.text).toContain(SHIPMENT.trackingCode);
+    expect((await app.get('/orders')).text).toContain(`href="${path}"`);
+  });
+
+  it('shows the reason when a button does not work', async () => {
+    const order = await newOrder(app);
+    const response = await app.form(`/orders/${order.id}/place`);
+    expect(response.status).toBe(409);
+    expect(response.text).toContain('no lines');
+  });
+});
