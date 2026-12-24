@@ -15,6 +15,14 @@ export const priceListRoutes: Route[] = [
     handle: async ({ pool }) => ({ page: priceListsPage(await listPriceLists(pool)) }),
   },
   {
+    method: 'POST',
+    path: '/price-lists',
+    handle: async ({ pool, fields }) => {
+      await addPriceList(pool, readPriceListName(fields));
+      return { redirect: '/price-lists' };
+    },
+  },
+  {
     method: 'GET',
     path: '/price-lists/:id',
     handle: async ({ pool, id }) => {

@@ -39,6 +39,43 @@ describe('price list page', () => {
   });
 });
 
+describe('adding a price list from the form', () => {
+  it('adds the list and goes back to the price lists', async () => {
+    const response = await app.form('/price-lists', { name: 'Trade Form' });
+    expect(response.status).toBe(303);
+    expect(response.location).toBe('/price-lists');
+    const lists = (await app.get('/api/price-lists')).json.priceLists;
+    expect(lists.some((list: { name: string }) => list.name === 'Trade Form')).toBe(true);
+  });
+
+  it('shows the error page for a name another list has, and adds nothing', async () => {
+    const before = (await app.get('/api/price-lists')).json.priceLists.length;
+    const response = await app.form('/price-lists', { name: ' trade form ' });
+    expect(response.status).toBe(409);
+    expect(response.text).toContain('Another price list already has the name.');
+    expect((await app.get('/api/price-lists')).json.priceLists).toHaveLength(before);
+  });
+
+  it('shows an error page for a blank name, and adds nothing', async () => {
+    const before = (await app.get('/api/price-lists')).json.priceLists.length;
+    const response = await app.form('/price-lists', { name: '   ' });
+    expect(response.status).toBe(400);
+    expect(response.text).toContain('Name is required');
+    expect((await app.get('/api/price-lists')).json.priceLists).toHaveLength(before);
+  });
+
+  it('refuses a form sent from another site', async () => {
+    const response = await fetch(`${app.base}/price-lists`, {
+      method: 'POST',
+      headers: { origin: 'https://elsewhere.example.com', 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ name: 'Foreign Form' }),
+      redirect: 'manual',
+    });
+    expect(response.status).toBe(403);
+    expect(await response.text()).toContain('The request came from another site');
+  });
+});
+
 describe('price list detail page', () => {
   it('shows the normal price and the list price in money, and a dash for a product not on the list', async () => {
     const list = await createList('Detail Prices');
