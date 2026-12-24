@@ -9,11 +9,11 @@
       "id": "d-unauthenticated-export",
       "severity": "decision",
       "file": "src/orders/routes.ts",
+      "line": 54,
       "title": "Export of customer names and totals needs no login",
       "body": "Privacy and security trade-off. The new route returns every order with the customer's name, the status and the total, and it is served without any authentication. The spec's assumption says no login is added because the app has none on its other pages. This is a bulk read of personal data (customer names), not a page read.\n\nWhat is stored: nothing new; the export only reads the orders and customer names already in the database. Sent: customer names (not emails or addresses), order numbers, dates, statuses and totals. Retention: none; each response is generated on request. Who can read: any client that can reach the app.\n\nOptions:\n(a) Accept, as the spec assumes, and let the existing access rules of the app decide.\n(b) Require a login or a restricted role for this route before merge. That is a change beyond the ticket.",
       "status": "open",
       "evidence": "review http GET /api/orders.csv (no credentials) returned HTTP 200 with customer names, for example `2,\"Smith, \"\"Ltd\"\"\\nDept\",placed,...`; src/orders/routes.ts:54-61; spec.md Assumptions: 'no authentication is added'.",
-      "line": 54,
       "raisedRound": 1
     }
   ],
@@ -25,8 +25,8 @@
       "title": "Spreadsheet formula text is written unchanged (open question 1)",
       "body": "On zforge-evidence/issue-6/spec.md (not a file this change touches):\n\nQuestion: should text fields that start with =, +, - or @​ be neutralised against spreadsheet formula injection? Customer names are free text and the export writes them unchanged, so a spreadsheet may evaluate such a cell as a formula.\n\nOptions:\n(a) Keep plain RFC 4180 quoting only, as the requester's revision asks, and accept the known limit recorded in the spec.\n(b) Neutralise such cells (for example an apostrophe prefix). This changes the agreed field format, and it conflicts with AC8 as written, which says other fields, including a leading =, are written unchanged.\n\nThe code: csvField in src/orders/csv.ts leaves =SUM(A1) unchanged, and test/orders-csv.test.ts asserts this.",
       "status": "open",
-      "outside": true,
       "evidence": "src/orders/csv.ts:55 `if (!/[\",\\r\\n]/.test(value)) return value;`; test/orders-csv.test.ts asserts csvField('=SUM(A1)') is '=SUM(A1)'; spec.md open question 1.",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -36,8 +36,8 @@
       "title": "Should the orders page show totals too (open question 2)",
       "body": "On zforge-evidence/issue-6/spec.md (not a file this change touches):\n\nQuestion: the revision says the orders page already shows this total, but ordersPage in src/orders/pages.ts shows no total. Should the orders page show totals as well (a change beyond the ticket), or is the file the only place for them?\n\nOptions:\n(a) Keep the draft: the page gets only the Download CSV link, and totals appear only in the file.\n(b) Add a total column to the orders page. This is a user-visible change the spec does not settle.",
       "status": "open",
-      "outside": true,
       "evidence": "src/orders/pages.ts: the table columns are Order, Customer, Status, Created, Delivery (review http GET /orders); spec.md open question 2.",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -47,8 +47,8 @@
       "title": "Order with no lines exports 7.50 as its total (open question 3)",
       "body": "On zforge-evidence/issue-6/spec.md (not a file this change touches):\n\nQuestion: should an order with no lines show the flat shipping amount (7.50, as orderTotals computes) as its total, or an empty field?\n\nOptions:\n(a) Keep the draft: 7.50, which AC6 names. The file then shows a shipping charge for an order that has no items.\n(b) An empty total for orders with no lines. This would change AC6 and AC5, which say every total is filled.\n\nThe current export shows the effect: order 1, a draft with no lines, exports `7.50`.",
       "status": "open",
-      "outside": true,
       "evidence": "review http GET /api/orders.csv returned the row `1,\"Smith, \"\"Ltd\"\"\\nDept\",draft,2026-12-24,,7.50`; spec.md open question 3 and AC6.",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -58,8 +58,8 @@
       "title": "Cancelled and unbilled orders carry a total with no marker column",
       "body": "On zforge-evidence/issue-6/spec.md (not a file this change touches):\n\nThe spec's Risks section leaves this to the reviewer. The export includes every order, including cancelled and draft orders, and gives each a total. The file has no column that marks an unbilled order, so a bookkeeper may read these totals as billable.\n\nOptions:\n(a) Keep the agreed six columns, and rely on the status column.\n(b) Add a column that marks unbilled orders, or exclude cancelled and draft orders. This changes the agreed columns and the spec's 'every order' rule.",
       "status": "open",
-      "outside": true,
       "evidence": "spec.md Risks: 'The export shows a total for orders that were never billed'; the export row for a draft order: `1,...,draft,2026-12-24,,7.50`.",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -108,5 +108,9 @@
         "decision": 5
       }
     }
-  ]
+  ],
+  "fixNoop": {
+    "codeSig": "bbdd59bc64914f7c05248e6796038fc6bf1fbc2a80bfb1fdc80ce9fd2a7b266a",
+    "at": "2026-12-24T13:07:56.449Z"
+  }
 }
