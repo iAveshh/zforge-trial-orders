@@ -1,0 +1,103 @@
+{
+  "round": 1,
+  "codeSig": "174b8101533041b816d9f8e3ad9877bde7ae076b1eeec734569dcd9deeee9000",
+  "at": "2026-12-24T15:33:58.552Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "high",
+      "file": "docs/api.md",
+      "title": "invalid_input row omits GET /api/products, which can return it",
+      "body": "The invalid_input row lists only POST calls. GET /api/products reads the optional q query parameter through readText (src/products/routes.ts:27, max 200 characters, no zero byte; src/http/input.ts:19-20), so a q that is too long or contains a zero byte is answered with 400 invalid_input. docs/api.md already documents this in the Products section, but the Errors table does not list the call. AC4 requires every call that can return a code to be listed.",
+      "status": "open",
+      "criterion": 4,
+      "suggestion": "Add `GET /api/products` to the Calls column of the invalid_input row in docs/api.md, and keep the other rows as they are.",
+      "evidence": "src/products/routes.ts:27: readText({ q: query.get('q') ?? '' }, 'q', 'Search', { max: 200, optional: true }). Request: GET /api/products?q=%00 returned HTTP 400 {\"error\":{\"code\":\"invalid_input\",\"message\":\"Search has a character that is not allowed\"}}. docs/api.md:90 lists no GET call.",
+      "line": 90,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "f-2",
+      "severity": "medium",
+      "file": "PR description",
+      "title": "pr.md says every call was traced and all match, but one is missing",
+      "body": "pr.md says each call in the Calls column was traced to its throw and that all match the code. The invalid_input row omits GET /api/products, which can return invalid_input (see f-1). The AC4 line in pr.md is therefore not accurate for this change. The description should be corrected once the table is f​ixed.",
+      "status": "open",
+      "criterion": 4,
+      "evidence": "pr.md 'How verified': \"Each call in the Calls column was traced to the throw it reaches, and every /api/ route in src/ is listed. All match.\" docs/api.md:90 omits GET /api/products; src/products/routes.ts:27 can throw invalid_input on that call.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 6,
+    "failed": 1
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "174b8101533041b816d9f8e3ad9877bde7ae076b1eeec734569dcd9deeee9000",
+      "at": "2026-12-24T15:33:58.552Z",
+      "open": [
+        "docs/api.md\u0000invalid_input row omits GET /api/products, which can return it",
+        "PR description\u0000pr.md says every call was traced and all match, but one is missing"
+      ],
+      "serious": [
+        "docs/api.md\u0000invalid_input row omits GET /api/products, which can return it",
+        "PR description\u0000pr.md says every call was traced and all match, but one is missing"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 1,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec requires a '## Errors' section showing { \"error\": { \"code\", \"message\" } }. docs/api.md:80 is '## Errors' and lines 82-86 show the body with code and message, as src/app.ts:98-104 (failure) builds it."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec requires the 17 codes once each. docs/api.md:90-106 lists invalid_input, too_large, foreign_origin, not_found, code_taken, wrong_status, no_lines, not_draft, invoiced, not_enough_stock, already_invoiced, already_paid, payment_declined, invoice_service_unavailable, totals_differ, payment_failed, internal_error: 17 rows, each once."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec requires each status to match the throw. 400 invalid(): src/http/errors.ts:12; 413 src/http/body.ts:15; 403 src/app.ts:121; 404 notFound(): errors.ts:13; 409 conflict(): errors.ts:14 (code_taken store.ts:59, wrong_status orders/store.ts:139, invoiced :161, not_enough_stock :186, not_draft :125, no_lines :145, already_paid and payment_declined invoices/store.ts:132,146, already_invoiced :79); 502 invoices/service.ts:19, store.ts:71, store.ts:148; 500 app.ts:100. Request checks: foreign Origin gave 403 foreign_origin; non-JSON body gave 400 invalid_input."
+    },
+    {
+      "criterion": 4,
+      "verdict": "not-met",
+      "evidence": "Spec requires each call that can return a code to be listed as METHOD /path. GET /api/products can return invalid_input (src/products/routes.ts:27; GET /api/products?q=%00 gave 400 invalid_input) but docs/api.md:90 lists only POST calls. See f-1. All other rows use full METHOD /path forms."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec requires the not_found row to name the record lookups and to say a missing path, wrong method or invalid :id also returns it. docs/api.md:93 says so. src/http/router.ts:40 and src/http/input.ts:6 match the :id bound (1 to 10 digits, at most 2147483647). Requests: POST /api/orders/999999/place gave 404 'Order not found'; POST /api/orders/0/place and GET /api/orders/1/place gave 404 not_found."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec requires only docs/api.md to change. zforge-work/changed-files.txt lists only docs/api.md, and diff.patch touches only that file."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec requires existing text unchanged. diff.patch has one hunk '@​@​ -76,3 +76,31 @​@​' with only added lines after the old line 78 context; the Invoices text is unchanged."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec requires bash scripts/test.sh to pass. zforge-evidence/issue-12/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 16 files and 178 tests passed; npm run build exit 0. Trusted result read, not re-run here."
+    }
+  ]
+}
