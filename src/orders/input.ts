@@ -9,7 +9,7 @@ export const readNewOrder = (fields: Fields) => ({
 
 export const readLine = (fields: Fields) => ({
   productId: readWhole(fields, 'productId', 'Product', { min: 1, max: MAX_ID }),
-  quantity: readWhole(fields, 'quantity', 'Quantity', { max: MAX_QUANTITY }),
+  quantity: readWhole(fields, 'quantity', 'Quantity', { min: 1, max: MAX_QUANTITY }),
 });
 
 export const readShipment = (fields: Fields) => ({
