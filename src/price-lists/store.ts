@@ -66,6 +66,17 @@ export function isForeignKeyViolation(error: unknown): boolean {
   return typeof error === 'object' && error !== null && Reflect.get(error, 'code') === '23503';
 }
 
+/** The id and name of every list, oldest first. */
+export async function listPriceListNames(pool: pg.Pool): Promise<{ id: number; name: string }[]> {
+  return (await pool.query('SELECT id, name FROM price_lists ORDER BY id')).rows;
+}
+
+/** One list with its prices. An unknown id, or one outside 1..MAX_ID, is not_found. */
+export async function getPriceList(pool: pg.Pool, id: number): Promise<PriceList> {
+  checkId(id, 'Price list');
+  return loadPriceList(pool, id);
+}
+
 async function loadPriceList(pool: pg.Pool, id: number): Promise<PriceList> {
   const list = (await pool.query('SELECT id, name FROM price_lists WHERE id = $1', [id])).rows[0];
   if (!list) throw notFound('Price list');

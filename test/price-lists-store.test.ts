@@ -4,6 +4,8 @@ import { addCustomer, listCustomers, readPriceListId, setCustomerPriceList } fro
 import { addProduct } from '../src/products/store.js';
 import {
   addPriceList,
+  getPriceList,
+  listPriceListNames,
   listPriceLists,
   readPrice,
   readPriceListName,
@@ -130,6 +132,35 @@ describe('price lists: prices', () => {
       status: 404,
       code: 'not_found',
     });
+  });
+});
+
+describe('price lists: lookup helpers', () => {
+  let listId: number;
+  let productId: number;
+  beforeAll(async () => {
+    listId = (await addPriceList(db.pool, 'Lookup')).id;
+    productId = (await addProduct(db.pool, { ...WIDGET, code: 'LOOKUP-1' })).id;
+    await setPrice(db.pool, listId, { productId, priceCents: 820 });
+  });
+
+  it('gets one list with its prices', async () => {
+    expect(await getPriceList(db.pool, listId)).toEqual({
+      id: listId,
+      name: 'Lookup',
+      prices: [{ productId, priceCents: 820 }],
+    });
+  });
+
+  it.each([999_999, 0, 2_147_483_648])('answers not_found for the list id %i', async (id) => {
+    expect(await rejected(getPriceList(db.pool, id))).toMatchObject({ status: 404, code: 'not_found' });
+  });
+
+  it('lists the names and ids of every list, oldest first', async () => {
+    const names = await listPriceListNames(db.pool);
+    const all = (await listPriceLists(db.pool)).map((list) => ({ id: list.id, name: list.name }));
+    expect(names).toEqual(all);
+    expect(names.some((item) => item.id === listId && item.name === 'Lookup')).toBe(true);
   });
 });
 

@@ -1,0 +1,106 @@
+{
+  "round": 2,
+  "codeSig": "edb9ee3fe554deb486feb2ecce9c407cdbb90047c65245722209523d1276392c",
+  "at": "2026-12-24T19:05:45.562Z",
+  "depth": "balanced",
+  "restarts": 1,
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "src/customers/routes.ts",
+      "title": "A customer price-list post with no priceListId field clears the list",
+      "body": "Round 1 finding. The current code refuses a form post that leaves out priceListId (src/customers/routes.ts:64 guards with 'priceListId' in fields and throws invalid). Only an explicit empty value now clears the list. Re-sent the request that cleared the list in round 1 and it is now refused.",
+      "status": "fixed",
+      "criterion": 6,
+      "evidence": "POST /customers/1/price-list body 'other=1' -> HTTP 400 'Price list is required; send an empty value for none'. GET /api/customers/1 kept priceListId 1 (it was 1 before the request). Source: src/customers/routes.ts:64 'if (!(\"priceListId\" in fields)) throw invalid(...)'. Test: test/customer-page.test.ts 'refuses a form post without the price list field, and keeps the current list'.",
+      "line": 64,
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 16,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "bece28dc5f73aa5063537e7098fd49204d1755a1c63e4e30eabb267a95f9f1b2",
+      "at": "2026-12-24T18:54:24.047Z",
+      "open": [
+        "src/customers/routes.ts\u0000A customer price-list post with no priceListId field clears the list"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "edb9ee3fe554deb486feb2ecce9c407cdbb90047c65245722209523d1276392c",
+      "at": "2026-12-24T19:05:45.562Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /price-lists -> 200 text/html; lists each list as /price-lists/&lt;id> link and form action=/price-lists with name input (src/price-lists/pages.ts:138-167). Checked with review http and review-e2e-1.png."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "POST /price-lists name='Review AI list' -> 303 location /price-lists. POST name=' review AI LIST ' -> 409 'Another price list already has the name.'; GET /api/price-lists still showed one list, so nothing was added."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "GET /price-lists/1 -> 200 table: REV-1 Review widget, normal 12.50, list 5.90 side by side (src/price-lists/pages.ts:112-120; review-e2e-2.png). Dash for a product with no list price is covered by test/price-list-pages.test.ts."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "POST /price-lists/1/prices productId=1&price=5.90 -> 303 /price-lists/1; GET /api/price-lists shows priceCents 590. price=5.901 -> 400 'Price must be an amount such as 5.90'; price=100000.01 -> 400 'Price must be at most 100000.00'; both left the stored price at 590. productId=999999 -> 404 'Price list or product not found'. Code: src/price-lists/routes.ts:17-30."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "GET /price-lists/999999 -> 404 'Price list not found'. Code: src/price-lists/store.ts checkId and loadPriceList throw notFound. Test: 'answers 404, not 500, for the list id' in test/price-list-pages.test.ts."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "GET /customers/1 before a choice: form action=/customers/1/price-list, option value='' selected 'No price list', option 1 'Review AI list'. POST priceListId=1 -> 303 /customers/1; the page then shows 'Review AI list' selected (review-e2e-3.png). POST priceListId= -> 303 and the list is cleared. POST /customers/999999/price-list -> 404. Missing field -> 400 (see f-1)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "src/web/layout.ts:44 adds &lt;a href=\"/price-lists\">Price lists&lt;/a> between Products and Customers. Seen in the HTML of /price-lists, /price-lists/1, /customers and /customers/1, and in review-e2e-2.png and review-e2e-3.png."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "GET /api/price-lists -> 200 JSON as before. POST /api/customers/1/price-list {priceListId:1} -> 200 with priceListId 1. GET /customers -> 200 with columns Name, Email, Address only (no price list column). Trusted run: zforge-evidence/issue-36/test-output.txt, 350 passed, including test/price-lists.test.ts."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Trusted results: zforge-evidence/issue-36/test-output.txt shows bash scripts/test.sh with 25 files and 350 tests passed, and npm run build exit 0; test-result.json exit code 0. Not re-run in this review."
+    }
+  ]
+}

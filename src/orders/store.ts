@@ -143,9 +143,16 @@ export function addLine(pool: pg.Pool, orderId: number, productId: number, quant
     if ((await lockOrder(client, orderId)) !== 'draft') {
       throw conflict('not_draft', 'Lines can be added to a draft order only');
     }
+    // The price is the product's price on the customer's list when the product is on it, else its normal price.
+    // One statement: the order row is locked above, and the list rows are read as committed.
     const result = await client.query(
       `INSERT INTO order_lines (order_id, product_id, quantity, unit_price_cents, tax_rate)
-       SELECT $1, id, $3, price_cents, tax_rate FROM products WHERE id = $2`,
+       SELECT $1, p.id, $3, COALESCE(lp.price_cents, p.price_cents), p.tax_rate
+       FROM orders o
+       JOIN customers c ON c.id = o.customer_id
+       JOIN products p ON p.id = $2
+       LEFT JOIN price_list_prices lp ON lp.price_list_id = c.price_list_id AND lp.product_id = p.id
+       WHERE o.id = $1`,
       [orderId, productId, quantity],
     );
     if (result.rowCount === 0) throw notFound('Product');

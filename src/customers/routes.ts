@@ -1,6 +1,8 @@
-import { notFound } from '../http/errors.js';
+import { invalid, notFound } from '../http/errors.js';
+import { formWhole, MAX_ID, readWhole } from '../http/input.js';
 import type { Route } from '../http/router.js';
 import { listOrdersOfCustomer, type OrderSummary } from '../orders/store.js';
+import { listPriceListNames } from '../price-lists/store.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import {
@@ -57,7 +59,15 @@ function customersPage(customers: Customer[]): Html {
   );
 }
 
-function customerPage(customer: Customer, orders: OrderSummary[]): Html {
+/** The form takes the list id; an empty choice removes the list. */
+function readFormPriceList(fields: { priceListId?: unknown }): number | null {
+  if (!('priceListId' in fields)) throw invalid('Price list is required; send an empty value for none');
+  const text = String(fields.priceListId ?? '').trim();
+  if (text === '') return null;
+  return readWhole({ priceListId: formWhole(text) }, 'priceListId', 'Price list', { min: 1, max: MAX_ID });
+}
+
+function customerPage(customer: Customer, orders: OrderSummary[], lists: { id: number; name: string }[]): Html {
   return layout(
     'Customer',
     html`<dl>
@@ -68,6 +78,19 @@ function customerPage(customer: Customer, orders: OrderSummary[]): Html {
         <dt>Address</dt>
         <dd>${addressOf(customer)}</dd>
       </dl>
+      <h2>Price list</h2>
+      <form class="fields" method="post" action="/customers/${customer.id}/price-list">
+        <label>Price list
+          <select name="priceListId">
+            <option value=""${customer.priceListId === null ? ' selected' : ''}>No price list</option>
+            ${lists.map(
+              (list) =>
+                html`<option value="${list.id}"${list.id === customer.priceListId ? ' selected' : ''}>${list.name}</option>`,
+            )}
+          </select>
+        </label>
+        <button>Save price list</button>
+      </form>
       <h2>Orders</h2>
       ${orders.length === 0
         ? html`<p>This customer has no orders.</p>`
@@ -113,6 +136,14 @@ export const customerRoutes: Route[] = [
     handle: async ({ pool, id, fields }) => ({ json: await setCustomerPriceList(pool, id, readPriceListId(fields)) }),
   },
   {
+    method: 'POST',
+    path: '/customers/:id/price-list',
+    handle: async ({ pool, id, fields }) => {
+      await setCustomerPriceList(pool, id, readFormPriceList(fields));
+      return { redirect: `/customers/${id}` };
+    },
+  },
+  {
     method: 'GET',
     path: '/customers',
     handle: async ({ pool }) => ({ page: customersPage(await listCustomers(pool)) }),
@@ -121,9 +152,13 @@ export const customerRoutes: Route[] = [
     method: 'GET',
     path: '/customers/:id',
     handle: async ({ pool, id }) => {
-      const [customer, orders] = await Promise.all([findCustomer(pool, id), listOrdersOfCustomer(pool, id)]);
+      const [customer, orders, lists] = await Promise.all([
+        findCustomer(pool, id),
+        listOrdersOfCustomer(pool, id),
+        listPriceListNames(pool),
+      ]);
       if (!customer) throw notFound('Customer');
-      return { page: customerPage(customer, orders) };
+      return { page: customerPage(customer, orders, lists) };
     },
   },
   {
