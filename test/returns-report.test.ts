@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { buildReturnsRows, type ReturnsEntry } from '../src/reports/store.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { buildReturnsRows, returnsReport, type ReturnsEntry } from '../src/reports/store.js';
 import { returnRefundCents } from '../src/returns/refund.js';
+import { startApp, type TestApp } from './helpers/app.js';
+import { startInvoiceService, type Running } from './helpers/invoice-service.js';
+import { newOrder, newProduct, SHIPMENT } from './helpers/orders.js';
 
 /** One returned line as the report query gives it; the fields not given take the values of the rounding cases. */
 function entry(fields: Partial<ReturnsEntry> & Pick<ReturnsEntry, 'returnId' | 'orderLineId'>): ReturnsEntry {
@@ -88,5 +91,84 @@ describe('returns report rows', () => {
     expect(() =>
       buildReturnsRows([entry({ returnId: 1, orderLineId: 1 }), entry({ returnId: 1, orderLineId: 1, unitPriceCents: 100 })]),
     ).toThrow();
+  });
+});
+
+describe('returns report from the database', () => {
+  let service: Running;
+  let app: TestApp;
+  beforeAll(async () => {
+    service = await startInvoiceService();
+    app = await startApp({ invoiceServiceUrl: service.url });
+  });
+  afterAll(async () => {
+    await app.stop();
+    await service.stop();
+  });
+
+  /** A shipped order with the given lines, each `[productId, quantity]`; the answer of the ship call. */
+  async function shipped(lines: [number, number][]) {
+    const order = await newOrder(app);
+    for (const [productId, quantity] of lines) {
+      await app.post(`/api/orders/${order.id}/lines`, { productId, quantity });
+    }
+    await app.post(`/api/orders/${order.id}/place`);
+    const response = await app.post(`/api/orders/${order.id}/ship`, SHIPMENT);
+    expect(response.status).toBe(200);
+    return response.json;
+  }
+
+  /** Makes the invoice of the order and pays it with a token that succeeds. */
+  async function payInvoice(orderId: number) {
+    const invoice = (await app.post(`/api/orders/${orderId}/invoice`)).json;
+    const paid = await app.post(`/api/invoices/${invoice.id}/pay`, { cardToken: 'tok_ok' });
+    expect(paid.status).toBe(200);
+  }
+
+  async function recordReturn(orderId: number, lineId: number, quantity: number, condition = 'damaged') {
+    const response = await app.post(`/api/orders/${orderId}/returns`, { condition, lines: [{ lineId, quantity }] });
+    expect(response.status).toBe(201);
+    return response.json;
+  }
+
+  it('gives the refunds of a product as the order returns answer them, before and after a refund (AC4)', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const lineId = order.lines[0].id;
+    const first = await recordReturn(order.id, lineId, 1, 'unopened');
+    await recordReturn(order.id, lineId, 2, 'damaged');
+    await payInvoice(order.id);
+
+    const listed = (await app.get(`/api/orders/${order.id}/returns`)).json.returns;
+    expect(listed.map((item: { refundCents: number }) => item.refundCents)).toEqual([400, 799]);
+
+    const rowOf = async () => (await returnsReport(app.db.pool)).find((row) => row.productId === product.id)!;
+    const before = await rowOf();
+    expect(before).toMatchObject({ unopened: 1, damaged: 2, refundCents: 1199 });
+
+    expect((await app.post(`/api/returns/${first.id}/refund`)).status).toBe(200);
+    const after = await rowOf();
+    expect(after).toMatchObject({ unopened: 1, damaged: 2, refundCents: 1199 });
+  });
+
+  it('changes no return, product, stock or invoice rows when it is loaded (AC8)', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 2]]);
+    await recordReturn(order.id, order.lines[0].id, 1, 'unopened');
+    await payInvoice(order.id);
+
+    const snapshot = async () => ({
+      products: (await app.db.pool.query('SELECT * FROM products ORDER BY id')).rows,
+      stock: (await app.db.pool.query('SELECT * FROM product_stock ORDER BY product_id, warehouse_id')).rows,
+      returns: (
+        await app.db.pool.query(
+          'SELECT id, order_id, condition, refunded_at, refund_cents, refund_reference FROM returns ORDER BY id',
+        )
+      ).rows,
+      returnLines: (await app.db.pool.query('SELECT * FROM return_lines ORDER BY id')).rows,
+    });
+    const before = await snapshot();
+    await returnsReport(app.db.pool);
+    expect(await snapshot()).toEqual(before);
   });
 });

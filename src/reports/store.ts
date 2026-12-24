@@ -142,6 +142,23 @@ export function buildReturnsRows(entries: ReturnsEntry[]): ReturnsRow[] {
   });
 }
 
+/** The returns report: one row per product with returned pieces. Reads only; refunds count whether paid or not. */
+export async function returnsReport(pool: pg.Pool): Promise<ReturnsRow[]> {
+  const rows: ReturnsEntry[] = (
+    await pool.query(
+      `SELECT r.id AS "returnId", r.condition, rl.order_line_id AS "orderLineId", rl.quantity,
+              l.product_id AS "productId", p.code, p.name,
+              l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
+       FROM return_lines rl
+       JOIN returns r ON r.id = rl.return_id
+       JOIN order_lines l ON l.id = rl.order_line_id
+       JOIN products p ON p.id = l.product_id
+       ORDER BY r.id, rl.id`,
+    )
+  ).rows;
+  return buildReturnsRows(rows);
+}
+
 /** The stock report: the warehouses in id order, and one row per product. */
 export async function stockReport(pool: pg.Pool): Promise<{ warehouses: Warehouse[]; rows: ReportRow[] }> {
   const warehouses = await listWarehouses(pool);
