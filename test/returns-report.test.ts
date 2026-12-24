@@ -242,7 +242,7 @@ describe('returns report page', () => {
 });
 
 describe('returns report navigation link', () => {
-  it('links to the report from the navigation after the Stock report link on every page (AC3)', async () => {
+  it('links to the report from the navigation after the Stock report link on every page (AC7)', async () => {
     const app = await startApp();
     try {
       const link = /<a href="\/reports\/stock">Stock report<\/a>\s*<a href="\/reports\/returns">Returns report<\/a>/;
