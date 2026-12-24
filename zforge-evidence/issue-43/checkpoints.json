@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Changed: exact messages for the 409 and 400 errors; exact docs text; a check that a short source wins over the destination cap; Task 3 labelled as characterization tests with a reversed-lock check; helper paths confirmed by reading the source.",
     "at": "2026-12-24T20:13:00.963Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:21:30.828Z",
+    "advisorError": "advisor tool not available in this harness (advisor disabled in zforge.yaml)"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (APPROVE with concerns) on the revised plan. Concerns: the deadlock check was probabilistic and under-specified; the lock-order mutation had no SQL; the insert order was not mutated. Changed: Task 3 step 2 now gives the split-lock SQL for the source-first mutation, adds a descending-insert mutation, fixes 20 rounds with a 100-round repeat when inconclusive, and states the expected 500s. Not changed (feedback said change nothing else): Task 2 seed SQL and the exact conflict message stay as written.",
+    "at": "2026-12-24T20:22:10.660Z"
   }
 ]
