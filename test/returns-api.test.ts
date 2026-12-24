@@ -235,3 +235,56 @@ describe('return stock', () => {
     expect(await stockOf(app, product.id)).toBe(before + 2);
   });
 });
+
+describe('return list', () => {
+  it('answers 404 for an unknown order and an empty list for an order with no returns', async () => {
+    const unknown = await app.get('/api/orders/999999/returns');
+    expect(unknown.status).toBe(404);
+    expect(unknown.json.error.code).toBe('not_found');
+
+    const product = await newProduct(app, { stock: 10 });
+    const order = await shipped([[product.id, 1]]);
+    expect(await app.get(`/api/orders/${order.id}/returns`)).toMatchObject({ status: 200, json: { returns: [] } });
+  });
+
+  it('lists the returns oldest first, with the refunds the POST answers gave', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const lineId = order.lines[0].id;
+    const posted = [];
+    for (const quantity of [1, 2]) {
+      const response = await app.post(`/api/orders/${order.id}/returns`, {
+        state: 'damaged',
+        lines: [{ lineId, quantity }],
+      });
+      expect(response.status).toBe(201);
+      posted.push(response.json);
+    }
+
+    const list = await app.get(`/api/orders/${order.id}/returns`);
+    expect(list.status).toBe(200);
+    expect(list.json.returns).toEqual(posted);
+    // The second return is priced after the first piece came back: 1199 - 400 = 799.
+    expect(list.json.returns.map((item: { refundCents: number }) => item.refundCents)).toEqual([400, 799]);
+  });
+
+  it('keeps each refund when a later return has the earlier created_at (AC9)', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const lineId = order.lines[0].id;
+    const posted = [];
+    for (const quantity of [1, 2]) {
+      posted.push((await app.post(`/api/orders/${order.id}/returns`, { state: 'damaged', lines: [{ lineId, quantity }] })).json);
+    }
+    // The return with the higher id gets the earlier created_at, so a list by created_at would swap them.
+    await app.db.pool.query(
+      `UPDATE returns SET created_at = now() - interval '1 day' WHERE id = (SELECT max(id) FROM returns WHERE order_id = $1)`,
+      [order.id],
+    );
+
+    const list = (await app.get(`/api/orders/${order.id}/returns`)).json.returns;
+    expect(list.map((item: { id: number }) => item.id)).toEqual(posted.map((item) => item.id));
+    expect(list.map((item: { refundCents: number }) => item.refundCents)).toEqual([400, 799]);
+    expect(list).toEqual(posted);
+  });
+});

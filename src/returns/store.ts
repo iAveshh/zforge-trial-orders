@@ -1,7 +1,7 @@
 import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { conflict } from '../http/errors.js';
-import { lockOrder } from '../orders/store.js';
+import { getOrder, lockOrder } from '../orders/store.js';
 import type { ReturnLineInput, ReturnState } from './input.js';
 import { returnRefundCents, type RefundLine } from './refund.js';
 import { returnViolations } from './rules.js';
@@ -114,4 +114,61 @@ export function recordReturn(
 
     return { id, orderId, state, lines, refundCents: returnRefundCents(refundLines) };
   });
+}
+
+interface ReturnRow {
+  id: number;
+  state: ReturnState;
+  lineId: number;
+  quantity: number;
+  unitPriceCents: number;
+  taxRate: number;
+}
+
+/**
+ * The returns of an order, oldest first by id. The refund is not stored, so it is worked out again:
+ * each return is priced after the pieces of the earlier returns, as it was when it was recorded.
+ * The order is by id, not created_at, because ids are given while the order is locked.
+ */
+export async function listReturns(pool: pg.Pool, orderId: number): Promise<ReturnAnswer[]> {
+  await getOrder(pool, orderId);
+  const result = await pool.query(
+    `SELECT r.id, r.state, rl.order_line_id AS "lineId", rl.quantity,
+       l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
+     FROM returns r
+     JOIN return_lines rl ON rl.return_id = r.id
+     JOIN order_lines l ON l.id = rl.order_line_id
+     WHERE r.order_id = $1
+     ORDER BY r.id, rl.id`,
+    [orderId],
+  );
+
+  // Map keeps insertion order, so the returns stay in id order.
+  const groups = new Map<number, ReturnRow[]>();
+  for (const row of result.rows as ReturnRow[]) {
+    groups.set(row.id, [...(groups.get(row.id) ?? []), row]);
+  }
+
+  const returnedBefore = new Map<number, number>();
+  const answers: ReturnAnswer[] = [];
+  for (const [id, rows] of groups) {
+    const refundLines: RefundLine[] = rows.map((row) => ({
+      orderLineId: row.lineId,
+      unitPriceCents: row.unitPriceCents,
+      taxRate: row.taxRate,
+      before: returnedBefore.get(row.lineId) ?? 0,
+      requested: row.quantity,
+    }));
+    answers.push({
+      id,
+      orderId,
+      state: rows[0]!.state,
+      lines: rows.map((row) => ({ lineId: row.lineId, quantity: row.quantity })),
+      refundCents: returnRefundCents(refundLines),
+    });
+    for (const row of rows) {
+      returnedBefore.set(row.lineId, (returnedBefore.get(row.lineId) ?? 0) + row.quantity);
+    }
+  }
+  return answers;
 }
