@@ -77,6 +77,10 @@ The calls below return the order with its `lines`, its `shipment` and its `invoi
 
 `POST /api/invoices/:id/pay` with `{ "cardToken": "tok_ok" }` pays the invoice and returns `{ "invoice": { ... }, "payment": { ... } }`.
 
+## E-mails
+
+`GET /api/emails` returns `{ "emails": [ ... ] }`, newest first, each with `id`, `orderId`, `to`, `subject`, `body` and `status`. `status` is `"waiting"` for every e-mail in this version, because nothing sends them yet.
+
 ## Errors
 
 Every failing `/api/` call answers with its HTTP status and this body:
