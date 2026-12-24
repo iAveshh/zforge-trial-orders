@@ -1,9 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startApp, type TestApp } from './helpers/app.js';
+import { WIDGET } from './helpers/fixtures.js';
 
 let app: TestApp;
+let productId: number;
 beforeAll(async () => {
   app = await startApp();
+  productId = (await app.post('/api/products', { ...WIDGET, code: 'PAGE-1', priceCents: 1250 })).json.id;
+  await app.post('/api/products', { ...WIDGET, code: 'PAGE-2', name: 'Plain gadget', priceCents: 800 });
 });
 afterAll(() => app.stop());
 
@@ -32,5 +36,39 @@ describe('price list page', () => {
   it('links to the price lists from the navigation of every page', async () => {
     expect((await app.get('/price-lists')).text).toContain('href="/price-lists"');
     expect((await app.get('/customers')).text).toContain('href="/price-lists"');
+  });
+});
+
+describe('price list detail page', () => {
+  it('shows the normal price and the list price in money, and a dash for a product not on the list', async () => {
+    const list = await createList('Detail Prices');
+    await app.post(`/api/price-lists/${list.id}/prices`, { productId, priceCents: 590 });
+    const response = await app.get(`/price-lists/${list.id}`);
+    expect(response.status).toBe(200);
+    expect(response.type).toContain('text/html');
+    expect(response.text).toContain('<table>');
+    expect(response.text).toContain('<td class="number">12.50</td>');
+    expect(response.text).toContain('<td class="number">5.90</td>');
+    expect(response.text).toContain('<td class="number">-</td>');
+  });
+
+  it('lists every product, not only those with a list price', async () => {
+    const list = await createList('Every Product');
+    const response = await app.get(`/price-lists/${list.id}`);
+    expect(response.text).toContain('PAGE-1');
+    expect(response.text).toContain('PAGE-2');
+  });
+
+  it('escapes the name of the list', async () => {
+    const list = await createList('<i>Lean</i> list');
+    const response = await app.get(`/price-lists/${list.id}`);
+    expect(response.text).toContain('&lt;i&gt;Lean&lt;/i&gt; list');
+    expect(response.text).not.toContain('<i>Lean</i> list');
+  });
+
+  it.each(['999999', 'abc', '0'])('answers 404, not 500, for the list id %s', async (id) => {
+    const response = await app.get(`/price-lists/${id}`);
+    expect(response.status).toBe(404);
+    expect(response.text).toContain('Not found');
   });
 });
