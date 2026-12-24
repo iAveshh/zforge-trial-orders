@@ -1,0 +1,85 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:21:30.190Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: backfill could lose stock without a Main row; rollback did not work without a down migration; order step was at placement, not shipment; shipment error path and POST race unspecified; product creation not transactional; FK and delete behaviour unstated; missed readers; open questions. Changed: migration refuses without exactly one Main row and checks totals; products.stock kept (expand step) with a down migration; shipment path specified with conditional decrement and race test; POST as a single upsert; addProduct in a transaction; error mapping and check order stated; grep gate for readers; tier risk:high recommended.",
+    "at": "2026-12-24T18:22:22.697Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:29:46.252Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: rollback drops other-warehouse counts (now stated as accepted risk); migration order gate (build waits for 005-008 on main, added); Returns writes to products.stock (kept as open question, asked of requester); vague criteria AC2, AC5, AC11 (made explicit); addProduct insert no longer names stock (added). Spec re-stored.",
+    "at": "2026-12-24T18:30:22.641Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:38:18.186Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Applied: POST /api/products answer re-read after Main insert; existing tests (low-stock, emails, seed) listed for change; product existence check and warehouse FK mapped by constraint name; warehouseId validation; forward migration steps written out; overview SQL given; AC11 race forced by row lock; AC12 grep check and AC5/AC6 migration tests added; errors.ts name fixed; deploy stop-before-start stated as external requirement. Not changed: none.",
+    "at": "2026-12-24T18:39:59.781Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS on the draft. Changed: moved the summed product read and addProduct Main write into one task so the tree stays green; added test/seed.test.ts to that task; made the AC5 zero-Main-only test explicit; decided internal_error rows for the stock routes in the docs task.",
+    "at": "2026-12-24T18:51:29.395Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:58:49.969Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer returned CONCERNS on the revised plan: deploy stop-then-start not described, AC14 two-Main narrowing not stated, AC6 previous-code start not tested, routes.ts not listed, single-statement upsert check weak, hedged test-folder step. Changed: deploy procedure written into Notes; AC14 narrowing recorded; AC6 start check added to task 1; routes.ts added to task 4 files; upsert test wraps the pool query; task 1 folder fixed to 001-007 copies.",
+    "at": "2026-12-24T18:58:52.053Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T19:23:12.875Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Diff matches spec AC1-AC14 and the code is correct; the reviewer found no defect in setStock, addProduct, shipOrder, overview or the Returns restock. Open gaps for the human: (1) AC5 asks for the migration failure to be tested with two Main rows too; only the zero-Main case is tested, the migration check itself is in place. (2) The AC12 guard matches writes to products.stock and not reads; no read exists in the code today. (3) Test count: test-output.txt does show 378 passed. Evidence is complete for review.",
+    "at": "2026-12-24T19:23:55.604Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Diff matches spec AC1-AC14; 378 tests, typecheck and build pass. Open: migration two-Main-row failure path is untested (documented as not verified in pr.md); Returns and addProduct write nothing or fail silently if no Main warehouse exists (nit, a warehouse cannot be renamed through the API). Both race orders are tested. security.md is a hand read of the diff.",
+    "at": "2026-12-24T19:42:17.342Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Sandbox deploy uses a temporary database and touches no real data. Evidence verify passes. Documented risks, accepted in the spec: production must stop the old app before the new one starts (external step, not in repo scripts); the rollback SQL drops counts held outside Main; the migration's two-Main-row failure path is untested. Workflow-owned: deploy.json names an older commit and evidence files are not yet committed.",
+    "at": "2026-12-24T19:43:04.049Z"
+  }
+]

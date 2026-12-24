@@ -91,7 +91,11 @@ describe('low stock on the overview', () => {
   it('follows changes in stock and reorder level without other steps', async () => {
     const before = await overviewLowCount();
 
-    await app.db.pool.query('UPDATE products SET stock = 9 WHERE code = $1', ['LOW-D']);
+    await app.db.pool.query(
+      `UPDATE product_stock SET quantity = 9 WHERE product_id = (SELECT id FROM products WHERE code = $1)
+       AND warehouse_id = (SELECT id FROM warehouses WHERE lower(name) = 'main')`,
+      ['LOW-D'],
+    );
     expect(await overviewLowCount()).toBe(before - 1);
     expect(rowOf((await app.get('/products')).text, 'LOW-D')).not.toContain('Low stock');
 

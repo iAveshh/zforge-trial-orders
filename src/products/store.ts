@@ -1,6 +1,7 @@
 import type pg from 'pg';
-import { conflict } from '../http/errors.js';
-import { readText, readWhole, type Fields } from '../http/input.js';
+import { inTransaction } from '../db/pool.js';
+import { AppError, conflict, notFound } from '../http/errors.js';
+import { MAX_ID, readText, readWhole, type Fields } from '../http/input.js';
 
 export interface NewProduct {
   code: string;
@@ -16,7 +17,9 @@ export interface Product extends NewProduct {
   id: number;
 }
 
-const COLUMNS = `id, code, name, price_cents AS "priceCents", tax_rate AS "taxRate", stock,
+// The stock of a product is its count summed over all warehouses. The old per-product column is not read.
+const COLUMNS = `id, code, name, price_cents AS "priceCents", tax_rate AS "taxRate",
+  coalesce((SELECT sum(ps.quantity) FROM product_stock ps WHERE ps.product_id = products.id), 0) AS stock,
   reorder_level AS "reorderLevel", weight_grams AS "weightGrams"`;
 
 /** A product is low in stock when its stock is at or below a positive reorder level. */
@@ -42,20 +45,95 @@ export async function listProducts(pool: pg.Pool, search = ''): Promise<Product[
   return (await pool.query(`SELECT ${COLUMNS} FROM products ${filter} ORDER BY code`, search ? [search] : [])).rows;
 }
 
-export async function addProduct(pool: pg.Pool, product: NewProduct): Promise<Product> {
-  const result = await pool.query(
-    `INSERT INTO products (code, name, price_cents, tax_rate, stock, reorder_level, weight_grams)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (code) DO NOTHING RETURNING ${COLUMNS}`,
-    [
-      product.code,
-      product.name,
-      product.priceCents,
-      product.taxRate,
+/** One warehouse's count of a product. */
+export interface StockCount {
+  warehouseId: number;
+  name: string;
+  quantity: number;
+}
+
+/** The warehouse and the counted quantity of a stock request. */
+export function readStockCount(fields: Fields): { warehouseId: number; quantity: number } {
+  return {
+    warehouseId: readWhole(fields, 'warehouseId', 'warehouseId', { min: 1, max: MAX_ID }),
+    quantity: readWhole(fields, 'quantity', 'quantity', { min: 0, max: 1_000_000 }),
+  };
+}
+
+function isForeignKeyViolation(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && Reflect.get(error, 'code') === '23503';
+}
+
+async function requireProduct(pool: pg.Pool, productId: number): Promise<void> {
+  if (productId < 1 || productId > MAX_ID) throw notFound('Product');
+  const result = await pool.query('SELECT 1 FROM products WHERE id = $1', [productId]);
+  if (!result.rowCount) throw notFound('Product');
+}
+
+/** The count of the product in every warehouse, in warehouse id order; a warehouse with no row counts 0. */
+export async function listStock(pool: pg.Pool, productId: number): Promise<StockCount[]> {
+  await requireProduct(pool, productId);
+  return (
+    await pool.query(
+      `SELECT w.id AS "warehouseId", w.name, coalesce(ps.quantity, 0) AS quantity
+       FROM warehouses w LEFT JOIN product_stock ps ON ps.warehouse_id = w.id AND ps.product_id = $1
+       ORDER BY w.id`,
+      [productId],
+    )
+  ).rows;
+}
+
+/** Sets the counted quantity of a product in a warehouse, creating the row when there is none. One statement. */
+export async function setStock(
+  pool: pg.Pool,
+  productId: number,
+  warehouseId: number,
+  quantity: number,
+): Promise<StockCount> {
+  await requireProduct(pool, productId);
+  try {
+    const result = await pool.query(
+      `WITH counted AS (
+         INSERT INTO product_stock (product_id, warehouse_id, quantity) VALUES ($1, $2, $3)
+         ON CONFLICT (product_id, warehouse_id) DO UPDATE SET quantity = EXCLUDED.quantity
+         RETURNING warehouse_id, quantity
+       )
+       SELECT c.warehouse_id AS "warehouseId", w.name, c.quantity
+       FROM counted c JOIN warehouses w ON w.id = c.warehouse_id`,
+      [productId, warehouseId, quantity],
+    );
+    return result.rows[0];
+  } catch (error) {
+    if (isForeignKeyViolation(error)) {
+      // The warehouse constraint is named; any other violation here means the product went away.
+      if (Reflect.get(error as object, 'constraint') === 'product_stock_warehouse_id_fkey') {
+        throw new AppError(404, 'not_found', 'warehouseId names no warehouse');
+      }
+      throw notFound('Product');
+    }
+    throw error;
+  }
+}
+
+/** Adds a product. Its stock is counted in Main; a product whose code is taken adds nothing. */
+export function addProduct(pool: pg.Pool, product: NewProduct): Promise<Product> {
+  return inTransaction(pool, async (client) => {
+    const inserted = await client.query(
+      `INSERT INTO products (code, name, price_cents, tax_rate, reorder_level, weight_grams)
+       VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (code) DO NOTHING RETURNING id`,
+      [product.code, product.name, product.priceCents, product.taxRate, product.reorderLevel, product.weightGrams],
+    );
+    if (!inserted.rows[0]) throw conflict('code_taken', `Another product has the code ${product.code}`);
+    const productId: number = inserted.rows[0].id;
+
+    const main = await client.query(`SELECT id FROM warehouses WHERE lower(name) = 'main'`);
+    if (!main.rows[0]) throw new Error('There is no warehouse named Main');
+    await client.query('INSERT INTO product_stock (product_id, warehouse_id, quantity) VALUES ($1, $2, $3)', [
+      productId,
+      main.rows[0].id,
       product.stock,
-      product.reorderLevel,
-      product.weightGrams,
-    ],
-  );
-  if (!result.rows[0]) throw conflict('code_taken', `Another product has the code ${product.code}`);
-  return result.rows[0];
+    ]);
+    // Read after the Main row exists, so the answer shows the stock that was entered.
+    return (await client.query(`SELECT ${COLUMNS} FROM products WHERE id = $1`, [productId])).rows[0];
+  });
 }

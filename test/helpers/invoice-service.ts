@@ -32,6 +32,37 @@ export async function startInvoiceService(): Promise<Running> {
   };
 }
 
+/** The real invoice service behind a forwarding server that also keeps the parsed body of every request. */
+export async function startRecordingService(): Promise<Running & { requests: any[] }> {
+  const real = await startInvoiceService();
+  const requests: any[] = [];
+  const server = createServer(async (request, response) => {
+    const chunks: Buffer[] = [];
+    for await (const chunk of request) chunks.push(chunk as Buffer);
+    const body = Buffer.concat(chunks);
+    requests.push(JSON.parse(body.toString('utf8')));
+    const upstream = await fetch(`${real.url}${request.url}`, {
+      method: request.method,
+      headers: { 'content-type': 'application/json' },
+      body,
+    });
+    response.writeHead(upstream.status, {
+      'content-type': upstream.headers.get('content-type') ?? 'application/json',
+    });
+    response.end(Buffer.from(await upstream.arrayBuffer()));
+  });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  return {
+    url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+    requests,
+    async stop() {
+      server.closeAllConnections();
+      await new Promise((done) => server.close(done));
+      await real.stop();
+    },
+  };
+}
+
 /** A stand-in that gives the same answer to every request. */
 export async function startFixedService(status: number, body: string): Promise<Running> {
   const server = createServer((request, response) => {

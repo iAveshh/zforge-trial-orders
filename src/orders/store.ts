@@ -26,6 +26,10 @@ export interface OrderLine {
   quantity: number;
   unitPriceCents: number;
   taxRate: number;
+  /** True when the unit price came from the customer's price list when the line was added. */
+  agreedPrice: boolean;
+  /** The product's normal price when the line was added, for an agreed line; null otherwise. */
+  normalPriceCents: number | null;
 }
 
 export interface Shipment {
@@ -82,7 +86,8 @@ export async function listOrdersOfCustomer(pool: pg.Pool, customerId: number): P
 export async function listLines(db: Queryable, orderId: number): Promise<OrderLine[]> {
   const result = await db.query(
     `SELECT l.id, l.product_id AS "productId", p.code, p.name, l.quantity,
-       l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
+       l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate",
+       l.agreed_price AS "agreedPrice", l.normal_price_cents AS "normalPriceCents"
      FROM order_lines l JOIN products p ON p.id = l.product_id
      WHERE l.order_id = $1 ORDER BY l.id`,
     [orderId],
@@ -144,10 +149,13 @@ export function addLine(pool: pg.Pool, orderId: number, productId: number, quant
       throw conflict('not_draft', 'Lines can be added to a draft order only');
     }
     // The price is the product's price on the customer's list when the product is on it, else its normal price.
+    // The agreed-price facts come from the same row: whether a list row was found, and the normal price then.
     // One statement: the order row is locked above, and the list rows are read as committed.
     const result = await client.query(
-      `INSERT INTO order_lines (order_id, product_id, quantity, unit_price_cents, tax_rate)
-       SELECT $1, p.id, $3, COALESCE(lp.price_cents, p.price_cents), p.tax_rate
+      `INSERT INTO order_lines (order_id, product_id, quantity, unit_price_cents, tax_rate,
+         agreed_price, normal_price_cents)
+       SELECT $1, p.id, $3, COALESCE(lp.price_cents, p.price_cents), p.tax_rate,
+         lp.price_cents IS NOT NULL, CASE WHEN lp.price_cents IS NOT NULL THEN p.price_cents END
        FROM orders o
        JOIN customers c ON c.id = o.customer_id
        JOIN products p ON p.id = $2
@@ -202,16 +210,24 @@ export function shipOrder(pool: pg.Pool, id: number, carrier: string, trackingCo
        WHERE order_id = $1 GROUP BY product_id ORDER BY product_id`,
       [id],
     );
+    // Shipments take their stock from Main only, until the warehouse of an order is chosen.
     for (const { productId, quantity } of needed.rows) {
       // The condition is checked again after waiting for another shipment of the same product.
-      const taken = await client.query('UPDATE products SET stock = stock - $2 WHERE id = $1 AND stock >= $2', [
-        productId,
-        quantity,
-      ]);
+      const taken = await client.query(
+        `UPDATE product_stock SET quantity = quantity - $2
+         WHERE product_id = $1 AND warehouse_id = (SELECT id FROM warehouses WHERE lower(name) = 'main')
+           AND quantity >= $2`,
+        [productId, quantity],
+      );
       if (taken.rowCount === 0) {
-        const product = await client.query('SELECT code, stock FROM products WHERE id = $1', [productId]);
+        const product = await client.query(
+          `SELECT p.code, coalesce((SELECT ps.quantity FROM product_stock ps JOIN warehouses w ON w.id = ps.warehouse_id
+             WHERE ps.product_id = p.id AND lower(w.name) = 'main'), 0) AS stock
+           FROM products p WHERE p.id = $1`,
+          [productId],
+        );
         const { code, stock } = product.rows[0];
-        throw conflict('not_enough_stock', `Not enough stock of ${code}: ${stock} left, ${quantity} needed`);
+        throw conflict('not_enough_stock', `Not enough stock of ${code} in Main: ${stock} left, ${quantity} needed`);
       }
     }
     await client.query('INSERT INTO shipments (order_id, carrier, tracking_code) VALUES ($1, $2, $3)', [

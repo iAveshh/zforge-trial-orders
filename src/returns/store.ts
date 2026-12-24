@@ -108,10 +108,13 @@ export function recordReturn(
         piecesByProduct.set(productId, (piecesByProduct.get(productId) ?? 0) + line.quantity);
       }
       for (const productId of [...piecesByProduct.keys()].sort((a, b) => a - b)) {
-        await client.query('UPDATE products SET stock = stock + $2 WHERE id = $1', [
-          productId,
-          piecesByProduct.get(productId),
-        ]);
+        // The pieces go back into Main, the warehouse that shipments take from.
+        await client.query(
+          `INSERT INTO product_stock (product_id, warehouse_id, quantity)
+           SELECT $1::integer, id, $2::integer FROM warehouses WHERE lower(name) = 'main'
+           ON CONFLICT (product_id, warehouse_id) DO UPDATE SET quantity = product_stock.quantity + EXCLUDED.quantity`,
+          [productId, piecesByProduct.get(productId)],
+        );
       }
     }
 
