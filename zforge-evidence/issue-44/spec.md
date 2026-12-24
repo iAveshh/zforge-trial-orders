@@ -28,7 +28,7 @@ Repository type: a TypeScript web application with a PostgreSQL database. The pa
 Code:
 
 - New module `src/warehouses/pages.ts` builds the two pages (the page functions live there, not in `routes.ts`). The route module `src/warehouses/routes.ts` gains the page routes next to the existing `/api/warehouses` routes; `warehouseRoutes` keeps its export so `src/app.ts` needs no new registration.
-- Store reads: the list uses `listWarehouses` from `src/warehouses/store.ts`. A new function `getWarehouse(pool, id)` in `src/warehouses/store.ts` returns one warehouse by id (an unknown id answers 404 `not_found` naming "Warehouse"). A second new function, `listWarehouseProducts(pool, id)`, returns the products of that warehouse: one `SELECT` joining `product_stock` to `products` where `product_stock.warehouse_id = $1`, ordered by product code, returning product id, code, name and quantity. Products with a row for the warehouse are listed, including those with quantity 0.
+- Store reads: the list uses `listWarehouses` from `src/warehouses/store.ts`. A new function `getWarehouse(pool, id)` in `src/warehouses/store.ts` returns one warehouse by id (an unknown id answers 404 `not_found` naming "Warehouse"). A second new function, `listWarehouseProducts(pool, id)`, returns the products of that warehouse: one `SELECT` joining `product_stock` to `products` where `product_stock.warehouse_id = $1`, ordered by product code, returning product id, code, name and quantity. Products with a row for the warehouse are listed, including those with quantity 0; the page shows them with 0.
 - Add-warehouse form: `POST /warehouses` (form-encoded, `name` and `city`) reads the fields with `readWarehouse` (the existing form reader in `src/warehouses/store.ts`) and calls `addWarehouse`. A name clash answers the `name_taken` error page (the existing `failure` path renders `AppError` messages on HTML routes). Success redirects with 303 to `/warehouses`.
 - Transfer form: `POST /warehouses/:id/transfers` (form-encoded, `productId`, `toWarehouseId`, `quantity`). A small adapter `fromTransferForm` in `src/warehouses/pages.ts`, like `fromForm` in `src/products/routes.ts`, maps `productId`, `toWarehouseId` and `quantity` through `formWhole` (the transfer reader `readTransfer` in `src/transfers/input.ts` accepts numbers only, not form strings). The handler then sets `fromWarehouseId` to the path `:id` as a number, after the spread of the form fields, so a posted `fromWarehouseId` cannot override it, and calls `readTransfer` on the result. Before `transferStock` (`src/transfers/store.ts`), the handler checks that the source and destination warehouses exist with `getWarehouse`; a missing one answers `notFound('Warehouse')` with the message "Warehouse not found" (the API field names are not shown on the page). Other failures (`not_enough_stock`, same warehouse, unknown product, destination cap) show the existing error page with the message from the store. Success redirects with 303 to `/warehouses/:id`.
 - Form fields are read with the existing form helpers (`formWhole` in `src/http/input.ts` for the ids and quantity, `readText` for names), the same way `fromForm` in `src/products/routes.ts` reads its form.
@@ -42,9 +42,9 @@ Page `/warehouses`:
 
 Page `/warehouses/:id`:
 - Title is the warehouse name (for example "Main"), so the `<h1>` and the `<title>` show it. Warehouse names go through the `html` template, so they are escaped.
-- A table with the headers Code, Name, Quantity. Product names are escaped as text.
+- A table with the headers Code, Name, Quantity. Product names are escaped as text. Products at quantity 0 are shown with 0.
 - With no products in the warehouse, the table has its headers and no rows.
-- A "Move pieces" form: a `select` of the products held in this warehouse with a quantity above 0 (value: product id, label: code and name; a product at 0 cannot be moved, so it is left out of the select but still shown in the table), a `select` of the other warehouses (value: id, label: name), a number input `quantity` with `min="1"`, `max="1000000"`, `required`, and a submit button. With no other warehouse the form is not shown and a short note says so.
+- A "Move pieces" form, shown only when the warehouse holds at least one product with a quantity above 0 and at least one other warehouse exists. It has a `select` of the products held in this warehouse with a quantity above 0 (value: product id, label: code and name; a product at 0 cannot be moved, so it is left out of the select but still shown in the table), a `select` of the other warehouses (value: id, label: name), a number input `quantity` with `min="1"`, `max="1000000"`, `required`, and a submit button. When no product here has a quantity above 0, the form is not shown and a short note says that no product can be moved from this warehouse. When there is no other warehouse, the form is not shown and a short note says so. A new warehouse with no products shows the first note, not an empty select.
 - The form posts to `/warehouses/:id/transfers`.
 
 Errors and ids:
@@ -54,7 +54,8 @@ Tests: new `test/warehouses-page.test.ts` using `test/helpers/app.ts` and `test/
 - `GET /warehouses` lists `Main` (migration seed) and a warehouse added by the form; the add form posts and the new row appears.
 - A duplicate name posted to the form answers the error page with the `name_taken` message, and adds no row; the same for a name that differs only in case (`main` for `Main`).
 - A blank or whitespace-only name or city posted to the form answers the error page with the `invalid_input` message and adds no row.
-- `GET /warehouses/:id` lists the products of that warehouse with their quantity and does not list products that have no row there.
+- `GET /warehouses/:id` lists the products of that warehouse with their quantity, shows a product at quantity 0 with 0, and does not list products that have no row there.
+- The move form on a warehouse whose products are all at quantity 0, and the move form on a new warehouse with no products, show the note instead of the form and no empty product select.
 - A move posted to `/warehouses/:id/transfers` redirects to `/warehouses/:id`, and the counts change as in the API transfer tests; a move of more than the source holds shows the error page and changes nothing; a move to the same warehouse, and a move whose destination would exceed 1,000,000, show the error page and change nothing.
 - An unknown warehouse id, and an id that is 0 or not a number, answer 404.
 - A `GET` of `/warehouses` and of `/warehouses/:id` changes no warehouse, product or `product_stock` row.
@@ -78,9 +79,9 @@ Repository checks: `bash scripts/test.sh`, the type check and `npm run build` mu
 2. The `/warehouses` page has a form with the fields Name and City that adds a warehouse: a valid submission adds the row and redirects to `/warehouses`, and the new warehouse is listed.
 3. A form submission on `/warehouses` whose name exists in any letter case (for example `main` for `Main`) shows the error page with the `name_taken` message and adds no row.
 4. A form submission on `/warehouses` with an empty or blank name or city shows the error page with the `invalid_input` message and adds no row.
-5. `GET /warehouses/:id` answers 200 with an HTML page whose `<h1>` is the warehouse name, listing the products held in that warehouse (every product with a `product_stock` row there) with their code, name and quantity, and no other products.
+5. `GET /warehouses/:id` answers 200 with an HTML page whose `<h1>` is the warehouse name, listing every product held in that warehouse (every product with a `product_stock` row there, including those at quantity 0, shown with 0) with their code, name and quantity, and no other products.
 6. An `:id` that names no warehouse, or is not a positive whole number, answers 404.
-7. The "Move pieces" form on `/warehouses/:id` lists the products held in that warehouse and the other warehouses, and posts to `/warehouses/:id/transfers` with `productId`, `toWarehouseId` and `quantity`.
+7. The "Move pieces" form on `/warehouses/:id` lists the products held in that warehouse with a quantity above 0 and the other warehouses, and posts to `/warehouses/:id/transfers` with `productId`, `toWarehouseId` and `quantity`. When no product in that warehouse has a quantity above 0, or there is no other warehouse, the form is not shown and a short note says why.
 8. A valid move posted to `/warehouses/:id/transfers` redirects to `/warehouses/:id`, and lowers the source count and raises the destination count by the quantity, as `POST /api/transfers` does.
 9. A move that the transfer rules refuse (more pieces than the source holds, the same warehouse, a destination above 1,000,000) shows the error page with the store's message, and changes no count.
 10. Every page rendered by `layout` (overview, products, warehouses, warehouse, stock report, error page) has, after the Products link, a link to `/warehouses` with the text "Warehouses".
@@ -101,9 +102,10 @@ Repository checks: `bash scripts/test.sh`, the type check and `npm run build` mu
 
 - The migrations from issues 40 and 41 and the transfer route from issue 43 are on `main` and used as they are (the feature context lists them as merged).
 - Form fields are posted as `application/x-www-form-urlencoded`, which `readFields` already handles for non-API POST routes.
-- A product "held" in a warehouse means it has a `product_stock` row there; a row with quantity 0 is listed, so a product moved out completely stays visible with 0.
+- A product "held" in a warehouse means it has a `product_stock` row there. A row with quantity 0 is listed and shown with 0, so a product moved out completely stays visible; the product owner decided this (products with quantity 0 stay in the table and show 0).
+- The move form offers only products with a quantity above 0, since a product at 0 cannot be moved.
 - The page uses the warehouse name as its title, since names are unique.
 
 ## Open questions
 
-- Should a product with quantity 0 in a warehouse be hidden from the warehouse page? Assumed no for now (the table shows it with 0); the requester can say otherwise in a comment.
+None.

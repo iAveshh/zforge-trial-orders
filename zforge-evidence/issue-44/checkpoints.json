@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS: readTransfer takes numbers only, so the form needs a formWhole adapter and the path id set after the spread; getWarehouse renamed to avoid readWarehouse clash; unknown warehouse on transfer answered as Warehouse not found; quantity-0 products left out of the move select; test plan extended to cover AC3, AC4, AC6, AC9 cap, AC10 and AC11. All applied to spec.md.",
     "at": "2026-12-24T21:32:57.685Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:39:50.787Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE: the revision matches the three feedback points (quantity-0 products shown with 0, Open questions None., move form only for products above 0 with a note otherwise). Criteria are numbered and testable. Minor, not applied: Goals says oldest first, criterion 1 says ordered by id; these agree for creation-ordered ids.",
+    "at": "2026-12-24T21:40:03.666Z"
   }
 ]
