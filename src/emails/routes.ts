@@ -8,4 +8,9 @@ export const emailRoutes: Route[] = [
     path: '/api/emails/:id/resend',
     handle: async ({ pool, id }) => ({ json: await resendEmail(pool, id) }),
   },
+  {
+    method: 'POST',
+    path: '/emails/:id/resend',
+    handle: async ({ pool, id }) => ({ redirect: `/orders/${(await resendEmail(pool, id)).orderId}` }),
+  },
 ];
