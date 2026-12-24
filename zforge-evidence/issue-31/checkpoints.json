@@ -30,5 +30,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer: CONCERNS on the draft plan. Settled: refund_declined and refund_failed are covered at store level (no injection seam in the app); the Origin check is inherited from src/app.ts and only tested; the field-to-body mapping is written out in Task 3. Plan changed to match.",
     "at": "2026-12-24T20:53:26.700Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS on the draft: (1) AC5 page tests for refund_declined and refund_failed need a seam or a spec amendment; kept as a flagged gap for a person, store tests cover the codes. (2) Store codes already covered at test/returns-refund.test.ts 170-187; no new test. (3) Task 5 is test-only with an explicit failure rule. (4) Web routes named in src/returns/routes.ts returnRoutes. (5) Quantity cell format fixed. (6) Stock check uses stockOf. (7) Added a POST without Origin test. Revised plan stored.",
+    "at": "2026-12-24T21:01:41.822Z"
   }
 ]
