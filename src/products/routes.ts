@@ -28,10 +28,11 @@ function searchText(query: URLSearchParams): string {
   return readText({ q: query.get('q') ?? '' }, 'q', 'Search', { max: 200, optional: true });
 }
 
-function productsPage(products: Product[]): Html {
+function productsPage(products: Product[], search: string): Html {
   return layout(
     'Products',
-    html`<div class="table">
+    html`<form method="get" action="/products"><label>Search <input type="search" name="q" value="${search}" /></label> <button>Search</button></form>
+      <div class="table">
         <table>
           <thead>
             <tr>
@@ -87,7 +88,10 @@ export const productRoutes: Route[] = [
   {
     method: 'GET',
     path: '/products',
-    handle: async ({ pool }) => ({ page: productsPage(await listProducts(pool)) }),
+    handle: async ({ pool, query }) => {
+      const search = searchText(query);
+      return { page: productsPage(await listProducts(pool, search), search) };
+    },
   },
   {
     method: 'POST',

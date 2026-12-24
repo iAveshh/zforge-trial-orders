@@ -109,3 +109,54 @@ describe('product search API and route', () => {
     expect((await app.get('/health')).status).toBe(200);
   });
 });
+
+describe('product search page', () => {
+  let app: TestApp;
+  beforeAll(async () => {
+    app = await startApp();
+    for (const product of PRODUCTS) await addProduct(app.db.pool, product);
+    await addProduct(app.db.pool, { ...PRODUCTS[0]!, code: 'TAG-1', name: '<i>tag</i>' });
+  });
+  afterAll(() => app.stop());
+
+  it('filters the table and keeps the text in the search box', async () => {
+    const page = await app.get('/products?q=bolt');
+    expect(page.status).toBe(200);
+    expect(page.text).toContain('<form method="get" action="/products">');
+    expect(page.text).toContain('<input type="search" name="q" value="bolt" />');
+    expect(page.text).toContain('<button>Search</button>');
+    expect(page.text).toContain('BOLT-M6');
+    expect(page.text).not.toContain('NUT-M6');
+    expect(page.text).not.toContain('ZZ-9');
+  });
+
+  it('shows the search text as text, not as markup', async () => {
+    const page = await app.get('/products?q=%3Cb%3Ebold%3C%2Fb%3E');
+    expect(page.text).toContain('&lt;b&gt;bold&lt;/b&gt;');
+    expect(page.text).not.toContain('<b>bold</b>');
+  });
+
+  it('shows a product name as text, not as markup', async () => {
+    const page = await app.get('/products');
+    expect(page.text).toContain('&lt;i&gt;tag&lt;/i&gt;');
+    expect(page.text).not.toContain('<i>tag</i>');
+  });
+
+  it('lists every product and leaves the search box empty with no q', async () => {
+    const page = await app.get('/products');
+    expect(page.text).toContain('<input type="search" name="q" value="" />');
+    expect(page.text).toContain('NUT-M6');
+    expect(page.text).toContain('ZZ-9');
+  });
+
+  it('refuses a search text that is too long or has a zero byte, on the page', async () => {
+    const long = await app.get(`/products?q=${'x'.repeat(201)}`);
+    expect(long.status).toBe(400);
+    expect(long.text).toContain('Search is too long (at most 200 characters)');
+    expect(long.text).not.toContain('<table');
+    const zero = await app.get('/products?q=a%00b');
+    expect(zero.status).toBe(400);
+    expect(zero.text).toContain('Search has a character that is not allowed');
+    expect(zero.text).not.toContain('<table');
+  });
+});
