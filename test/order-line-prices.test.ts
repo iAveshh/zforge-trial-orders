@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addCustomer, setCustomerPriceList } from '../src/customers/store.js';
-import { addLine, createOrder, getOrder, listLines, placeOrder } from '../src/orders/store.js';
+import { addLine, createOrder, getOrder, listLines, listOrderExport, placeOrder } from '../src/orders/store.js';
 import { addPriceList, setPrice } from '../src/price-lists/store.js';
 import { addProduct } from '../src/products/store.js';
 import { createTestDatabase, type TestDatabase } from './helpers/database.js';
@@ -44,6 +44,36 @@ describe('line prices: the customer list price on a new line', () => {
     const order = await createOrder(db.pool, customer.id, '');
     await addLine(db.pool, order.id, productId, 1);
     expect(await listLines(db.pool, order.id)).toHaveLength(1);
+  });
+});
+
+describe('line prices: existing lines keep their price', () => {
+  it('keeps the list price of a line when the list price changes or the list is removed', async () => {
+    const productId = (await addProduct(db.pool, { ...WIDGET, code: 'KEEP-1', priceCents: 500 })).id;
+    const listId = (await addPriceList(db.pool, 'Keep prices')).id;
+    await setPrice(db.pool, listId, { productId, priceCents: 420 });
+    const customer = await addCustomer(db.pool, { ...CUSTOMER, email: 'keep@harbour.example.com' });
+    await setCustomerPriceList(db.pool, customer.id, listId);
+    const order = await createOrder(db.pool, customer.id, '');
+    await addLine(db.pool, order.id, productId, 2);
+    const totalBefore = (await listOrderExport(db.pool)).find((row) => row.id === order.id)?.totalCents;
+
+    await setPrice(db.pool, listId, { productId, priceCents: 470 });
+    await setCustomerPriceList(db.pool, customer.id, null);
+
+    expect((await getOrder(db.pool, order.id)).lines).toEqual([expect.objectContaining({ unitPriceCents: 420 })]);
+    expect((await listOrderExport(db.pool)).find((row) => row.id === order.id)?.totalCents).toBe(totalBefore);
+  });
+
+  it('keeps the price of a line when the product price changes', async () => {
+    const productId = (await addProduct(db.pool, { ...WIDGET, code: 'KEEP-2', priceCents: 500 })).id;
+    const customer = await addCustomer(db.pool, { ...CUSTOMER, email: 'keep-product@harbour.example.com' });
+    const order = await createOrder(db.pool, customer.id, '');
+    await addLine(db.pool, order.id, productId, 1);
+
+    await db.pool.query('UPDATE products SET price_cents = 700 WHERE id = $1', [productId]);
+
+    expect((await getOrder(db.pool, order.id)).lines).toEqual([expect.objectContaining({ unitPriceCents: 500 })]);
   });
 });
 
