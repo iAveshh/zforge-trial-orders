@@ -1,0 +1,86 @@
+{
+  "round": 1,
+  "codeSig": "85d430483a1446ea80209f9d0c2b1665187e469f015511645afd9ae66eeac307",
+  "at": "2026-12-24T18:41:38.250Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "85d430483a1446ea80209f9d0c2b1665187e469f015511645afd9ae66eeac307",
+      "at": "2026-12-24T18:41:38.250Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Live: POST /api/orders/1/returns unopened 2 pieces answered 201 with id, orderId, state, lines [{lineId 1, quantity 2}] and refundCents 799 (review-e2e-1.png is the order page, not this call). Code: src/returns/routes.ts:153, src/returns/store.ts:281."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Live: 2 pieces at 333 with 20% tax gave 799 (666 + 133), 1 damaged piece after that gave 400 (1199 - 799), so no shipping charge is included. Code: src/returns/refund.ts:38-68; test 'refunds the price and tax of two pieces, never the shipping' passed (test-output.txt)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Live: return of a placed unshipped order gave 409 return_not_allowed ('The order has no shipment'); return of 2 more pieces after 3 shipped and 2 returned gave 409 'more pieces than were shipped and not yet returned'. Other refusals (window, no lines, foreign line, zero quantity) checked in src/returns/rules.ts:25-68 and passed in test/returns-api.test.ts (test-output.txt)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Live: state 'refund' gave 400 invalid_input ('State must be unopened or damaged'); lineId 1.5 gave 400 invalid_input ('Line must be a whole number'). Code: src/returns/input.ts:117-132; test/returns-input.test.ts passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Live: POST /api/orders/999999/returns and GET /api/orders/999999/returns both answered 404 not_found ('Order not found'). Code: src/orders/store.ts:137 (lockOrder), :110 (getOrder); src/returns/store.ts:300."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Live: product 1 stock was 7 after shipping 3 of 10; after unopened 2-piece return, GET /api/products showed 9. Code: src/returns/store.ts:266-279, UPDATE in the same inTransaction as the insert; test 'puts back each product of an unopened return by its pieces' passed."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Live: damaged 1-piece return (id 2) left product 1 stock at 9 (GET /api/products before and after). Code: src/returns/store.ts:267 only updates stock when state is unopened; test 'keeps the stock of a damaged return as it was' passed."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Code: src/returns/store.ts:193-194 lockOrder (SELECT ... FOR UPDATE) before the rule check, so concurrent returns take turns. Test 'lets only one of two simultaneous returns take the last pieces, and stocks it once' passed in test-output.txt (returns-api.test.ts 19 tests passed, exit 0)."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Live: GET /api/orders/1/returns answered 200 with {returns:[{id:1,...,refundCents:799},{id:2,...,refundCents:400}]}, equal to the POST answers, oldest id first. Code: src/returns/store.ts:299-340. Tests 'lists the returns oldest first' and 'keeps each refund when a later return has the earlier created_at' passed; an order with no returns answered {returns:[]} in the test."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "docs/api.md (diff lines 9-35) has a Returns section with the POST body, the answer, the refusal rules and the GET answer; the error table has a return_not_allowed row (409) listing POST /api/orders/:id/returns (diff line 59)."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "zforge-evidence/issue-28/test-result.json: 'bash scripts/test.sh && npm run build', exitCode 0; test-output.txt: 25 files, 327 tests passed, including test/returns-api.test.ts and test/returns-input.test.ts. Tests for criteria 1 to 9 are named in the diff."
+    }
+  ]
+}
