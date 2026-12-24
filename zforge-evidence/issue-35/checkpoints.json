@@ -23,5 +23,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer (CONCERNS, 5 points) checked the plan against the spec and the schema. Added an HTTP test for criterion 1 (task 2), removed the open column-name step (names verified in migrations), gave the concurrency test an explicit 5000 ms timeout, pointed the docs check at test/orders-csv.test.ts, and named the store modules for the test imports. The plan has 6 tasks.",
     "at": "2026-12-24T18:24:48.131Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: acceptance criteria 1 to 10 covered by passing tests and docs (exit 0, 306 tests); SQL uses list price only when the product is on the customer's list with no duplicate rows (primary key); lock taken before insert; no unrelated source changes; review.md and security.md show no open defects. Open note: zero-cent list price is a flagged product decision.",
+    "at": "2026-12-24T18:34:49.889Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change is additive (only the addLine insert changes; existing lines keep stored prices; no schema change or migration); pre-done checkpoint satisfied; revert of addLine is clean, though lines written in the window keep their stored price. Open money note: a zero-cent list price is accepted by the list rules; flagged in spec and review as a product decision.",
+    "at": "2026-12-24T18:35:30.940Z"
   }
 ]
