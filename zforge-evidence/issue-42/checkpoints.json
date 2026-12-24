@@ -23,5 +23,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS: fixture helpers came after the tests that need them (moved to Task 3); concurrency test had no expected result (now final stock sums); criterion 9 had no test (added); order-page test file named; commit notes say Tasks 1-6 ship together; grep pass condition stated. Plan revised accordingly.",
     "at": "2026-12-24T20:21:13.620Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:29:08.399Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: blocked start until 011 is on the branch; ambiguous file paths; fresh-app helper not named; migration test data underspecified; return edge case. Applied all: named files and helpers (startApp, test/helpers/orders.ts, test/warehouse-fixtures.test.ts), pointed the migration test at the product-stock migration test's INSERT columns, stated returns only for shipped orders.",
+    "at": "2026-12-24T20:30:05.129Z"
   }
 ]
