@@ -11,5 +11,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer gave CONCERNS: (1) helpers are exported from src/returns/refund.ts, not store.ts; spec now imports from refund.ts and keys before by order line id; (2) AC2 now pins the refund total to the order page money formatter. Verified GET /api/orders/:id/returns uses listReturns. Refund sum per product confirmed additive per line.",
     "at": "2026-12-24T22:43:49.875Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Advisor not available (advisor disabled in zforge.yaml), so the reviewer subagent reviewed the plan. Verdict CONCERNS: add a DB test that the report total equals the API refundCents before and after a refund; mark the read-only snapshot test as a guard that passes at once; group entries by return before pricing; state the code-point tie-break as deliberate. All four applied to the plan.",
+    "at": "2026-12-24T22:53:44.810Z"
   }
 ]
