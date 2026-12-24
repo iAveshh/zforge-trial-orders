@@ -61,6 +61,10 @@ describe('return rules', () => {
     expect(returnViolations(exact)).toEqual([]);
   });
 
+  it('refuses a return that lists no order lines', () => {
+    expect(returnViolations(validReturn({ lines: [] })).length).toBeGreaterThan(0);
+  });
+
   it('adds up the same order line named twice before comparing (AC8)', () => {
     const twice = (returned: number) =>
       validReturn({
@@ -107,7 +111,17 @@ describe('return refund', () => {
     const firstReturn = returnRefundCents([{ ...piece, before: 0, requested: 2 }]);
     const secondReturn = returnRefundCents([{ ...piece, before: 2, requested: 1 }]);
     expect(firstReturn + secondReturn).toBe(1199);
-    // A return that names the line twice: its quantities are added before pricing.
+    // A third return of the same line, which names the line twice, after one piece came back.
+    // Its quantities are added before pricing: f(3) - f(1) = 1199 - 400 = 799.
+    const third = returnRefundCents([
+      { ...piece, before: 1, requested: 1 },
+      { ...piece, before: 1, requested: 1 },
+    ]);
+    expect(third).toBe(799);
+    expect(firstReturn + secondReturn).toBe(1199);
+    // The series in one go: 400 (first piece), then 799 for the two pieces named twice.
+    expect(returnRefundCents([{ ...piece, before: 0, requested: 1 }]) + third).toBe(1199);
+    // A return that names the line twice with the same earlier pieces: quantities are added first.
     const named = returnRefundCents([
       { ...piece, before: 0, requested: 1 },
       { ...piece, before: 0, requested: 2 },
@@ -116,11 +130,12 @@ describe('return refund', () => {
   });
 
   it('gives the same refund whether the goods come back unopened or damaged (AC13)', () => {
-    // The state is not an input of the refund: the function takes the line data only.
-    expect(returnRefundCents.length).toBe(1);
-    const lines = [{ ...piece, before: 0, requested: 2 }];
-    expect(returnRefundCents(lines)).toBe(799);
-    expect(returnRefundCents(lines)).toBe(799);
+    // The state is not an input of the refund: an entry that carries a state is priced the same,
+    // because the function reads only the line data.
+    const unopened = [{ ...piece, before: 0, requested: 2 }];
+    const damaged = [{ ...piece, before: 0, requested: 2, state: 'damaged' } as (typeof unopened)[number]];
+    expect(returnRefundCents(unopened)).toBe(799);
+    expect(returnRefundCents(damaged)).toBe(799);
   });
 
   it('refunds the lines only, with no shipping, for a return of every piece (AC14)', () => {

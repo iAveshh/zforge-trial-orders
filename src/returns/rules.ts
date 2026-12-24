@@ -34,6 +34,10 @@ export function returnViolations(check: ReturnCheck): Violation[] {
     violations.push({ rule: 'window', message: 'The return is requested more than 30 days after shipping.' });
   }
 
+  if (lines.length === 0) {
+    violations.push({ rule: 'lines', message: 'A return must list at least one order line.' });
+  }
+
   for (const line of lines) {
     if (!Number.isInteger(line.quantity) || line.quantity <= 0) {
       violations.push({ rule: 'quantity', message: 'A returned quantity must be a whole number above zero.' });
