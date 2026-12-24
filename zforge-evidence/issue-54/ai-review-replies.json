@@ -1,0 +1,6 @@
+{
+  "f-1": {
+    "text": "Left as it is: db/migrations/005_returns.sql already uses number 005, so the resend migration takes the next free number, 008, after 007. It runs after 007 and the tests pass. The file name differs from the spec's example only; the behaviour is unchanged. The deviation is noted here for the reviewer; the pull request description (written by verify) can carry the same note.",
+    "at": "2026-12-24T18:25:47.456Z"
+  }
+}
