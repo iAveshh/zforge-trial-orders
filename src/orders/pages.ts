@@ -1,4 +1,5 @@
 import type { Customer } from '../customers/store.js';
+import type { EmailRow } from '../emails/store.js';
 import type { Product } from '../products/store.js';
 import type { Totals } from '../pricing/price.js';
 import { formatCents } from '../shared/text.js';
@@ -96,7 +97,39 @@ function actions(order: Order): Html {
   </div>`;
 }
 
-export function orderPage(order: Order, products: Product[], totals: Totals): Html {
+/** The e-mails of the order. Only a sent or failed e-mail can be resent. */
+function emailsSection(emails: EmailRow[]): Html {
+  if (emails.length === 0) return html`<h2>E-mails</h2>
+    <p>No e-mails</p>`;
+  return html`<h2>E-mails</h2>
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>Recipient</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${emails.map(
+            (email) => html`<tr>
+              <td class="name">${email.subject}</td>
+              <td>${email.to}</td>
+              <td>${email.status}</td>
+              <td>
+                ${(email.status === 'sent' || email.status === 'failed') &&
+                html`<form method="post" action="/emails/${email.id}/resend"><button>Resend</button></form>`}
+              </td>
+            </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+export function orderPage(order: Order, products: Product[], totals: Totals, emails: EmailRow[]): Html {
   return layout(
     `Order #${order.id}`,
     html`<dl>
@@ -150,6 +183,7 @@ export function orderPage(order: Order, products: Product[], totals: Totals): Ht
       </dl>
       ${order.invoiceId !== null &&
       html`<p><a href="/invoices/${order.invoiceId}">Invoice ${order.invoiceNumber}</a></p>`}
+      ${emailsSection(emails)}
       ${actions(order)} ${order.status === 'draft' && addLineForm(order, products)}`,
   );
 }
