@@ -1,7 +1,7 @@
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { placedEmail, shippedEmail } from '../src/orders/emails.js';
-import type { Order } from '../src/orders/store.js';
+import { placeOrder, shipOrder, type Order } from '../src/orders/store.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { createTestDatabase } from './helpers/database.js';
 import { CUSTOMER } from './helpers/fixtures.js';
@@ -118,6 +118,83 @@ describe('the e-mails saved by the other order changes', () => {
     const added = await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 1 });
     expect(added.status).toBe(201);
     expect(await emailCount(order.id)).toBe(0);
+  });
+});
+
+/** An order with one line and enough stock, inserted with SQL. */
+async function insertLinedOrder(pool: pg.Pool): Promise<{ orderId: number; productId: number }> {
+  const orderId = await insertOrder(pool);
+  const product = await pool.query(
+    `INSERT INTO products (code, name, price_cents, tax_rate, stock, reorder_level, weight_grams)
+     VALUES ('ATOM-1', 'Atomic widget', 1000, 2000, 5, 1, 100) RETURNING id`,
+  );
+  const productId = product.rows[0].id;
+  await pool.query(
+    `INSERT INTO order_lines (order_id, product_id, quantity, unit_price_cents, tax_rate) VALUES ($1, $2, 1, 1000, 2000)`,
+    [orderId, productId],
+  );
+  return { orderId, productId };
+}
+
+/** Every insert into emails fails. Installed only in a test database of its own. */
+async function failEveryEmail(pool: pg.Pool): Promise<void> {
+  await pool.query(
+    `CREATE FUNCTION fail_email() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'forced e-mail failure'; END $$`,
+  );
+  await pool.query('CREATE TRIGGER fail_email BEFORE INSERT ON emails FOR EACH ROW EXECUTE FUNCTION fail_email()');
+}
+
+async function stockOfProduct(pool: pg.Pool, productId: number): Promise<number> {
+  return (await pool.query('SELECT stock FROM products WHERE id = $1', [productId])).rows[0].stock;
+}
+
+describe('the e-mail and its order change are saved together or not at all', () => {
+  it('rolls back the placing when the e-mail cannot be saved', async () => {
+    const db = await createTestDatabase();
+    try {
+      const { orderId, productId } = await insertLinedOrder(db.pool);
+      // The setup works without the fault: place once, then return the order to draft.
+      await placeOrder(db.pool, orderId);
+      await db.pool.query(`UPDATE orders SET status = 'draft', placed_at = NULL, delivery_date = NULL WHERE id = $1`, [
+        orderId,
+      ]);
+      await db.pool.query('DELETE FROM emails WHERE order_id = $1', [orderId]);
+      const stock = await stockOfProduct(db.pool, productId);
+
+      await failEveryEmail(db.pool);
+      await expect(placeOrder(db.pool, orderId)).rejects.toThrow('forced e-mail failure');
+
+      const row = (await db.pool.query('SELECT status, placed_at FROM orders WHERE id = $1', [orderId])).rows[0];
+      expect(row.status).toBe('draft');
+      expect(row.placed_at).toBeNull();
+      expect(await stockOfProduct(db.pool, productId)).toBe(stock);
+    } finally {
+      await db.drop();
+    }
+  });
+
+  it('rolls back the shipping, the stock and the shipment when the e-mail cannot be saved', async () => {
+    const db = await createTestDatabase();
+    try {
+      const { orderId, productId } = await insertLinedOrder(db.pool);
+      await placeOrder(db.pool, orderId);
+      const stock = await stockOfProduct(db.pool, productId);
+
+      await failEveryEmail(db.pool);
+      await expect(shipOrder(db.pool, orderId, 'Northern Freight', 'NF-000123')).rejects.toThrow(
+        'forced e-mail failure',
+      );
+
+      const row = (await db.pool.query('SELECT status FROM orders WHERE id = $1', [orderId])).rows[0];
+      expect(row.status).toBe('placed');
+      expect(await stockOfProduct(db.pool, productId)).toBe(stock);
+      const shipments = (
+        await db.pool.query('SELECT count(*)::int AS n FROM shipments WHERE order_id = $1', [orderId])
+      ).rows[0];
+      expect(shipments.n).toBe(0);
+    } finally {
+      await db.drop();
+    }
   });
 });
 
