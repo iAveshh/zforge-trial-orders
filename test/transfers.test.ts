@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { AppError } from '../src/http/errors.js';
 import { readTransfer } from '../src/transfers/input.js';
+import { startApp, type TestApp } from './helpers/app.js';
 
 const valid = { productId: 1, fromWarehouseId: 1, toWarehouseId: 2, quantity: 10 };
 
@@ -45,5 +46,183 @@ describe('transfers input', () => {
 
   it.each([0, 2147483648])('refuses a productId of %s', (productId) => {
     expect(refusal({ ...valid, productId }).code).toBe('invalid_input');
+  });
+});
+
+const product = (code: string, stock = 0) => ({
+  code,
+  name: `Item ${code}`,
+  priceCents: 100,
+  taxRate: 2000,
+  stock,
+  reorderLevel: 0,
+  weightGrams: 0,
+});
+
+describe('transfers API', () => {
+  let app: TestApp | undefined;
+  afterEach(async () => {
+    await app?.stop();
+    app = undefined;
+  });
+
+  /** A product with 30 in Main and 5 in North, and the ids of both warehouses. */
+  async function setUp(): Promise<{ productId: number; mainId: number; northId: number }> {
+    const created = await app!.post('/api/products', product('TR-1', 30));
+    expect(created.status).toBe(201);
+    const north = await app!.post('/api/warehouses', { name: 'North', city: 'Eastford' });
+    expect(north.status).toBe(201);
+    const productId: number = created.json.id;
+    const northId: number = north.json.id;
+    expect((await app!.post(`/api/products/${productId}/stock`, { warehouseId: northId, quantity: 5 })).status).toBe(200);
+    const main = (await app!.db.pool.query(`SELECT id FROM warehouses WHERE lower(name) = 'main'`)).rows[0];
+    return { productId, mainId: main.id, northId };
+  }
+
+  /** The stock rows of the product, in warehouse id order. */
+  async function rows(productId: number): Promise<{ warehouseId: number; quantity: number }[]> {
+    return (
+      await app!.db.pool.query(
+        'SELECT warehouse_id AS "warehouseId", quantity FROM product_stock WHERE product_id = $1 ORDER BY warehouse_id',
+        [productId],
+      )
+    ).rows;
+  }
+
+  const move = (body: Record<string, unknown>) => app!.post('/api/transfers', body);
+
+  it('moves the pieces and answers 201 with the counts after the move', async () => {
+    app = await startApp();
+    const { productId, mainId, northId } = await setUp();
+
+    const response = await move({ productId, fromWarehouseId: mainId, toWarehouseId: northId, quantity: 10 });
+    expect(response.status).toBe(201);
+    expect(response.json).toEqual({
+      productId,
+      fromWarehouseId: mainId,
+      toWarehouseId: northId,
+      quantity: 10,
+      from: { warehouseId: mainId, quantity: 20 },
+      to: { warehouseId: northId, quantity: 15 },
+    });
+    expect(await rows(productId)).toEqual([
+      { warehouseId: mainId, quantity: 20 },
+      { warehouseId: northId, quantity: 15 },
+    ]);
+  });
+
+  it('keeps the total over all warehouses unchanged after a successful move', async () => {
+    app = await startApp();
+    const { productId, mainId, northId } = await setUp();
+    const total = async () => (await rows(productId)).reduce((sum, row) => sum + row.quantity, 0);
+    const before = await total();
+
+    expect((await move({ productId, fromWarehouseId: northId, toWarehouseId: mainId, quantity: 5 })).status).toBe(201);
+    expect(await total()).toBe(before);
+  });
+
+  it('counts a source with no row as 0, so a move of 1 answers 409 not_enough_stock', async () => {
+    app = await startApp();
+    const { productId, mainId } = await setUp();
+    const empty = (await app.post('/api/warehouses', { name: 'East', city: 'Eastford' })).json.id;
+    const before = await rows(productId);
+
+    const response = await move({ productId, fromWarehouseId: empty, toWarehouseId: mainId, quantity: 1 });
+    expect(response.status).toBe(409);
+    expect(response.json.error.code).toBe('not_enough_stock');
+    expect(await rows(productId)).toEqual(before);
+  });
+
+  it('answers 409 not_enough_stock naming the product, the source and what is left, and changes nothing', async () => {
+    app = await startApp();
+    const { productId, mainId, northId } = await setUp();
+    const before = await rows(productId);
+
+    const response = await move({ productId, fromWarehouseId: mainId, toWarehouseId: northId, quantity: 31 });
+    expect(response.status).toBe(409);
+    expect(response.json.error.code).toBe('not_enough_stock');
+    expect(response.json.error.message).toContain('TR-1');
+    expect(response.json.error.message).toContain('Main');
+    expect(response.json.error.message).toContain('30 left');
+    expect(await rows(productId)).toEqual(before);
+  });
+
+  it('answers 400 invalid_input when the destination would pass 1000000 pieces, and changes nothing', async () => {
+    app = await startApp();
+    const { productId, mainId, northId } = await setUp();
+    expect((await app.post(`/api/products/${productId}/stock`, { warehouseId: northId, quantity: 999995 })).status).toBe(200);
+    const before = await rows(productId);
+
+    const response = await move({ productId, fromWarehouseId: mainId, toWarehouseId: northId, quantity: 10 });
+    expect(response.status).toBe(400);
+    expect(response.json.error.code).toBe('invalid_input');
+    expect(response.json.error.message).toBe('Destination warehouse would hold more than 1000000 pieces');
+    expect(await rows(productId)).toEqual(before);
+  });
+
+  it('checks the source first: a short source and a full destination together answer 409, not 400', async () => {
+    app = await startApp();
+    const { productId, mainId, northId } = await setUp();
+    expect((await app.post(`/api/products/${productId}/stock`, { warehouseId: northId, quantity: 999995 })).status).toBe(200);
+
+    const response = await move({ productId, fromWarehouseId: mainId, toWarehouseId: northId, quantity: 31 });
+    expect(response.status).toBe(409);
+    expect(response.json.error.code).toBe('not_enough_stock');
+  });
+
+  it('answers 404 not_found for an unknown product, and changes nothing', async () => {
+    app = await startApp();
+    const { mainId, northId } = await setUp();
+    const before = await app.db.pool.query('SELECT count(*)::int AS n FROM product_stock');
+
+    const response = await move({ productId: 999999, fromWarehouseId: mainId, toWarehouseId: northId, quantity: 1 });
+    expect(response.status).toBe(404);
+    expect(response.json.error).toEqual({ code: 'not_found', message: 'Product not found' });
+    expect((await app.db.pool.query('SELECT count(*)::int AS n FROM product_stock')).rows[0].n).toBe(before.rows[0].n);
+  });
+
+  it('answers 404 not_found for an unknown fromWarehouseId, and changes nothing', async () => {
+    app = await startApp();
+    const { productId, northId } = await setUp();
+    const before = await rows(productId);
+
+    const response = await move({ productId, fromWarehouseId: 999999, toWarehouseId: northId, quantity: 1 });
+    expect(response.status).toBe(404);
+    expect(response.json.error).toEqual({
+      code: 'not_found',
+      message: 'fromWarehouseId or toWarehouseId names no warehouse',
+    });
+    expect(await rows(productId)).toEqual(before);
+  });
+
+  it('answers 404 not_found for an unknown toWarehouseId, and changes nothing', async () => {
+    app = await startApp();
+    const { productId, mainId } = await setUp();
+    const before = await rows(productId);
+
+    const response = await move({ productId, fromWarehouseId: mainId, toWarehouseId: 999999, quantity: 1 });
+    expect(response.status).toBe(404);
+    expect(response.json.error).toEqual({
+      code: 'not_found',
+      message: 'fromWarehouseId or toWarehouseId names no warehouse',
+    });
+    expect(await rows(productId)).toEqual(before);
+  });
+
+  it('refuses bad fields with 400 invalid_input, and changes nothing', async () => {
+    app = await startApp();
+    const { productId, mainId, northId } = await setUp();
+    const before = await rows(productId);
+    const bodies = [
+      { productId, fromWarehouseId: mainId, toWarehouseId: northId, quantity: 0 },
+      { productId, fromWarehouseId: mainId, toWarehouseId: mainId, quantity: 1 },
+      { productId: 0, fromWarehouseId: mainId, toWarehouseId: northId, quantity: 1 },
+    ];
+    for (const body of bodies) {
+      const response = await move(body);
+      expect(response.status).toBe(400);
+      expect(response.json.error.code).toBe('invalid_input');
+    }
+    expect(await rows(productId)).toEqual(before);
   });
 });
