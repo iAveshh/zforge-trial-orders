@@ -1,6 +1,6 @@
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
-import type { Warehouse } from './store.js';
+import type { Warehouse, WarehouseProduct } from './store.js';
 
 export function warehousesPage(warehouses: Warehouse[]): Html {
   return layout(
@@ -21,5 +21,42 @@ export function warehousesPage(warehouses: Warehouse[]): Html {
         <label>City <input name="city" required maxlength="100" /></label>
         <button>Add a warehouse</button>
       </form>`,
+  );
+}
+
+export function warehousePage(warehouse: Warehouse, products: WarehouseProduct[], others: Warehouse[]): Html {
+  const movable = products.filter((p) => p.quantity > 0);
+  let move: Html;
+  if (movable.length === 0) {
+    move = html`<p>No product can be moved from this warehouse: none has a quantity above 0.</p>`;
+  } else if (others.length === 0) {
+    move = html`<p>There is no other warehouse to move pieces to.</p>`;
+  } else {
+    move = html`<h2>Move pieces</h2>
+      <form class="fields" method="post" action="/warehouses/${warehouse.id}/transfers">
+        <label>Product <select name="productId" required>
+          ${movable.map((p) => html`<option value="${p.id}">${p.code} ${p.name}</option>`)}
+        </select></label>
+        <label>To warehouse <select name="toWarehouseId" required>
+          ${others.map((o) => html`<option value="${o.id}">${o.name}</option>`)}
+        </select></label>
+        <label>Quantity <input name="quantity" type="number" min="1" max="1000000" required /></label>
+        <button>Move pieces</button>
+      </form>`;
+  }
+  return layout(
+    warehouse.name,
+    html`<div class="table">
+        <table>
+          <thead><tr><th>Code</th><th>Name</th><th class="number">Quantity</th></tr></thead>
+          <tbody>
+            ${products.map(
+              (p) =>
+                html`<tr><td>${p.code}</td><td class="name">${p.name}</td><td class="number">${p.quantity}</td></tr>`,
+            )}
+          </tbody>
+        </table>
+      </div>
+      ${move}`,
   );
 }

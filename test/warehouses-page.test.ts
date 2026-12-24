@@ -156,3 +156,165 @@ describe('warehouses overview', () => {
     }
   });
 });
+
+/** The cells of each row of the table body, as text. */
+function bodyRows(page: string): string[][] {
+  const body = page.slice(page.indexOf('<tbody>'), page.indexOf('</tbody>'));
+  return [...body.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((row) =>
+    [...row[1]!.matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map((m) => m[1]!),
+  );
+}
+
+const NO_MOVABLE = 'No product can be moved from this warehouse';
+const NO_OTHER = 'There is no other warehouse to move pieces to.';
+
+describe('warehouse page', () => {
+  let app: TestApp;
+  let main: number;
+  let north: number;
+  let empty: number;
+  let zero: number;
+  let apple: number;
+  let bolt: number;
+
+  beforeAll(async () => {
+    app = await startApp();
+    main = await mainId(app);
+    north = (await app.post('/api/warehouses', { name: 'North', city: 'Eastford' })).json.id;
+    empty = (await app.post('/api/warehouses', { name: 'Empty', city: 'Town' })).json.id;
+    zero = (await app.post('/api/warehouses', { name: 'Zero', city: 'Town' })).json.id;
+
+    apple = await addProduct(app, 'WP-A', 'Apple');
+    await setStock(app, apple, main, 4);
+    bolt = await addProduct(app, 'WP-B', 'Bolt');
+    await setStock(app, bolt, main, 0);
+    await setStock(app, bolt, zero, 0);
+    // Cable has a row only in North.
+    const cable = await addProduct(app, 'WP-C', 'Cable');
+    await app.db.pool.query('DELETE FROM product_stock WHERE product_id = $1 AND warehouse_id = $2', [cable, main]);
+    await setStock(app, cable, north, 2);
+  });
+  afterAll(() => app.stop());
+
+  it('answers 200 with the name as title and heading, and the headers Code, Name, Quantity (AC5)', async () => {
+    const response = await app.get(`/warehouses/${main}`);
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('<title>Main - Order desk</title>');
+    expect(response.text).toContain('<h1>Main</h1>');
+    expect(headerCells(response.text)).toEqual(['Code', 'Name', 'Quantity']);
+  });
+
+  it('lists exactly the products with a row in the warehouse, quantity 0 shown as 0 (AC5)', async () => {
+    const rows = bodyRows((await app.get(`/warehouses/${main}`)).text);
+    expect(rows).toEqual([
+      ['WP-A', 'Apple', '4'],
+      ['WP-B', 'Bolt', '0'],
+    ]);
+  });
+
+  it('shows the headers and no body rows for a warehouse with no products (AC5)', async () => {
+    const page = (await app.get(`/warehouses/${empty}`)).text;
+    expect(headerCells(page)).toEqual(['Code', 'Name', 'Quantity']);
+    expect(bodyRows(page)).toEqual([]);
+  });
+
+  it('says no product can be moved, and shows no move form, when no product is above 0 (AC7)', async () => {
+    for (const id of [empty, zero]) {
+      const page = (await app.get(`/warehouses/${id}`)).text;
+      expect(page).toContain(NO_MOVABLE);
+      expect(page).not.toContain('<select');
+      expect(page).not.toContain(`action="/warehouses/${id}/transfers"`);
+    }
+  });
+
+  it('shows the move form with only the products above 0 and the other warehouses (AC7)', async () => {
+    const page = (await app.get(`/warehouses/${main}`)).text;
+    expect(page).toContain('<h2>Move pieces</h2>');
+    expect(page).toContain(`<form class="fields" method="post" action="/warehouses/${main}/transfers">`);
+    expect(page).toContain('<select name="productId" required>');
+    expect(page).toContain(`<option value="${apple}">WP-A Apple</option>`);
+    expect(page).not.toContain(`<option value="${bolt}">WP-B Bolt</option>`);
+    expect(page).toContain('<select name="toWarehouseId" required>');
+    expect(page).toContain(`<option value="${north}">North</option>`);
+    expect(page).not.toContain(`<option value="${main}">Main</option>`);
+    expect(page).toContain('<input name="quantity" type="number" min="1" max="1000000" required />');
+    expect(page).not.toContain(NO_MOVABLE);
+    expect(page).not.toContain(NO_OTHER);
+  });
+
+  it('answers 404 with Warehouse not found for an unknown id, and the router refuses malformed ids (AC6)', async () => {
+    const unknown = await app.get('/warehouses/999999');
+    expect(unknown.status).toBe(404);
+    expect(unknown.text).toContain('Warehouse not found');
+    for (const path of ['/warehouses/0', '/warehouses/abc', '/warehouses/01']) {
+      expect((await app.get(path)).status).toBe(404);
+    }
+  });
+
+  it('links to the warehouses from the navigation on the warehouse page (AC10)', async () => {
+    expect((await app.get(`/warehouses/${main}`)).text).toMatch(NAV_LINK);
+  });
+
+  it('changes no product, warehouse or stock row on the two GET pages (AC11)', async () => {
+    const snapshot = async () => ({
+      products: (await app.db.pool.query('SELECT * FROM products ORDER BY id')).rows,
+      warehouses: (await app.db.pool.query('SELECT * FROM warehouses ORDER BY id')).rows,
+      stock: (await app.db.pool.query('SELECT * FROM product_stock ORDER BY product_id, warehouse_id')).rows,
+    });
+    const before = await snapshot();
+    expect((await app.get('/warehouses')).status).toBe(200);
+    expect((await app.get(`/warehouses/${main}`)).status).toBe(200);
+    expect(await snapshot()).toEqual(before);
+  });
+});
+
+describe('warehouse page without another warehouse', () => {
+  it('says there is no other warehouse when a product is above 0 and no other warehouse exists (AC7)', async () => {
+    const app = await startApp();
+    try {
+      const main = await mainId(app);
+      const product = await addProduct(app, 'WO-A', 'Anchor');
+      await setStock(app, product, main, 5);
+      const page = (await app.get(`/warehouses/${main}`)).text;
+      expect(page).toContain(NO_OTHER);
+      expect(page).not.toContain('<select');
+      expect(page).not.toContain(NO_MOVABLE);
+    } finally {
+      await app.stop();
+    }
+  });
+
+  it('gives the first note when nothing is movable and no other warehouse exists (AC7)', async () => {
+    const app = await startApp();
+    try {
+      const main = await mainId(app);
+      const page = (await app.get(`/warehouses/${main}`)).text;
+      expect(page).toContain(NO_MOVABLE);
+      expect(page).not.toContain(NO_OTHER);
+      expect(page).not.toContain('<select');
+    } finally {
+      await app.stop();
+    }
+  });
+});
+
+describe('warehouse page escaping', () => {
+  let app: TestApp;
+  let warehouse: number;
+
+  beforeAll(async () => {
+    app = await startApp();
+    warehouse = (await app.post('/api/warehouses', { name: '<i>W</i>', city: 'Town' })).json.id;
+    const bold = await addProduct(app, 'WE-X', '<b>Bold</b>');
+    await setStock(app, bold, warehouse, 3);
+  });
+  afterAll(() => app.stop());
+
+  it('shows the warehouse and product names escaped, not as markup (AC12)', async () => {
+    const page = (await app.get(`/warehouses/${warehouse}`)).text;
+    expect(page).toContain('<h1>&lt;i&gt;W&lt;/i&gt;</h1>');
+    expect(page).toContain('&lt;b&gt;Bold&lt;/b&gt;');
+    expect(page).not.toContain('<b>Bold</b>');
+    expect(page).not.toContain('<i>W</i>');
+  });
+});

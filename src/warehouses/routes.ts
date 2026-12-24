@@ -1,12 +1,28 @@
 import type { Route } from '../http/router.js';
-import { warehousesPage } from './pages.js';
-import { addWarehouse, listWarehouses, readWarehouse } from './store.js';
+import { warehousePage, warehousesPage } from './pages.js';
+import {
+  addWarehouse,
+  getWarehouse,
+  listWarehouseProducts,
+  listWarehouses,
+  readWarehouse,
+} from './store.js';
 
 export const warehouseRoutes: Route[] = [
   {
     method: 'GET',
     path: '/warehouses',
     handle: async ({ pool }) => ({ page: warehousesPage(await listWarehouses(pool)) }),
+  },
+  {
+    method: 'GET',
+    path: '/warehouses/:id',
+    handle: async ({ pool, id }) => {
+      const warehouse = await getWarehouse(pool, id);
+      const products = await listWarehouseProducts(pool, id);
+      const others = (await listWarehouses(pool)).filter((w) => w.id !== id);
+      return { page: warehousePage(warehouse, products, others) };
+    },
   },
   {
     method: 'POST',
