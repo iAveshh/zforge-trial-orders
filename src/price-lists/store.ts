@@ -58,12 +58,23 @@ export function readPrice(fields: Fields): { productId: number; priceCents: numb
 }
 
 /** An id outside 1..MAX_ID cannot be a row, so it is refused before the database sees it. */
-function checkId(id: number, what: string): void {
+export function checkId(id: number, what: string): void {
   if (id < 1 || id > MAX_ID) throw notFound(what);
 }
 
-function isForeignKeyViolation(error: unknown): boolean {
+export function isForeignKeyViolation(error: unknown): boolean {
   return typeof error === 'object' && error !== null && Reflect.get(error, 'code') === '23503';
+}
+
+/** The id and name of every list, oldest first. */
+export async function listPriceListNames(pool: pg.Pool): Promise<{ id: number; name: string }[]> {
+  return (await pool.query('SELECT id, name FROM price_lists ORDER BY id')).rows;
+}
+
+/** One list with its prices. An unknown id, or one outside 1..MAX_ID, is not_found. */
+export async function getPriceList(pool: pg.Pool, id: number): Promise<PriceList> {
+  checkId(id, 'Price list');
+  return loadPriceList(pool, id);
 }
 
 async function loadPriceList(pool: pg.Pool, id: number): Promise<PriceList> {
@@ -82,6 +93,17 @@ async function loadPriceList(pool: pg.Pool, id: number): Promise<PriceList> {
   };
 }
 
+/** Answers not_found when the list does not exist. */
+export async function requirePriceList(pool: pg.Pool, id: number): Promise<void> {
+  checkId(id, 'Price list');
+  const row = (await pool.query('SELECT id FROM price_lists WHERE id = $1', [id])).rows[0];
+  if (!row) throw notFound('Price list');
+}
+
+/** Adds a price or changes it: one row per product per list. */
+export const PRICE_UPSERT_SQL = `INSERT INTO price_list_prices (price_list_id, product_id, price_cents) VALUES ($1, $2, $3)
+       ON CONFLICT (price_list_id, product_id) DO UPDATE SET price_cents = EXCLUDED.price_cents`;
+
 /** Sets the price of a product on a list, adding it or changing it, and returns the list. */
 export async function setPrice(
   pool: pg.Pool,
@@ -91,11 +113,7 @@ export async function setPrice(
   checkId(listId, 'Price list');
   checkId(price.productId, 'Product');
   try {
-    await pool.query(
-      `INSERT INTO price_list_prices (price_list_id, product_id, price_cents) VALUES ($1, $2, $3)
-       ON CONFLICT (price_list_id, product_id) DO UPDATE SET price_cents = EXCLUDED.price_cents`,
-      [listId, price.productId, price.priceCents],
-    );
+    await pool.query(PRICE_UPSERT_SQL, [listId, price.productId, price.priceCents]);
   } catch (error) {
     if (isForeignKeyViolation(error)) throw notFound('Price list or product');
     throw error;

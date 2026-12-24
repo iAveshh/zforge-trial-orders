@@ -2,7 +2,17 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppError } from '../src/http/errors.js';
 import { addCustomer, listCustomers, readPriceListId, setCustomerPriceList } from '../src/customers/store.js';
 import { addProduct } from '../src/products/store.js';
-import { addPriceList, listPriceLists, readPrice, readPriceListName, setPrice } from '../src/price-lists/store.js';
+import {
+  addPriceList,
+  getPriceList,
+  listPriceListNames,
+  listPriceLists,
+  readPrice,
+  readPriceListName,
+  requirePriceList,
+  setPrice,
+} from '../src/price-lists/store.js';
+import { importPrices, readImportCsv } from '../src/price-lists/import.js';
 import { createTestDatabase, type TestDatabase } from './helpers/database.js';
 import { CUSTOMER, WIDGET } from './helpers/fixtures.js';
 
@@ -125,6 +135,35 @@ describe('price lists: prices', () => {
   });
 });
 
+describe('price lists: lookup helpers', () => {
+  let listId: number;
+  let productId: number;
+  beforeAll(async () => {
+    listId = (await addPriceList(db.pool, 'Lookup')).id;
+    productId = (await addProduct(db.pool, { ...WIDGET, code: 'LOOKUP-1' })).id;
+    await setPrice(db.pool, listId, { productId, priceCents: 820 });
+  });
+
+  it('gets one list with its prices', async () => {
+    expect(await getPriceList(db.pool, listId)).toEqual({
+      id: listId,
+      name: 'Lookup',
+      prices: [{ productId, priceCents: 820 }],
+    });
+  });
+
+  it.each([999_999, 0, 2_147_483_648])('answers not_found for the list id %i', async (id) => {
+    expect(await rejected(getPriceList(db.pool, id))).toMatchObject({ status: 404, code: 'not_found' });
+  });
+
+  it('lists the names and ids of every list, oldest first', async () => {
+    const names = await listPriceListNames(db.pool);
+    const all = (await listPriceLists(db.pool)).map((list) => ({ id: list.id, name: list.name }));
+    expect(names).toEqual(all);
+    expect(names.some((item) => item.id === listId && item.name === 'Lookup')).toBe(true);
+  });
+});
+
 describe('customers and price lists', () => {
   let listId: number;
   let customerId: number;
@@ -176,5 +215,114 @@ describe('customers and price lists', () => {
     ['missing', {}],
   ])('refuses a price list id that is %s', (_label, fields) => {
     expect(thrown(() => readPriceListId(fields))).toMatchObject({ status: 400, code: 'invalid_input' });
+  });
+});
+
+describe('price list import: store', () => {
+  let productA: number;
+  let productB: number;
+  beforeAll(async () => {
+    productA = (await addProduct(db.pool, { ...WIDGET, code: 'IMP-A' })).id;
+    productB = (await addProduct(db.pool, { ...WIDGET, code: 'IMP-B' })).id;
+  });
+
+  function pricesOf(listId: number) {
+    return listPriceLists(db.pool).then((lists) => lists.find((list) => list.id === listId)?.prices);
+  }
+
+  it('answers not_found for a list that does not exist, before the file is read', async () => {
+    expect(await rejected(requirePriceList(db.pool, 999_999))).toMatchObject({
+      status: 404,
+      code: 'not_found',
+      message: 'Price list not found',
+    });
+    expect(await rejected(requirePriceList(db.pool, 0))).toMatchObject({ status: 404, code: 'not_found' });
+    await expect(requirePriceList(db.pool, (await addPriceList(db.pool, 'Import exists')).id)).resolves.toBeUndefined();
+  });
+
+  it('sets every price of the file and returns the count', async () => {
+    const listId = (await addPriceList(db.pool, 'Import all')).id;
+    expect(await importPrices(db.pool, listId, 'code,price\nIMP-A,5.90\nIMP-B,1\n')).toEqual({ imported: 2 });
+    expect(await pricesOf(listId)).toEqual([
+      { productId: productA, priceCents: 590 },
+      { productId: productB, priceCents: 100 },
+    ]);
+  });
+
+  it('refuses an unknown code, names its line and saves nothing', async () => {
+    const listId = (await addPriceList(db.pool, 'Import unknown')).id;
+    const error = await rejected(importPrices(db.pool, listId, 'code,price\nIMP-A,5\nNOPE,1\n'));
+    expect(error).toMatchObject({ status: 400, code: 'invalid_input', message: 'Line 3: unknown code' });
+    expect(await pricesOf(listId)).toEqual([]);
+  });
+
+  it('names the lowest bad line when a parse error comes before an unknown code', async () => {
+    const listId = (await addPriceList(db.pool, 'Import lowest')).id;
+    const error = await rejected(importPrices(db.pool, listId, 'code,price\nNOPE,1\nIMP-A,x\n'));
+    expect(error).toMatchObject({ message: 'Line 2: unknown code' });
+  });
+
+  it('keeps the earlier good lines unsaved when the last line is bad, and the old prices', async () => {
+    const listId = (await addPriceList(db.pool, 'Import partial')).id;
+    await setPrice(db.pool, listId, { productId: productA, priceCents: 700 });
+    const error = await rejected(importPrices(db.pool, listId, 'code,price\nIMP-B,5\nIMP-A,abc\n'));
+    expect(error).toMatchObject({ status: 400, code: 'invalid_input', message: 'Line 3: wrong price' });
+    expect(await pricesOf(listId)).toEqual([{ productId: productA, priceCents: 700 }]);
+  });
+
+  it('keeps the price of a product that is not in the file', async () => {
+    const listId = (await addPriceList(db.pool, 'Import keep')).id;
+    await setPrice(db.pool, listId, { productId: productB, priceCents: 300 });
+    await importPrices(db.pool, listId, 'code,price\nIMP-A,4\n');
+    expect(await pricesOf(listId)).toEqual([
+      { productId: productA, priceCents: 400 },
+      { productId: productB, priceCents: 300 },
+    ]);
+  });
+
+  it('gives zero for a header only and changes no price', async () => {
+    const listId = (await addPriceList(db.pool, 'Import header')).id;
+    await setPrice(db.pool, listId, { productId: productA, priceCents: 900 });
+    expect(await importPrices(db.pool, listId, 'code,price\n')).toEqual({ imported: 0 });
+    expect(await pricesOf(listId)).toEqual([{ productId: productA, priceCents: 900 }]);
+  });
+
+  it('reports a zero byte in a code by line only, without the code', async () => {
+    const listId = (await addPriceList(db.pool, 'Import zero byte')).id;
+    const error = await rejected(importPrices(db.pool, listId, 'code,price\nIMP-A,5\nIMP\u0000-B,1\n'));
+    expect(error).toMatchObject({ status: 400, message: 'Line 3: a character that is not allowed' });
+    expect(await pricesOf(listId)).toEqual([]);
+  });
+
+  it('answers not_found for an unknown list and reads nothing into it', async () => {
+    expect(await rejected(importPrices(db.pool, 999_999, 'code,price\nIMP-A,5\n'))).toMatchObject({
+      status: 404,
+      code: 'not_found',
+    });
+  });
+
+  it('reads the csv of a request as text, not trimmed', () => {
+    expect(readImportCsv({ csv: '  code,price\n  ' })).toBe('  code,price\n  ');
+  });
+
+  it.each([
+    ['a missing csv', {}],
+    ['a csv that is not text', { csv: 5 }],
+    ['an array', { csv: ['code,price'] }],
+  ])('refuses %s', (_label, fields) => {
+    expect(thrown(() => readImportCsv(fields))).toMatchObject({
+      status: 400,
+      code: 'invalid_input',
+      message: 'CSV must be text',
+    });
+  });
+
+  it('accepts 100,000 characters and refuses one more', () => {
+    const head = 'code,price\n';
+    expect(readImportCsv({ csv: head + 'x'.repeat(100_000 - head.length) })).toHaveLength(100_000);
+    expect(thrown(() => readImportCsv({ csv: 'x'.repeat(100_001) }))).toMatchObject({
+      status: 400,
+      message: 'CSV is too long (at most 100000 characters)',
+    });
   });
 });

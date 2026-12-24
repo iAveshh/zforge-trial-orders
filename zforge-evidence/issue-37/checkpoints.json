@@ -1,0 +1,72 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:11:30.209Z",
+    "advisorError": "advisor tool is not available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: trailing newline in the example would count as an empty line; csv needed its own size limit; the docs error rows and the transaction helper were not named; BOM and quoted fields were open. Spec changed: final line break allowed, BOM stripped, csv limit 100,000 characters, inTransaction on one client, check order, docs rows listed, quoted fields are a non-goal.",
+    "at": "2026-12-24T18:12:15.002Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:19:32.773Z",
+    "advisorError": "advisor tool is not available in this harness (advisor disabled in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS (no blocker). Applied: checkId located in src/price-lists/store.ts; price field untrimmed, bad line if spaces; duplicates compared after unquoting and trimming, case-sensitive; lowest bad line reported; FK 23503 message fixed; AC1 gets its product precondition; AC6 names the docs section and error rows; csv char limit stated as second guard; whitespace-only line refused via empty code. Quoted-code rules and feedback answers unchanged.",
+    "at": "2026-12-24T18:20:20.842Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:27:48.089Z",
+    "advisorError": "The advisor tool is not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS on the plan: parser step lacked the 40-character and non-empty code rules; zero-byte rule was in two layers; error merge was not explicit; no-echo rule was untested. Plan changed to state the code rules in the parser step, enforce the zero-byte rule only in the parser, combine parser and lookup errors before choosing the lowest line, and test that bad-line messages echo no file value.",
+    "at": "2026-12-24T18:28:16.213Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: acceptance criteria AC1 to AC8 mapped to tests, tests and build passed, no blocking findings, security review clean; open nits are the price regex digit limit, the spaces-only line reason and one redundant list lookup.",
+    "at": "2026-12-24T18:42:03.149Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:47:18.180Z",
+    "advisorError": "No advisor tool is available in this harness run; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: AC1-AC8 met as far as read; no injection, leak or partial-write path found. Its one point (stale price-regex nit in review.md) was checked against src/price-lists/import.ts, which already matches spec.md; review.md and security.md were corrected and re-recorded. Remaining open nits are non-blocking (duplicate requirePriceList query; spaces-only line reported as empty line).",
+    "at": "2026-12-24T18:48:06.986Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, no blocking defect. Tests and build passed (test-result.json exit 0). Review.md maps AC1-AC8 to tests. Open: no test for the 100,000-character csv guard; whitespace-only line gives reason 'empty line' not 'code is empty' (same line, same 400); redundant requirePriceList call. Recorded as open nits in review.md.",
+    "at": "2026-12-24T19:19:36.882Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence complete: AC1-AC8 mapped to tests, test run and build exit 0, security review with no finding, no migration. Three open nits (review.md) do not affect correctness or data safety. Rollback of the code does not undo prices imported after deploy.",
+    "at": "2026-12-24T19:20:10.367Z"
+  }
+]
