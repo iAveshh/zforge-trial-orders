@@ -1,29 +1,30 @@
 {
-  "round": 1,
-  "codeSig": "16e875bb379bf7564e773ab2df95976fc74f4f05abe4226e917ee1286f05d7b1",
-  "at": "2026-12-24T18:44:59.064Z",
+  "round": 2,
+  "codeSig": "9ffe747a51fa35c887bade6ef0e12d8c98b4b47597aeab61d1e7a92d74766cfa",
+  "at": "2026-12-24T18:57:15.143Z",
   "depth": "balanced",
-  "restarts": 0,
+  "restarts": 1,
   "findings": [
     {
       "id": "f-1",
       "severity": "low",
       "file": "src/price-lists/import.ts",
       "title": "Price digits not limited to 8 as the spec's regex says",
-      "body": "The spec (Design, price rule) gives the price pattern as ^\\d{1,8}(\\.\\d{1,2})?$. The code uses \\d+, so a price with more than 8 integer digits but a value within range (for example 000000001.5, nine digits with leading zeros) is accepted. Values above 100000.00 are still refused by the range check, so no wrong price is stored; this is only a gap against the written rule. Either tighten the pattern to the spec's, or accept it and note it in the docs.",
-      "status": "open",
-      "suggestion": "  const match = /^(\\d{1,8})(?:\\.(\\d{1,2}))?$/.exec(rest);",
-      "evidence": "src/price-lists/import.ts:75: const match = /^(\\d+)(?:\\.(\\d{1,2}))?$/.exec(rest);  spec.md Design: \"a decimal string matching ^\\d{1,8}(\\.\\d{1,2})?$\"",
+      "body": "The spec gives the price pattern as ^\\d{1,8}(\\.\\d{1,2})?$. Round 1 found the code used \\d+. The current code at src/price-lists/import.ts:75 uses /^(\\d{1,8})(?:\\.(\\d{1,2}))?$/, which matches the spec. C​losed as f​ixed.",
+      "status": "fixed",
+      "evidence": "src/price-lists/import.ts:75: const match = /^(\\d{1,8})(?:\\.(\\d{1,2}))?$/.exec(rest);",
       "line": 75,
-      "raisedRound": 1
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [],
   "e2e": {
-    "passed": 8,
+    "passed": 7,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -39,48 +40,61 @@
         "low": 1,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "9ffe747a51fa35c887bade6ef0e12d8c98b4b47597aeab61d1e7a92d74766cfa",
+      "at": "2026-12-24T18:57:15.143Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "POST /api/price-lists/1/import with {csv: header + BOLT-M6,5.90} answered 200 {\"imported\":1}; GET /api/price-lists then shows productId 1 priceCents 590. Test: price-lists.test.ts 'sets the price of a product from the file'."
+      "evidence": "Spec: import of {csv: header + BOLT-M6,5.90} sets product 1 to 590 and answers 200 {imported:1}. App: POST /api/price-lists/1/import answered 200 {\"imported\":1}; GET /api/price-lists then listed productId 1 at priceCents 590. Test: price-lists.test.ts 'sets the price of a product from the file and answers the count'."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Unknown code on line 3 (NOPE-1) answered 400 invalid_input 'Line 3: unknown code'; price 100000.01 on line 2 answered 400 'Line 2: price above 100000.00'. Later GET showed no price changed by either (only productId 1 at 590). Also app's own check: bad-line test 'refuses an unknown code on line 3'."
+      "evidence": "Spec: unknown code or invalid price gives 400 invalid_input starting 'Line n:', nothing saved, old prices kept. App: file with NUT-M6 on line 2 and NOPE-1 on line 3 answered 400 'Line 3: unknown code'; NUT-M6,100000.01 answered 400 'Line 2: price above 100000.00'. GET after both showed the list still empty. Test: 'refuses an unknown code on line 3, names the line and saves nothing'."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "AC7 import (lines BOLT,M6 and BOLT\"M6) did not include product 1; GET afterwards still shows productId 1 priceCents 590. Test: 'keeps the price of a product that is not in the file'."
+      "evidence": "Spec: prices of products not in the file keep their value. App: product 1 was 590; import of NUT-M6,2 answered 200 {imported:1}; GET then showed productId 1 still at 590 and productId 3 at 200. Test: 'keeps the price of a product that is not in the file'."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Each bad file gave 400 invalid_input with the right line: bad header 'Line 1'; wrong field count 'Line 2'; unclosed quote 'Line 3'; empty line 'Line 3'; repeated code 'Line 3'. GET after them showed no new prices. Test: it.each 'refuses ... with its line number and saves nothing'."
+      "evidence": "Spec: bad header, wrong field count, unclosed quote, empty line, duplicate code each give 400 with the line number and save nothing. App: header 'code,cost' -> 'Line 1: the first line must be code,price'; 'BOLT-M6,5,9' -> 'Line 2: wrong field count'; '\"BOLT-M6,5' -> 'Line 2: unclosed quote'; trailing empty line -> 'Line 3: empty line'; repeated BOLT-M6 -> 'Line 3: code repeated in the file'. Later GETs showed no 5 or 6 written. Test: it.each 'refuses ... with its line number and saves nothing'."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "POST /api/price-lists/999999/import answered 404 not_found 'Price list not found'; POST /api/price-lists/1/import with {text:...} and no csv answered 400 invalid_input 'CSV must be text'."
+      "evidence": "Spec: unknown list gives 404 not_found; body without csv string gives 400 invalid_input. App: POST /api/price-lists/999999/import answered 404 not_found 'Price list not found'; body {\"text\":...} with no csv answered 400 invalid_input 'CSV must be text'. Test: 'answers not_found for an unknown list before reading the file'."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "docs/api.md (diff) adds the POST /api/price-lists/:id/import section with request, answer and quoted-code rule; the error table rows invalid_input, too_large, foreign_origin, not_found and internal_error name the route. scripts/test.sh passed: 386 tests, exit 0 (test-output.txt, test-result.json)."
+      "evidence": "Spec: docs/api.md has a section for the route with request, answer and quoted-code rule; error table rows invalid_input, too_large, foreign_origin, not_found and internal_error name the route; test.sh passes. docs/api.md:67 holds the section (grep), and the diff's error table rows name the route. test-result.json: 'bash scripts/test.sh && npm run build' exit 0; test-output.txt: 25 files, 387 tests passed. Checked by reading files and the test run, not by the app."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "AC7 file '\"BOLT,M6\",3' set product 2 (code BOLT,M6) to 300; '\"BOLT\"\"M6\",4' set product 3 (code BOLT\"M6) to 400 (GET /api/price-lists). Tests: 'reads a quoted code with a comma in it', 'reads a doubled quote inside a quoted code'."
+      "evidence": "Spec: '\"BOLT,M6\",5.90' sets the price of BOLT,M6; a doubled quote stands for one quote. App: '\"BOLT,M6\",5.90' answered 200 {imported:1}; '\"BOLT\"\"M6\",1' answered 200 {imported:1}; GET then showed productId 2 (code BOLT,M6) at 590 and productId 4 (code BOLT\"M6) at 100. Tests: 'reads a quoted code with a comma in it' and 'reads a doubled quote inside a quoted code as one quote'."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Header-only file answered 200 {\"imported\":0}; prices of list 1 unchanged. Test: 'answers 200 and changes no price for a header only' passed."
+      "evidence": "Spec: header-only file answers 200 {imported:0} and changes no price. App: GET before showed prices 590, 590, 200, 100; header-only POST answered 200 {\"imported\":0}; GET after showed the same four prices. Test: 'answers 200 and changes no price for a header only'."
     }
   ]
 }

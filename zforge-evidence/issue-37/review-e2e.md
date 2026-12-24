@@ -1,18 +1,23 @@
-# End to end checks: issue-37, PR 63
+# End to end check: issue-37 (PR 63), round 2
 
-The app ran at http://127.0.0.1:3000 (ready check passed). Requests went through `review http` and one page through `review screenshot`. The database was empty at the start; I created products BOLT-M6 (id 1), BOLT,M6 (id 2), BOLT"M6 (id 3) and price list "Review list" (id 1) first.
+The app was running at http://127.0.0.1:3000 (the `aiReview.e2e.ready` address). Checks used only `node .zforge/zforge.mjs review http`. No browser screenshots were taken, because no acceptance criterion is a page. The app database started empty, so I created products 1 to 4 (BOLT-M6, NUT-M6, BOLT,M6, BOLT"M6) and price list 1 (Review trade list) for these checks. Those rows are in the app's test database only.
 
-| Criterion | Requests | Result | Evidence |
-|---|---|---|---|
-| 1 | POST /api/price-lists/1/import, `BOLT-M6,5.90` | pass | 200 `{"imported":1}`; GET /api/price-lists shows productId 1 at 590 |
-| 2 | Import with `NOPE-1` on line 3; import with `100000.01` on line 2 | pass | 400 `Line 3: unknown code`; 400 `Line 2: price above 100000.00`; list unchanged afterwards |
-| 3 | AC7 import that does not name product 1 | pass | product 1 still 590 |
-| 4 | Bad header; wrong field count; unclosed quote; empty line; repeated code | pass | 400 with `Line 1`, `Line 2`, `Line 3`, `Line 3`, `Line 3`; no prices saved |
-| 5 | Import to list 999999; body with no `csv` | pass | 404 `not_found`; 400 `CSV must be text` |
-| 6 | docs/api.md and error table (read from the diff); test run | pass | section and five table rows present; `scripts/test.sh` exit 0, 386 tests |
-| 7 | `"BOLT,M6",3`; `"BOLT""M6",4` | pass | product 2 at 300; product 3 at 400 |
-| 8 | Header-only file | pass | 200 `{"imported":0}`; prices unchanged |
+## Results, criterion by criterion
 
-Screenshot: `zforge-work/e2e/review-e2e-1.png` (GET /api/price-lists after the imports, showing productId 1 at 590, productId 2 at 300, productId 3 at 400).
+- Criterion 1: pass. POST /api/price-lists/1/import with `code,price\nBOLT-M6,5.90\n` gave 200 `{"imported":1}`. GET then showed productId 1 at 590.
+- Criterion 2: pass. Unknown code on line 3 gave 400 invalid_input `Line 3: unknown code`. A price of 100000.01 on line 2 gave 400 `Line 2: price above 100000.00`. The list stayed unchanged after both.
+- Criterion 3: pass. An import of NUT-M6 only left productId 1 at 590.
+- Criterion 4: pass. Bad header gave `Line 1`, wrong field count gave `Line 2`, unclosed quote gave `Line 2`, empty line gave `Line 3`, and a repeated code gave `Line 3`. No price was written by any of them.
+- Criterion 5: pass. Unknown list 999999 gave 404 not_found. A body with no `csv` gave 400 invalid_input `CSV must be text`.
+- Criterion 6: not an app check. Read docs/api.md (section at line 67 and the error table rows) and the test-result.json (exit 0) and test-output.txt (387 tests passed).
+- Criterion 7: pass. `"BOLT,M6",5.90` set productId 2 (code BOLT,M6) to 590. `"BOLT""M6",1` set productId 4 (code BOLT"M6) to 100.
+- Criterion 8: pass. A header-only import gave 200 `{"imported":0}`, and the prices before and after were identical.
 
-Passed: 8. Failed: 0.
+## Totals
+
+7 checks passed, 0 failed (criterion 6 is not counted, since it was checked from files and the test run).
+
+## Not exercised
+
+- Screenshots: none taken, since no acceptance criterion is a page.
+- Payload size (413) and cross-origin (403) were not sent to the app. They are covered by the test suite (test/price-lists.test.ts), and no acceptance criterion names them.
