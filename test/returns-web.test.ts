@@ -123,6 +123,31 @@ describe('record a return from the order page', () => {
     ]);
   });
 
+  it('leaves out a line typed as any spelling of zero, such as 00 or -0 (AC9)', async () => {
+    const first = await newProduct(app, { stock: 10 });
+    const second = await newProduct(app, { stock: 10 });
+    const order = await shipped([
+      [first.id, 2],
+      [second.id, 2],
+    ]);
+    const [firstLine, secondLine] = order.lines;
+
+    for (const zero of ['00', '-0']) {
+      const response = await postReturn(order.id, {
+        state: 'damaged',
+        [`line_${firstLine.id}`]: '1',
+        [`line_${secondLine.id}`]: zero,
+      });
+      expect(response.status).toBe(303);
+    }
+
+    const returns = await listReturns(app.db.pool, order.id);
+    expect(returns.map((ret) => ret.lines)).toEqual([
+      [{ lineId: firstLine.id, quantity: 1 }],
+      [{ lineId: firstLine.id, quantity: 1 }],
+    ]);
+  });
+
   it('refuses a foreign Origin with 403 and saves nothing', async () => {
     const product = await newProduct(app, { stock: 10 });
     const order = await shipped([[product.id, 1]]);

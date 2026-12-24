@@ -20,8 +20,10 @@ async function recordFromForm({ pool, id, fields }: Context): Promise<void> {
   const lines = order.lines.flatMap((line) => {
     const value = fields[`line_${line.id}`];
     const typed = typeof value === 'string' ? value.trim() : value;
-    if (typed === undefined || typed === '' || typed === '0') return [];
-    return [{ lineId: line.id, quantity: formWhole(typed) }];
+    if (typed === undefined || typed === '') return [];
+    const quantity = formWhole(typed);
+    if (quantity === 0) return [];
+    return [{ lineId: line.id, quantity }];
   });
   const { condition, lines: checked } = readReturn({ condition: fields.state, lines });
   await recordReturn(pool, id, condition, checked);
