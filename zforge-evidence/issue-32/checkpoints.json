@@ -17,5 +17,18 @@
     "source": "reviewer-subagent",
     "summary": "Advisor not available (advisor disabled in zforge.yaml), so the reviewer subagent reviewed the plan. Verdict CONCERNS: add a DB test that the report total equals the API refundCents before and after a refund; mark the read-only snapshot test as a guard that passes at once; group entries by return before pricing; state the code-point tie-break as deliberate. All four applied to the plan.",
     "at": "2026-12-24T22:53:44.810Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T22:59:38.162Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE on the revised plan: test arithmetic checked (400, 399, 799, 1199), all acceptance criteria mapped, tests isolated per startApp, only allowed commands used. Applied its minor points: per-return sum wording narrowed to one-line returns, shipping helper named for Task 3.",
+    "at": "2026-12-24T23:00:25.832Z"
   }
 ]
