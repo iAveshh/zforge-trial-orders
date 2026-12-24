@@ -13,7 +13,7 @@ Goods that come back have no place in the database, and no rules say which retur
 
 ## How verified
 
-Tests run: `bash scripts/test.sh` (type check and the full test suite) and `npm run build`, both passed in the workflow's run. Manual checks: none. The review and the security review are in `review.md` and `security.md`.
+Tests run: `bash scripts/test.sh` (type check and the full test suite) and `npm run build`. Both passed in the workflow's run, with exit code 0. Manual checks: none. The review and the security review are in `review.md` and `security.md`.
 
 Acceptance criteria:
 - AC1: test/returns-migration.test.ts "creates the returns and return_lines tables" and "refuses a state other than unopened or damaged" - passed
@@ -28,7 +28,7 @@ Acceptance criteria:
 - AC10: test/returns-rules.test.ts "gives the price and tax of each piece, rounded per line (AC10, AC11)" - passed
 - AC11: test/returns-rules.test.ts "gives the price and tax of each piece, rounded per line (AC10, AC11)" (333 cents at 2000: 400 + 399 = 799) - passed
 - AC12: test/returns-rules.test.ts "adds up exactly to the paid price and tax when a line comes back in parts (AC12)" - passed
-- AC13: test/returns-rules.test.ts "gives the same refund whether the goods come back unopened or damaged (AC13)" - passed (this test checks the function's arity and repeats one call; the property holds because the refund takes no state input, and the test does not show more than that)
+- AC13: test/returns-rules.test.ts "gives the same refund whether the goods come back unopened or damaged (AC13)" - passed (the test passes a `state` field through a cast and shows only that the refund ignores it; the refund takes no state input, so the property holds by construction)
 - AC14: test/returns-rules.test.ts "refunds the lines only, with no shipping, for a return of every piece (AC14)" - passed
 - AC15: `bash scripts/test.sh` and `npm run build` - passed
 

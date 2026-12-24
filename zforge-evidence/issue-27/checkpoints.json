@@ -51,9 +51,15 @@
     "at": "2026-12-24T17:36:00.004Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: code matches AC1-AC15, tests 226 passed and build exit 0; review.md and security.md found no blocking issue. Minor, non-blocking: AC13 test uses a cast (weak, property holds by construction); migration test does not import require-database helper named in the spec.",
+    "at": "2026-12-24T17:41:18.126Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking: deploy risk is low (sandbox database only, additive migration, no existing table touched). Test evidence green. Open: AC13 test checks arity only (nit, already in review.md); migration number 005 must be rechecked at merge; evidence files are written by the workflow and committed by it.",
-    "at": "2026-12-24T17:36:34.538Z"
+    "summary": "CONCERNS, not blocking: the change is additive (two new tables and one index, no existing data touched), evidence verify is complete, tests pass and the build exits 0. Concern: migration 005 is applied on the PR branch before merge, so a collision with another open part's migration 005 must be ruled out before deploy. Recorded for the deploy step; no change made.",
+    "at": "2026-12-24T17:41:44.580Z"
   }
 ]
