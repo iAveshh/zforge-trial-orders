@@ -34,12 +34,14 @@ export function recordReturn(
     const lineRows: {
       id: number;
       orderId: number;
+      productId: number;
       quantity: number;
       unitPriceCents: number;
       taxRate: number;
     }[] = (
       await client.query(
-        `SELECT id, order_id AS "orderId", quantity, unit_price_cents AS "unitPriceCents", tax_rate AS "taxRate"
+        `SELECT id, order_id AS "orderId", product_id AS "productId", quantity,
+           unit_price_cents AS "unitPriceCents", tax_rate AS "taxRate"
          FROM order_lines WHERE id = ANY($1::int[])`,
         [requestedIds],
       )
@@ -93,6 +95,21 @@ export function recordReturn(
         line.lineId,
         line.quantity,
       ]);
+    }
+
+    // Only unopened goods go back into stock. Products are updated in product order, as shipOrder does.
+    if (state === 'unopened') {
+      const piecesByProduct = new Map<number, number>();
+      for (const line of lines) {
+        const productId = byId.get(line.lineId)!.productId;
+        piecesByProduct.set(productId, (piecesByProduct.get(productId) ?? 0) + line.quantity);
+      }
+      for (const productId of [...piecesByProduct.keys()].sort((a, b) => a - b)) {
+        await client.query('UPDATE products SET stock = stock + $2 WHERE id = $1', [
+          productId,
+          piecesByProduct.get(productId),
+        ]);
+      }
     }
 
     return { id, orderId, state, lines, refundCents: returnRefundCents(refundLines) };

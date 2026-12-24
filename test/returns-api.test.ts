@@ -171,3 +171,67 @@ describe('return calls', () => {
     expect(await stockOf(app, product.id)).toBe(before);
   });
 });
+
+describe('return stock', () => {
+  it('puts unopened pieces back into stock, and leaves it alone for damaged ones (AC6, AC7)', async () => {
+    const product = await newProduct(app, { stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const before = await stockOf(app, product.id);
+    expect(before).toBe(7);
+
+    const unopened = await app.post(`/api/orders/${order.id}/returns`, {
+      state: 'unopened',
+      lines: [{ lineId: order.lines[0].id, quantity: 2 }],
+    });
+    expect(unopened.status).toBe(201);
+    expect(await stockOf(app, product.id)).toBe(before + 2);
+
+    const other = await shipped([[product.id, 1]]);
+    const damaged = await app.post(`/api/orders/${other.id}/returns`, {
+      state: 'damaged',
+      lines: [{ lineId: other.lines[0].id, quantity: 1 }],
+    });
+    expect(damaged.status).toBe(201);
+    expect(await stockOf(app, product.id)).toBe(before + 2 - 1);
+  });
+
+  it('puts back each product of an unopened return by its pieces', async () => {
+    const first = await newProduct(app, { stock: 10 });
+    const second = await newProduct(app, { stock: 10 });
+    const order = await shipped([
+      [first.id, 2],
+      [second.id, 3],
+    ]);
+    const [firstBefore, secondBefore] = [await stockOf(app, first.id), await stockOf(app, second.id)];
+    const response = await app.post(`/api/orders/${order.id}/returns`, {
+      state: 'unopened',
+      lines: [
+        { lineId: order.lines[0].id, quantity: 1 },
+        { lineId: order.lines[1].id, quantity: 2 },
+      ],
+    });
+    expect(response.status).toBe(201);
+    expect(await stockOf(app, first.id)).toBe(firstBefore + 1);
+    expect(await stockOf(app, second.id)).toBe(secondBefore + 2);
+  });
+
+  it('lets only one of two simultaneous returns take the last pieces, and stocks it once (AC8)', async () => {
+    const product = await newProduct(app, { stock: 10 });
+    const order = await shipped([[product.id, 2]]);
+    const before = await stockOf(app, product.id);
+    const lineId = order.lines[0].id;
+    const responses = await Promise.all(
+      [1, 2].map(() =>
+        app.post(`/api/orders/${order.id}/returns`, { state: 'unopened', lines: [{ lineId, quantity: 2 }] }),
+      ),
+    );
+    expect(responses.map((response) => response.status).sort()).toEqual([201, 409]);
+    expect(responses.find((response) => response.status === 409)!.json.error.code).toBe('return_not_allowed');
+    const returned = await app.db.pool.query(
+      'SELECT coalesce(sum(rl.quantity), 0)::int AS n FROM return_lines rl JOIN returns r ON r.id = rl.return_id WHERE r.order_id = $1',
+      [order.id],
+    );
+    expect(returned.rows[0].n).toBe(2);
+    expect(await stockOf(app, product.id)).toBe(before + 2);
+  });
+});
