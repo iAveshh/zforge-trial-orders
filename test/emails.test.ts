@@ -148,6 +148,40 @@ async function stockOfProduct(pool: pg.Pool, productId: number): Promise<number>
   return (await pool.query('SELECT stock FROM products WHERE id = $1', [productId])).rows[0].stock;
 }
 
+describe('GET /api/emails', () => {
+  let app: TestApp;
+
+  beforeAll(async () => {
+    app = await startApp();
+  });
+
+  afterAll(() => app.stop());
+
+  it('returns an empty list before any order is placed', async () => {
+    const response = await app.get('/api/emails');
+    expect(response.status).toBe(200);
+    expect(response.json).toEqual({ emails: [] });
+  });
+
+  it('returns the e-mails newest first, with exactly the documented keys', async () => {
+    const product = await newProduct(app);
+    const first = await placedOrder(app, product.id);
+    const second = await placedOrder(app, product.id);
+    const response = await app.get('/api/emails');
+    expect(response.status).toBe(200);
+    const { emails } = response.json;
+    expect(emails).toHaveLength(2);
+    expect(emails[0].orderId).toBe(second.id);
+    expect(emails[1].orderId).toBe(first.id);
+    expect(emails[0].id).toBeGreaterThan(emails[1].id);
+    for (const email of emails) {
+      expect(Object.keys(email).sort()).toEqual(['body', 'id', 'orderId', 'status', 'subject', 'to']);
+      expect(email.to).toBe(CUSTOMER.email);
+      expect(email.status).toBe('waiting');
+    }
+  });
+});
+
 describe('the e-mail and its order change are saved together or not at all', () => {
   it('rolls back the placing when the e-mail cannot be saved', async () => {
     const db = await createTestDatabase();

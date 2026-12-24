@@ -19,3 +19,12 @@ export async function insertEmail(
   );
   if (result.rowCount === 0) throw notFound('Order');
 }
+
+/** Every e-mail, newest first. Ordered by id, which is assigned in the order the e-mails were saved. */
+export async function listEmails(pool: pg.Pool) {
+  return (
+    await pool.query(
+      `SELECT id, order_id AS "orderId", to_address AS "to", subject, body, status FROM emails ORDER BY id DESC`,
+    )
+  ).rows;
+}
