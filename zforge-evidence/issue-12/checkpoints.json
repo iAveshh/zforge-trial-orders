@@ -4,5 +4,11 @@
     "source": "advisor",
     "summary": "Advisor reviewed the spec. Changes: foreign_origin row now also covers an Origin that is not a valid URL; dropped the guessed issue number #12 from the spec title (now issue-12); pr.md title made plain without an issue reference; removed the muddled not_found assumption. Checked the 17 codes, statuses and call mapping against the throw sites: they match. scripts/test.sh runs typecheck and tests only, not docs checks.",
     "at": "2026-12-24T13:32:06.314Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor confirmed the not_found split (router for missing path, wrong method, bad :id; store lookups for named records). Changes applied: kept the original title without #12 because the issue number is not in the ticket; reworded the Assumptions bullet so only the 400, 404 and 409 statuses are marked as checked in src/http/errors.ts, and the 403, 413, 500, 502 statuses and the calls are the requester's report to check before verify.",
+    "at": "2026-12-24T13:39:46.515Z"
   }
 ]
