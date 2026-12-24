@@ -1,0 +1,6 @@
+{
+  "f-pr-100k-test": {
+    "text": "The test exists (test/price-lists-store.test.ts:320 checks 100,000 characters and the refusal of one more), so the claim is wrong. The sentence is in zforge-evidence/issue-37/pr.md, which zforge-verify writes from the PR description, not in code. This build run changes no code for it, so the description is left to the next verify run to correct.",
+    "at": "2026-12-24T19:23:48.798Z"
+  }
+}
