@@ -4,17 +4,20 @@ import { getOrder, listOrderExport } from '../src/orders/store.js';
 import { orderTotals } from '../src/pricing/price.js';
 import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
+import { CUSTOMER } from './helpers/fixtures.js';
+import { startInvoiceService, type Running } from './helpers/invoice-service.js';
 import { newOrder, newProduct, placedOrder, SHIPMENT } from './helpers/orders.js';
 
-/** Splits one CSV row (RFC 4180) back into its fields. */
-function parseRow(row: string): string[] {
-  const fields: string[] = [];
+/** Splits a CSV text (RFC 4180) back into rows of fields; a CRLF inside quotes stays in the field. */
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
   let field = '';
   let quoted = false;
-  for (let index = 0; index < row.length; index += 1) {
-    const char = row[index]!;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index]!;
     if (quoted) {
-      if (char === '"' && row[index + 1] === '"') {
+      if (char === '"' && text[index + 1] === '"') {
         field += '"';
         index += 1;
       } else if (char === '"') {
@@ -25,14 +28,19 @@ function parseRow(row: string): string[] {
     } else if (char === '"') {
       quoted = true;
     } else if (char === ',') {
-      fields.push(field);
+      row.push(field);
       field = '';
+    } else if (char === '\r' && text[index + 1] === '\n') {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+      index += 1;
     } else {
       field += char;
     }
   }
-  fields.push(field);
-  return fields;
+  return rows;
 }
 
 describe('csv', () => {
@@ -59,7 +67,7 @@ describe('csv', () => {
   it('parses back the tricky values', () => {
     const values = ['Smith, J', 'say "hi"', 'line one\r\nline two', '=SUM(A1)'];
     const row = csvLine(values);
-    expect(parseRow(row.slice(0, -2))).toEqual(values);
+    expect(parseCsv(row)).toEqual([values]);
   });
 
   it('formats an order with no lines as 7.50', () => {
@@ -103,5 +111,119 @@ describe('order export rows', () => {
     expect(placedRow).toMatchObject({ status: 'placed', totalCents: 1950 });
     const lines = (await getOrder(app.db.pool, shipped.id)).lines;
     expect(shippedRow).toMatchObject({ status: 'shipped', totalCents: orderTotals(lines).totalCents });
+  });
+});
+
+describe('GET /api/orders.csv', () => {
+  const HEADER = 'order,customer,status,created,delivery,total\r\n';
+  let app: TestApp;
+  let stub: Running;
+  let invoiceApp: TestApp;
+  beforeAll(async () => {
+    app = await startApp();
+    stub = await startInvoiceService();
+    invoiceApp = await startApp({ invoiceServiceUrl: stub.url });
+  });
+  afterAll(async () => {
+    await app.stop();
+    await invoiceApp.stop();
+    await stub.stop();
+  });
+
+  it('answers only the header for an empty database', async () => {
+    const response = await fetch(`${app.base}/api/orders.csv`);
+    expect(await response.text()).toBe(HEADER);
+  });
+
+  describe('with orders', () => {
+    const QUOTED = 'Smith, "Ltd"\nDept';
+    const FORMULA = '=SUM(A1)';
+    let product: { id: number };
+    let draft: { id: number };
+    let placed: { id: number };
+    let invoiced: { id: number };
+    let invoiceTotal: number;
+
+    beforeAll(async () => {
+      product = await newProduct(invoiceApp, { priceCents: 1000, taxRate: 2000, stock: 10 });
+      const withName = async (name: string) => {
+        const customer = (await invoiceApp.post('/api/customers', { ...CUSTOMER, name })).json;
+        return (await invoiceApp.post('/api/orders', { customerId: customer.id, note: '' })).json;
+      };
+      // Created in this order, so the export lists them newest first: invoiced, placed, draft.
+      draft = await withName(QUOTED);
+      placed = await placedOrder(invoiceApp, product.id);
+      invoiced = await withName(FORMULA);
+      await invoiceApp.post(`/api/orders/${invoiced.id}/lines`, { productId: product.id, quantity: 1 });
+      await invoiceApp.post(`/api/orders/${invoiced.id}/place`);
+      const invoice = await invoiceApp.post(`/api/orders/${invoiced.id}/invoice`);
+      expect(invoice.status).toBe(201);
+      invoiceTotal = invoice.json.totalCents;
+    });
+
+    async function download() {
+      const response = await fetch(`${invoiceApp.base}/api/orders.csv`);
+      return { response, text: await response.text() };
+    }
+
+    it('is sent as an attachment named orders.csv', async () => {
+      const { response } = await download();
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toBe('text/csv; charset=utf-8');
+      expect(response.headers.get('content-disposition')).toBe('attachment; filename="orders.csv"');
+      expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    });
+
+    it('has the header, CRLF line endings and six fields on every row', async () => {
+      const { text } = await download();
+      expect(text.startsWith(HEADER)).toBe(true);
+      expect(text.endsWith('\r\n')).toBe(true);
+      const rows = parseCsv(text);
+      expect(rows[0]).toEqual(['order', 'customer', 'status', 'created', 'delivery', 'total']);
+      expect(rows.every((row) => row.length === 6)).toBe(true);
+    });
+
+    it('has one row per order, in the order of the orders list', async () => {
+      const { text } = await download();
+      const orders = (await invoiceApp.get('/api/orders')).json.orders;
+      const rows = parseCsv(text).slice(1);
+      expect(rows.map((row) => row[0])).toEqual(orders.map((order: { id: number }) => String(order.id)));
+      expect(rows.map((row) => row[0])).toEqual([String(invoiced.id), String(placed.id), String(draft.id)]);
+    });
+
+    it('writes the created date, the status and the delivery date', async () => {
+      const { text } = await download();
+      const orders = (await invoiceApp.get('/api/orders')).json.orders;
+      const rows = parseCsv(text).slice(1);
+      orders.forEach((order: { createdAt: string; deliveryDate: string | null; status: string }, index: number) => {
+        const row = rows[index]!;
+        expect(row[2]).toBe(order.status);
+        expect(row[3]).toBe(new Date(order.createdAt).toISOString().slice(0, 10));
+        expect(row[4]).toBe(order.deliveryDate ?? '');
+      });
+      expect(rows[1]![4]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(rows[2]![4]).toBe('');
+    });
+
+    it('writes each total with shipping, and the invoice total for an invoiced order', async () => {
+      const { text } = await download();
+      const rows = parseCsv(text).slice(1);
+      const totalOf = async (id: number) =>
+        formatCents(orderTotals((await getOrder(invoiceApp.db.pool, id)).lines).totalCents);
+      expect(rows[1]![5]).toBe(await totalOf(placed.id));
+      expect(rows[2]![5]).toBe('7.50');
+      expect(rows[0]![5]).toBe(formatCents(invoiceTotal));
+    });
+
+    it('quotes a customer name with a comma, quotes and a line break, and reads it back', async () => {
+      const { text } = await download();
+      expect(text).toContain('"Smith, ""Ltd""\nDept"');
+      expect(parseCsv(text).slice(1)[2]![1]).toBe(QUOTED);
+    });
+
+    it('writes a customer name that starts with = unchanged', async () => {
+      const { text } = await download();
+      expect(parseCsv(text).slice(1)[0]![1]).toBe(FORMULA);
+    });
   });
 });
