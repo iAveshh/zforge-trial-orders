@@ -1,0 +1,8 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor reviewed the spec. Checked the API claim: the order JSON responses (POST /api/orders, POST /api/orders/:id/lines, place, cancel, ship) return the store Order unchanged, so the additive invoiceNumber field reaches them; GET /orders/:id and GET /invoices/:id render HTML. Changed the spec to name these responses in Design and AC4, to list the other order-returning routes, and to document the API change in docs/api.md. Confirmed the html helper escapes values and invoices.number is NOT NULL. Repository type (back-end API) covered in Design and Risks. pr.md risk now matches the medium tier.",
+    "at": "2026-12-24T13:19:40.215Z"
+  }
+]
