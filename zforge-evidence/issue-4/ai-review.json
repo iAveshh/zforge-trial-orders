@@ -9,11 +9,11 @@
       "id": "f-1",
       "severity": "low",
       "file": "src/products/routes.ts",
+      "line": 2,
       "title": "Two imports from the same module",
       "body": "The two imports from '../http/input.js' are now one line, as the previous round suggested.",
       "status": "fixed",
       "evidence": "src/products/routes.ts:2 `import { formWhole, readText, type Fields } from '../http/input.js';` (no second import from that module).",
-      "line": 2,
       "raisedRound": 1,
       "closedRound": 2,
       "closedBy": "fix"
@@ -24,10 +24,10 @@
       "id": "f-2",
       "severity": "low",
       "file": "test/products-search.test.ts",
+      "criterion": 8,
       "title": "Criterion 8 stock case has no test",
       "body": "The stock case is now tested: 'does not match the stock' searches 120 (BOLT-M6 stock) and expects no products.",
       "status": "fixed",
-      "criterion": 8,
       "evidence": "test/products-search.test.ts:176-179 `it('does not match the stock', ...)` calls listProducts(db.pool, '120') and expects []; trusted test-output.txt reports products-search.test.ts 21 tests passed.",
       "raisedRound": 1,
       "closedRound": 2,
@@ -82,5 +82,9 @@
         "decision": 0
       }
     }
-  ]
+  ],
+  "fixNoop": {
+    "codeSig": "03e85b6ea504e070bc4c9fc699d2fbcc3b2fd0d35f7fe0a92203145072f5ff22",
+    "at": "2026-12-24T13:31:29.676Z"
+  }
 }
