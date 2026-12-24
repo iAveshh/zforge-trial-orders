@@ -2,6 +2,7 @@ import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { AppError, conflict, notFound } from '../http/errors.js';
 import { refund, type Charge } from '../payments/provider.js';
+import { MAX_ID } from '../http/input.js';
 import { getOrder, lockOrder } from '../orders/store.js';
 import type { ReturnLineInput, ReturnState } from './input.js';
 import { returnRefundCents, type RefundLine } from './refund.js';
@@ -10,7 +11,7 @@ import { returnViolations } from './rules.js';
 export interface ReturnAnswer {
   id: number;
   orderId: number;
-  state: ReturnState;
+  condition: ReturnState;
   lines: ReturnLineInput[];
   refundCents: number;
   /** When the refund was paid, as an ISO time; null until it is refunded. */
@@ -24,7 +25,7 @@ export interface ReturnAnswer {
 export function recordReturn(
   pool: pg.Pool,
   orderId: number,
-  state: ReturnState,
+  condition: ReturnState,
   lines: ReturnLineInput[],
 ): Promise<ReturnAnswer> {
   return inTransaction(pool, async (client) => {
@@ -87,9 +88,9 @@ export function recordReturn(
       };
     });
 
-    const inserted = await client.query('INSERT INTO returns (order_id, state) VALUES ($1, $2) RETURNING id', [
+    const inserted = await client.query('INSERT INTO returns (order_id, condition) VALUES ($1, $2) RETURNING id', [
       orderId,
-      state,
+      condition,
     ]);
     const id: number = inserted.rows[0].id;
     for (const line of lines) {
@@ -101,7 +102,7 @@ export function recordReturn(
     }
 
     // Only unopened goods go back into stock. Products are updated in product order, as shipOrder does.
-    if (state === 'unopened') {
+    if (condition === 'unopened') {
       const piecesByProduct = new Map<number, number>();
       for (const line of lines) {
         const productId = byId.get(line.lineId)!.productId;
@@ -118,13 +119,13 @@ export function recordReturn(
       }
     }
 
-    return { id, orderId, state, lines, refundCents: returnRefundCents(refundLines), refundedAt: null };
+    return { id, orderId, condition, lines, refundCents: returnRefundCents(refundLines), refundedAt: null };
   });
 }
 
 interface ReturnRow {
   id: number;
-  state: ReturnState;
+  condition: ReturnState;
   refundedAt: Date | null;
   lineId: number;
   quantity: number;
@@ -144,7 +145,7 @@ export function refundReturn(
 ): Promise<ReturnAnswer> {
   return inTransaction(pool, async (client) => {
     const found = await client.query(
-      `SELECT id, order_id AS "orderId", state, refunded_at AS "refundedAt"
+      `SELECT id, order_id AS "orderId", condition, refunded_at AS "refundedAt"
        FROM returns WHERE id = $1 FOR UPDATE`,
       [returnId],
     );
@@ -159,7 +160,7 @@ export function refundReturn(
     // The lines of this return and of the earlier returns, as listReturns reads them.
     const rows = (
       await client.query(
-        `SELECT r.id, r.state, r.refunded_at AS "refundedAt", rl.order_line_id AS "lineId", rl.quantity,
+        `SELECT r.id, r.condition, r.refunded_at AS "refundedAt", rl.order_line_id AS "lineId", rl.quantity,
            l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
          FROM returns r
          JOIN return_lines rl ON rl.return_id = r.id
@@ -203,7 +204,7 @@ export function refundReturn(
     return {
       id: returnId,
       orderId: ret.orderId,
-      state: ret.state,
+      condition: ret.condition,
       lines,
       refundCents: amount,
       refundedAt: refundedAt.toISOString(),
@@ -219,7 +220,7 @@ export function refundReturn(
 export async function listReturns(pool: pg.Pool, orderId: number): Promise<ReturnAnswer[]> {
   await getOrder(pool, orderId);
   const result = await pool.query(
-    `SELECT r.id, r.state, r.refunded_at AS "refundedAt", rl.order_line_id AS "lineId", rl.quantity,
+    `SELECT r.id, r.condition, r.refunded_at AS "refundedAt", rl.order_line_id AS "lineId", rl.quantity,
        l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
      FROM returns r
      JOIN return_lines rl ON rl.return_id = r.id
@@ -248,7 +249,7 @@ export async function listReturns(pool: pg.Pool, orderId: number): Promise<Retur
     answers.push({
       id,
       orderId,
-      state: rows[0]!.state,
+      condition: rows[0]!.condition,
       lines: rows.map((row) => ({ lineId: row.lineId, quantity: row.quantity })),
       refundCents: returnRefundCents(refundLines),
       refundedAt: rows[0]!.refundedAt?.toISOString() ?? null,
@@ -258,4 +259,55 @@ export async function listReturns(pool: pg.Pool, orderId: number): Promise<Retur
     }
   }
   return answers;
+}
+
+export interface ReturnDetailLine {
+  orderLineId: number;
+  quantity: number;
+  code: string;
+  name: string;
+  unitPriceCents: number;
+  taxRate: number;
+  agreedPrice: boolean;
+  normalPriceCents: number | null;
+}
+
+export interface ReturnDetail {
+  id: number;
+  orderId: number;
+  condition: ReturnState;
+  /** The lines as they were sent; a line named twice appears twice. */
+  lines: ReturnDetailLine[];
+}
+
+/** One return with its lines, for the credit note. An unknown or malformed id is not_found. */
+export async function getReturn(pool: pg.Pool, id: number): Promise<ReturnDetail> {
+  if (!Number.isSafeInteger(id) || id < 1 || id > MAX_ID) throw notFound('Return');
+  const head = (await pool.query('SELECT id, order_id AS "orderId", condition FROM returns WHERE id = $1', [id]))
+    .rows[0];
+  if (!head) throw notFound('Return');
+  const lines: ReturnDetailLine[] = (
+    await pool.query(
+      `SELECT rl.order_line_id AS "orderLineId", rl.quantity, l.unit_price_cents AS "unitPriceCents",
+         l.tax_rate AS "taxRate", l.agreed_price AS "agreedPrice", l.normal_price_cents AS "normalPriceCents",
+         p.code, p.name
+       FROM return_lines rl
+       JOIN order_lines l ON l.id = rl.order_line_id
+       JOIN products p ON p.id = l.product_id
+       WHERE rl.return_id = $1 ORDER BY rl.id`,
+      [id],
+    )
+  ).rows;
+  return { ...head, lines };
+}
+
+/** The pieces of each order line that the returns of an order before `returnId` brought back, by id. */
+export async function piecesReturnedBefore(pool: pg.Pool, orderId: number, returnId: number): Promise<Map<number, number>> {
+  const result = await pool.query(
+    `SELECT rl.order_line_id AS "orderLineId", sum(rl.quantity)::int AS quantity
+     FROM return_lines rl JOIN returns r ON r.id = rl.return_id
+     WHERE r.order_id = $1 AND r.id < $2 GROUP BY rl.order_line_id`,
+    [orderId, returnId],
+  );
+  return new Map(result.rows.map((row: { orderLineId: number; quantity: number }) => [row.orderLineId, row.quantity]));
 }

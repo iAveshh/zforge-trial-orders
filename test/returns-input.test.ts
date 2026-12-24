@@ -3,7 +3,7 @@ import { AppError } from '../src/http/errors.js';
 import { MAX_ID } from '../src/http/input.js';
 import { readReturn } from '../src/returns/input.js';
 
-const valid = { state: 'unopened', lines: [{ lineId: 1, quantity: 2 }] };
+const valid = { condition: 'unopened', lines: [{ lineId: 1, quantity: 2 }] };
 
 function refusal(fields: unknown): AppError {
   try {
@@ -16,14 +16,28 @@ function refusal(fields: unknown): AppError {
 
 describe('return body check', () => {
   it('reads a valid body with unopened or damaged goods', () => {
-    expect(readReturn(valid)).toEqual({ state: 'unopened', lines: [{ lineId: 1, quantity: 2 }] });
-    expect(readReturn({ ...valid, state: 'damaged' }).state).toBe('damaged');
+    expect(readReturn(valid)).toEqual({ condition: 'unopened', lines: [{ lineId: 1, quantity: 2 }] });
+    expect(readReturn({ ...valid, condition: 'damaged' }).condition).toBe('damaged');
+  });
+
+  it('refuses the old field state, which is not read any more (AC3)', () => {
+    const error = refusal({ state: 'damaged', lines: valid.lines });
+    expect(error).toBeInstanceOf(AppError);
+    expect(error.status).toBe(400);
+    expect(error.code).toBe('invalid_input');
+  });
+
+  it('refuses a condition other than unopened or damaged, with the message of the spec (AC3)', () => {
+    const error = refusal({ ...valid, condition: 'lost' });
+    expect(error.status).toBe(400);
+    expect(error.code).toBe('invalid_input');
+    expect(error.message).toBe('Condition must be unopened or damaged');
   });
 
   it.each([
     ['a JSON array body', []],
-    ['a body without state', { lines: valid.lines }],
-    ['a state of refund', { ...valid, state: 'refund' }],
+    ['a body without condition', { lines: valid.lines }],
+    ['a condition of refund', { ...valid, condition: 'refund' }],
     ['lines that is not an array', { ...valid, lines: { lineId: 1, quantity: 1 } }],
     ['a line that is not an object', { ...valid, lines: [5] }],
     ['a line that is an array', { ...valid, lines: [[1, 1]] }],

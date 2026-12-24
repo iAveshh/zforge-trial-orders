@@ -54,6 +54,7 @@ export function layout(title: string, content: Html): Html {
     </html>`;
 }
 
-export function errorPage(title: string, message: string): Html {
-  return layout(title, html`<p>${message}</p><p><a href="/">Go to the overview</a></p>`);
+/** The error page; its message carries the error code in data-code, so a page answer names the same code as the API. */
+export function errorPage(title: string, message: string, code: string): Html {
+  return layout(title, html`<p data-code="${code}">${message}</p><p><a href="/">Go to the overview</a></p>`);
 }

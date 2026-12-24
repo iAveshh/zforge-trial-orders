@@ -147,10 +147,10 @@ The unit price of a new line is the price of the product on the order customer's
 `POST /api/orders/:id/returns` records a return of a shipped order and answers 201. The body is:
 
 ```json
-{ "state": "unopened", "lines": [ { "lineId": 1, "quantity": 2 } ] }
+{ "condition": "unopened", "lines": [ { "lineId": 1, "quantity": 2 } ] }
 ```
 
-`state` is `unopened` or `damaged` and applies to the whole return. `lineId` is the id of an order line, as shown in the order's `lines`, and `quantity` is the number of pieces. Unopened pieces go back into product stock in the same step as the return, into the warehouse the order shipped from; damaged pieces do not. A body that is not a JSON object, has a `state` other than these two, or has a `lines` that is not a list of objects with whole-number `lineId` and `quantity` answers 400 `invalid_input`.
+`condition` is `unopened` or `damaged` and applies to the whole return. `lineId` is the id of an order line, as shown in the order's `lines`, and `quantity` is the number of pieces. Unopened pieces go back into product stock in the same step as the return, into the warehouse the order shipped from; damaged pieces do not. A body that is not a JSON object, has no `condition` or a `condition` other than these two, or has a `lines` that is not a list of objects with whole-number `lineId` and `quantity` answers 400 `invalid_input`.
 
 The answer:
 
@@ -158,7 +158,7 @@ The answer:
 {
   "id": 1,
   "orderId": 1,
-  "state": "unopened",
+  "condition": "unopened",
   "lines": [ { "lineId": 1, "quantity": 2 } ],
   "refundCents": 799,
   "refundedAt": null
@@ -172,6 +172,14 @@ The answer:
 A return the rules forbid answers 409 `return_not_allowed`, and nothing is saved and no stock changes. The rules are: the order is shipped; the return is requested no earlier than the shipment and no later than 30 days after it; it lists at least one line; each line belongs to the order; each quantity is a whole number above zero; and the pieces returned do not exceed those shipped and not yet returned. The message names the rules that failed. Two returns of one order sent at the same time take turns, so together they cannot return more pieces than were shipped.
 
 `GET /api/orders/:id/returns` answers 200 with `{ "returns": [ ... ] }`: every return of the order, oldest first by `id`. Each item has the fields of the POST answer, and its `refundCents` is the same as the one that POST gave. Each item shows its `refundedAt`. An order with no returns answers `{ "returns": [] }`.
+
+`GET /returns/:id/print` is a web page, not an `/api/` call. It answers 200 with an HTML page titled "Credit note": the customer, each returned line with its code and name, quantity, unit price, tax rate, tax and net, and the refund as the total. There is no shipping row. The invoice service makes the page and computes its totals; the page is shown only when they are the same as the return's refund. The page answers an error with the status, the message, and the error code in the `data-code` attribute of the message paragraph (`<p data-code="...">`):
+
+- 404 when no return has that `:id`, or the `:id` is not a positive whole number.
+- 502 "The invoice service computed other totals, so nothing was saved" when the service's totals differ from the return's.
+- 502 "The invoice service did not answer" when the service does not answer within 5 seconds, answers with an error, or sends an answer that cannot be read.
+
+Printing changes no stock, refund or order status.
 
 ## Invoices
 
@@ -213,7 +221,7 @@ Every failing `/api/` call answers with its HTTP status and this body:
 | `invalid_input` | 400 | A body that is not JSON or not a JSON object (an empty body counts as no fields), or a field that is missing, not of the right type, too long or out of range. Customer email must look like an address. | `GET /api/products` (the `q` query parameter), `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund`, `POST /api/transfers` |
 | `too_large` | 413 | The body is over 102,400 bytes (100 × 1024). | `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund` |
 | `foreign_origin` | 403 | The `Origin` header names another site, or is not a valid URL. | `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund` |
-| `not_found` | 404 | The customer, product, price list, order, invoice, return or e-mail named does not exist. Also when the path does not exist, the method is wrong, or the `:id` is not a positive whole number without a leading zero, at most 10 digits, and at most 2147483647. For a `POST`, the origin and body checks run first, so the answer can be `foreign_origin`, `too_large` or `invalid_input` instead. | `POST /api/orders` (customer), `POST /api/orders/:id/lines` (order or product), `POST /api/orders/:id/place` (order), `POST /api/orders/:id/cancel` (order), `POST /api/orders/:id/ship` (order), `POST /api/orders/:id/invoice` (order), `POST /api/invoices/:id/pay` (invoice), `POST /api/price-lists/:id/prices` (price list or product), `POST /api/customers/:id/price-list` (customer or price list), `POST /api/emails/:id/resend` (e-mail), `POST /api/orders/:id/returns` (order), `GET /api/orders/:id/returns` (order), `POST /api/price-lists/:id/import` (price list), `GET /api/products/:id/stock` (product), `POST /api/products/:id/stock` (product, or the warehouse named by `warehouseId`), `POST /api/returns/:id/refund` (return), `POST /api/transfers` (product, or the warehouse named by `fromWarehouseId` or `toWarehouseId`) |
+| `not_found` | 404 | The customer, product, price list, order, invoice, return or e-mail named does not exist. Also when the path does not exist, the method is wrong, or the `:id` is not a positive whole number without a leading zero, at most 10 digits, and at most 2147483647. For a `POST`, the origin and body checks run first, so the answer can be `foreign_origin`, `too_large` or `invalid_input` instead. | `POST /api/orders` (customer), `POST /api/orders/:id/lines` (order or product), `POST /api/orders/:id/place` (order), `POST /api/orders/:id/cancel` (order), `POST /api/orders/:id/ship` (order), `POST /api/orders/:id/invoice` (order), `POST /api/invoices/:id/pay` (invoice), `POST /api/price-lists/:id/prices` (price list or product), `POST /api/customers/:id/price-list` (customer or price list), `POST /api/emails/:id/resend` (e-mail), `POST /api/orders/:id/returns` (order), `GET /api/orders/:id/returns` (order), `POST /api/price-lists/:id/import` (price list), `GET /api/products/:id/stock` (product), `POST /api/products/:id/stock` (product, or the warehouse named by `warehouseId`), `POST /api/returns/:id/refund` (return), `POST /api/transfers` (product, or the warehouse named by `fromWarehouseId` or `toWarehouseId`), `GET /returns/:id/print` (return) |
 | `code_taken` | 409 | Another product already has the code. | `POST /api/products` |
 | `name_taken` | 409 | Another warehouse or price list already has the name, in any letter case. | `POST /api/warehouses`, `POST /api/price-lists` |
 | `wrong_status` | 409 | The order cannot move to the new status, or the order is not placed or shipped when it is invoiced. An e-mail that is waiting cannot be resent. | `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/emails/:id/resend` |
@@ -230,7 +238,7 @@ Every failing `/api/` call answers with its HTTP status and this body:
 | `already_invoiced` | 409 | The order already has an invoice. | `POST /api/orders/:id/invoice` |
 | `already_paid` | 409 | The invoice is already paid. | `POST /api/invoices/:id/pay` |
 | `payment_declined` | 409 | The card was declined. The attempt is still recorded as declined. | `POST /api/invoices/:id/pay` |
-| `invoice_service_unavailable` | 502 | The invoice service did not answer within 5 seconds, answered with an error, or sent an answer that cannot be read. Nothing is saved. | `POST /api/orders/:id/invoice` |
-| `totals_differ` | 502 | The invoice service computed other totals. Nothing is saved. | `POST /api/orders/:id/invoice` |
+| `invoice_service_unavailable` | 502 | The invoice service did not answer within 5 seconds, answered with an error, or sent an answer that cannot be read. Nothing is saved. | `POST /api/orders/:id/invoice`, `GET /returns/:id/print` (a page, with the message and `data-code`) |
+| `totals_differ` | 502 | The invoice service computed other totals. Nothing is saved. | `POST /api/orders/:id/invoice`, `GET /returns/:id/print` (a page, with the message and `data-code`) |
 | `payment_failed` | 502 | The payment provider failed. Nothing is paid. The attempt is still recorded with status `error`. | `POST /api/invoices/:id/pay` |
 | `internal_error` | 500 | Any other failure. | `GET /api/products`, `POST /api/products`, `GET /api/customers`, `POST /api/customers`, `GET /api/warehouses`, `POST /api/warehouses`, `GET /api/price-lists`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `GET /api/orders`, `GET /api/orders.csv`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `GET /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `GET /api/products/:id/stock`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund` |

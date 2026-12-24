@@ -106,7 +106,7 @@ function failure(error: unknown, api: boolean): Reply {
   const known = error instanceof AppError ? error : new AppError(500, 'internal_error', 'Something went wrong');
   const { status, code, message } = known;
   if (api) return { status, json: { error: { code, message } } };
-  return { status, page: errorPage(status === 404 ? 'Not found' : 'That did not work', message) };
+  return { status, page: errorPage(status === 404 ? 'Not found' : 'That did not work', message, code) };
 }
 
 export function createApp(options: AppOptions): Server {

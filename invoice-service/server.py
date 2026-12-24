@@ -56,6 +56,9 @@ def read_invoice(body):
                 raise BadRequest("normal_price_cents must be zero or more")
         if agreed and normal is None:
             raise BadRequest("An agreed price needs normal_price_cents")
+        before = whole(line.get("before", 0), "before")
+        if before < 0:
+            raise BadRequest("before must be zero or more")
         lines.append(
             {
                 "description": text(line.get("description", ""), "description"),
@@ -64,14 +67,17 @@ def read_invoice(body):
                 "tax_rate": whole(line.get("tax_rate"), "tax_rate"),
                 "agreed_price": agreed,
                 "normal_price_cents": normal,
+                "before": before,
             }
         )
     customer = data.get("customer", [])
     if not isinstance(customer, list):
         raise BadRequest("customer must be a list of address lines")
     return {
+        "title": text(data.get("title", ""), "title"),
         "number": text(data.get("number", ""), "number"),
         "issued_on": text(data.get("issued_on", ""), "issued_on"),
+        "show_shipping": flag(data.get("show_shipping", True), "show_shipping"),
         "customer": [text(part, "customer") for part in customer],
         "lines": lines,
         "shipping_cents": whole(data.get("shipping_cents"), "shipping_cents"),

@@ -49,21 +49,31 @@ describe('returns migration', () => {
     expect(tables.sort()).toEqual(['return_lines', 'returns']);
   });
 
+  it('has the column condition on returns, and no column state (AC3)', async () => {
+    const columns = (
+      await db.pool.query(
+        `SELECT column_name FROM information_schema.columns
+         WHERE table_schema = 'public' AND table_name = 'returns' AND column_name IN ('condition', 'state')`,
+      )
+    ).rows.map((row) => row.column_name as string);
+    expect(columns).toEqual(['condition']);
+  });
+
   it('accepts an unopened and a damaged return', async () => {
     expect(
-      await errorCode(`INSERT INTO returns (order_id, state) VALUES ($1, 'unopened')`, [orderId]),
+      await errorCode(`INSERT INTO returns (order_id, condition) VALUES ($1, 'unopened')`, [orderId]),
     ).toBeNull();
     expect(
-      await errorCode(`INSERT INTO returns (order_id, state) VALUES ($1, 'damaged')`, [orderId]),
+      await errorCode(`INSERT INTO returns (order_id, condition) VALUES ($1, 'damaged')`, [orderId]),
     ).toBeNull();
   });
 
   it('refuses a state other than unopened or damaged', async () => {
-    expect(await errorCode(`INSERT INTO returns (order_id, state) VALUES ($1, 'lost')`, [orderId])).toBe('23514');
+    expect(await errorCode(`INSERT INTO returns (order_id, condition) VALUES ($1, 'lost')`, [orderId])).toBe('23514');
   });
 
   it('refuses a return line with a quantity of zero', async () => {
-    const ret = await db.pool.query(`INSERT INTO returns (order_id, state) VALUES ($1, 'unopened') RETURNING id`, [
+    const ret = await db.pool.query(`INSERT INTO returns (order_id, condition) VALUES ($1, 'unopened') RETURNING id`, [
       orderId,
     ]);
     expect(
@@ -96,7 +106,7 @@ describe('returns migration', () => {
       { column_name: 'refund_reference', is_nullable: 'YES' },
       { column_name: 'refunded_at', is_nullable: 'YES' },
     ]);
-    const ret = await db.pool.query(`INSERT INTO returns (order_id, state) VALUES ($1, 'damaged') RETURNING id`, [
+    const ret = await db.pool.query(`INSERT INTO returns (order_id, condition) VALUES ($1, 'damaged') RETURNING id`, [
       orderId,
     ]);
     const stored = await db.pool.query(
@@ -107,7 +117,7 @@ describe('returns migration', () => {
   });
 
   it('refuses a return line whose order line does not exist', async () => {
-    const ret = await db.pool.query(`INSERT INTO returns (order_id, state) VALUES ($1, 'damaged') RETURNING id`, [
+    const ret = await db.pool.query(`INSERT INTO returns (order_id, condition) VALUES ($1, 'damaged') RETURNING id`, [
       orderId,
     ]);
     expect(

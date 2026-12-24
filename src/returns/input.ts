@@ -9,7 +9,7 @@ export interface ReturnLineInput {
 }
 
 export interface ReturnInput {
-  state: ReturnState;
+  condition: ReturnState;
   lines: ReturnLineInput[];
 }
 
@@ -23,11 +23,13 @@ function isObject(value: unknown): value is Fields {
  */
 export function readReturn(fields: Fields): ReturnInput {
   if (!isObject(fields)) throw invalid('The body must be a JSON object');
-  const { state, lines } = fields;
-  if (state !== 'unopened' && state !== 'damaged') throw invalid('State must be unopened or damaged');
+  const { condition, lines } = fields;
+  if (condition !== 'unopened' && condition !== 'damaged') {
+    throw invalid('Condition must be unopened or damaged');
+  }
   if (!Array.isArray(lines)) throw invalid('Lines must be a list');
   return {
-    state,
+    condition,
     lines: lines.map((line) => {
       if (!isObject(line)) throw invalid('Each line must be an object');
       return {
