@@ -1,8 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deliveryDate } from '../src/orders/delivery.js';
+import { listLinesOf } from '../src/orders/store.js';
 import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { startInvoiceService, type Running } from './helpers/invoice-service.js';
+import { CUSTOMER } from './helpers/fixtures.js';
 import { newOrder, newProduct, placedOrder, SHIPMENT, stockOf } from './helpers/orders.js';
 
 let app: TestApp;
@@ -150,6 +152,23 @@ describe('orders', () => {
     ];
     for (const response of await Promise.all(calls)) expect(response.status).toBe(404);
   });
+
+  it('loads the lines of many orders at once, leaving out an order with no lines', async () => {
+    const cheap = await newProduct(app, { priceCents: 100, taxRate: 1000 });
+    const dear = await newProduct(app, { priceCents: 250, taxRate: 2000 });
+    const withLines = await newOrder(app);
+    await app.post(`/api/orders/${withLines.id}/lines`, { productId: cheap.id, quantity: 2 });
+    await app.post(`/api/orders/${withLines.id}/lines`, { productId: dear.id, quantity: 3 });
+    const noLines = await newOrder(app);
+
+    const lines = await listLinesOf(app.db.pool, [withLines.id, noLines.id]);
+    expect([...lines.keys()]).toEqual([withLines.id]);
+    expect(lines.get(withLines.id)).toEqual([
+      { quantity: 2, unitPriceCents: 100, taxRate: 1000 },
+      { quantity: 3, unitPriceCents: 250, taxRate: 2000 },
+    ]);
+    expect((await listLinesOf(app.db.pool, [])).size).toBe(0);
+  });
 });
 
 describe('order page and invoice', () => {
@@ -162,6 +181,31 @@ describe('order page and invoice', () => {
   afterAll(async () => {
     await invoiceApp.stop();
     await stub.stop();
+  });
+
+  it('gives the invoice id and number in the order JSON', async () => {
+    const product = await newProduct(invoiceApp, { stock: 5 });
+    const draft = await newOrder(invoiceApp);
+    expect(draft).toMatchObject({ invoiceId: null, invoiceNumber: null });
+    const order = await placedOrder(invoiceApp, product.id);
+    const invoice = (await invoiceApp.post(`/api/orders/${order.id}/invoice`)).json;
+    const shipped = await invoiceApp.post(`/api/orders/${order.id}/ship`, SHIPMENT);
+    expect(shipped.status).toBe(200);
+    expect(shipped.json).toMatchObject({ invoiceId: invoice.id, invoiceNumber: invoice.number });
+  });
+
+  it('gives a null invoice id and number on the add-line, place and cancel responses without an invoice', async () => {
+    const product = await newProduct(invoiceApp, { stock: 5 });
+    const order = await newOrder(invoiceApp);
+    const added = await invoiceApp.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 1 });
+    expect(added.status).toBe(201);
+    expect(added.json).toMatchObject({ invoiceId: null, invoiceNumber: null });
+    const placed = await invoiceApp.post(`/api/orders/${order.id}/place`);
+    expect(placed.status).toBe(200);
+    expect(placed.json).toMatchObject({ invoiceId: null, invoiceNumber: null });
+    const cancelled = await invoiceApp.post(`/api/orders/${order.id}/cancel`);
+    expect(cancelled.status).toBe(200);
+    expect(cancelled.json).toMatchObject({ status: 'cancelled', invoiceId: null, invoiceNumber: null });
   });
 
   it('shows the amounts of the invoice for placed and shipped orders', async () => {
@@ -283,6 +327,103 @@ describe('order pages', () => {
     const page = (await app.get(`/orders/${order.id}`)).text;
     expect(page).toMatch(
       /Net, with shipping<\/dt>\s*<dd>7\.75<\/dd>\s*<dt>Tax<\/dt>\s*<dd>0\.03<\/dd>\s*<dt>Total<\/dt>\s*<dd>7\.78<\/dd>/,
+    );
+  });
+
+  it('shows the total column and a sort link for each column of the order list', async () => {
+    const list = (await app.get('/orders')).text;
+    for (const key of ['date', 'customer', 'total']) {
+      expect(list).toContain(`href="/orders?sort=${key}"`);
+    }
+    expect(list).toContain('<th class="number"><a href="/orders?sort=total">Total</a></th>');
+  });
+});
+
+describe('order list sorting', () => {
+  /** The rows of the order list: order id, customer name and the Total cell. */
+  function listed(text: string) {
+    const rows = text.matchAll(/<td><a href="\/orders\/(\d+)">#\d+<\/a><\/td>\s*<td class="name">([^<]*)<\/td>[\s\S]*?<td class="number">([^<]*)<\/td>/g);
+    return [...rows].map((row) => ({ id: Number(row[1]), customer: row[2]!, total: row[3]! }));
+  }
+
+  // Created in the order beta, Alpha, gamma. Totals: Alpha 11250, gamma 4350, beta 1950 (cents).
+  let created: number[] = [];
+  beforeAll(async () => {
+    const cheap = await newProduct(app, { priceCents: 1000, taxRate: 2000, stock: 100 });
+    const dear = await newProduct(app, { priceCents: 5000, taxRate: 500, stock: 100 });
+    const plan = [
+      ['beta', cheap.id, 1],
+      ['Alpha', dear.id, 2],
+      ['gamma', cheap.id, 3],
+    ] as const;
+    for (const [name, productId, quantity] of plan) {
+      const customer = (await app.post('/api/customers', { ...CUSTOMER, name })).json;
+      const order = (await app.post('/api/orders', { customerId: customer.id, note: '' })).json;
+      await app.post(`/api/orders/${order.id}/lines`, { productId, quantity });
+      created.push(order.id);
+    }
+  });
+
+  /** The rows of this block only, in the order the page lists them. */
+  async function rowsOf(path: string) {
+    const response = await app.get(path);
+    expect(response.status).toBe(200);
+    const rows = listed(response.text).filter((row) => created.includes(row.id));
+    expect(rows).toHaveLength(3);
+    return rows;
+  }
+
+  it('sorts by customer name, ignoring case', async () => {
+    const rows = await rowsOf('/orders?sort=customer');
+    expect(rows.map((row) => row.customer)).toEqual(['Alpha', 'beta', 'gamma']);
+  });
+
+  it('sorts by total, highest first', async () => {
+    const rows = await rowsOf('/orders?sort=total');
+    expect(rows.map((row) => row.id)).toEqual([created[1], created[2], created[0]]);
+  });
+
+  it('sorts by date, newest first', async () => {
+    const rows = await rowsOf('/orders?sort=date');
+    expect(rows.map((row) => row.id)).toEqual([created[2], created[1], created[0]]);
+  });
+
+  it('lists newest first with no sort, an empty, an unknown or a repeated sort', async () => {
+    const newest = [created[2], created[1], created[0]];
+    for (const path of ['/orders', '/orders?sort=', '/orders?sort=unknown', '/orders?sort=total&sort=customer']) {
+      const rows = await rowsOf(path);
+      expect(rows.map((row) => row.id)).toEqual(newest);
+    }
+    const page = listed((await app.get('/orders')).text).map((row) => row.id);
+    const api = (await app.get('/api/orders')).json.orders.map((order: { id: number }) => order.id);
+    expect(page).toEqual(api);
+  });
+
+  it('shows in the Total column the total of the order page', async () => {
+    const rows = await rowsOf('/orders');
+    expect(rows.map((row) => row.total)).toEqual([formatCents(4350), formatCents(11250), formatCents(1950)]);
+    for (const row of rows) {
+      const page = (await app.get(`/orders/${row.id}`)).text;
+      expect(row.total).toBe(page.match(/<dt>Total<\/dt>\s*<dd>([^<]*)<\/dd>/)![1]);
+    }
+  });
+
+  it('keeps the API list as it was: the same fields, newest first', async () => {
+    const orders = (await app.get('/api/orders')).json.orders;
+    const fields = ['createdAt', 'customerId', 'customerName', 'deliveryDate', 'id', 'note', 'placedAt', 'status'];
+    for (const order of orders) expect(Object.keys(order).sort()).toEqual(fields);
+    const ids = orders.map((order: { id: number }) => order.id);
+    expect(ids).toEqual([...ids].sort((a: number, b: number) => b - a));
+    // The values of the orders seeded in this block, newest first: gamma, Alpha, beta.
+    const seeded = orders.filter((order: { id: number }) => created.includes(order.id));
+    expect(seeded).toEqual(
+      [
+        [created[2], 'gamma'],
+        [created[1], 'Alpha'],
+        [created[0], 'beta'],
+      ].map(([id, customerName]) =>
+        expect.objectContaining({ id, customerName, status: 'draft', note: '', deliveryDate: null }),
+      ),
     );
   });
 });

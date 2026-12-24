@@ -34,6 +34,7 @@ export interface Shipment {
 
 export interface Order extends OrderSummary {
   invoiceId: number | null;
+  invoiceNumber: string | null;
   lines: OrderLine[];
   shipment: Shipment | null;
 }
@@ -87,6 +88,21 @@ export async function listLines(db: Queryable, orderId: number): Promise<OrderLi
   return result.rows;
 }
 
+/** The priced lines of many orders in one query. An order with no lines has no entry. */
+export async function listLinesOf(db: Queryable, orderIds: number[]): Promise<Map<number, PricedLine[]>> {
+  const lines = new Map<number, PricedLine[]>();
+  if (orderIds.length === 0) return lines;
+  const result = await db.query(
+    `SELECT l.order_id AS "orderId", l.quantity, l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
+     FROM order_lines l WHERE l.order_id = ANY($1::int[]) ORDER BY l.id`,
+    [orderIds],
+  );
+  for (const { orderId, ...line } of result.rows) {
+    lines.set(orderId, [...(lines.get(orderId) ?? []), line]);
+  }
+  return lines;
+}
+
 export async function getOrder(db: Queryable, id: number): Promise<Order> {
   const summary = (await db.query(`${SUMMARY} WHERE o.id = $1`, [id])).rows[0];
   if (!summary) throw notFound('Order');
@@ -94,10 +110,11 @@ export async function getOrder(db: Queryable, id: number): Promise<Order> {
     `SELECT carrier, tracking_code AS "trackingCode", shipped_at AS "shippedAt" FROM shipments WHERE order_id = $1`,
     [id],
   );
-  const invoice = await db.query('SELECT id FROM invoices WHERE order_id = $1', [id]);
+  const invoice = (await db.query('SELECT id, number FROM invoices WHERE order_id = $1', [id])).rows[0];
   return {
     ...summary,
-    invoiceId: invoice.rows[0]?.id ?? null,
+    invoiceId: invoice?.id ?? null,
+    invoiceNumber: invoice?.number ?? null,
     lines: await listLines(db, id),
     shipment: shipment.rows[0] ?? null,
   };

@@ -48,7 +48,7 @@ Requests and answers are JSON. Amounts are whole cents and tax rates are basis p
 
 `GET /api/orders.csv` answers with a CSV file named `orders.csv` (not JSON; the `filename` is set in the `content-disposition` header), one row per order, newest first, with the columns `order,customer,status,created,delivery,total`. Dates are `YYYY-MM-DD`, amounts are `NNN.NN`, and `total` is the order total with shipping, the same as its invoice total when the order is invoiced.
 
-The calls below return the order with its `lines`, its `shipment` and its `invoiceId`.
+The calls below return the order with its `lines`, its `shipment` and its `invoiceId` and `invoiceNumber` (`null` without an invoice).
 
 | Call | Body | What it does |
 |---|---|---|

@@ -4,11 +4,12 @@ import type { Totals } from '../pricing/price.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
-import type { Order, OrderSummary } from './store.js';
+import type { Order } from './store.js';
+import type { ListedOrder } from './sort.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
-export function ordersPage(orders: OrderSummary[]): Html {
+export function ordersPage(orders: ListedOrder[]): Html {
   return layout(
     'Orders',
     html`<p><a href="/orders/new">New order</a> <a href="/api/orders.csv">Download CSV</a></p>
@@ -17,10 +18,11 @@ export function ordersPage(orders: OrderSummary[]): Html {
           <thead>
             <tr>
               <th>Order</th>
-              <th>Customer</th>
+              <th><a href="/orders?sort=customer">Customer</a></th>
               <th>Status</th>
-              <th>Created</th>
+              <th><a href="/orders?sort=date">Created</a></th>
               <th>Delivery</th>
+              <th class="number"><a href="/orders?sort=total">Total</a></th>
             </tr>
           </thead>
           <tbody>
@@ -31,6 +33,7 @@ export function ordersPage(orders: OrderSummary[]): Html {
                 <td>${order.status}</td>
                 <td>${day(order.createdAt)}</td>
                 <td>${order.deliveryDate}</td>
+                <td class="number">${formatCents(order.totals.totalCents)}</td>
               </tr>`,
             )}
           </tbody>
@@ -145,7 +148,8 @@ export function orderPage(order: Order, products: Product[], totals: Totals): Ht
         <dt>Total</dt>
         <dd>${formatCents(totals.totalCents)}</dd>
       </dl>
-      ${order.invoiceId !== null && html`<p><a href="/invoices/${order.invoiceId}">Invoice</a></p>`}
+      ${order.invoiceId !== null &&
+      html`<p><a href="/invoices/${order.invoiceId}">Invoice ${order.invoiceNumber}</a></p>`}
       ${actions(order)} ${order.status === 'draft' && addLineForm(order, products)}`,
   );
 }

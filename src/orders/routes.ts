@@ -6,11 +6,13 @@ import { listProducts } from '../products/store.js';
 import { ordersCsv } from './csv.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
+import { parseSort, sortOrders } from './sort.js';
 import {
   addLine,
   cancelOrder,
   createOrder,
   getOrder,
+  listLinesOf,
   listOrderExport,
   listOrders,
   placeOrder,
@@ -72,7 +74,17 @@ export const orderRoutes: Route[] = [
   ...action('place', ({ pool, id }) => placeOrder(pool, id)),
   ...action('cancel', ({ pool, id }) => cancelOrder(pool, id)),
   ...action('ship', ship),
-  { method: 'GET', path: '/orders', handle: async ({ pool }) => ({ page: ordersPage(await listOrders(pool)) }) },
+  {
+    method: 'GET',
+    path: '/orders',
+    handle: async ({ pool, query }) => {
+      const sort = parseSort(query);
+      const orders = await listOrders(pool);
+      const lines = await listLinesOf(pool, orders.map((order) => order.id));
+      const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
+      return { page: ordersPage(sortOrders(rows, sort)) };
+    },
+  },
   {
     method: 'GET',
     path: '/orders/new',

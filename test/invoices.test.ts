@@ -122,7 +122,9 @@ describe('invoice pages', () => {
     const made = await app.form(`/orders/${order.id}/invoice`);
     expect(made.status).toBe(303);
     const path = made.location;
-    expect((await app.get(`/orders/${order.id}`)).text).toContain(`<a href="${path}">Invoice</a>`);
+    const number = (await app.db.pool.query('SELECT number FROM invoices WHERE order_id = $1', [order.id])).rows[0]
+      .number as string;
+    expect((await app.get(`/orders/${order.id}`)).text).toContain(`<a href="${path}">Invoice ${number}</a>`);
 
     let page = await app.get(path);
     for (const text of [`INV-${year}-`, 'Blue widget', '32.50', '5.00', '37.50', 'open']) {
@@ -138,6 +140,14 @@ describe('invoice pages', () => {
     expect(print.status).toBe(200);
     expect(print.text).toContain('Harbour Hardware');
     expect(print.text).toContain('37.50');
+  });
+
+  it('shows no invoice link for an order without an invoice', async () => {
+    const draft = await newOrder(app);
+    const placed = await placedOrder(app, productId);
+    for (const order of [draft, placed]) {
+      expect((await app.get(`/orders/${order.id}`)).text).not.toContain('href="/invoices/');
+    }
   });
 
   it('answers 404 for an unknown invoice', async () => {
