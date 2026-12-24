@@ -37,5 +37,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS on the plan. Applied: test command also runs the invoice-service pytest (stated); the POST /warehouses/999999/transfers test now sends a valid body; the note precedence (no movable product first) is stated and tested. Signatures, ordering and the stock-report nav regex were confirmed by the reviewer.",
     "at": "2026-12-24T21:47:25.337Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Diff matches spec acceptance criteria AC1 to AC12 with tests; test command and build exit 0 (41 files, 603 tests); fromWarehouseId taken from path; SQL parameterised; POST routes covered by isForeign. Minor, not blocking: readTransfer runs before the path warehouse check, so a malformed form on an unknown id answers 400 not 404.",
+    "at": "2026-12-24T22:01:17.561Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence set complete (evidence verify passed). Test command and build exit 0. No schema or migration change; rollback is a revert of routes and a nav link. Sandbox deploy looks low risk. Reviewer read the artefacts, not the source diff.",
+    "at": "2026-12-24T22:01:51.334Z"
   }
 ]
