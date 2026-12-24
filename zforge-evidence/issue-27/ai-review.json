@@ -1,0 +1,152 @@
+{
+  "round": 1,
+  "codeSig": "d7c562598853edd93d3a3d0d697b3f72bc52c74dc1a3d8fa129c585c2786340a",
+  "at": "2026-12-24T17:38:54.654Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "high",
+      "file": "test/returns-rules.test.ts",
+      "title": "AC12 test has no return naming the line twice inside the series",
+      "body": "AC12 asks for a test with several returns of one line, including one that names the line twice, and that the refunds of all of them add up to the net plus tax of the pieces returned in total. The test adds two separate returns (2 pieces, then 1 piece) and checks 1199. The line-twice case is a separate call with before 0 and requested 1 + 2. So no return that names the line twice is part of the same series of returns. The refund code (src/returns/refund.ts returnRefundCents) does add the entries before pricing, so the behaviour looks right, but the test does not show the criterion as written.",
+      "status": "open",
+      "criterion": 12,
+      "suggestion": "Add a third return to the series that names the line twice with before 1, for example: const third = returnRefundCents([{ ...piece, before: 1, requested: 1 }, { ...piece, before: 1, requested: 1 }]); with first (before 0, requested 1, gives 400) the total is 400 + 799 = 1199, which is f(3) = 1199. Assert the sum equals lineNetCents + lineTaxCents of 3 pieces.",
+      "evidence": "test/returns-rules.test.ts:107-109: \"const firstReturn = returnRefundCents([{ ...piece, before: 0, requested: 2 }]);\" / \"const secondReturn = returnRefundCents([{ ...piece, before: 2, requested: 1 }]);\" / \"expect(firstReturn + secondReturn).toBe(1199);\". The named call at lines 111-114 has before 0 and is not chained with the other returns.",
+      "line": 109,
+      "raisedRound": 1
+    },
+    {
+      "id": "f-2",
+      "severity": "low",
+      "file": "test/returns-rules.test.ts",
+      "title": "AC13 test checks the function arity, not the state",
+      "body": "The unopened/damaged test asserts that returnRefundCents.length is 1 and then calls the same input twice. The arity check is a weak proxy: it would still pass if a state parameter were added as an optional second argument, and the two calls prove nothing about state. The criterion is met by the code (RefundLine has no state field, src/returns/refund.ts lines 1-15), but the test does not check it.",
+      "status": "open",
+      "criterion": 13,
+      "suggestion": "Drop the arity assertion and the repeated call. Add a type-level check or a comment that the input type has no state field, and, if desired, assert that the result is the same for an input object that carries an extra state property cast to the type.",
+      "evidence": "test/returns-rules.test.ts:120: \"expect(returnRefundCents.length).toBe(1);\" and lines 121-123 call returnRefundCents(lines) twice with the same input.",
+      "line": 120,
+      "raisedRound": 1
+    },
+    {
+      "id": "f-3",
+      "severity": "medium",
+      "file": "src/returns/rules.ts",
+      "title": "A return with no lines is allowed",
+      "body": "returnViolations iterates the requested lines only. An empty lines array produces no violation, so a return that lists no order lines is accepted as allowed. The spec says a return lists how many pieces of which order lines came back, and the spec's rules do not allow a return with nothing in it. The rules module is the gate for later API parts, so an empty return would then be created.",
+      "status": "open",
+      "suggestion": "Add a violation when lines.length === 0, for example: if (lines.length === 0) violations.push({ rule: 'lines', message: 'A return must list at least one order line.' }); and add a test for it in test/returns-rules.test.ts.",
+      "evidence": "src/returns/rules.ts:37-41: \"for (const line of lines) { if (!Number.isInteger(line.quantity) || line.quantity &lt;= 0) ...\" and lines 44-47 build the per-line map from lines. With lines = [] the function returns [] (accepted), and no test covers an empty request (test/returns-rules.test.ts has no such case).",
+      "line": 37,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 14,
+    "failed": 1
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "d7c562598853edd93d3a3d0d697b3f72bc52c74dc1a3d8fa129c585c2786340a",
+      "at": "2026-12-24T17:38:54.654Z",
+      "open": [
+        "test/returns-rules.test.ts\u0000AC12 test has no return naming the line twice inside the series",
+        "test/returns-rules.test.ts\u0000AC13 test checks the function arity, not the state",
+        "src/returns/rules.ts\u0000A return with no lines is allowed"
+      ],
+      "serious": [
+        "test/returns-rules.test.ts\u0000AC12 test has no return naming the line twice inside the series",
+        "src/returns/rules.ts\u0000A return with no lines is allowed"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 1,
+        "low": 1,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: migration after 003 with returns.state limited to unopened/damaged and return_lines referencing returns and order_lines. db/migrations/005_returns.sql:1-15 (004_outbox.sql exists, so 005 is the next free number); test 'refuses a state other than unopened or damaged' expects 23514; FK tests expect 23503. test-output.txt: returns-migration 6 passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: quantity zero or less refused by the database. db/migrations/005_returns.sql:17-18 (quantity integer NOT NULL CHECK (quantity > 0)); test/returns-migration.test.ts 'refuses a return line with a quantity of zero' expects 23514. test-output.txt: passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: status not shipped refused, shipped accepted. src/returns/rules.ts:25-27 (order.status !== 'shipped'); test/returns-rules.test.ts:25-28 (placed refused, shipped accepted). test-output.txt: returns-rules 13 passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: exactly 30 days accepted, later refused. src/returns/rules.ts:33-35 uses '> WINDOW_MS' (inclusive); test/returns-rules.test.ts:30-34 accepts +30 days and refuses +30 days + 1 ms. test-output.txt: passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: before shipped_at refused; no shipped_at refused. src/returns/rules.ts:29-35 (shippedAt === null, and requestedAt &lt; shippedAt); test/returns-rules.test.ts:37-42. test-output.txt: passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: quantity zero, negative or fractional refused. src/returns/rules.ts:37-41 (Number.isInteger && > 0); test/returns-rules.test.ts:44-49 checks 0, -1, 1.5 refused and 1 accepted. test-output.txt: passed."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: requested plus returned above ordered refused, equal accepted. src/returns/rules.ts:55 (returnedQuantity + quantity > quantity); test/returns-rules.test.ts:51-62 covers over and exact. test-output.txt: passed."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: same line twice counted as one total. src/returns/rules.ts:44-47 sums per orderLineId before comparing; test/returns-rules.test.ts:64-83 (twice with returned 1 refused, returned 0 accepted, equal accepted). test-output.txt: passed."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: line of another order refused. src/returns/rules.ts:51-54 (orderLine.orderId !== order.id); test/returns-rules.test.ts:85-90 refuses orderId 2 for order 1. test-output.txt: passed."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Spec: refund per line is f(before+requested)-f(before) with lineTaxCents rounding. src/returns/refund.ts:15-18 (paidCents) and 25-31 (lineRefundCents) use lineNetCents + lineTaxCents from src/pricing/price.ts:18-27. test/returns-rules.test.ts:97-103 checks 400 and 399. test-output.txt: passed."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Spec: 333 cents at 2000 gives 400 and 399, total 799. test/returns-rules.test.ts:97-103 asserts first 400, second 399, sum 799. Check by hand: tax(1)=67, tax(2)=133 (price.ts:23-27 rounding half up). test-output.txt: passed."
+    },
+    {
+      "criterion": 12,
+      "verdict": "not-met",
+      "evidence": "Spec: several returns of one line, including one that names the line twice, add up to net plus tax. The series in test/returns-rules.test.ts:107-109 has no return that names the line twice; the named case at lines 111-114 has before 0 and is not part of the series. Code in refund.ts:38-68 looks correct, but the test does not show the criterion. See f-1."
+    },
+    {
+      "criterion": 13,
+      "verdict": "met",
+      "evidence": "Spec: same refund for unopened and damaged. RefundLine (src/returns/refund.ts:1-15) and returnRefundCents(lines) take no state, so the refund cannot depend on it. test/returns-rules.test.ts:118-124 only checks the arity and repeats one call, so the test is weak. See f-2."
+    },
+    {
+      "criterion": 14,
+      "verdict": "met",
+      "evidence": "Spec: no SHIPPING_CENTS in refund, also for the whole order. src/returns/refund.ts:1-2 imports only lineNetCents and lineTaxCents; SHIPPING_CENTS is not referenced. test/returns-rules.test.ts:126-132 expects 909 (799 + 110) for every piece and no 750. test-output.txt: passed."
+    },
+    {
+      "criterion": 15,
+      "verdict": "met",
+      "evidence": "Spec: bash scripts/test.sh and npm run build pass. zforge-evidence/issue-27/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 20 files, 226 tests passed; build exit 0."
+    }
+  ]
+}
