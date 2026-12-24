@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS on six points; applied all: shipped quantity is order_lines.quantity, lines must belong to the return's order, missing shipped_at refused, requests before shipped_at refused, helpers named for the migration test, per-return rounding recorded as an accepted limit.",
     "at": "2026-12-24T16:23:28.641Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T16:34:14.011Z",
+    "advisorError": "No advisor tool is available in this harness; advisor is disabled in zforge.yaml"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE: refund formula checked (f(1)=400, f(2)=799 for 333 cents at 2000 bp), feedback points covered, criteria numbered. Changed: migration-number risk now says re-check at merge time; the 30-day window is stated as inclusive with no damaged exception; AC1 now tests the state constraint.",
+    "at": "2026-12-24T16:34:43.636Z"
   }
 ]
