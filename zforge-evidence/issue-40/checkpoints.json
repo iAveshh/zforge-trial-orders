@@ -58,16 +58,29 @@
     "at": "2026-12-24T17:49:47.391Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:10:18.141Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: diff meets AC1 to AC9 per tests, migration order and error paths checked. Open minor note, not blocking: readText trims with JS trim() while the DB CHECK uses Postgres \\S, so an exotic whitespace-only value might give 500 instead of 400 (unverified).",
+    "at": "2026-12-24T18:10:40.882Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T17:50:03.511Z",
-    "advisorError": "No advisor tool is available in this harness"
+    "at": "2026-12-24T18:10:45.834Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking. Evidence is complete and verify passes. Concerns for the human approver: (1) the migration is 007 where 005 is the next free number; once 007 is applied in the protected database, a later 005 or 006 is refused, so renaming before deploy is cheaper; (2) rollback is a manual drop of the warehouses table, which would lose any warehouses created through the new route; (3) confirm that the seeded row Main in Millbrook is intended in the protected environment. The unexplained '20 passed in 0.54s' line in test output is noted.",
-    "at": "2026-12-24T17:50:27.921Z"
+    "summary": "CONCERNS, not blocking: migration is 007 (001 to 006 exist), but spec.md still says 004; the deploy is additive and the rollback is manual (drop table, delete schema_migrations row); the seeded Millbrook city should be confirmed by a person before the migration runs; the readText trim versus Postgres CHECK edge case is unverified.",
+    "at": "2026-12-24T18:11:19.597Z"
   }
 ]

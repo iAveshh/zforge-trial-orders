@@ -22,7 +22,7 @@ The application stores one stock only, and the second warehouse in use since Jan
 - AC6: test/warehouses.test.ts "refuses a missing, empty or blank name or city with 400, and adds no row" - passed
 - AC7: test/warehouses.test.ts "refuses a name or city of 101 characters with 400, and accepts one of 100" - passed
 - AC8: manual check of docs/api.md (Warehouses section and the error table) - passed
-- AC9: the type check and the test suite (`bash scripts/test.sh`, 215 tests passed) and the build (`npm run build`) - passed
+- AC9: the type check and the full test suite (`bash scripts/test.sh`) and the build (`npm run build`) - passed
 
 Not verified: no manual check against a running server or a browser; the checks above are the test suite and a read of the docs.
 
