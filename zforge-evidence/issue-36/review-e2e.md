@@ -1,25 +1,26 @@
 # End to end review, issue-36 (PR 62)
 
-App: http://127.0.0.1:3000 (ready, started by zforge). Used: api and browser.
+The app ran at http://127.0.0.1:3000 (the `aiReview.e2e.ready` address). Checks went through `review http` (api) and `review screenshot` (browser). The database was empty at the start, so the review created a product (REV-1, 12.50), a price list (Review AI list), and a customer (Review Customer, id 1) through the app's own routes.
 
-Seed data was created through the API in the app database for these checks: product REV-1 (12.50), price list "Review trade list" (id 1), customer "Review customer" (id 1). The price list "Review form list" (id 2) was added through the form.
+| # | Criterion | Check | Result | Evidence |
+|---|---|---|---|---|
+| 1 | 1 | GET /price-lists: 200 text/html, list links and add form | pass | review-e2e-1.png |
+| 2 | 2 | POST /price-lists new name: 303 to /price-lists | pass | location header |
+| 2 | 2 | POST /price-lists ' review AI LIST ': 409 "Another price list already has the name." and nothing added | pass | /api/price-lists |
+| 3 | 3 | GET /price-lists/1: table shows normal 12.50 and list 5.90 side by side | pass | review-e2e-2.png |
+| 4 | 4 | POST /price-lists/1/prices 5.90: 303 to /price-lists/1, stored 590 | pass | /api/price-lists |
+| 4 | 4 | POST price 5.901: 400 money message, nothing changed | pass | /api/price-lists |
+| 4 | 4 | POST price 100000.01: 400 money message, nothing changed | pass | /api/price-lists |
+| 4 | 4 | POST unknown product 999999: 404, nothing changed | pass | /api/price-lists |
+| 5 | 5 | GET /price-lists/999999: 404 | pass | response body |
+| 6 | 6 | GET /customers/1 before a choice: "No price list" selected, list option present | pass | response body |
+| 6 | 6 | POST /customers/1/price-list priceListId=1: 303, page shows the list selected | pass | review-e2e-3.png |
+| 6 | 6 | POST priceListId= (empty): 303, list cleared | pass | /api/customers/1 |
+| 6 | 6 | POST without the field: 400 (finding f-1, now fixed) | pass | response body |
+| 6 | 6 | POST /customers/999999/price-list: 404 | pass | response body |
+| 7 | 7 | "Price lists" link in the navigation of every page checked | pass | HTML of 4 pages |
+| 8 | 8 | GET /api/price-lists and POST /api/customers/1/price-list answer 200; GET /customers has no price list column | pass | responses |
 
-## Per criterion
+AC 9 (`bash scripts/test.sh` and `npm run build`) was not exercised end to end. Its result comes from the trusted run in `zforge-evidence/issue-36/test-output.txt` (350 tests passed, build exit 0), and it was not re-run here.
 
-- AC 1, pass: GET /price-lists returns 200 text/html, lists both lists as links to /price-lists/<id>, and has the add form (screenshot review-e2e-1.png).
-- AC 2, pass: POST /price-lists with a new name gives 303 to /price-lists. A name differing only by case and spaces gives 409 with "Another price list already has the name.", and the list count stays at 2.
-- AC 3, pass: GET /price-lists/1 shows REV-1 with normal price 12.50 and list price 5.90 side by side (screenshot review-e2e-2.png). The dash for a product with no list price is covered by the trusted test run, not by a separate request here.
-- AC 4, pass: price 5.90 gives 303 and a stored 590. Refused: 5.901, 100000.01 and abc each give 400 with the money message, and the stored prices do not change. Product 999999 gives 404 and changes nothing.
-- AC 5, pass: /price-lists/999999 gives 404 and /price-lists/abc gives 404.
-- AC 6, pass: the customer page form lists both lists and "No price list" is selected for a customer with none. Choosing list 1 gives 303 and the page shows it selected. The empty choice clears the list. abc gives 400. Unknown customer 999999 gives 404. Screenshot review-e2e-3.png was saved; the page was checked from its HTML.
-- AC 7, pass: the "Price lists" nav link is on every page checked.
-- AC 8, pass: /api/price-lists and POST /api/customers/1/price-list answer as before, and /customers has no price list column.
-- AC 9, pass (trusted run, not repeated here): zforge-evidence/issue-36/test-output.txt and test-result.json show bash scripts/test.sh and npm run build with exit 0.
-
-## Observed, not an acceptance criterion
-
-- A customer price-list form post with no priceListId field clears the customer's list (request with body "other=1" gave 303 and priceListId null). Raised as finding f-1 (low).
-
-## Result
-
-21 checks passed, 0 failed.
+Totals: 16 checks passed, 0 failed.
