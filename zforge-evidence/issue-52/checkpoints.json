@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS, no blockers. Changes made: atomicity test now forces the emails insert to fail and checks order, stock and shipment unchanged; file locations fixed (src/orders/emails.ts, src/emails/store.ts, src/emails/routes.ts); ordering by id DESC with the reason; same access as GET /api/orders stated; non-empty address explained via NOT NULL and create-time check; docs/api.md confirmed to exist.",
     "at": "2026-12-24T16:23:19.908Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T16:34:30.394Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS on five points: Task 5 contradicted itself (now test-only, stops and reports on failure); Test A setup left open (now SQL-only); Task 4 expected failure not stated (now only the shipped-e-mail test fails); install and database URL prerequisites missing (added); teardown missing (added afterAll stop and finally drop).",
+    "at": "2026-12-24T16:35:26.262Z"
   }
 ]
