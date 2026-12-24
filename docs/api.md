@@ -46,7 +46,7 @@ Requests and answers are JSON. Amounts are whole cents and tax rates are basis p
 
 `GET /api/orders` returns `{ "orders": [ ... ] }`, newest first, without their lines.
 
-The calls below return the order with its `lines`, its `shipment` and its `invoiceId`.
+The calls below return the order with its `lines`, its `shipment` and its `invoiceId` and `invoiceNumber` (the number of the invoice, or `null` without an invoice). The `invoiceNumber` field is additive: existing clients can ignore it.
 
 | Call | Body | What it does |
 |---|---|---|
