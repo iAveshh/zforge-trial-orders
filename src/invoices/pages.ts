@@ -32,7 +32,7 @@ export function invoicePage(invoice: Invoice, order: Order, customer: Customer, 
           <tbody>
             ${order.lines.map(
               (line) => html`<tr>
-                <td class="name">${line.code} ${line.name}</td>
+                <td class="name">${line.code} ${line.name}${line.agreedPrice && line.normalPriceCents !== null && html`<br>Agreed price, normal price ${formatCents(line.normalPriceCents)}`}</td>
                 <td class="number">${line.quantity}</td>
                 <td class="number">${formatCents(line.unitPriceCents)}</td>
                 <td class="number">${formatCents(lineNetCents(line))}</td>

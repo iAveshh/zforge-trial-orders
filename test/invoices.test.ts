@@ -190,17 +190,63 @@ describe('invoice requests', () => {
   });
 });
 
+// The product of the golden copy, made once so that the other tests can use the same product code.
+let golden: Promise<{ id: number }> | undefined;
+const goldProduct = () => (golden ??= newProduct(app, { code: 'GOLD-1', priceCents: 1250 }));
+const GOLDEN = new URL('./fixtures/invoice-page.golden.html', import.meta.url);
+const tableOfLines = (html: string) => /<tbody>[\s\S]*?<\/tbody>/.exec(html)![0];
+
 describe('invoice page golden copy', () => {
   // Made before agreed prices existed; the lines of this order are plain lines.
-  const GOLDEN = new URL('./fixtures/invoice-page.golden.html', import.meta.url);
   it('keeps the table of lines of an order with plain lines as it was', async () => {
-    const gold = await newProduct(app, { code: 'GOLD-1', priceCents: 1250 });
+    const gold = await goldProduct();
     const order = await newOrder(app);
     await app.post(`/api/orders/${order.id}/lines`, { productId: gold.id, quantity: 2 });
     await app.post(`/api/orders/${order.id}/lines`, { productId: gold.id, quantity: 1 });
     await app.post(`/api/orders/${order.id}/place`);
     const invoice = (await invoiceFor(order.id)).json;
-    const tbody = /<tbody>[\s\S]*?<\/tbody>/.exec((await app.get(`/invoices/${invoice.id}`)).text)![0];
-    expect(tbody).toBe(readFileSync(GOLDEN, 'utf8'));
+    expect(tableOfLines((await app.get(`/invoices/${invoice.id}`)).text)).toBe(readFileSync(GOLDEN, 'utf8'));
+  });
+});
+
+describe('agreed prices on the invoice page', () => {
+  it('marks an agreed line with its normal price and leaves the other line as it is', async () => {
+    const agreed = await newProduct(app, { code: 'AGR-1', priceCents: 1250 });
+    const plain = await newProduct(app, { code: 'AGR-2', priceCents: 800 });
+    const list = (await app.post('/api/price-lists', { name: 'Invoice page' })).json;
+    await app.post(`/api/price-lists/${list.id}/prices`, { productId: agreed.id, priceCents: 1000 });
+    const order = await newOrder(app);
+    await app.post(`/api/customers/${order.customerId}/price-list`, { priceListId: list.id });
+    await app.post(`/api/orders/${order.id}/lines`, { productId: agreed.id, quantity: 1 });
+    await app.post(`/api/orders/${order.id}/lines`, { productId: plain.id, quantity: 1 });
+    await app.post(`/api/orders/${order.id}/place`);
+
+    const invoice = (await invoiceFor(order.id)).json;
+    const page = (await app.get(`/invoices/${invoice.id}`)).text;
+    expect(page).toContain('<td class="name">AGR-1 Blue widget<br>Agreed price, normal price 12.50</td>');
+    expect(page.split('Agreed price')).toHaveLength(2);
+    expect(page).toContain('<td class="number">10.00</td>');
+  });
+
+  it('leaves an older line unmarked, so its table of lines is the golden copy', async () => {
+    const gold = await goldProduct();
+    const list = (await app.post('/api/price-lists', { name: 'Older lines' })).json;
+    await app.post(`/api/price-lists/${list.id}/prices`, { productId: gold.id, priceCents: 1250 });
+    const order = await newOrder(app);
+    await app.post(`/api/customers/${order.customerId}/price-list`, { priceListId: list.id });
+    // Lines as written before migration 010: the agreed-price columns are left to their defaults.
+    for (const quantity of [2, 1]) {
+      await app.db.pool.query(
+        `INSERT INTO order_lines (order_id, product_id, quantity, unit_price_cents, tax_rate)
+         VALUES ($1, $2, $3, 1250, 2000)`,
+        [order.id, gold.id, quantity],
+      );
+    }
+    await app.post(`/api/orders/${order.id}/place`);
+
+    const invoice = (await invoiceFor(order.id)).json;
+    const page = (await app.get(`/invoices/${invoice.id}`)).text;
+    expect(tableOfLines(page)).toBe(readFileSync(GOLDEN, 'utf8'));
+    expect(page).not.toContain('Agreed price');
   });
 });
