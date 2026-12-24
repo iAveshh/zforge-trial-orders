@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS: price form strings not converted (productId via formWhole and readWhole), cents messages on price form replaced by money messages, customer form NaN check added, unknown product 404 stated, tests for selected options, dash, unknown product, non-numeric productId and unknown customer added, tier wording corrected. All applied; spec stored again.",
     "at": "2026-12-24T18:21:42.976Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:35:56.418Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS. Applied: exact test file for task 6; explicit money-range check instead of a readWhole message; all-products test in task 5; navigation check on /customers as well; task 7 marked verification-only with no test-first or commit. No other changes.",
+    "at": "2026-12-24T18:36:41.700Z"
   }
 ]
