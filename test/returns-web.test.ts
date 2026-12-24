@@ -1,14 +1,18 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { listReturns } from '../src/returns/store.js';
 import { startApp, type TestApp } from './helpers/app.js';
+import { startInvoiceService, type Running } from './helpers/invoice-service.js';
 import { newOrder, newProduct, SHIPMENT } from './helpers/orders.js';
 
+let service: Running;
 let app: TestApp;
 beforeAll(async () => {
-  app = await startApp();
+  service = await startInvoiceService();
+  app = await startApp({ invoiceServiceUrl: service.url });
 });
 afterAll(async () => {
   await app.stop();
+  await service.stop();
 });
 
 /** An order with the given lines, each `[productId, quantity]`, not yet placed. */
@@ -147,6 +151,90 @@ describe('record a return from the order page', () => {
     });
     expect(response.status).toBe(303);
     expect(await listReturns(app.db.pool, order.id)).toHaveLength(1);
+  });
+});
+
+/** Makes the invoice of the order and pays it with a token that succeeds. */
+async function payInvoice(orderId: number) {
+  const invoice = (await app.post(`/api/orders/${orderId}/invoice`)).json;
+  const paid = await app.post(`/api/invoices/${invoice.id}/pay`, { cardToken: 'tok_ok' });
+  expect(paid.status).toBe(200);
+}
+
+/** A return of one piece, unopened, of the first line of the order; the answer of the API call. */
+async function recordOneReturn(orderId: number, lineId: number) {
+  const response = await app.post(`/api/orders/${orderId}/returns`, {
+    condition: 'unopened',
+    lines: [{ lineId, quantity: 1 }],
+  });
+  expect(response.status).toBe(201);
+  return response.json;
+}
+
+describe('pay back a return from the order page', () => {
+  it('pays back a paid return, redirects to the order, and the page shows the refund time with no button', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const ret = await recordOneReturn(order.id, order.lines[0].id);
+    await payInvoice(order.id);
+
+    const response = await app.form(`/returns/${ret.id}/refund`);
+    expect(response.status).toBe(303);
+    expect(response.location).toBe(`/orders/${order.id}`);
+
+    const page = await app.get(`/orders/${order.id}`);
+    expect(page.text).toMatch(/<td>\s*\d{4}-\d{2}-\d{2}T[\d:.]+Z\s*<\/td>/);
+    expect(page.text).not.toContain('Pay back');
+    const [stored] = await listReturns(app.db.pool, order.id);
+    expect(stored!.refundedAt).not.toBeNull();
+  });
+
+  it('refuses a second payment with 409 and changes nothing', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const ret = await recordOneReturn(order.id, order.lines[0].id);
+    await payInvoice(order.id);
+    await app.form(`/returns/${ret.id}/refund`);
+    const [before] = await listReturns(app.db.pool, order.id);
+
+    const response = await app.form(`/returns/${ret.id}/refund`);
+    expect(response.status).toBe(409);
+    expect(response.text).toContain('The return is already refunded');
+    const [after] = await listReturns(app.db.pool, order.id);
+    expect(after).toEqual(before);
+  });
+
+  it('refuses a return whose invoice is not paid with 409 and changes nothing', async () => {
+    const product = await newProduct(app, { stock: 10 });
+    const order = await shipped([[product.id, 1]]);
+    const ret = await recordOneReturn(order.id, order.lines[0].id);
+    await app.post(`/api/orders/${order.id}/invoice`);
+
+    const response = await app.form(`/returns/${ret.id}/refund`);
+    expect(response.status).toBe(409);
+    expect(response.text).toContain('The invoice of the order is not paid');
+    const [stored] = await listReturns(app.db.pool, order.id);
+    expect(stored!.refundedAt).toBeNull();
+  });
+
+  it('answers 404 for a malformed return id', async () => {
+    for (const path of ['/returns/abc/refund', '/returns/0/refund']) {
+      const response = await app.form(path);
+      expect(response.status).toBe(404);
+    }
+  });
+
+  it('refuses a foreign Origin with 403 and changes nothing', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const ret = await recordOneReturn(order.id, order.lines[0].id);
+    await payInvoice(order.id);
+
+    const response = await app.form(`/returns/${ret.id}/refund`, {}, { origin: 'https://evil.example' });
+    expect(response.status).toBe(403);
+    expect(response.text).toContain('The request came from another site');
+    const [stored] = await listReturns(app.db.pool, order.id);
+    expect(stored!.refundedAt).toBeNull();
   });
 });
 

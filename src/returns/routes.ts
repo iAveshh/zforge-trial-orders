@@ -42,6 +42,14 @@ export const returnRoutes: Route[] = [
     },
   },
   {
+    method: 'POST',
+    path: '/returns/:id/refund',
+    handle: async ({ pool, id }) => {
+      const ret = await refundReturn(pool, id);
+      return { redirect: `/orders/${ret.orderId}` };
+    },
+  },
+  {
     method: 'GET',
     path: '/api/orders/:id/returns',
     handle: async ({ pool, id }) => ({ status: 200, json: { returns: await listReturns(pool, id) } }),
