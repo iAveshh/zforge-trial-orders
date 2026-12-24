@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS: trailing newline in the example would count as an empty line; csv needed its own size limit; the docs error rows and the transaction helper were not named; BOM and quoted fields were open. Spec changed: final line break allowed, BOM stripped, csv limit 100,000 characters, inTransaction on one client, check order, docs rows listed, quoted fields are a non-goal.",
     "at": "2026-12-24T18:12:15.002Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:19:32.773Z",
+    "advisorError": "advisor tool is not available in this harness (advisor disabled in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS (no blocker). Applied: checkId located in src/price-lists/store.ts; price field untrimmed, bad line if spaces; duplicates compared after unquoting and trimming, case-sensitive; lowest bad line reported; FK 23503 message fixed; AC1 gets its product precondition; AC6 names the docs section and error rows; csv char limit stated as second guard; whitespace-only line refused via empty code. Quoted-code rules and feedback answers unchanged.",
+    "at": "2026-12-24T18:20:20.842Z"
   }
 ]
