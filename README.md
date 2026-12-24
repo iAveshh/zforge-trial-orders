@@ -44,7 +44,7 @@ Set them as environment variables.
 ## How it works
 
 - An order is a draft, then placed, then shipped. A draft or a placed order can be cancelled, unless it has an invoice. Lines can be added to drafts only.
-- A line copies the price and tax rate of its product at the time it is added.
+- A line takes its price from the customer's price list when the product is on it, else from the product, at the time it is added; the tax rate still comes from the product.
 - Delivery is on the third working day (Monday to Friday) after the order is placed.
 - Stock goes down when an order ships.
 - Money is whole cents. Tax is rounded half up on each line, then added. Shipping is 7.50 for each order, without tax.
