@@ -1,4 +1,6 @@
+import { randomBytes, scrypt as scryptCallback } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { dummyHash, hashPassword, verifyPassword } from '../src/accounts/passwords.js';
 import { createTestDatabase, type TestDatabase } from './helpers/database.js';
 
 let db: TestDatabase;
@@ -86,5 +88,52 @@ describe('migration 014: accounts and sessions', () => {
     await db.pool.query('DELETE FROM accounts WHERE id = $1', [id]);
     const left = await db.pool.query('SELECT count(*)::int AS n FROM sessions');
     expect(left.rows[0].n).toBe(0);
+  });
+});
+
+describe('password hashing', () => {
+  it('verifies the password that was hashed and refuses another', async () => {
+    const stored = await hashPassword('correct horse');
+    expect(await verifyPassword('correct horse', stored)).toBe(true);
+    expect(await verifyPassword('wrong horse', stored)).toBe(false);
+  });
+
+  it('gives two different hashes for the same password, because the salt is random', async () => {
+    expect(await hashPassword('same')).not.toBe(await hashPassword('same'));
+  });
+
+  it('stores the scrypt parameters, the 16-byte salt and the 64-byte key', async () => {
+    const stored = await hashPassword('secret');
+    expect(stored.startsWith('scrypt$N=16384$r=8$p=5$')).toBe(true);
+    const [scheme, n, r, p, salt, key] = stored.split('$');
+    expect([scheme, n, r, p]).toEqual(['scrypt', 'N=16384', 'r=8', 'p=5']);
+    expect(Buffer.from(salt!, 'base64')).toHaveLength(16);
+    expect(Buffer.from(key!, 'base64')).toHaveLength(64);
+  });
+
+  it('reads the parameters from the stored string', async () => {
+    const salt = randomBytes(16);
+    const key = await new Promise<Buffer>((resolve, reject) =>
+      scryptCallback('pw', salt, 64, { N: 1024, r: 8, p: 1 }, (error, derived) =>
+        error ? reject(error) : resolve(derived),
+      ),
+    );
+    const stored = `scrypt$N=1024$r=8$p=1$${salt.toString('base64')}$${key.toString('base64')}`;
+    expect(await verifyPassword('pw', stored)).toBe(true);
+    const otherSalt = randomBytes(16).toString('base64');
+    expect(await verifyPassword('pw', stored.replace(salt.toString('base64'), otherSalt))).toBe(false);
+  });
+
+  it('returns false for a malformed stored string', async () => {
+    expect(await verifyPassword('pw', 'not a hash')).toBe(false);
+    expect(await verifyPassword('pw', 'scrypt$N=abc$r=8$p=5$AAAA$AAAA')).toBe(false);
+    expect(await verifyPassword('pw', '')).toBe(false);
+  });
+
+  it('computes the dummy hash once and it is a valid stored string', async () => {
+    const first = await dummyHash();
+    expect(await dummyHash()).toBe(first);
+    expect(first.startsWith('scrypt$N=16384$r=8$p=5$')).toBe(true);
+    expect(await verifyPassword('anything', first)).toBe(false);
   });
 });
