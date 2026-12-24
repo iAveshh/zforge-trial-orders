@@ -44,9 +44,15 @@
     "at": "2026-12-24T21:21:06.201Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Spec's 16 acceptance criteria are covered by the diff, review.md and tests; review nits are cosmetic; security review finds no defect introduced (pre-existing gap: no authentication on GET routes, including the print route). HTML error pages for the print route are a recorded deviation from the JSON error shape in the spec, not blocking. Test result exit 0 for test and build.",
+    "at": "2026-12-24T21:28:43.870Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not STOP. Evidence is complete (evidence verify passes; tests and build exit 0). Concerns: (1) rollback text in pr.md lacked the schema_migrations DELETE and stop-first step; corrected in pr.md. (2) the print route answers an HTML error page with the message only, not the spec's totals_differ and invoice_service_unavailable codes; plan.md flags this as a deviation the spec owner has not approved; disclosed in pr.md for the approver. (3) migration 012 is not on this branch and old and new app must not run together during the rename; disclosed in pr.md. Deploy needs the approver's decision on (2) and the 012 merge order.",
-    "at": "2026-12-24T21:22:18.187Z"
+    "summary": "CONCERNS, not blocking for verify. Evidence complete and verify passes; tests and build exit 0. Conditions before deploy: migration 012 (another change, not on this branch) must be merged and applied before 013 so the migrator does not refuse it; the invoice service deploys before or with the app; the old app stops before migration 013 (short outage, not rolling). Print route has no authentication (pre-existing gap) and exposes customer name and address to any caller who knows a return id; the human must accept this. HTML error pages for the print route are a recorded deviation from the spec's JSON error shape. Rollback is documented but not tested.",
+    "at": "2026-12-24T21:29:20.596Z"
   }
 ]
