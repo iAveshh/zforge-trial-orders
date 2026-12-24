@@ -138,6 +138,24 @@ describe('refund store', () => {
       expect((await storedRefund(ret.id)).refunded_at).toBeNull();
     });
 
+    it('refunds once when two calls for one return run at the same time (AC8)', async () => {
+      const ret = await paidReturn();
+      const provider = double('succeeded');
+      const results = await Promise.allSettled([
+        refundReturn(app.db.pool, ret.id, provider.fn),
+        refundReturn(app.db.pool, ret.id, provider.fn),
+      ]);
+      const fulfilled = results.filter((result) => result.status === 'fulfilled');
+      const rejected = results.filter((result) => result.status === 'rejected');
+      expect(fulfilled).toHaveLength(1);
+      expect((fulfilled[0] as PromiseFulfilledResult<{ refundedAt: string | null }>).value.refundedAt).toEqual(
+        expect.any(String),
+      );
+      expect(rejected).toHaveLength(1);
+      expect((rejected[0] as PromiseRejectedResult).reason).toMatchObject({ status: 409, code: 'already_refunded' });
+      expect(provider.amounts).toEqual([400]);
+    });
+
     it("calls the provider once with the return's refundCents (AC4)", async () => {
       const ret = await paidReturn();
       const provider = double('succeeded');
