@@ -16,6 +16,7 @@ export interface Context {
 export type Reply =
   | { status?: number; json: unknown }
   | { status?: number; page: Html }
+  | { status?: number; text: string; contentType: string; filename?: string }
   | { redirect: string };
 
 export interface Route {

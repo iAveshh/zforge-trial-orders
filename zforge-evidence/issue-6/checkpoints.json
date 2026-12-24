@@ -1,0 +1,72 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Confirmed invoices.order_id is UNIQUE so the LEFT JOIN cannot duplicate rows; confirmed delivery_date is parsed to YYYY-MM-DD text and null becomes an empty field; total_cents is parsed to a number by the INT8 parser; pinned CRLF row endings in Design and AC2; moved the empty-total-for-uninvoiced choice from Open questions to Assumptions; removed the extra single-order exclusion from Non-goals.",
+    "at": "2026-12-24T12:09:29.346Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor: fix pr.md title (no issue ref), verify pool.ts int8 and date parsers (done, both hold), record the orders-page conflict as an open question, record the unbilled-total risk (cancelled and line-less orders), then store again. Applied all four; spec and pr.md stored again.",
+    "at": "2026-12-24T12:21:47.633Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor reviewed the draft plan twice. Changes made: merged the router change into the route task so each task starts with a failing test; the docs task now asserts docs/api.md content in a test; removed the formatting claim; checked src/db/url.ts (DATABASE_URL first, then ZFORGE_DB_URL) and the customer name rules (trimmed, line breaks allowed inside, max 200) so the CRLF round-trip test uses a customer name through POST /api/customers; added the Co-Authored-By trailer to each planned commit; named the SUMMARY export and the tricky test values; narrowed send() with 'page' in reply to keep the typecheck; noted that the orders page shows no totals and no-line orders export 7.50, the spec's defaults.",
+    "at": "2026-12-24T12:32:49.504Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T12:53:05.337Z",
+    "advisorError": "advisor returned no verdict on the pre-done question across three calls; it only repeated instructions to call it again"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. No blocking defect in the change; no claim in review.md or security.md is contradicted by the code. Open for the human: the total column includes cancelled orders and line-less drafts at 7.50 (spec assumption and AC3, marker-column decision left to the human); customer names starting with = + - @ are written unchanged (accepted limit in spec). Minor: two queries, not one transaction. Post-cleanup exit code not captured; the workflow reruns tests.",
+    "at": "2026-12-24T12:53:32.864Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T13:14:59.411Z",
+    "advisorError": "advisor returned procedural guidance and no verdict on the pre-done question; falling back to the reviewer subagent"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Every acceptance criterion AC1-AC12 maps to a code path and a test; diff matches spec; test output 120 vitest + 20 pytest passed and build exit 0. Review and security reviews are manual (/code-review and /security-review denied) and adequate for medium tier; auth absence verified in src/app.ts and src/http/router.ts. Open notes for the human: unauthenticated bulk export; unmitigated spreadsheet formula injection (AC8); unbilled-order totals look billable.",
+    "at": "2026-12-24T13:15:17.296Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T13:58:51.045Z",
+    "advisorError": "advisor returned procedural guidance and no APPROVE, CONCERNS or STOP verdict on the pre-done question; falling back to the reviewer subagent"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. All 12 acceptance criteria map to code and to a test that exists in the named file; every cited test name exists; the nine changed files match pr.md; 120 vitest and 20 pytest passed, build exit 0. Beyond the recorded human items (spreadsheet formula injection, unbilled totals, no authentication on the export) nothing is wrong. Non-blocking: the filename of the text reply is not escaped in Content-Disposition, but it is only the constant orders.csv today.",
+    "at": "2026-12-24T13:59:22.882Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T14:00:43.182Z",
+    "advisorError": "advisor returned no pre-deploy verdict; its reply said no advisor call was visible in this run and asked for the call to be repeated; falling back to the reviewer subagent"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. The evidence is complete and consistent: test-result.json exit 0 falls in the recorded test run; 120 vitest and 20 pytest tests passed; build exit 0; every acceptance criterion maps to a named test. The deploy script creates and force-drops a randomly named database only, with signal cleanup, so it is low risk. The caveat is pre-existing: the script uses whichever server the DATABASE_URL variable names, so it is only safe when that points at the temporary test database. Open for the human: spreadsheet formula injection, totals of unbilled orders read as billable, and no authentication on the export endpoint.",
+    "at": "2026-12-24T14:01:03.127Z"
+  }
+]

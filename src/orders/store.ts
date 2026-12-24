@@ -1,7 +1,7 @@
 import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { conflict, notFound } from '../http/errors.js';
-import type { PricedLine } from '../pricing/price.js';
+import { orderTotals, type PricedLine } from '../pricing/price.js';
 import { deliveryDate } from './delivery.js';
 import { canMove, type Status } from './status.js';
 
@@ -46,6 +46,29 @@ const SUMMARY = `SELECT o.id, o.customer_id AS "customerId", c.name AS "customer
 
 export async function listOrders(pool: pg.Pool): Promise<OrderSummary[]> {
   return (await pool.query(`${SUMMARY} ORDER BY o.created_at DESC, o.id DESC`)).rows;
+}
+
+export interface OrderExportRow extends OrderSummary {
+  totalCents: number;
+}
+
+/** Every order with its total, newest first. The total is computed from the stored lines, not read from invoices. */
+export async function listOrderExport(pool: pg.Pool): Promise<OrderExportRow[]> {
+  const summaries = await listOrders(pool);
+  const lineRows: (PricedLine & { orderId: number })[] = (
+    await pool.query(`SELECT order_id AS "orderId", quantity, unit_price_cents AS "unitPriceCents", tax_rate AS "taxRate"
+      FROM order_lines`)
+  ).rows;
+  const linesByOrder = new Map<number, PricedLine[]>();
+  for (const { orderId, ...line } of lineRows) {
+    const lines = linesByOrder.get(orderId) ?? [];
+    lines.push(line);
+    linesByOrder.set(orderId, lines);
+  }
+  return summaries.map((order) => ({
+    ...order,
+    totalCents: orderTotals(linesByOrder.get(order.id) ?? []).totalCents,
+  }));
 }
 
 export async function listOrdersOfCustomer(pool: pg.Pool, customerId: number): Promise<OrderSummary[]> {

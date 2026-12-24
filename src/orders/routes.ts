@@ -3,6 +3,7 @@ import { formWhole, type Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
 import { orderTotals } from '../pricing/price.js';
 import { listProducts } from '../products/store.js';
+import { ordersCsv } from './csv.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
 import { parseSort, sortOrders } from './sort.js';
@@ -12,6 +13,7 @@ import {
   createOrder,
   getOrder,
   listLinesOf,
+  listOrderExport,
   listOrders,
   placeOrder,
   shipOrder,
@@ -50,6 +52,15 @@ function action(name: string, run: (context: Context) => Promise<Order>): Route[
 
 export const orderRoutes: Route[] = [
   { method: 'GET', path: '/api/orders', handle: async ({ pool }) => ({ json: { orders: await listOrders(pool) } }) },
+  {
+    method: 'GET',
+    path: '/api/orders.csv',
+    handle: async ({ pool }) => ({
+      text: ordersCsv(await listOrderExport(pool)),
+      contentType: 'text/csv; charset=utf-8',
+      filename: 'orders.csv',
+    }),
+  },
   {
     method: 'POST',
     path: '/api/orders',

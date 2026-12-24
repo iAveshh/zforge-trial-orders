@@ -29,6 +29,13 @@ function send(response: ServerResponse, reply: Reply): void {
     response.writeHead(303, { location: reply.redirect }).end();
     return;
   }
+  if ('text' in reply) {
+    // The filename comes from code, never from a request.
+    const headers: Record<string, string> = { 'content-type': reply.contentType, 'x-content-type-options': 'nosniff' };
+    if (reply.filename !== undefined) headers['content-disposition'] = `attachment; filename="${reply.filename}"`;
+    response.writeHead(reply.status ?? 200, headers).end(reply.text);
+    return;
+  }
   const [type, body] =
     'json' in reply
       ? ['application/json; charset=utf-8', JSON.stringify(reply.json)]
