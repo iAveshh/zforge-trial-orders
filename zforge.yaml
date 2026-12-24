@@ -48,7 +48,7 @@ tiers:
       labels:
         - "risk:low"
 advisor:
-  enabled: true
+  enabled: false
   model: "claude-haiku-5-5"
 # The AI reviewer reviews each change after verify.
 aiReview:
