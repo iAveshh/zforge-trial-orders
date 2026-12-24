@@ -16,6 +16,9 @@ export interface OrderSummary {
   note: string;
   createdAt: Date;
   placedAt: Date | null;
+  /** The warehouse the order ships from; null until the order is placed. */
+  warehouseId: number | null;
+  warehouseName: string | null;
 }
 
 export interface OrderLine {
@@ -48,8 +51,9 @@ export interface Order extends OrderSummary {
 type Queryable = pg.Pool | pg.PoolClient;
 
 const SUMMARY = `SELECT o.id, o.customer_id AS "customerId", c.name AS "customerName", o.status,
-    o.delivery_date AS "deliveryDate", o.note, o.created_at AS "createdAt", o.placed_at AS "placedAt"
-  FROM orders o JOIN customers c ON c.id = o.customer_id`;
+    o.delivery_date AS "deliveryDate", o.note, o.created_at AS "createdAt", o.placed_at AS "placedAt",
+    o.warehouse_id AS "warehouseId", w.name AS "warehouseName"
+  FROM orders o JOIN customers c ON c.id = o.customer_id LEFT JOIN warehouses w ON w.id = o.warehouse_id`;
 
 export async function listOrders(pool: pg.Pool): Promise<OrderSummary[]> {
   return (await pool.query(`${SUMMARY} ORDER BY o.created_at DESC, o.id DESC`)).rows;
