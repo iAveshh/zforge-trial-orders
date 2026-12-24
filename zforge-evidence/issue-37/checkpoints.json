@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:11:30.209Z",
+    "advisorError": "advisor tool is not available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: trailing newline in the example would count as an empty line; csv needed its own size limit; the docs error rows and the transaction helper were not named; BOM and quoted fields were open. Spec changed: final line break allowed, BOM stripped, csv limit 100,000 characters, inTransaction on one client, check order, docs rows listed, quoted fields are a non-goal.",
+    "at": "2026-12-24T18:12:15.002Z"
+  }
+]
