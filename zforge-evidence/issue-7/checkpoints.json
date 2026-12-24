@@ -4,5 +4,11 @@
     "source": "advisor",
     "summary": "Advisor review of the spec. Checked the id path: findRoute accepts only a positive whole :id up to MAX_ID, so other segments return the normal 404 before any query; Design and AC10 now say so. Repository type: covered as back-end (no contract change, no migration, logging unchanged) and front-end (keyboard check and before/after screenshots in How verified). Changes made: the logging bullet now says only unexpected non-AppError errors are logged; AC10 no longer claims 'no database query'; AC1 and AC8 split into single statements (AC1-AC9 now cover the page, the list links, the empty and unknown cases; AC10-AC13 cover the id guard and regressions). The #7 in the title is inferred from the change id and is listed under Assumptions. Advice on the acceptance criteria: they cover the ticket.",
     "at": "2026-12-24T12:12:17.250Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor found: tasks 1 and 2 committed a red tree (merged each test with its implementation); newOrder helper creates a new customer per call (use one customer and several orders); AC10 id now built from MAX_ID from src/http/input.ts; AC9 and AC10 already pass before the change (noted as regression checks); removed the unverified claim that zforge formats files; no hand commit of zforge-evidence. Changed the plan accordingly: three tasks, each red then green.",
+    "at": "2026-12-24T12:25:01.472Z"
   }
 ]
