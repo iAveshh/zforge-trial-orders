@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "9ffe747a51fa35c887bade6ef0e12d8c98b4b47597aeab61d1e7a92d74766cfa",
-  "at": "2026-12-24T18:57:15.143Z",
+  "round": 3,
+  "codeSig": "de88ac9cc8a81598d8047923d389a8dbb6b9ac5924c93d27b5c008f92ce7af42",
+  "at": "2026-12-24T19:22:52.224Z",
   "depth": "balanced",
   "restarts": 1,
   "findings": [
@@ -19,12 +19,24 @@
       "closedBy": "fix"
     }
   ],
-  "bodyOnly": [],
+  "bodyOnly": [
+    {
+      "id": "f-pr-100k-test",
+      "severity": "low",
+      "file": "PR description",
+      "title": "PR says no test covers the 100,000-character csv limit; one exists",
+      "body": "The 'How verified' section of the PR description says there is no test for the 100,000-character limit on the csv field. A test exists: test/price-lists-store.test.ts:320 'accepts 100,000 characters and refuses one more', which checks readImportCsv at exactly 100,000 characters and refuses 100,001 with 'CSV is too long (at most 100000 characters)'. Remove or correct that sentence so the description matches the tests.",
+      "status": "open",
+      "suggestion": "Replace the clause with: the 100,000-character limit on the csv field is covered by a store test (test/price-lists-store.test.ts), not by an API test.",
+      "evidence": "zforge-evidence/issue-37/pr.md line 32: \"no test for the 100,000-character limit on the `csv` field (the code path exists, the test does not)\". test/price-lists-store.test.ts:320: it('accepts 100,000 characters and refuses one more', () => { ... }).",
+      "raisedRound": 3
+    }
+  ],
   "e2e": {
     "passed": 7,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -53,48 +65,63 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "de88ac9cc8a81598d8047923d389a8dbb6b9ac5924c93d27b5c008f92ce7af42",
+      "at": "2026-12-24T19:22:52.224Z",
+      "open": [
+        "PR description\u0000PR says no test covers the 100,000-character csv limit; one exists"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: import of {csv: header + BOLT-M6,5.90} sets product 1 to 590 and answers 200 {imported:1}. App: POST /api/price-lists/1/import answered 200 {\"imported\":1}; GET /api/price-lists then listed productId 1 at priceCents 590. Test: price-lists.test.ts 'sets the price of a product from the file and answers the count'."
+      "evidence": "Spec: import of BOLT-M6,5.90 sets 590 and answers 200 {imported:1}. App: POST /api/price-lists/1/import with {\"csv\":\"code,price\\nBOLT-M6,5.90\\n\"} answered HTTP 200 {\"imported\":1}; the later GET showed productId 1 at 590 (before AC3 changed it)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: unknown code or invalid price gives 400 invalid_input starting 'Line n:', nothing saved, old prices kept. App: file with NUT-M6 on line 2 and NOPE-1 on line 3 answered 400 'Line 3: unknown code'; NUT-M6,100000.01 answered 400 'Line 2: price above 100000.00'. GET after both showed the list still empty. Test: 'refuses an unknown code on line 3, names the line and saves nothing'."
+      "evidence": "Spec: unknown code or bad price gives 400 invalid_input starting 'Line n:', nothing saved. App: body with BOLT-M6,7 then NOPE-1 on line 3 answered HTTP 400 {\"error\":{\"code\":\"invalid_input\",\"message\":\"Line 3: unknown code\"}}; I did not read the list between this call and AC3, so the no-write part was not seen here: the store test 'refuses an unknown code, names its line and saves nothing' covers it. The price-range refusal is covered by test/price-lists-import.test.ts, not re-sent here."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: prices of products not in the file keep their value. App: product 1 was 590; import of NUT-M6,2 answered 200 {imported:1}; GET then showed productId 1 still at 590 and productId 3 at 200. Test: 'keeps the price of a product that is not in the file'."
+      "evidence": "Spec: prices of products not in the file keep their value. App: product 2 set to 777 via POST /api/price-lists/1/prices; then an import of BOLT-M6,2 answered 200 {imported:1}; GET /api/price-lists then showed productId 2 still at 777 and productId 1 at 200."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: bad header, wrong field count, unclosed quote, empty line, duplicate code each give 400 with the line number and save nothing. App: header 'code,cost' -> 'Line 1: the first line must be code,price'; 'BOLT-M6,5,9' -> 'Line 2: wrong field count'; '\"BOLT-M6,5' -> 'Line 2: unclosed quote'; trailing empty line -> 'Line 3: empty line'; repeated BOLT-M6 -> 'Line 3: code repeated in the file'. Later GETs showed no 5 or 6 written. Test: it.each 'refuses ... with its line number and saves nothing'."
+      "evidence": "Spec: bad header, wrong field count, unclosed quote, empty line, duplicate code each 400 with line number, nothing saved. App: 'code,cost' -> 'Line 1: the first line must be code,price'; 'BOLT-M6,5,9' -> 'Line 2: wrong field count'; '\"BOLT-M6,5' -> 'Line 2: unclosed quote'; trailing empty line -> 'Line 3: empty line'; repeated BOLT-M6 -> 'Line 3: code repeated in the file'. Final GET showed product 1 still at 200 from the successful AC3 import, so no failed file wrote."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: unknown list gives 404 not_found; body without csv string gives 400 invalid_input. App: POST /api/price-lists/999999/import answered 404 not_found 'Price list not found'; body {\"text\":...} with no csv answered 400 invalid_input 'CSV must be text'. Test: 'answers not_found for an unknown list before reading the file'."
+      "evidence": "Spec: unknown list 404 not_found; body without csv string 400 invalid_input. App: POST /api/price-lists/999999/import answered HTTP 404 {\"error\":{\"code\":\"not_found\",\"message\":\"Price list not found\"}}; POST /api/price-lists/1/import with {\"text\":...} answered HTTP 400 {\"error\":{\"code\":\"invalid_input\",\"message\":\"CSV must be text\"}}."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: docs/api.md has a section for the route with request, answer and quoted-code rule; error table rows invalid_input, too_large, foreign_origin, not_found and internal_error name the route; test.sh passes. docs/api.md:67 holds the section (grep), and the diff's error table rows name the route. test-result.json: 'bash scripts/test.sh && npm run build' exit 0; test-output.txt: 25 files, 387 tests passed. Checked by reading files and the test run, not by the app."
+      "evidence": "Spec: docs/api.md has a section with request, answer and quoted-code rule, and error table rows name the route; test.sh passes. docs/api.md:67 holds the new section (request, answer, quoted-code rule); the error table rows for invalid_input, too_large, foreign_origin, not_found and internal_error include POST /api/price-lists/:id/import (diff hunk at docs/api.md:168-186). zforge-evidence/issue-37/test-result.json: 'bash scripts/test.sh && npm run build' exit 0; test-output.txt: 463 tests passed, 29 files. Checked by reading files and the trusted test run, not by an HTTP request."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: '\"BOLT,M6\",5.90' sets the price of BOLT,M6; a doubled quote stands for one quote. App: '\"BOLT,M6\",5.90' answered 200 {imported:1}; '\"BOLT\"\"M6\",1' answered 200 {imported:1}; GET then showed productId 2 (code BOLT,M6) at 590 and productId 4 (code BOLT\"M6) at 100. Tests: 'reads a quoted code with a comma in it' and 'reads a doubled quote inside a quoted code as one quote'."
+      "evidence": "Spec: \"BOLT,M6\",5.90 sets the price of BOLT,M6; a doubled quote stands for one quote. App: body '\"BOLT,M6\",5.90' answered HTTP 200 {\"imported\":1} and GET showed productId 2 (code BOLT,M6) at 590; body '\"BOLT\"\"M6\",1' answered HTTP 400 'Line 2: unknown code', showing the doubled quote was read as one quote (BOLT\"M6, which is not a product here)."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: header-only file answers 200 {imported:0} and changes no price. App: GET before showed prices 590, 590, 200, 100; header-only POST answered 200 {\"imported\":0}; GET after showed the same four prices. Test: 'answers 200 and changes no price for a header only'."
+      "evidence": "Spec: header-only file answers 200 {imported:0} and changes no price. App: body 'code,price\\n' answered HTTP 200 {\"imported\":0}; the GET after it showed the same prices as before (product 1 at 200, product 2 at 590)."
     }
   ]
 }
