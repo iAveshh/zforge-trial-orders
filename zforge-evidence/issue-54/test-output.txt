@@ -11,50 +11,44 @@ $ bash scripts/test.sh
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-orders/zforge-trial-orders[39m
 
  [32m✓[39m test/orders-csv.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1424[2mms[22m[39m
- [32m✓[39m test/orders.test.ts [2m([22m[2m37 tests[22m[2m)[22m[33m 1815[2mms[22m[39m
-   [32m✓[39m orders [2m(19)[22m
-     [33m[2m✓[22m[39m ships only one of two orders for the last item at the same moment[33m 309[2mms[22m[39m
- [32m✓[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1026[2mms[22m[39m
- [32m✓[39m test/invoices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1184[2mms[22m[39m
+ [32m✓[39m test/orders.test.ts [2m([22m[2m37 tests[22m[2m)[22m[33m 1885[2mms[22m[39m
+ [32m✓[39m test/price-lists.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 441[2mms[22m[39m
+ [32m✓[39m test/returns-rules.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 816[2mms[22m[39m
+ [32m✓[39m test/price-lists-store.test.ts [2m([22m[2m34 tests[22m[2m)[22m[32m 266[2mms[22m[39m
+ [32m✓[39m test/invoices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1010[2mms[22m[39m
    [32m✓[39m invoices [2m(5)[22m
-     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[33m 415[2mms[22m[39m
- [32m✓[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 480[2mms[22m[39m
- [32m✓[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 4031[2mms[22m[39m
-   [32m✓[39m the e-mail outbox table [2m(1)[22m
-     [33m[2m✓[22m[39m stores a new e-mail as waiting and accepts sent and failed, but refuses any other status[33m 694[2mms[22m[39m
- [32m✓[39m test/customer-page.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 795[2mms[22m[39m
- [32m✓[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 944[2mms[22m[39m
- [32m✓[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2326[2mms[22m[39m
-   [32m✓[39m migrate [2m(8)[22m
-     [33m[2m✓[22m[39m runs new migrations in number order, once[33m 787[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses an applied migration that was renumbered[33m 328[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses a file name that is not NNN_name.sql[33m 625[2mms[22m[39m
- [32m✓[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 255[2mms[22m[39m
+     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[33m 327[2mms[22m[39m
+ [32m✓[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 3342[2mms[22m[39m
+ [32m✓[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 491[2mms[22m[39m
+ [32m✓[39m test/customer-page.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 523[2mms[22m[39m
+ [32m✓[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 385[2mms[22m[39m
+ [32m✓[39m test/returns-migration.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 260[2mms[22m[39m
+ [32m✓[39m test/warehouses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1313[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 539[2mms[22m[39m
+ [32m✓[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 203[2mms[22m[39m
  [32m✓[39m test/sort.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 4[2mms[22m[39m
- [32m✓[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 829[2mms[22m[39m
- [32m✓[39m test/price.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 725[2mms[22m[39m
- [32m✓[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m test/text.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
- [32m✓[39m test/status.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
- [32m✓[39m test/health.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 9241[2mms[22m[39m
+ [32m✓[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 707[2mms[22m[39m
+ [32m✓[39m test/price.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 148[2mms[22m[39m
+ [32m✓[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m test/text.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m test/status.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m test/health.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 7603[2mms[22m[39m
    [32m✓[39m health with the database and the invoice service [2m(7)[22m
-     [33m[2m✓[22m[39m answers 503 when the invoice service is stopped[33m 748[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 when the invoice service fails[33m 584[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 when the invoice service gives the wrong body[33m 439[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 within 3 seconds when the invoice service never answers[33m 2164[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 within 3 seconds when the database query never answers[33m 2541[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 when the database query fails[33m 315[2mms[22m[39m
-     [33m[2m✓[22m[39m gives the query a 2 second timeout and waits about that long[33m 2448[2mms[22m[39m
- [32m✓[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 10967[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 when the invoice service is stopped[33m 349[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 within 3 seconds when the invoice service never answers[33m 2189[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 within 3 seconds when the database query never answers[33m 2212[2mms[22m[39m
+     [33m[2m✓[22m[39m gives the query a 2 second timeout and waits about that long[33m 2171[2mms[22m[39m
+ [32m✓[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 10548[2mms[22m[39m
    [32m✓[39m shutdown [2m(2)[22m
-     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent headers[33m 5273[2mms[22m[39m
-     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent body[33m 5180[2mms[22m[39m
+     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent headers[33m 5192[2mms[22m[39m
+     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent body[33m 5103[2mms[22m[39m
 
-[2m Test Files [22m [1m[32m19 passed[39m[22m[90m (19)[39m
-[2m      Tests [22m [1m[32m226 passed[39m[22m[90m (226)[39m
-[2m   Start at [22m 18:09:17
-[2m   Duration [22m 15.62s[2m (tests 96%, import 2%, transform 1%)[22m
+[2m Test Files [22m [1m[32m24 passed[39m[22m[90m (24)[39m
+[2m      Tests [22m [1m[32m315 passed[39m[22m[90m (315)[39m
+[2m   Start at [22m 18:22:28
+[2m   Duration [22m 15.90s[2m (tests 95%, import 3%, transform 2%)[22m
 
 ....................                                                     [100%]
 20 passed in 0.54s
@@ -62,13 +56,13 @@ $ bash scripts/test.sh
 [stderr]
 [90mstderr[2m | test/health.test.ts[2m > [22m[2mhealth with the database and the invoice service[2m > [22m[2manswers 503 when the invoice service is stopped
 [22m[39mhealth: invoice service check failed [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:34389
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:41019
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m34389[39m
+    port: [33m41019[39m
   }
 }
 
@@ -77,25 +71,25 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:42387
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:39231
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m42387[39m
+    port: [33m39231[39m
   }
 }
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:42387
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:39231
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m42387[39m
+    port: [33m39231[39m
   }
 }
 
@@ -105,7 +99,7 @@ $ bash scripts/test.sh
 [90m    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
     at async createInvoice [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/invoices/store.ts:87:27[90m)[39m
     at async Object.handle [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/invoices/routes.ts:16:54[90m)[39m
-    at async Server.<anonymous> [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:136:9[90m)[39m
+    at async Server.<anonymous> [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:140:9[90m)[39m
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it answers with an error
 [22m[39minvoice service: Error: status 500
@@ -113,7 +107,7 @@ $ bash scripts/test.sh
 [90m    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
     at async createInvoice [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/invoices/store.ts:87:27[90m)[39m
     at async Object.handle [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/invoices/routes.ts:21:59[90m)[39m
-    at async Server.<anonymous> [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:136:9[90m)[39m
+    at async Server.<anonymous> [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:140:9[90m)[39m
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it answers with something else
 [22m[39minvoice service: SyntaxError: Unexpected token 'h', "hello" is not valid JSON
@@ -133,23 +127,23 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/health.test.ts[2m > [22m[2mhealth with the database and the invoice service[2m > [22m[2manswers 503 within 3 seconds when the database query never answers
 [22m[39mhealth: database check failed Error: the database check timed out
-    at Timeout._onTimeout [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:30:41[90m)[39m
+    at Timeout._onTimeout [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:32:41[90m)[39m
 [90m    at listOnTimeout (node:internal/timers:685:17)[39m
 [90m    at process.processTimers (node:internal/timers:618:7)[39m
 
 [90mstderr[2m | test/health.test.ts[2m > [22m[2mhealth with the database and the invoice service[2m > [22m[2manswers 503 when the database query fails
 [22m[39mhealth: database check failed Error: gone
     at Object.query [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39mtest/health.test.ts:90:53[90m)[39m
-    at databaseUp [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:28:12[90m)[39m
-    at Object.handle [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:67:59[90m)[39m
-    at Server.<anonymous> [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:136:27[90m)[39m
+    at databaseUp [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:30:12[90m)[39m
+    at Object.handle [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:69:59[90m)[39m
+    at Server.<anonymous> [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:140:27[90m)[39m
 [90m    at Server.emit (node:events:514:28)[39m
 [90m    at parserOnIncoming (node:_http_server:1375:12)[39m
 [90m    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)[39m
 
 [90mstderr[2m | test/health.test.ts[2m > [22m[2mhealth with the database and the invoice service[2m > [22m[2mgives the query a 2 second timeout and waits about that long
 [22m[39mhealth: database check failed Error: the database check timed out
-    at Timeout._onTimeout [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:30:41[90m)[39m
+    at Timeout._onTimeout [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:32:41[90m)[39m
 [90m    at listOnTimeout (node:internal/timers:685:17)[39m
 [90m    at process.processTimers (node:internal/timers:618:7)[39m
 

@@ -45,9 +45,29 @@
     "at": "2026-12-24T17:58:57.326Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:21:03.706Z",
+    "advisorError": "No advisor tool is available in this session"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all ten acceptance criteria are implemented and covered by tests; parameterised SQL, origin check on both POST routes, escaped output; no blocking defect. Test run exit 0 (226 tests).",
+    "at": "2026-12-24T18:21:34.291Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:21:48.575Z",
+    "advisorError": "No advisor tool is available in this session"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not STOP. The migration is safe on existing rows: it drops and re-adds emails_status_check inside the migration transaction, and every existing row is waiting. The evidence is complete and evidence verify passes. Concern for the human approver: migrate.ts refuses a migration numbered below the newest applied one, so 008 is only safe if 005 to 007 (said by plan.md to belong to other changes) do not later land unapplied. Rollback is described in pr.md. Nothing is inert for users until a sender exists, since no e-mail gets the Resend button before then.",
-    "at": "2026-12-24T17:59:38.635Z"
+    "summary": "APPROVE: evidence complete (verify passes, tests exit 0, review and security written); migration 008 widens the status check and is safe for existing waiting rows; nothing sets sent or failed, so the deploy is low risk; rollback is documented and is not part of this deploy.",
+    "at": "2026-12-24T18:22:09.388Z"
   }
 ]

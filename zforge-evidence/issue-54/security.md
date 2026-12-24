@@ -1,15 +1,13 @@
-# Security review: order e-mails resend (issue-54)
+# Security review: issue-54 order e-mail resend
 
-Scan performed: yes. Read by hand from `git diff origin/main...HEAD` (src/emails, src/orders, src/web/html.ts, src/app.ts, db/migrations/008_resend.sql, docs/api.md, tests). No `/security-review` call.
+Scan performed: yes, by reading `git diff origin/main...HEAD` (src/emails, src/orders, db/migrations/008_resend.sql, docs/api.md, tests).
 
-- Injection (SQL): all new queries (`listEmailsOfOrder`, `resendEmail`, the existence read) use bound parameters ($1). The migration is static SQL with no input. Result: no issue.
-- Injection (HTML/XSS): the e-mail subject, recipient and status are interpolated through the `html` template, which escapes every value unless it is already `Html`. The resend form action is built from the numeric id. Result: no issue.
-- Access control: the office app has no per-user login in this repository; the new routes follow the same access rules as the other order and e-mail routes. Result: unchanged.
-- CSRF / origin: `src/app.ts` rejects every POST whose Origin is foreign (`foreign_origin`) before the route runs. The new POST routes (API and form) are covered by this check. Test: "refuses a request from another site with foreign_origin and changes nothing". Result: no issue.
-- Input handling: `:id` goes through the existing id parser (positive whole number, at most 10 digits); test "answers 404 not_found for an id of 0". Result: no issue.
+- Injection: the new SQL in `src/emails/store.ts` (`listEmailsOfOrder`, `resendEmail`) passes `id` and `orderId` as bound parameters (`$1`); no string is built from request input. The migration has fixed text only. Result: no issue.
+- Cross-site requests: `src/app.ts` `isForeign` runs before every POST, so both new POST routes refuse a foreign `Origin` with 403 `foreign_origin`; a test covers the API route. Result: no issue.
+- Authorization and authentication: the app has no login or per-user check on any route, including the existing order-changing POST routes. The resend route follows that same pattern and adds no new exposure beyond what the app already allows. Result: not changed by this diff; noted as an existing property of the app.
+- Output escaping: the e-mail subject, recipient and status are rendered through the `html` template in `src/web/html.ts`, which escapes values. Result: no issue.
 - Secrets in code or logs: no secrets, tokens or environment values added. Result: no issue.
-- Dependencies: no package.json or lockfile change in the diff. Result: no issue.
+- Dependencies: no change to `package.json` or lockfile in this diff. Result: no issue.
 - Unsafe deserialization or command execution: none added. Result: no issue.
-- Data exposure: the resend returns the e-mail (subject, body, recipient) to the caller, the same fields `GET /api/emails` already returns. Result: no new exposure.
-
-Findings: none.
+- Input handling: `:id` is parsed by the existing router rules (positive whole number); id 0 and missing ids give 404 `not_found`, covered by tests. Result: no issue.
+- Data exposure: the resend response returns the e-mail's recipient and body, the same fields `GET /api/emails` already returns. Result: no new exposure.
