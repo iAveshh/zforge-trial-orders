@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { startApp, type TestApp } from './helpers/app.js';
 import { createTestDatabase, type TestDatabase } from './helpers/database.js';
 import { addProduct, listProducts, type NewProduct } from '../src/products/store.js';
 
@@ -51,5 +52,60 @@ describe('product search store', () => {
     expect(codes(await listProducts(db.pool))).toEqual(order);
     expect(codes(await listProducts(db.pool, ''))).toEqual(order);
     expect(order).toHaveLength(PRODUCTS.length);
+  });
+});
+
+describe('product search API and route', () => {
+  let app: TestApp;
+  beforeAll(async () => {
+    app = await startApp();
+    for (const product of PRODUCTS) await addProduct(app.db.pool, product);
+  });
+  afterAll(() => app.stop());
+
+  it('returns the matches with the same shape as the full list', async () => {
+    const search = await app.get('/api/products?q=bolt');
+    expect(search.status).toBe(200);
+    expect(codes(search.json.products)).toEqual(['BOLT-M6']);
+    const all = await app.get('/api/products');
+    const bolt = all.json.products.find((product: { code: string }) => product.code === 'BOLT-M6');
+    expect(search.json.products[0]).toEqual(bolt);
+  });
+
+  it('ignores case', async () => {
+    expect((await app.get('/api/products?q=BOLT')).json).toEqual((await app.get('/api/products?q=bolt')).json);
+  });
+
+  it('matches % and _ literally', async () => {
+    expect(codes((await app.get('/api/products?q=%25')).json.products)).toEqual(['PCT-1']);
+    expect(codes((await app.get('/api/products?q=_')).json.products)).toEqual(['UND_1']);
+  });
+
+  it('trims the text, and spaces only show all products', async () => {
+    expect((await app.get('/api/products?q=%20bolt%20')).json).toEqual((await app.get('/api/products?q=bolt')).json);
+    expect((await app.get('/api/products?q=%20%20')).json.products).toHaveLength(PRODUCTS.length);
+  });
+
+  it('returns all products with no q or an empty q', async () => {
+    expect((await app.get('/api/products')).json.products).toHaveLength(PRODUCTS.length);
+    expect((await app.get('/api/products?q=')).json.products).toHaveLength(PRODUCTS.length);
+  });
+
+  it('refuses a search text that is too long or has a zero byte, on the API', async () => {
+    for (const path of [`/api/products?q=${'x'.repeat(201)}`, '/api/products?q=a%00b']) {
+      const response = await app.get(path);
+      expect(response.status).toBe(400);
+      expect(response.json.error).toEqual({ code: 'invalid_input', message: expect.any(String) });
+    }
+  });
+
+  it('accepts a search text of exactly 200 characters, and measures it after trimming', async () => {
+    expect((await app.get(`/api/products?q=${'x'.repeat(200)}`)).status).toBe(200);
+    expect((await app.get(`/api/products?q=${encodeURIComponent(` ${'x'.repeat(200)} `)}`)).status).toBe(200);
+  });
+
+  it('answers a request whose path starts with two slashes, then keeps serving', async () => {
+    expect((await app.get('//')).status).toBe(404);
+    expect((await app.get('/health')).status).toBe(200);
   });
 });

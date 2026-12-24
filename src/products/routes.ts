@@ -1,6 +1,7 @@
 import type { Route } from '../http/router.js';
 import { formWhole, type Fields } from '../http/input.js';
 import { invalid } from '../http/errors.js';
+import { readText } from '../http/input.js';
 import { formatCents, parseHundredths } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
@@ -20,6 +21,11 @@ function fromForm(fields: Fields): Fields {
     reorderLevel: formWhole(fields.reorderLevel),
     weightGrams: formWhole(fields.weightGrams),
   };
+}
+
+/** The search text of the query string `q`, trimmed; empty when there is none. */
+function searchText(query: URLSearchParams): string {
+  return readText({ q: query.get('q') ?? '' }, 'q', 'Search', { max: 200, optional: true });
 }
 
 function productsPage(products: Product[]): Html {
@@ -71,7 +77,7 @@ export const productRoutes: Route[] = [
   {
     method: 'GET',
     path: '/api/products',
-    handle: async ({ pool }) => ({ json: { products: await listProducts(pool) } }),
+    handle: async ({ pool, query }) => ({ json: { products: await listProducts(pool, searchText(query)) } }),
   },
   {
     method: 'POST',
