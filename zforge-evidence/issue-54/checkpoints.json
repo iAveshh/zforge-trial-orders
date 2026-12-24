@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS and listed 10 points. Changed the spec: order of e-mails now oldest first everywhere; migration names emails_status_check with exact DROP/ADD and a down step; replaced the existing test assertion that refuses status sent (test/emails.test.ts 260-265); the inert-until-sender state is stated in Problem; the form route's error and redirect behaviour is specified; the docs Calls column is updated for the shared error rows; the atomic update wording is corrected; the test file is fixed as test/order-emails.test.ts; cancelled orders are addressed in Non-goals. All points were applied; none was rejected.",
     "at": "2026-12-24T17:31:30.644Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T17:38:03.792Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS on three points, all applied: added a risk line for the rollback restore path (duplicate sends once a sender exists, lost sent/failed history); the docs/api.md note is now in the Documentation paragraph of Design; decisions on sender and saved address are attributed to the requester's revision request, not an unnamed product owner. Checked and fine: headings, numbered acceptance criteria, migration atomicity and the missing-migration check in src/db/migrate.ts, constraint name.",
+    "at": "2026-12-24T17:38:39.521Z"
   }
 ]

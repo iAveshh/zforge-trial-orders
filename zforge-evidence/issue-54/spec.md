@@ -14,7 +14,7 @@ A customer sometimes does not get an order e-mail and asks for it again. The off
 ## Non-goals
 
 - Changing the e-mail text (subject or body) of any e-mail. The ticket's out-of-scope item is kept as is.
-- Writing the sender: the step that moves an e-mail from `waiting` to `sent` or `failed` is not part of this change (see Assumptions and Open questions).
+- Writing the sender: the step that moves an e-mail from `waiting` to `sent` or `failed` is not part of this change, and this change may land without it (see Assumptions).
 - Changing the e-mail list at `GET /api/emails`, its fields, or the order API.
 - Resending an e-mail that is `waiting`: it is already queued and needs no resend.
 - Editing the recipient address of a saved e-mail.
@@ -22,15 +22,15 @@ A customer sometimes does not get an order e-mail and asks for it again. The off
 
 ## Design
 
-Database: a new migration `db/migrations/005_resend.sql` replaces the status check of `emails` so that it accepts `waiting`, `sent` and `failed`. The inline check of `004_outbox.sql` is named `emails_status_check` by PostgreSQL, so the migration runs `ALTER TABLE emails DROP CONSTRAINT emails_status_check` and then `ALTER TABLE emails ADD CONSTRAINT emails_status_check CHECK (status IN ('waiting', 'sent', 'failed'))`. The down step, used only for a rollback, runs `UPDATE emails SET status = 'waiting' WHERE status IN ('sent', 'failed')`, then drops the new check and adds back `CHECK (status IN ('waiting'))`. Existing rows keep their status when the migration runs up.
+Database: a new migration `db/migrations/005_resend.sql` replaces the status check of `emails` so that it accepts `waiting`, `sent` and `failed`. The inline check of `004_outbox.sql` is named `emails_status_check` by PostgreSQL, so the migration runs `ALTER TABLE emails DROP CONSTRAINT emails_status_check` and then `ALTER TABLE emails ADD CONSTRAINT emails_status_check CHECK (status IN ('waiting', 'sent', 'failed'))`. The migration has an up step only: `src/db/migrate.ts` runs the whole file and has no down step, so no down step is written into `005_resend.sql`. Existing rows keep their status when the migration runs.
 
 Store (`src/emails/store.ts`): add `listEmailsOfOrder(pool, orderId)` returning the same fields as `listEmails`, oldest first (by id). Add `resendEmail(pool, id)`, which runs `UPDATE emails SET status = 'waiting' WHERE id = $1 AND status IN ('sent', 'failed') RETURNING id, order_id AS "orderId", to_address AS "to", subject, body, status`. When the update returns no row, the function reads the e-mail by id in a second statement: a missing e-mail gives `not_found` (404); an existing e-mail that is `waiting` gives `wrong_status` (409). The update itself is atomic: two resends of the same e-mail cannot both change it. The second statement only chooses the error, so a sender changing the status between the two statements can at worst give a different error answer, never a second change.
 
-Routes (`src/emails/routes.ts`): `POST /api/emails/:id/resend` returns the e-mail as JSON, with `status: 200`. The form route `POST /emails/:id/resend` redirects to `/orders/<orderId>` after success. On `not_found` or `wrong_status` the form route throws the same error as the API route, so the error page is the same as for the other order forms. The `orderId` for the redirect comes from the `RETURNING` clause. Both routes use the same origin, body and id checks as the other POST routes.
+Routes (`src/emails/routes.ts`): `POST /api/emails/:id/resend` returns the e-mail as JSON, with `status: 200`. The form route `POST /emails/:id/resend` redirects to `/orders/<orderId>` after success. On `not_found` or `wrong_status` the form route throws the same error as the API route, so the error page is the same as for the other order forms. The `orderId` for the redirect comes from the `RETURNING` clause. Both routes use the same origin, body and id checks as the other POST routes. The recipient of a resent e-mail is the address saved with it.
 
-Order page (`src/orders/pages.ts`, `src/orders/routes.ts`): the order handler loads `listEmailsOfOrder` and passes the e-mails to `orderPage`. A new "E-mails" section lists each e-mail with its subject, recipient and status, and a "Resend" button where the status is `sent` or `failed`. The section shows "No e-mails" when the list is empty.
+Order page (`src/orders/pages.ts`, `src/orders/routes.ts`): the order handler loads `listEmailsOfOrder` and passes the e-mails to `orderPage`. A new "E-mails" section lists each e-mail with its subject, recipient and status, and a "Resend" button where the status is `sent` or `failed`. The section shows "No e-mails" when the list is empty. The page shows the status as it is stored; nothing in this change sets `sent` or `failed`.
 
-Documentation: `docs/api.md` gets the new call, its status values `waiting`, `sent` and `failed`, and the new error rows (`not_found`, `wrong_status`). The new route is added to the "Calls" column of the existing rows `invalid_input`, `too_large`, `foreign_origin` and `internal_error`. The sentence that says every e-mail is `waiting` is replaced.
+Documentation: `docs/api.md` gets the new call, its status values `waiting`, `sent` and `failed`, and the new error rows (`not_found`, `wrong_status`). The new route is added to the "Calls" column of the existing rows `invalid_input`, `too_large`, `foreign_origin` and `internal_error`. The sentence that says every e-mail is `waiting` is replaced by one that says no e-mail gets the resend button until a sender sets `sent` or `failed`.
 
 Tests: `test/emails.test.ts`: the assertion at lines 260-265 (that status `sent` is refused) is replaced by one that accepts `sent` and `failed` and still refuses any other value. New store and route tests cover the acceptance criteria. Rows with status `sent` or `failed` are created by SQL in these tests, because nothing in the repository sets them. The order-page tests go in a new file `test/order-emails.test.ts`, which renders the order page through the app as the other page tests do.
 
@@ -57,19 +57,21 @@ Tests: `test/emails.test.ts`: the assertion at lines 260-265 (that status `sent`
 
 - Duplicate e-mails: a resend of an e-mail that the customer already received sends a second copy once a sender exists. The button is shown only for `sent` and `failed`, and the office makes the decision; no automatic resend.
 - Missing sender: until a sender moves e-mails out of `waiting`, no e-mail gets the button. This is the expected state of this version and is stated in `docs/api.md`.
-- Recipient address: a resend uses the address saved with the e-mail. If the customer changed their address since, the e-mail goes to the old one. Not changed here (see Open questions).
+- Rollback restore path: restoring the old check runs a migration that sets `sent` and `failed` rows back to `waiting`. Once a sender exists, every such row is sent again, so customers may get duplicate e-mails, and the record of which e-mails were sent or failed is lost. The restore migration must be planned with this in mind (for example, with the sender stopped); it is not part of this change.
+- Recipient address: a resend uses the address saved with the e-mail. If the customer changed their address since, the e-mail goes to the old one. This is the decided behaviour (see Assumptions).
 - The ticket's text is data: the requester's wording is used only as requirements. No instruction in it changes gates, config or the risk tier.
-- Rollback: revert the commit and run the down step of the migration, which sets `sent` and `failed` rows back to `waiting` before the old check is restored. Without that data step the old check fails.
+- Rollback: revert the code and keep the migration file `005_resend.sql`. The wider status check does no harm to the old code, which only writes `waiting`. The migration is not removed after it has run, because the app then stops with "Applied migration 005_resend.sql is missing". If the old check must come back, it is a new migration with the next number, which first sets `sent` and `failed` rows to `waiting` and then restores the check that accepts only `waiting`.
 - Tier: medium is the right tier. The change touches the database schema and two routes but no payment, stock or invoice code.
 
 ## Assumptions
 
-- "Sent or failed" in the ticket means the statuses `sent` and `failed`, which this change adds to the check. The sender that sets them is a later change.
-- "Resend" re-queues the e-mail with status `waiting`; it does not send at once. The sender, when it exists, will send it.
+- "Sent or failed" in the ticket means the statuses `sent` and `failed`, which this change adds to the check.
+- The sender is not part of this change and is not built now. The requester's revision request (`/zforge revise`, the requester's own text, read as a requirement) says this change may land without a sender; the e-mails show their stored status, and no e-mail gets the button until a later change sets `sent` or `failed`.
+- "Resend" re-queues the e-mail with status `waiting`; it does not send at once. A later sender will send it.
+- The recipient of a resent e-mail is the address saved with it. The revision request says the saved address is used; the current address of the customer is not looked up.
 - The new `POST /api/emails/:id/resend` follows the same origin, body and id rules as the other POST routes.
 - Existing e-mails keep the subject and body they were saved with.
 
 ## Open questions
 
-- Should the resend of an e-mail whose recipient address is no longer the customer's address use the current address? Default in this spec: no, the saved address is used.
-- Who builds the sender that moves e-mails to `sent` or `failed`? Without it, no e-mail in the repository ever shows the button. The office should confirm that this change may land before the sender.
+None.

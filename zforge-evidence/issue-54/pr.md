@@ -6,7 +6,7 @@ The office cannot send an order e-mail again when a customer did not get it. Thi
 
 ## What changed
 
-Planned, not built yet: a migration that adds the statuses `sent` and `failed` to the e-mail table; a store function and a `POST /api/emails/:id/resend` route that re-queues an e-mail; an "E-mails" section with a Resend button on the order page; `docs/api.md` updated. The sender that sets `sent` or `failed` is not in this change.
+Planned, not built yet: a migration `005_resend.sql` that widens the e-mail status check to `waiting`, `sent` and `failed` (up step only); a store function and a `POST /api/emails/:id/resend` route that re-queues an e-mail; an "E-mails" section with a Resend button on the order page; `docs/api.md` updated. The sender that sets `sent` or `failed` is not in this change, and the change may land without it: until a sender exists, no e-mail gets the button.
 
 ## How verified
 
@@ -14,7 +14,7 @@ Not built yet. The plan is to run the store, route and order-page tests for the 
 
 ## Risk and rollback
 
-Medium tier: schema widened by one additive migration, and two routes. Rollback: revert the commit; rows with `sent` or `failed` must be set back to `waiting` before the old check is restored.
+Medium tier: the status check is widened by one additive migration, and two routes are added. Rollback: revert the code and keep the migration file `005_resend.sql` (the wider check does no harm to the old code, which only writes `waiting`). If the old check must come back, it is a new migration with the next number, which first sets `sent` and `failed` rows to `waiting`.
 
 ## Out of scope
 
