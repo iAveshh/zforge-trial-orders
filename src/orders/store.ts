@@ -231,30 +231,34 @@ export function cancelOrder(pool: pg.Pool, id: number): Promise<Order> {
 export function shipOrder(pool: pg.Pool, id: number, carrier: string, trackingCode: string): Promise<Order> {
   return inTransaction(pool, async (client) => {
     await checkMove(client, id, 'shipped');
+    // The order row is locked by checkMove, so its warehouse is the one chosen when it was placed.
+    const warehouseId = (await client.query('SELECT warehouse_id FROM orders WHERE id = $1', [id])).rows[0].warehouse_id;
     // Always in product order, so that two shipments cannot wait for each other.
     const needed = await client.query(
       `SELECT product_id AS "productId", sum(quantity) AS quantity FROM order_lines
        WHERE order_id = $1 GROUP BY product_id ORDER BY product_id`,
       [id],
     );
-    // Shipments take their stock from Main only, until the warehouse of an order is chosen.
     for (const { productId, quantity } of needed.rows) {
       // The condition is checked again after waiting for another shipment of the same product.
       const taken = await client.query(
         `UPDATE product_stock SET quantity = quantity - $2
-         WHERE product_id = $1 AND warehouse_id = (SELECT id FROM warehouses WHERE lower(name) = 'main')
-           AND quantity >= $2`,
-        [productId, quantity],
+         WHERE product_id = $1 AND warehouse_id = $3 AND quantity >= $2`,
+        [productId, quantity, warehouseId],
       );
       if (taken.rowCount === 0) {
         const product = await client.query(
-          `SELECT p.code, coalesce((SELECT ps.quantity FROM product_stock ps JOIN warehouses w ON w.id = ps.warehouse_id
-             WHERE ps.product_id = p.id AND lower(w.name) = 'main'), 0) AS stock
-           FROM products p WHERE p.id = $1`,
-          [productId],
+          `SELECT p.code, w.name AS "warehouseName", coalesce(ps.quantity, 0) AS stock
+           FROM products p JOIN warehouses w ON w.id = $2
+           LEFT JOIN product_stock ps ON ps.product_id = p.id AND ps.warehouse_id = w.id
+           WHERE p.id = $1`,
+          [productId, warehouseId],
         );
-        const { code, stock } = product.rows[0];
-        throw conflict('not_enough_stock', `Not enough stock of ${code} in Main: ${stock} left, ${quantity} needed`);
+        const { code, warehouseName, stock } = product.rows[0];
+        throw conflict(
+          'not_enough_stock',
+          `Not enough stock of ${code} in ${warehouseName}: ${stock} left, ${quantity} needed`,
+        );
       }
     }
     await client.query('INSERT INTO shipments (order_id, carrier, tracking_code) VALUES ($1, $2, $3)', [
