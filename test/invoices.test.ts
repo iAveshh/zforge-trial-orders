@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startApp, type TestApp } from './helpers/app.js';
-import { startInvoiceService, type Running } from './helpers/invoice-service.js';
+import { startInvoiceService, startRecordingService, type Running } from './helpers/invoice-service.js';
 import { newOrder, newProduct, placedOrder, SHIPMENT } from './helpers/orders.js';
 
 let service: Running;
@@ -155,6 +155,38 @@ describe('invoice pages', () => {
     for (const path of ['/invoices/999999', '/invoices/x', '/invoices/999999/print']) {
       expect((await app.get(path)).status).toBe(404);
     }
+  });
+});
+
+describe('invoice requests', () => {
+  let recording: Awaited<ReturnType<typeof startRecordingService>>;
+  let own: TestApp;
+  beforeAll(async () => {
+    recording = await startRecordingService();
+    own = await startApp({ invoiceServiceUrl: recording.url });
+  });
+  afterAll(async () => {
+    await own.stop();
+    await recording.stop();
+  });
+
+  it('sends the agreed-price facts of each line to the invoice service', async () => {
+    const agreed = await newProduct(own, { code: 'REQ-1', priceCents: 1250 });
+    const plain = await newProduct(own, { code: 'REQ-2', priceCents: 800 });
+    const list = (await own.post('/api/price-lists', { name: 'Requests' })).json;
+    await own.post(`/api/price-lists/${list.id}/prices`, { productId: agreed.id, priceCents: 1000 });
+    const order = await newOrder(own);
+    await own.post(`/api/customers/${order.customerId}/price-list`, { priceListId: list.id });
+    await own.post(`/api/orders/${order.id}/lines`, { productId: agreed.id, quantity: 2 });
+    await own.post(`/api/orders/${order.id}/lines`, { productId: plain.id, quantity: 1 });
+    await own.post(`/api/orders/${order.id}/place`);
+
+    expect((await own.post(`/api/orders/${order.id}/invoice`)).status).toBe(201);
+    expect(recording.requests).toHaveLength(1);
+    expect(recording.requests[0].lines).toEqual([
+      expect.objectContaining({ unit_price_cents: 1000, agreed_price: true, normal_price_cents: 1250 }),
+      expect.objectContaining({ unit_price_cents: 800, agreed_price: false, normal_price_cents: null }),
+    ]);
   });
 });
 

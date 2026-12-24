@@ -57,6 +57,8 @@ async function serviceRequest(pool: pg.Pool, order: Order, invoice?: Invoice): P
       quantity: line.quantity,
       unit_price_cents: line.unitPriceCents,
       tax_rate: line.taxRate,
+      agreed_price: line.agreedPrice,
+      normal_price_cents: line.normalPriceCents,
     })),
     shipping_cents: SHIPPING_CENTS,
   };
