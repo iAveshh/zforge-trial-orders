@@ -4,5 +4,11 @@
     "source": "advisor",
     "summary": "Advisor review of the draft spec: dropped the unconfirmed issue number from the title; reworded the risk-tier note to say no risk:high label applies and the workflow classifier decides; corrected the invoice-equality bullet (createInvoice uses orderTotals, checkSameTotals is not used by the page); AC1 now names the Lines and Shipping rows. Spec stored again.",
     "at": "2026-12-24T11:15:44.444Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor reviewed the spec. Checked orderTotals, createInvoice, the order and invoice pages, and the order status rules in src/orders/store.ts: addLine accepts drafts only and cancelOrder refuses invoiced orders, so the invoice equality in AC6 holds. Changes made: the summary shows on all four statuses (draft, placed, shipped, cancelled); the test plan covers all four; the invoice comparison covers placed and shipped orders; the outage check is a separate it block in test/invoice-service-down.test.ts; process wording removed; title matches the stored title; test/orders.test.ts is the existing test file.",
+    "at": "2026-12-24T11:26:18.136Z"
   }
 ]
