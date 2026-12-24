@@ -41,9 +41,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// node_modules/yaml/dist/nodes/identity.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/nodes/identity.js
 var require_identity = __commonJS({
-  "node_modules/yaml/dist/nodes/identity.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/nodes/identity.js"(exports) {
     "use strict";
     var ALIAS = /* @__PURE__ */ Symbol.for("yaml.alias");
     var DOC = /* @__PURE__ */ Symbol.for("yaml.document");
@@ -98,9 +98,9 @@ var require_identity = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/visit.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/visit.js
 var require_visit = __commonJS({
-  "node_modules/yaml/dist/visit.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/visit.js"(exports) {
     "use strict";
     var identity = require_identity();
     var BREAK = /* @__PURE__ */ Symbol("break visit");
@@ -256,9 +256,9 @@ var require_visit = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/doc/directives.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/doc/directives.js
 var require_directives = __commonJS({
-  "node_modules/yaml/dist/doc/directives.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/doc/directives.js"(exports) {
     "use strict";
     var identity = require_identity();
     var visit2 = require_visit();
@@ -427,9 +427,9 @@ var require_directives = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/doc/anchors.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/doc/anchors.js
 var require_anchors = __commonJS({
-  "node_modules/yaml/dist/doc/anchors.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/doc/anchors.js"(exports) {
     "use strict";
     var identity = require_identity();
     var visit2 = require_visit();
@@ -497,9 +497,9 @@ var require_anchors = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/doc/applyReviver.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/doc/applyReviver.js
 var require_applyReviver = __commonJS({
-  "node_modules/yaml/dist/doc/applyReviver.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/doc/applyReviver.js"(exports) {
     "use strict";
     function applyReviver(reviver, obj2, key, val) {
       if (val && typeof val === "object") {
@@ -547,9 +547,9 @@ var require_applyReviver = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/nodes/toJS.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/nodes/toJS.js
 var require_toJS = __commonJS({
-  "node_modules/yaml/dist/nodes/toJS.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/nodes/toJS.js"(exports) {
     "use strict";
     var identity = require_identity();
     function toJS(value, arg, ctx) {
@@ -577,9 +577,9 @@ var require_toJS = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/nodes/Node.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/nodes/Node.js
 var require_Node = __commonJS({
-  "node_modules/yaml/dist/nodes/Node.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/nodes/Node.js"(exports) {
     "use strict";
     var applyReviver = require_applyReviver();
     var identity = require_identity();
@@ -618,9 +618,9 @@ var require_Node = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/nodes/Alias.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/nodes/Alias.js
 var require_Alias = __commonJS({
-  "node_modules/yaml/dist/nodes/Alias.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/nodes/Alias.js"(exports) {
     "use strict";
     var anchors = require_anchors();
     var visit2 = require_visit();
@@ -736,9 +736,9 @@ var require_Alias = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/nodes/Scalar.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/nodes/Scalar.js
 var require_Scalar = __commonJS({
-  "node_modules/yaml/dist/nodes/Scalar.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/nodes/Scalar.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Node = require_Node();
@@ -766,9 +766,9 @@ var require_Scalar = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/doc/createNode.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/doc/createNode.js
 var require_createNode = __commonJS({
-  "node_modules/yaml/dist/doc/createNode.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/doc/createNode.js"(exports) {
     "use strict";
     var Alias = require_Alias();
     var identity = require_identity();
@@ -841,9 +841,9 @@ var require_createNode = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/nodes/Collection.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/nodes/Collection.js
 var require_Collection = __commonJS({
-  "node_modules/yaml/dist/nodes/Collection.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/nodes/Collection.js"(exports) {
     "use strict";
     var createNode = require_createNode();
     var identity = require_identity();
@@ -984,9 +984,9 @@ var require_Collection = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/stringify/stringifyComment.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringifyComment.js
 var require_stringifyComment = __commonJS({
-  "node_modules/yaml/dist/stringify/stringifyComment.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringifyComment.js"(exports) {
     "use strict";
     var stringifyComment = (str2) => str2.replace(/^(?!$)(?: $)?/gm, "#");
     function indentComment(comment, indent2) {
@@ -1001,9 +1001,9 @@ var require_stringifyComment = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/stringify/foldFlowLines.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/stringify/foldFlowLines.js
 var require_foldFlowLines = __commonJS({
-  "node_modules/yaml/dist/stringify/foldFlowLines.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/stringify/foldFlowLines.js"(exports) {
     "use strict";
     var FOLD_FLOW = "flow";
     var FOLD_BLOCK = "block";
@@ -1137,9 +1137,9 @@ ${indent2}${text2.slice(fold + 1, end2)}`;
   }
 });
 
-// node_modules/yaml/dist/stringify/stringifyString.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringifyString.js
 var require_stringifyString = __commonJS({
-  "node_modules/yaml/dist/stringify/stringifyString.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringifyString.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var foldFlowLines = require_foldFlowLines();
@@ -1420,9 +1420,9 @@ ${indent2}`);
   }
 });
 
-// node_modules/yaml/dist/stringify/stringify.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringify.js
 var require_stringify = __commonJS({
-  "node_modules/yaml/dist/stringify/stringify.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringify.js"(exports) {
     "use strict";
     var anchors = require_anchors();
     var identity = require_identity();
@@ -1544,9 +1544,9 @@ ${ctx.indent}${str2}`;
   }
 });
 
-// node_modules/yaml/dist/stringify/stringifyPair.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringifyPair.js
 var require_stringifyPair = __commonJS({
-  "node_modules/yaml/dist/stringify/stringifyPair.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringifyPair.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
@@ -1677,9 +1677,9 @@ ${ctx.indent}`;
   }
 });
 
-// node_modules/yaml/dist/log.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/log.js
 var require_log = __commonJS({
-  "node_modules/yaml/dist/log.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/log.js"(exports) {
     "use strict";
     var node_process = __require("process");
     function debug(logLevel, ...messages) {
@@ -1699,9 +1699,9 @@ var require_log = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/yaml-1.1/merge.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/merge.js
 var require_merge = __commonJS({
-  "node_modules/yaml/dist/schema/yaml-1.1/merge.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/merge.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
@@ -1759,9 +1759,9 @@ var require_merge = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/nodes/addPairToJSMap.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/nodes/addPairToJSMap.js
 var require_addPairToJSMap = __commonJS({
-  "node_modules/yaml/dist/nodes/addPairToJSMap.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/nodes/addPairToJSMap.js"(exports) {
     "use strict";
     var log = require_log();
     var merge2 = require_merge();
@@ -1823,9 +1823,9 @@ var require_addPairToJSMap = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/nodes/Pair.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/nodes/Pair.js
 var require_Pair = __commonJS({
-  "node_modules/yaml/dist/nodes/Pair.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/nodes/Pair.js"(exports) {
     "use strict";
     var createNode = require_createNode();
     var stringifyPair = require_stringifyPair();
@@ -1863,9 +1863,9 @@ var require_Pair = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/stringify/stringifyCollection.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringifyCollection.js
 var require_stringifyCollection = __commonJS({
-  "node_modules/yaml/dist/stringify/stringifyCollection.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringifyCollection.js"(exports) {
     "use strict";
     var identity = require_identity();
     var stringify2 = require_stringify();
@@ -2014,9 +2014,9 @@ ${indent2}${end}`;
   }
 });
 
-// node_modules/yaml/dist/nodes/YAMLMap.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/nodes/YAMLMap.js
 var require_YAMLMap = __commonJS({
-  "node_modules/yaml/dist/nodes/YAMLMap.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/nodes/YAMLMap.js"(exports) {
     "use strict";
     var stringifyCollection = require_stringifyCollection();
     var addPairToJSMap = require_addPairToJSMap();
@@ -2158,9 +2158,9 @@ var require_YAMLMap = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/common/map.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/common/map.js
 var require_map = __commonJS({
-  "node_modules/yaml/dist/schema/common/map.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/common/map.js"(exports) {
     "use strict";
     var identity = require_identity();
     var YAMLMap = require_YAMLMap();
@@ -2180,9 +2180,9 @@ var require_map = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/nodes/YAMLSeq.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/nodes/YAMLSeq.js
 var require_YAMLSeq = __commonJS({
-  "node_modules/yaml/dist/nodes/YAMLSeq.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/nodes/YAMLSeq.js"(exports) {
     "use strict";
     var createNode = require_createNode();
     var stringifyCollection = require_stringifyCollection();
@@ -2296,9 +2296,9 @@ var require_YAMLSeq = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/common/seq.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/common/seq.js
 var require_seq = __commonJS({
-  "node_modules/yaml/dist/schema/common/seq.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/common/seq.js"(exports) {
     "use strict";
     var identity = require_identity();
     var YAMLSeq = require_YAMLSeq();
@@ -2318,9 +2318,9 @@ var require_seq = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/common/string.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/common/string.js
 var require_string = __commonJS({
-  "node_modules/yaml/dist/schema/common/string.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/common/string.js"(exports) {
     "use strict";
     var stringifyString = require_stringifyString();
     var string4 = {
@@ -2337,9 +2337,9 @@ var require_string = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/common/null.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/common/null.js
 var require_null = __commonJS({
-  "node_modules/yaml/dist/schema/common/null.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/common/null.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var nullTag = {
@@ -2355,9 +2355,9 @@ var require_null = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/core/bool.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/core/bool.js
 var require_bool = __commonJS({
-  "node_modules/yaml/dist/schema/core/bool.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/core/bool.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var boolTag = {
@@ -2379,9 +2379,9 @@ var require_bool = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/stringify/stringifyNumber.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringifyNumber.js
 var require_stringifyNumber = __commonJS({
-  "node_modules/yaml/dist/stringify/stringifyNumber.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringifyNumber.js"(exports) {
     "use strict";
     function stringifyNumber({ format, minFractionDigits, tag, value }) {
       if (typeof value === "bigint")
@@ -2406,9 +2406,9 @@ var require_stringifyNumber = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/core/float.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/core/float.js
 var require_float = __commonJS({
-  "node_modules/yaml/dist/schema/core/float.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/core/float.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var stringifyNumber = require_stringifyNumber();
@@ -2452,9 +2452,9 @@ var require_float = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/core/int.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/core/int.js
 var require_int = __commonJS({
-  "node_modules/yaml/dist/schema/core/int.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/core/int.js"(exports) {
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
@@ -2497,9 +2497,9 @@ var require_int = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/core/schema.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/core/schema.js
 var require_schema = __commonJS({
-  "node_modules/yaml/dist/schema/core/schema.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/core/schema.js"(exports) {
     "use strict";
     var map2 = require_map();
     var _null4 = require_null();
@@ -2525,9 +2525,9 @@ var require_schema = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/json/schema.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/json/schema.js
 var require_schema2 = __commonJS({
-  "node_modules/yaml/dist/schema/json/schema.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/json/schema.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var map2 = require_map();
@@ -2592,9 +2592,9 @@ var require_schema2 = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/yaml-1.1/binary.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/binary.js
 var require_binary = __commonJS({
-  "node_modules/yaml/dist/schema/yaml-1.1/binary.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/binary.js"(exports) {
     "use strict";
     var node_buffer = __require("buffer");
     var Scalar = require_Scalar();
@@ -2658,9 +2658,9 @@ var require_binary = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/yaml-1.1/pairs.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/pairs.js
 var require_pairs = __commonJS({
-  "node_modules/yaml/dist/schema/yaml-1.1/pairs.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/pairs.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Pair = require_Pair();
@@ -2736,9 +2736,9 @@ ${cn.comment}` : item.comment;
   }
 });
 
-// node_modules/yaml/dist/schema/yaml-1.1/omap.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/omap.js
 var require_omap = __commonJS({
-  "node_modules/yaml/dist/schema/yaml-1.1/omap.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/omap.js"(exports) {
     "use strict";
     var identity = require_identity();
     var toJS = require_toJS();
@@ -2814,9 +2814,9 @@ var require_omap = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/yaml-1.1/bool.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/bool.js
 var require_bool2 = __commonJS({
-  "node_modules/yaml/dist/schema/yaml-1.1/bool.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/bool.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     function boolStringify({ value, source }, ctx) {
@@ -2846,9 +2846,9 @@ var require_bool2 = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/yaml-1.1/float.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/float.js
 var require_float2 = __commonJS({
-  "node_modules/yaml/dist/schema/yaml-1.1/float.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/float.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var stringifyNumber = require_stringifyNumber();
@@ -2895,9 +2895,9 @@ var require_float2 = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/yaml-1.1/int.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/int.js
 var require_int2 = __commonJS({
-  "node_modules/yaml/dist/schema/yaml-1.1/int.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/int.js"(exports) {
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
@@ -2974,9 +2974,9 @@ var require_int2 = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/yaml-1.1/set.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/set.js
 var require_set = __commonJS({
-  "node_modules/yaml/dist/schema/yaml-1.1/set.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/set.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Pair = require_Pair();
@@ -3063,9 +3063,9 @@ var require_set = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/yaml-1.1/timestamp.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/timestamp.js
 var require_timestamp = __commonJS({
-  "node_modules/yaml/dist/schema/yaml-1.1/timestamp.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/timestamp.js"(exports) {
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     function parseSexagesimal(str2, asBigInt) {
@@ -3151,9 +3151,9 @@ var require_timestamp = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/yaml-1.1/schema.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/schema.js
 var require_schema3 = __commonJS({
-  "node_modules/yaml/dist/schema/yaml-1.1/schema.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/yaml-1.1/schema.js"(exports) {
     "use strict";
     var map2 = require_map();
     var _null4 = require_null();
@@ -3195,9 +3195,9 @@ var require_schema3 = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/tags.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/tags.js
 var require_tags = __commonJS({
-  "node_modules/yaml/dist/schema/tags.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/tags.js"(exports) {
     "use strict";
     var map2 = require_map();
     var _null4 = require_null();
@@ -3289,9 +3289,9 @@ var require_tags = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/schema/Schema.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/schema/Schema.js
 var require_Schema = __commonJS({
-  "node_modules/yaml/dist/schema/Schema.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/schema/Schema.js"(exports) {
     "use strict";
     var identity = require_identity();
     var map2 = require_map();
@@ -3321,9 +3321,9 @@ var require_Schema = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/stringify/stringifyDocument.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringifyDocument.js
 var require_stringifyDocument = __commonJS({
-  "node_modules/yaml/dist/stringify/stringifyDocument.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/stringify/stringifyDocument.js"(exports) {
     "use strict";
     var identity = require_identity();
     var stringify2 = require_stringify();
@@ -3401,9 +3401,9 @@ var require_stringifyDocument = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/doc/Document.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/doc/Document.js
 var require_Document = __commonJS({
-  "node_modules/yaml/dist/doc/Document.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/doc/Document.js"(exports) {
     "use strict";
     var Alias = require_Alias();
     var Collection = require_Collection();
@@ -3710,9 +3710,9 @@ var require_Document = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/errors.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/errors.js
 var require_errors = __commonJS({
-  "node_modules/yaml/dist/errors.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/errors.js"(exports) {
     "use strict";
     var YAMLError = class extends Error {
       constructor(name, pos, code, message) {
@@ -3775,9 +3775,9 @@ ${pointer}
   }
 });
 
-// node_modules/yaml/dist/compose/resolve-props.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-props.js
 var require_resolve_props = __commonJS({
-  "node_modules/yaml/dist/compose/resolve-props.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-props.js"(exports) {
     "use strict";
     function resolveProps(tokens, { flow, indicator, next, offset, onError, parentIndent, startOnNewline }) {
       let spaceBefore = false;
@@ -3909,9 +3909,9 @@ var require_resolve_props = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/util-contains-newline.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/util-contains-newline.js
 var require_util_contains_newline = __commonJS({
-  "node_modules/yaml/dist/compose/util-contains-newline.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/util-contains-newline.js"(exports) {
     "use strict";
     function containsNewline(key) {
       if (!key)
@@ -3951,9 +3951,9 @@ var require_util_contains_newline = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/util-flow-indent-check.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/util-flow-indent-check.js
 var require_util_flow_indent_check = __commonJS({
-  "node_modules/yaml/dist/compose/util-flow-indent-check.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/util-flow-indent-check.js"(exports) {
     "use strict";
     var utilContainsNewline = require_util_contains_newline();
     function flowIndentCheck(indent2, fc, onError) {
@@ -3969,9 +3969,9 @@ var require_util_flow_indent_check = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/util-map-includes.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/util-map-includes.js
 var require_util_map_includes = __commonJS({
-  "node_modules/yaml/dist/compose/util-map-includes.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/util-map-includes.js"(exports) {
     "use strict";
     var identity = require_identity();
     function mapIncludes(ctx, items, search) {
@@ -3985,9 +3985,9 @@ var require_util_map_includes = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/resolve-block-map.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-block-map.js
 var require_resolve_block_map = __commonJS({
-  "node_modules/yaml/dist/compose/resolve-block-map.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-block-map.js"(exports) {
     "use strict";
     var Pair = require_Pair();
     var YAMLMap = require_YAMLMap();
@@ -4093,9 +4093,9 @@ var require_resolve_block_map = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/resolve-block-seq.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-block-seq.js
 var require_resolve_block_seq = __commonJS({
-  "node_modules/yaml/dist/compose/resolve-block-seq.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-block-seq.js"(exports) {
     "use strict";
     var YAMLSeq = require_YAMLSeq();
     var resolveProps = require_resolve_props();
@@ -4144,9 +4144,9 @@ var require_resolve_block_seq = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/resolve-end.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-end.js
 var require_resolve_end = __commonJS({
-  "node_modules/yaml/dist/compose/resolve-end.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-end.js"(exports) {
     "use strict";
     function resolveEnd(end, offset, reqSpace, onError) {
       let comment = "";
@@ -4187,9 +4187,9 @@ var require_resolve_end = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/resolve-flow-collection.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-flow-collection.js
 var require_resolve_flow_collection = __commonJS({
-  "node_modules/yaml/dist/compose/resolve-flow-collection.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-flow-collection.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Pair = require_Pair();
@@ -4381,9 +4381,9 @@ var require_resolve_flow_collection = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/compose-collection.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/compose-collection.js
 var require_compose_collection = __commonJS({
-  "node_modules/yaml/dist/compose/compose-collection.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/compose-collection.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
@@ -4446,9 +4446,9 @@ var require_compose_collection = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/resolve-block-scalar.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-block-scalar.js
 var require_resolve_block_scalar = __commonJS({
-  "node_modules/yaml/dist/compose/resolve-block-scalar.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-block-scalar.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     function resolveBlockScalar(ctx, scalar, onError) {
@@ -4629,9 +4629,9 @@ var require_resolve_block_scalar = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/resolve-flow-scalar.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-flow-scalar.js
 var require_resolve_flow_scalar = __commonJS({
-  "node_modules/yaml/dist/compose/resolve-flow-scalar.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/resolve-flow-scalar.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var resolveEnd = require_resolve_end();
@@ -4850,9 +4850,9 @@ var require_resolve_flow_scalar = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/compose-scalar.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/compose-scalar.js
 var require_compose_scalar = __commonJS({
-  "node_modules/yaml/dist/compose/compose-scalar.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/compose-scalar.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
@@ -4931,9 +4931,9 @@ var require_compose_scalar = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/util-empty-scalar-position.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/util-empty-scalar-position.js
 var require_util_empty_scalar_position = __commonJS({
-  "node_modules/yaml/dist/compose/util-empty-scalar-position.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/util-empty-scalar-position.js"(exports) {
     "use strict";
     function emptyScalarPosition(offset, before, pos) {
       if (before) {
@@ -4961,9 +4961,9 @@ var require_util_empty_scalar_position = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/compose-node.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/compose-node.js
 var require_compose_node = __commonJS({
-  "node_modules/yaml/dist/compose/compose-node.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/compose-node.js"(exports) {
     "use strict";
     var Alias = require_Alias();
     var identity = require_identity();
@@ -5067,9 +5067,9 @@ var require_compose_node = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/compose-doc.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/compose-doc.js
 var require_compose_doc = __commonJS({
-  "node_modules/yaml/dist/compose/compose-doc.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/compose-doc.js"(exports) {
     "use strict";
     var Document = require_Document();
     var composeNode = require_compose_node();
@@ -5110,9 +5110,9 @@ var require_compose_doc = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/compose/composer.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/compose/composer.js
 var require_composer = __commonJS({
-  "node_modules/yaml/dist/compose/composer.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/compose/composer.js"(exports) {
     "use strict";
     var node_process = __require("process");
     var directives = require_directives();
@@ -5318,9 +5318,9 @@ ${end.comment}` : end.comment;
   }
 });
 
-// node_modules/yaml/dist/parse/cst-scalar.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/parse/cst-scalar.js
 var require_cst_scalar = __commonJS({
-  "node_modules/yaml/dist/parse/cst-scalar.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/parse/cst-scalar.js"(exports) {
     "use strict";
     var resolveBlockScalar = require_resolve_block_scalar();
     var resolveFlowScalar = require_resolve_flow_scalar();
@@ -5503,9 +5503,9 @@ var require_cst_scalar = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/parse/cst-stringify.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/parse/cst-stringify.js
 var require_cst_stringify = __commonJS({
-  "node_modules/yaml/dist/parse/cst-stringify.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/parse/cst-stringify.js"(exports) {
     "use strict";
     var stringify2 = (cst) => "type" in cst ? stringifyToken(cst) : stringifyItem(cst);
     function stringifyToken(token) {
@@ -5564,9 +5564,9 @@ var require_cst_stringify = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/parse/cst-visit.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/parse/cst-visit.js
 var require_cst_visit = __commonJS({
-  "node_modules/yaml/dist/parse/cst-visit.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/parse/cst-visit.js"(exports) {
     "use strict";
     var BREAK = /* @__PURE__ */ Symbol("break visit");
     var SKIP = /* @__PURE__ */ Symbol("skip children");
@@ -5626,9 +5626,9 @@ var require_cst_visit = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/parse/cst.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/parse/cst.js
 var require_cst = __commonJS({
-  "node_modules/yaml/dist/parse/cst.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/parse/cst.js"(exports) {
     "use strict";
     var cstScalar = require_cst_scalar();
     var cstStringify = require_cst_stringify();
@@ -5728,9 +5728,9 @@ var require_cst = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/parse/lexer.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/parse/lexer.js
 var require_lexer = __commonJS({
-  "node_modules/yaml/dist/parse/lexer.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/parse/lexer.js"(exports) {
     "use strict";
     var cst = require_cst();
     function isEmpty(ch) {
@@ -6317,9 +6317,9 @@ var require_lexer = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/parse/line-counter.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/parse/line-counter.js
 var require_line_counter = __commonJS({
-  "node_modules/yaml/dist/parse/line-counter.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/parse/line-counter.js"(exports) {
     "use strict";
     var LineCounter = class {
       constructor() {
@@ -6348,9 +6348,9 @@ var require_line_counter = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/parse/parser.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/parse/parser.js
 var require_parser = __commonJS({
-  "node_modules/yaml/dist/parse/parser.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/parse/parser.js"(exports) {
     "use strict";
     var node_process = __require("process");
     var cst = require_cst();
@@ -7222,9 +7222,9 @@ var require_parser = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/public-api.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/public-api.js
 var require_public_api = __commonJS({
-  "node_modules/yaml/dist/public-api.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/public-api.js"(exports) {
     "use strict";
     var composer = require_composer();
     var Document = require_Document();
@@ -7319,9 +7319,9 @@ var require_public_api = __commonJS({
   }
 });
 
-// node_modules/yaml/dist/index.js
+// ../../home/user/zenith-forge/node_modules/yaml/dist/index.js
 var require_dist = __commonJS({
-  "node_modules/yaml/dist/index.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/yaml/dist/index.js"(exports) {
     "use strict";
     var composer = require_composer();
     var Document = require_Document();
@@ -7371,9 +7371,9 @@ var require_dist = __commonJS({
   }
 });
 
-// node_modules/picomatch/lib/constants.js
+// ../../home/user/zenith-forge/node_modules/picomatch/lib/constants.js
 var require_constants = __commonJS({
-  "node_modules/picomatch/lib/constants.js"(exports, module) {
+  "../../home/user/zenith-forge/node_modules/picomatch/lib/constants.js"(exports, module) {
     "use strict";
     var WIN_SLASH = "\\\\/";
     var WIN_NO_SLASH = `[^${WIN_SLASH}]`;
@@ -7573,9 +7573,9 @@ var require_constants = __commonJS({
   }
 });
 
-// node_modules/picomatch/lib/utils.js
+// ../../home/user/zenith-forge/node_modules/picomatch/lib/utils.js
 var require_utils = __commonJS({
-  "node_modules/picomatch/lib/utils.js"(exports) {
+  "../../home/user/zenith-forge/node_modules/picomatch/lib/utils.js"(exports) {
     "use strict";
     var {
       REGEX_BACKSLASH,
@@ -7637,9 +7637,9 @@ var require_utils = __commonJS({
   }
 });
 
-// node_modules/picomatch/lib/scan.js
+// ../../home/user/zenith-forge/node_modules/picomatch/lib/scan.js
 var require_scan = __commonJS({
-  "node_modules/picomatch/lib/scan.js"(exports, module) {
+  "../../home/user/zenith-forge/node_modules/picomatch/lib/scan.js"(exports, module) {
     "use strict";
     var utils = require_utils();
     var {
@@ -7975,9 +7975,9 @@ var require_scan = __commonJS({
   }
 });
 
-// node_modules/picomatch/lib/parse.js
+// ../../home/user/zenith-forge/node_modules/picomatch/lib/parse.js
 var require_parse = __commonJS({
-  "node_modules/picomatch/lib/parse.js"(exports, module) {
+  "../../home/user/zenith-forge/node_modules/picomatch/lib/parse.js"(exports, module) {
     "use strict";
     var constants4 = require_constants();
     var utils = require_utils();
@@ -8990,9 +8990,9 @@ var require_parse = __commonJS({
   }
 });
 
-// node_modules/picomatch/lib/picomatch.js
+// ../../home/user/zenith-forge/node_modules/picomatch/lib/picomatch.js
 var require_picomatch = __commonJS({
-  "node_modules/picomatch/lib/picomatch.js"(exports, module) {
+  "../../home/user/zenith-forge/node_modules/picomatch/lib/picomatch.js"(exports, module) {
     "use strict";
     var scan = require_scan();
     var parse9 = require_parse();
@@ -9130,9 +9130,9 @@ var require_picomatch = __commonJS({
   }
 });
 
-// node_modules/picomatch/index.js
+// ../../home/user/zenith-forge/node_modules/picomatch/index.js
 var require_picomatch2 = __commonJS({
-  "node_modules/picomatch/index.js"(exports, module) {
+  "../../home/user/zenith-forge/node_modules/picomatch/index.js"(exports, module) {
     "use strict";
     var pico = require_picomatch();
     var utils = require_utils();
@@ -9147,7 +9147,7 @@ var require_picomatch2 = __commonJS({
   }
 });
 
-// node_modules/zod/v4/classic/external.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/classic/external.js
 var external_exports = {};
 __export(external_exports, {
   $brand: () => $brand,
@@ -9410,7 +9410,7 @@ __export(external_exports, {
   xor: () => xor
 });
 
-// node_modules/zod/v4/core/index.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/index.js
 var core_exports2 = {};
 __export(core_exports2, {
   $ZodAny: () => $ZodAny,
@@ -9727,7 +9727,7 @@ __export(core_exports2, {
   withParser: () => withParser
 });
 
-// node_modules/zod/v4/core/util.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -10583,7 +10583,7 @@ function constantCatch(value) {
   return fn;
 }
 
-// node_modules/zod/v4/core/core.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/core.js
 var _a;
 var NEVER = /* @__PURE__ */ Object.freeze({
   status: "aborted"
@@ -10705,7 +10705,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// node_modules/zod/v4/core/errors.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/errors.js
 function _getMessage() {
   const internals = this._zod;
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -10897,7 +10897,7 @@ function prettifyError(error62) {
   return lines.join("\n");
 }
 
-// node_modules/zod/v4/core/parse.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/parse.js
 function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
@@ -11057,7 +11057,7 @@ var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
 };
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
-// node_modules/zod/v4/core/regexes.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/regexes.js
 var regexes_exports = {};
 __export(regexes_exports, {
   anyString: () => anyString,
@@ -11229,7 +11229,7 @@ var sha512_hex = /^[0-9a-fA-F]{128}$/;
 var sha512_base64 = /* @__PURE__ */ fixedBase64(86, "==");
 var sha512_base64url = /* @__PURE__ */ fixedBase64url(86);
 
-// node_modules/zod/v4/core/checks.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a3;
   inst._zod ?? (inst._zod = {});
@@ -11705,7 +11705,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// node_modules/zod/v4/core/doc.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = [], closed = {}) {
     this.content = [];
@@ -11746,14 +11746,14 @@ ${content.join("\n")}
   }
 };
 
-// node_modules/zod/v4/core/versions.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 6,
   patch: 7
 };
 
-// node_modules/zod/v4/core/schemas.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a3;
   inst ?? (inst = {});
@@ -14195,7 +14195,7 @@ function handleRefineResult(result, payload, input2, inst) {
   }
 }
 
-// node_modules/zod/v4/core/memoizer.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/memoizer.js
 var $ZodCyclicError = class extends Error {
   constructor() {
     super(`Cannot parse a reference cycle that closes through a transform`);
@@ -14214,7 +14214,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve11) {
+function isRecursive(inst, stack, resolve12) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -14224,7 +14224,7 @@ function isRecursive(inst, stack, resolve11) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve11);
+      const answer = isRecursive(child, stack, resolve12);
       if (answer > result)
         result = answer;
     }
@@ -14235,7 +14235,7 @@ function isRecursive(inst, stack, resolve11) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve11) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve12) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -14299,7 +14299,7 @@ function isRecursive(inst, stack, resolve11) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve11 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve12 ? inst._zod.innerType : void 0);
       merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -14472,7 +14472,7 @@ function isBackEdge(ctx, value) {
   return backEdges !== void 0 && isRef(value) && backEdges.has(value);
 }
 
-// node_modules/zod/v4/locales/index.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/index.js
 var locales_exports = {};
 __export(locales_exports, {
   ar: () => ar_default,
@@ -14540,7 +14540,7 @@ __export(locales_exports, {
   zhTW: () => zh_TW_default
 });
 
-// node_modules/zod/v4/locales/ar.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ar.js
 var error = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0641", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
@@ -14652,7 +14652,7 @@ function ar_default() {
   };
 }
 
-// node_modules/zod/v4/locales/az.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/az.js
 var error2 = () => {
   const Sizable = {
     string: { unit: "simvol", verb: "olmal\u0131d\u0131r" },
@@ -14763,7 +14763,7 @@ function az_default() {
   };
 }
 
-// node_modules/zod/v4/locales/be.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/be.js
 function getBelarusianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -14932,7 +14932,7 @@ function be_default() {
   };
 }
 
-// node_modules/zod/v4/locales/bg.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/bg.js
 var error4 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" },
@@ -15058,7 +15058,7 @@ function bg_default() {
   };
 }
 
-// node_modules/zod/v4/locales/bn.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/bn.js
 var error5 = () => {
   const Sizable = {
     string: { unit: "\u0985\u0995\u09CD\u09B7\u09B0", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" },
@@ -15172,7 +15172,7 @@ function bn_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ca.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ca.js
 var error6 = () => {
   const Sizable = {
     string: { unit: "car\xE0cters", verb: "contenir" },
@@ -15286,7 +15286,7 @@ function ca_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ckb.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ckb.js
 var error7 = () => {
   const Sizable = {
     string: { unit: "\u067E\u06CC\u062A", verb: "\u0628\u06CE\u062A" },
@@ -15419,7 +15419,7 @@ function ckb_default() {
   };
 }
 
-// node_modules/zod/v4/locales/cs.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/cs.js
 var error8 = () => {
   const Sizable = {
     string: { unit: "znak\u016F", verb: "m\xEDt" },
@@ -15536,7 +15536,7 @@ function cs_default() {
   };
 }
 
-// node_modules/zod/v4/locales/da.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/da.js
 var error9 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "havde" },
@@ -15657,7 +15657,7 @@ function da_default() {
   };
 }
 
-// node_modules/zod/v4/locales/de.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/de.js
 var error10 = () => {
   const Sizable = {
     string: { unit: "Zeichen", verb: "zu haben" },
@@ -15771,7 +15771,7 @@ function de_default() {
   };
 }
 
-// node_modules/zod/v4/locales/el.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/el.js
 var error11 = () => {
   const Sizable = {
     string: { unit: "\u03C7\u03B1\u03C1\u03B1\u03BA\u03C4\u03AE\u03C1\u03B5\u03C2", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" },
@@ -15884,7 +15884,7 @@ function el_default() {
   };
 }
 
-// node_modules/zod/v4/locales/en.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/en.js
 var error12 = () => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
@@ -16009,7 +16009,7 @@ function en_default() {
   };
 }
 
-// node_modules/zod/v4/locales/eo.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/eo.js
 var error13 = () => {
   const Sizable = {
     string: { unit: "karaktrojn", verb: "havi" },
@@ -16124,7 +16124,7 @@ function eo_default() {
   };
 }
 
-// node_modules/zod/v4/locales/es.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/es.js
 var error14 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "tener" },
@@ -16261,7 +16261,7 @@ function es_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fa.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/fa.js
 var error15 = () => {
   const Sizable = {
     string: { unit: "\u06A9\u0627\u0631\u0627\u06A9\u062A\u0631", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
@@ -16381,7 +16381,7 @@ function fa_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fi.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/fi.js
 var error16 = () => {
   const Sizable = {
     string: { unit: "merkki\xE4", subject: "merkkijonon" },
@@ -16499,7 +16499,7 @@ function fi_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fr.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/fr.js
 var error17 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -16629,7 +16629,7 @@ function fr_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fr-CA.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/fr-CA.js
 var error18 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -16742,7 +16742,7 @@ function fr_CA_default() {
   };
 }
 
-// node_modules/zod/v4/locales/gu.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/gu.js
 var error19 = () => {
   const Sizable = {
     string: { unit: "\u0A85\u0A95\u0ACD\u0AB7\u0AB0", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" },
@@ -16856,7 +16856,7 @@ function gu_default() {
   };
 }
 
-// node_modules/zod/v4/locales/he.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/he.js
 var error20 = () => {
   const TypeNames = {
     string: { label: "\u05DE\u05D7\u05E8\u05D5\u05D6\u05EA", gender: "f" },
@@ -17058,7 +17058,7 @@ function he_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hi.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/hi.js
 var error21 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" },
@@ -17170,7 +17170,7 @@ function hi_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hr.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/hr.js
 var error22 = () => {
   const Sizable = {
     string: { unit: "znakova", verb: "imati" },
@@ -17297,7 +17297,7 @@ function hr_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hu.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/hu.js
 var error23 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "legyen" },
@@ -17411,7 +17411,7 @@ function hu_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hy.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/hy.js
 function getArmenianPlural(count, one, many) {
   return Math.abs(count) === 1 ? one : many;
 }
@@ -17570,7 +17570,7 @@ function hy_default() {
   };
 }
 
-// node_modules/zod/v4/locales/id.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/id.js
 var error25 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "memiliki" },
@@ -17682,7 +17682,7 @@ function id_default() {
   };
 }
 
-// node_modules/zod/v4/locales/is.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/is.js
 var error26 = () => {
   const Sizable = {
     string: { unit: "stafi", verb: "a\xF0 hafa" },
@@ -17797,7 +17797,7 @@ function is_default() {
   };
 }
 
-// node_modules/zod/v4/locales/it.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/it.js
 var error27 = () => {
   const Sizable = {
     string: { unit: "caratteri", verb: "avere" },
@@ -17911,7 +17911,7 @@ function it_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ja.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ja.js
 var error28 = () => {
   const Sizable = {
     string: { unit: "\u6587\u5B57", verb: "\u3067\u3042\u308B" },
@@ -18024,7 +18024,7 @@ function ja_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ka.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ka.js
 var error29 = () => {
   const Sizable = {
     string: { unit: "\u10E1\u10D8\u10DB\u10D1\u10DD\u10DA\u10DD", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" },
@@ -18142,7 +18142,7 @@ function ka_default() {
   };
 }
 
-// node_modules/zod/v4/locales/km.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/km.js
 var error30 = () => {
   const Sizable = {
     string: { unit: "\u178F\u17BD\u17A2\u1780\u17D2\u179F\u179A", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
@@ -18258,12 +18258,12 @@ function km_default() {
   };
 }
 
-// node_modules/zod/v4/locales/kh.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/kh.js
 function kh_default() {
   return km_default();
 }
 
-// node_modules/zod/v4/locales/kn.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/kn.js
 var error31 = () => {
   const Sizable = {
     string: { unit: "\u0C85\u0C95\u0CCD\u0CB7\u0CB0\u0C97\u0CB3\u0CC1", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" },
@@ -18379,7 +18379,7 @@ function kn_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ko.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ko.js
 var error32 = () => {
   const Sizable = {
     string: { unit: "\uBB38\uC790", verb: "to have" },
@@ -18496,7 +18496,7 @@ function ko_default() {
   };
 }
 
-// node_modules/zod/v4/locales/lt.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/lt.js
 var capitalizeFirstCharacter = (text2) => {
   return text2.charAt(0).toUpperCase() + text2.slice(1);
 };
@@ -18704,7 +18704,7 @@ function lt_default() {
   };
 }
 
-// node_modules/zod/v4/locales/mk.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/mk.js
 var error34 = () => {
   const Sizable = {
     string: { unit: "\u0437\u043D\u0430\u0446\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
@@ -18819,7 +18819,7 @@ function mk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ms.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ms.js
 var error35 = () => {
   const Sizable = {
     string: { unit: "aksara", verb: "mempunyai" },
@@ -18932,7 +18932,7 @@ function ms_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ne.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ne.js
 var error36 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" },
@@ -19044,7 +19044,7 @@ function ne_default() {
   };
 }
 
-// node_modules/zod/v4/locales/nl.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/nl.js
 var error37 = () => {
   const Sizable = {
     string: { unit: "tekens", verb: "heeft" },
@@ -19160,7 +19160,7 @@ function nl_default() {
   };
 }
 
-// node_modules/zod/v4/locales/nn.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/nn.js
 var error38 = () => {
   const Sizable = {
     string: { unit: "teikn", verb: "\xE5 ha" },
@@ -19274,7 +19274,7 @@ function nn_default() {
   };
 }
 
-// node_modules/zod/v4/locales/no.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/no.js
 var error39 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "\xE5 ha" },
@@ -19388,7 +19388,7 @@ function no_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ota.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ota.js
 var error40 = () => {
   const Sizable = {
     string: { unit: "harf", verb: "olmal\u0131d\u0131r" },
@@ -19503,7 +19503,7 @@ function ota_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ps.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ps.js
 var error41 = () => {
   const Sizable = {
     string: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
@@ -19623,7 +19623,7 @@ function ps_default() {
   };
 }
 
-// node_modules/zod/v4/locales/pl.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/pl.js
 var error42 = () => {
   const Sizable = {
     string: { unit: "znak\xF3w", verb: "mie\u0107" },
@@ -19738,7 +19738,7 @@ function pl_default() {
   };
 }
 
-// node_modules/zod/v4/locales/pt.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/pt.js
 var error43 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -19882,7 +19882,7 @@ function pt_default() {
   };
 }
 
-// node_modules/zod/v4/locales/pt-BR.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/pt-BR.js
 var error44 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -20027,7 +20027,7 @@ function pt_BR_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ro.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ro.js
 var error45 = () => {
   const Sizable = {
     string: { unit: "caractere", verb: "s\u0103 aib\u0103" },
@@ -20150,7 +20150,7 @@ function ro_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ru.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ru.js
 function getRussianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -20319,7 +20319,7 @@ function ru_default() {
   };
 }
 
-// node_modules/zod/v4/locales/sk.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/sk.js
 var error47 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "ma\u0165" },
@@ -20436,7 +20436,7 @@ function sk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/sl.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/sl.js
 var error48 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "imeti" },
@@ -20551,7 +20551,7 @@ function sl_default() {
   };
 }
 
-// node_modules/zod/v4/locales/sv.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/sv.js
 var error49 = () => {
   const Sizable = {
     string: { unit: "tecken", verb: "att ha" },
@@ -20667,7 +20667,7 @@ function sv_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ta.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ta.js
 var error50 = () => {
   const Sizable = {
     string: { unit: "\u0B8E\u0BB4\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
@@ -20783,7 +20783,7 @@ function ta_default() {
   };
 }
 
-// node_modules/zod/v4/locales/tg.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/tg.js
 var error51 = () => {
   const Sizable = {
     string: { unit: "\u0430\u043B\u043E\u043C\u0430\u0442", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" },
@@ -20900,7 +20900,7 @@ function tg_default() {
   };
 }
 
-// node_modules/zod/v4/locales/th.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/th.js
 var error52 = () => {
   const Sizable = {
     string: { unit: "\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
@@ -21016,7 +21016,7 @@ function th_default() {
   };
 }
 
-// node_modules/zod/v4/locales/tk.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/tk.js
 var error53 = () => {
   const Sizable = {
     string: { unit: "simwol", verb: "bolmaly" },
@@ -21124,7 +21124,7 @@ function tk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/tr.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/tr.js
 var error54 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "olmal\u0131" },
@@ -21235,7 +21235,7 @@ function tr_default() {
   };
 }
 
-// node_modules/zod/v4/locales/uk.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/uk.js
 var error55 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
@@ -21349,12 +21349,12 @@ function uk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ua.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ua.js
 function ua_default() {
   return uk_default();
 }
 
-// node_modules/zod/v4/locales/ur.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/ur.js
 var error56 = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0648\u0641", verb: "\u06C1\u0648\u0646\u0627" },
@@ -21470,7 +21470,7 @@ function ur_default() {
   };
 }
 
-// node_modules/zod/v4/locales/uz.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/uz.js
 var error57 = () => {
   const Sizable = {
     string: { unit: "belgi", verb: "bo\u2018lishi kerak" },
@@ -21584,7 +21584,7 @@ function uz_default() {
   };
 }
 
-// node_modules/zod/v4/locales/vi.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/vi.js
 var error58 = () => {
   const Sizable = {
     string: { unit: "k\xFD t\u1EF1", verb: "c\xF3" },
@@ -21698,7 +21698,7 @@ function vi_default() {
   };
 }
 
-// node_modules/zod/v4/locales/zh-CN.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/zh-CN.js
 var error59 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u7B26", verb: "\u5305\u542B" },
@@ -21813,7 +21813,7 @@ function zh_CN_default() {
   };
 }
 
-// node_modules/zod/v4/locales/zh-TW.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/zh-TW.js
 var error60 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u5143", verb: "\u64C1\u6709" },
@@ -21926,7 +21926,7 @@ function zh_TW_default() {
   };
 }
 
-// node_modules/zod/v4/locales/yo.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/locales/yo.js
 var error61 = () => {
   const Sizable = {
     string: { unit: "\xE0mi", verb: "n\xED" },
@@ -22039,7 +22039,7 @@ function yo_default() {
   };
 }
 
-// node_modules/zod/v4/core/registries.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/registries.js
 var _a2;
 var $output = /* @__PURE__ */ Symbol("ZodOutput");
 var $input = /* @__PURE__ */ Symbol("ZodInput");
@@ -22089,7 +22089,7 @@ function registry() {
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
 
-// node_modules/zod/v4/core/compile.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/compile.js
 var INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
 var FALLBACK_FLAG = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
 var ZodCompileAsyncError = class extends Error {
@@ -23699,7 +23699,7 @@ function generateTransformCheck(doc, ctx, schema, accessor) {
   return accessor;
 }
 
-// node_modules/zod/v4/core/api.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/api.js
 function snapshotChecks(def) {
   if (def.checks)
     def.checks = [...def.checks];
@@ -24758,7 +24758,7 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
   return inst;
 }
 
-// node_modules/zod/v4/core/to-json-schema.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
   for (const source of sources) {
     for (const key of Reflect.ownKeys(source)) {
@@ -25288,7 +25288,7 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
   return finalize(ctx, schema);
 };
 
-// node_modules/zod/v4/core/json-schema-processors.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/json-schema-processors.js
 var narrowMin = (agg, key, value) => {
   if (agg[key] === void 0 || value > agg[key])
     agg[key] = value;
@@ -26036,7 +26036,7 @@ function toJSONSchema(input2, params) {
   return finalize(ctx, input2);
 }
 
-// node_modules/zod/v4/core/json-schema-generator.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/json-schema-generator.js
 var JSONSchemaGenerator = class {
   /** @deprecated Access via ctx instead */
   get metadataRegistry() {
@@ -26114,10 +26114,10 @@ var JSONSchemaGenerator = class {
   }
 };
 
-// node_modules/zod/v4/core/json-schema.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/json-schema.js
 var json_schema_exports = {};
 
-// node_modules/zod/v4/classic/schemas.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/classic/schemas.js
 var schemas_exports2 = {};
 __export(schemas_exports2, {
   ZodAny: () => ZodAny,
@@ -26298,7 +26298,7 @@ __export(schemas_exports2, {
   xor: () => xor
 });
 
-// node_modules/zod/v4/classic/checks.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/classic/checks.js
 var checks_exports2 = {};
 __export(checks_exports2, {
   endsWith: () => _endsWith,
@@ -26333,7 +26333,7 @@ __export(checks_exports2, {
   uppercase: () => _uppercase
 });
 
-// node_modules/zod/v4/classic/errors.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
 function _lazyMethod(proto, key, make) {
   Object.defineProperty(proto, key, {
@@ -26379,7 +26379,7 @@ var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, void 0
   Parent: Error
 });
 
-// node_modules/zod/v4/classic/parse.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/classic/parse.js
 var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -26393,7 +26393,7 @@ var safeDecode2 = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// node_modules/zod/v4/classic/schemas.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/classic/schemas.js
 function _ensureDefaultLocale() {
   if (!globalConfig.localeError)
     config(en_default());
@@ -27858,7 +27858,7 @@ function preprocess(fn, schema) {
   });
 }
 
-// node_modules/zod/v4/classic/compat.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/classic/compat.js
 var ZodIssueCode = {
   invalid_type: "invalid_type",
   too_big: "too_big",
@@ -27884,7 +27884,7 @@ var ZodFirstPartyTypeKind;
 /* @__PURE__ */ (function(ZodFirstPartyTypeKind2) {
 })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
 
-// node_modules/zod/v4/classic/iso.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/classic/iso.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodISODate: () => ZodISODate,
@@ -27909,7 +27909,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// node_modules/zod/v4/classic/from-json-schema.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/classic/from-json-schema.js
 var z = {
   ...schemas_exports2,
   ...checks_exports2,
@@ -28642,7 +28642,7 @@ function fromJSONSchema(schema, params) {
   return convertSchema(normalized, ctx);
 }
 
-// node_modules/zod/v4/core/visit.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/core/visit.js
 var RESOLVING = /* @__PURE__ */ Symbol("z.visit/resolving");
 function visit(schema, fnOrHandlers) {
   const fn = typeof fnOrHandlers === "function" ? fnOrHandlers : (node2, rewritten) => {
@@ -28797,7 +28797,7 @@ function visit(schema, fnOrHandlers) {
   return run(schema);
 }
 
-// node_modules/zod/v4/classic/deep-partial.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/classic/deep-partial.js
 function deepPartial(schema) {
   return visit(schema, {
     object: (s2) => s2.partial(),
@@ -28809,7 +28809,7 @@ function deepPartial(schema) {
   });
 }
 
-// node_modules/zod/v4/classic/in-out.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/classic/in-out.js
 function withChecks(side, checks) {
   if (!checks?.length)
     return side;
@@ -28839,7 +28839,7 @@ function output(schema) {
   });
 }
 
-// node_modules/zod/v4/classic/coerce.js
+// ../../home/user/zenith-forge/node_modules/zod/v4/classic/coerce.js
 var coerce_exports = {};
 __export(coerce_exports, {
   bigint: () => bigint3,
@@ -29973,6 +29973,8 @@ var AGENT_CLI_SUBCOMMANDS = ["evidence write", "evidence verify", "checkpoint re
 var CLAUDE_CODE_VERSION = "2.1.354";
 var MIN_VERSION = "2.1.300";
 var REVIEW_MAX_OUTPUT_TOKENS = "32000";
+var BUILDER_MAX_TURNS = 120;
+var REVIEWER_MAX_TURNS = 60;
 function versionCheckLine(min) {
   const js = "const p=s=>/(\\d+)\\.(\\d+)\\.(\\d+)/.exec(s).slice(1).map(Number);const a=p(process.argv[1]),b=p(process.argv[2]);for(let i=0;i<3;i++){if(a[i]!==b[i])process.exit(a[i]>b[i]?0:1)}";
   return `node -e '${js}' "$(claude --version)" "${min}" || { echo "::error::claude version is below the minimum ${min}"; exit 1; }`;
@@ -30162,7 +30164,7 @@ var claudeCodeAdapter = {
       "--disallowedTools",
       denied.join(","),
       "--max-turns",
-      String(opts.maxTurns ?? 60),
+      String(opts.maxTurns ?? (opts.reviewer ? REVIEWER_MAX_TURNS : BUILDER_MAX_TURNS)),
       "--max-budget-usd",
       String(opts.maxBudgetUsd ?? 10)
     ];
@@ -30213,6 +30215,21 @@ var claudeCodeAdapter = {
     const parts = [o["subtype"], o["result"]].filter((x) => typeof x === "string" && x.trim() !== "");
     return parts.length > 0 ? parts.join(": ") : null;
   },
+  usageLimit(stdout) {
+    let json3;
+    try {
+      json3 = JSON.parse(stdout);
+    } catch {
+      json3 = lastResultLine(stdout);
+    }
+    if (typeof json3 !== "object" || json3 === null) return null;
+    const o = json3;
+    if (o["is_error"] !== true) return null;
+    const text2 = typeof o["result"] === "string" ? o["result"] : "";
+    if (o["api_error"] !== "usage_limit_reached" && !LIMIT_TEXT.test(text2)) return null;
+    const name = LIMIT_NAME.exec(text2)?.[1] ?? null;
+    return { name: name === "usage" ? null : name, resets: LIMIT_RESETS.exec(text2)?.[1] ?? null };
+  },
   installFiles(core, config3) {
     const settings = {
       hooks: {
@@ -30236,6 +30253,9 @@ var claudeCodeAdapter = {
     ];
   }
 };
+var LIMIT_TEXT = /^You['’]ve hit your .{0,40}?limit\b/;
+var LIMIT_NAME = /^You['’]ve hit your ([A-Za-z0-9][A-Za-z0-9 -]{0,30}) limit\b/;
+var LIMIT_RESETS = /· resets ((?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, (?:\d{4}, )?)?\d{1,2}(?::\d{2})?(?:am|pm) \([A-Za-z0-9_+:/-]{1,40}\))/;
 var API_WITHOUT_KEY = /* @__PURE__ */ new Set([
   "CLAUDE_CODE_USE_BEDROCK",
   "CLAUDE_CODE_USE_VERTEX",
@@ -30640,10 +30660,10 @@ function toolPath(cmd, env = process.env, platform = process.platform) {
   return findOnPath(cmd, env, platform) ?? (platform === "win32" ? win32 : posix).join("/not-on-PATH", cmd);
 }
 var running = /* @__PURE__ */ new Set();
-var fullRunner = (cmd, args, env) => new Promise((resolve11) => {
+var fullRunner = (cmd, args, env) => new Promise((resolve12) => {
   let stdout = "";
   let stderr = "";
-  const failed = (e) => resolve11({ stdout: `spawn failed: ${e.message}`, stderr, exitCode: 1 });
+  const failed = (e) => resolve12({ stdout: `spawn failed: ${e.message}`, stderr, exitCode: 1 });
   let child;
   try {
     child = spawn(toolPath(cmd), args, { stdio: ["ignore", "pipe", "pipe"], shell: false, ...env === void 0 ? {} : { env: { ...process.env, ...env } } });
@@ -30659,7 +30679,7 @@ var fullRunner = (cmd, args, env) => new Promise((resolve11) => {
   child.on("error", failed);
   child.on("close", (code) => {
     running.delete(child);
-    resolve11({ stdout, stderr, exitCode: code ?? 1 });
+    resolve12({ stdout, stderr, exitCode: code ?? 1 });
   });
 });
 var spawnRunner = async (cmd, args) => {
@@ -31382,7 +31402,7 @@ var FIX_THREADS_MAX = 30;
 var FIX_TEXT_CAP = 2e3;
 var FIX_CAP = 40 * 1024;
 var COMMAND_LOOKUPS = 10;
-var HANDLED_RE = /^Zforge-Command-Handled: (revise-spec|revise-plan|fix|update|refused) ([1-9][0-9]{0,18})$/gm;
+var HANDLED_RE = /^Zforge-Command-Handled: (revise-spec|revise-plan|fix|update|refused) ([1-9][0-9]{0,18})$/;
 var handledMarker = (id) => `<!-- zforge:command-handled ${id} -->`;
 var startedMarker = (id) => `<!-- zforge:command-started ${id} -->`;
 var answeredMarker = (id) => `<!-- zforge:command-answered ${id} -->`;
@@ -31395,10 +31415,14 @@ var COMMANDS_HELP = [
   "- `/zforge fix`: after verification, one fix run for the unresolved review threads and change requests of people with write access;",
   "- `/zforge update`: merge the default branch into the change's branch now (the code is verified again afterwards)."
 ].join("\n");
+var LIMITED_RE = /^Zforge-Usage-Limit: command ([1-9][0-9]{0,18})$/;
+var trailerLines = (log, re) => log.split("\n").map((l) => re.exec(l)).filter((m) => m !== null);
 function handledFromLog(log) {
-  return [...log.matchAll(HANDLED_RE)].map((m) => ({ kind: m[1], id: Number(m[2]) }));
+  const all2 = trailerLines(log, HANDLED_RE).map((m) => ({ kind: m[1], id: Number(m[2]) }));
+  const given = trailerLines(log, LIMITED_RE).map((m) => Number(m[1]));
+  return all2.filter((h) => given.filter((id) => id === h.id).length < all2.filter((o) => o.id === h.id).length);
 }
-var wasVerified = (log) => /^Zforge-Verified-Code: [0-9a-f]{64}$/m.test(log);
+var wasVerified = (log) => trailerLines(log, /^Zforge-Verified-Code: [0-9a-f]{64}$/).length > 0;
 var personOf = (permission) => {
   const check2 = approverCheck(permission);
   return (l) => LOGIN_RE.test(l) ? check2(l) : Promise.resolve(false);
@@ -33198,20 +33222,20 @@ function bareGit(gitDir, identity) {
   return spawnGit(env, void 0);
 }
 function spawnGit(env, cwd) {
-  return (args) => new Promise((resolve11) => {
+  return (args) => new Promise((resolve12) => {
     let stdout = "";
     let child;
     try {
       child = spawn2(toolPath("git", env), [...HARDENED, ...args], { env, cwd, stdio: ["ignore", "pipe", "pipe"] });
     } catch {
-      resolve11({ stdout: "", code: 127 });
+      resolve12({ stdout: "", code: 127 });
       return;
     }
     child.stdout.setEncoding("utf8");
     child.stdout.on("data", (d) => stdout += d);
     child.stderr.resume();
-    child.on("error", () => resolve11({ stdout: "", code: 127 }));
-    child.on("close", (c) => resolve11({ stdout, code: c ?? 1 }));
+    child.on("error", () => resolve12({ stdout: "", code: 127 }));
+    child.on("close", (c) => resolve12({ stdout, code: c ?? 1 }));
   });
 }
 var ok = async (git, args) => {
@@ -35976,11 +36000,11 @@ function outcomeOfError(code) {
   return "error";
 }
 function directOutcome(t, timeoutMs) {
-  return new Promise((resolve11) => {
+  return new Promise((resolve12) => {
     const s2 = net.connect(t.port, t.host);
     const done = (o) => {
       s2.destroy();
-      resolve11(o);
+      resolve12(o);
     };
     s2.setTimeout(timeoutMs, () => done("timeout"));
     s2.once("connect", () => done("connected"));
@@ -35989,12 +36013,12 @@ function directOutcome(t, timeoutMs) {
 }
 var isBlock = (o) => o === "refused" || o === "no-route";
 function proxyRefuses(proxy, host, timeoutMs) {
-  return new Promise((resolve11) => {
+  return new Promise((resolve12) => {
     const s2 = net.connect(Number(proxy.port), proxy.hostname);
     let out = "";
     const done = (ok2) => {
       s2.destroy();
-      resolve11(ok2);
+      resolve12(ok2);
     };
     s2.setTimeout(timeoutMs, () => done(false));
     s2.once("error", () => done(false));
@@ -37195,7 +37219,7 @@ function forwardedEnv(parent = process.env) {
   return out;
 }
 function runOne(command, env, secrets, timeoutMs, as) {
-  return new Promise((resolve11) => {
+  return new Promise((resolve12) => {
     let timedOut = false;
     let settled = false;
     const out = streamCapture(MAX_OUTPUT);
@@ -37207,13 +37231,13 @@ function runOne(command, env, secrets, timeoutMs, as) {
       const o = out.end(secrets);
       const e = err.end(secrets);
       const joined = joinStreams(o.text, e.text, MAX_OUTPUT);
-      resolve11({ exitCode, output: joined.text + scrubSecrets(extra, secrets), timedOut, cut: o.cut || e.cut || joined.cut });
+      resolve12({ exitCode, output: joined.text + scrubSecrets(extra, secrets), timedOut, cut: o.cut || e.cut || joined.cut });
     };
     let child;
     try {
       child = as === void 0 ? spawn3(projectShell(), ["-c", command], { cwd: process.cwd(), env, detached: true, stdio: ["ignore", "pipe", "pipe"] }) : spawn3("sudo", ["-n", "-u", as.account, "--", "env", "-i", ...Object.entries(env).map(([k, v]) => `${k}=${v}`), projectShell(), "-c", command], { cwd: process.cwd(), env: { PATH: sudoPath() }, detached: true, stdio: ["ignore", "pipe", "pipe"] });
     } catch (e) {
-      resolve11({ exitCode: null, output: `spawn failed: ${e.message}`, timedOut: false, cut: false });
+      resolve12({ exitCode: null, output: `spawn failed: ${e.message}`, timedOut: false, cut: false });
       return;
     }
     child.stdout.on("data", out.push);
@@ -37496,7 +37520,7 @@ function runScreenshot(o) {
   if (parent["ZFORGE_TRUSTED_PATH"]) env["PATH"] = parent["ZFORGE_TRUSTED_PATH"];
   if (parent["PLAYWRIGHT_BROWSERS_PATH"]) env["PLAYWRIGHT_BROWSERS_PATH"] = parent["PLAYWRIGHT_BROWSERS_PATH"];
   const sp = o.spawnImpl ?? nodeSpawn;
-  return new Promise((resolve11) => {
+  return new Promise((resolve12) => {
     const child = sp(command, args, { cwd: o.cwd, env, stdio: ["ignore", "pipe", "pipe"], shell: false });
     let out = "";
     const add2 = (d) => {
@@ -37507,11 +37531,11 @@ function runScreenshot(o) {
     const timer = setTimeout(() => child.kill("SIGKILL"), o.timeoutMs ?? SCREENSHOT_TIMEOUT_MS);
     child.on("error", (e) => {
       clearTimeout(timer);
-      resolve11({ exitCode: null, output: scrubSecrets(e.message, o.secrets) });
+      resolve12({ exitCode: null, output: scrubSecrets(e.message, o.secrets) });
     });
     child.on("close", (code) => {
       clearTimeout(timer);
-      resolve11({ exitCode: code, output: scrubSecrets(out.slice(0, BODY_CAP3), o.secrets) });
+      resolve12({ exitCode: code, output: scrubSecrets(out.slice(0, BODY_CAP3), o.secrets) });
     });
   });
 }
@@ -37736,7 +37760,7 @@ function stopApp(pid, graceMs = 5e3, ctx = {}) {
 }
 function runCheck(cmd, cwd, env, timeoutMs = CHECK_TIMEOUT_MS, other) {
   const secrets = secretValuesFrom(env);
-  return new Promise((resolve11) => {
+  return new Promise((resolve12) => {
     let out = "";
     let settled = false;
     let timer;
@@ -37746,7 +37770,7 @@ function runCheck(cmd, cwd, env, timeoutMs = CHECK_TIMEOUT_MS, other) {
       if (timer) clearTimeout(timer);
       let text2 = scrubSecrets(out + extra, secrets);
       if (text2.length > OUTPUT_CAP) text2 = "[output truncated]\n" + text2.slice(-OUTPUT_CAP);
-      resolve11({ exitCode, output: text2 });
+      resolve12({ exitCode, output: text2 });
     };
     let sessionKilled = false;
     const kill = (child2) => {
@@ -39512,6 +39536,9 @@ function outputCheck() {
   const parse9 = 'const t=require("fs").readFileSync(process.argv[1],"utf8");let o;try{o=[JSON.parse(t)]}catch{o=t.split("\\n").map((l)=>{try{return JSON.parse(l)}catch{return null}})}o=o.filter((x)=>x&&typeof x==="object"&&!Array.isArray(x));';
   return `${parse9}if(o.length===0||o.some((x)=>${marker}))process.exit(1)`;
 }
+function stepLimitCheck() {
+  return 'const t=require("fs").readFileSync(process.argv[1],"utf8");let o;try{o=[JSON.parse(t)]}catch{o=t.split("\\n").map((l)=>{try{return JSON.parse(l)}catch{return null}})}process.exit(o.some((x)=>x&&x.type==="result"&&x.subtype==="error_max_turns")?0:1)';
+}
 function reportSay(limit) {
   return `const E=process.env;const S=Object.entries(E).filter(([k,v])=>v&&v.length>=4&&(/TOKEN|KEY|SECRET|PASSWORD/.test(k)||k===E.ZFORGE_CREDENTIAL_ENV)).flatMap((e)=>[e[1],JSON.stringify(e[1]).slice(1,-1)]);const red=(t)=>{const m=[];for(const v of S)for(let i=t.indexOf(v);i>=0;i=t.indexOf(v,i+1))m.push([i,i+v.length]);m.sort((a,b)=>a[0]-b[0]);let o="",at=0;for(const [a,b] of m){if(b<=at)continue;if(a>=at)o+=t.slice(at,a)+"[REDACTED]";at=b}return o+t.slice(at)};const say=(s)=>console.log("agent: "+red(String(s)).replace(/##\\[|::|[\\u0000-\\u001f]/g," ").slice(0,${limit}));`;
 }
@@ -40271,17 +40298,27 @@ ci_commits() {
 ci_rounds() {
   CI_ROUNDS="$(fgit log --format=%B refs/remotes/tip --not "$BASE_SHA" 2> /dev/null | grep -Ec '^Zforge-Ci-Fix: [0-9a-f]{64}$' || true)"
   [[ "$CI_ROUNDS" =~ ^[0-9]{1,6}$ ]] || CI_ROUNDS=2
+  # A claim whose run stopped at a usage limit does not count (limit_free names it).
+  local freed c
+  freed="$(fgit log --format=%B refs/remotes/tip --not "$BASE_SHA" 2> /dev/null | sed -n -E 's/^Zforge-Usage-Limit: ci-fix ([0-9a-f]{40})$/\\1/p' | sort -u | tr '\\n' ' ' || true)"
+  for c in $freed; do
+    if [ "$CI_ROUNDS" -gt 0 ] && fgit log -1 --format=%B "$c" 2> /dev/null | grep -Eq '^Zforge-Ci-Fix: [0-9a-f]{64}$'; then CI_ROUNDS=$((CI_ROUNDS - 1)); fi
+  done
   if [ "$CI_ROUNDS" -gt 99 ]; then CI_ROUNDS=99; fi
   # A round that ran on this very code and left it unchanged is not repeated by the next event. Its proof is the builder's
   # evidence commit after the claim (the first "ai-fix" one; later ones belong to later runs) with the same code. A claim
   # without one never got its builder run or its evidence, also when other commits came after it: that round is retried.
-  local hit c
+  # With another claim between them, that evidence is the later claim's, which is judged by its own pass. With the claim
+  # of a /zforge fix between them (its trusted Command-Handled line), it is that command's run, not this claim's.
+  local hit
   if [[ "$TIP_CODE" =~ ^[0-9a-f]{64}$ ]]; then
     while IFS= read -r hit; do
       [ -n "$hit" ] || continue
+      [[ " $freed " != *" $hit "* ]] || continue
       c=""
       IFS= read -r c < <(fgit log --topo-order --reverse --format=%H --grep="^zforge: evidence for $ID (ai-fix)\\$" "$hit..refs/remotes/tip" --not "$BASE_SHA" 2> /dev/null || true) || true
-      if [ -n "$c" ] && [ "$(code_sig "$c")" = "$TIP_CODE" ]; then CI_ROUNDS=2; break; fi
+      [ -n "$c" ] && [ -z "$(fgit log -E --format=%H --grep='^Zforge-Ci-Fix: [0-9a-f]{64}$' --grep='^Zforge-Command-Handled: fix [1-9][0-9]*$' "$hit..$c" --not "$BASE_SHA" 2> /dev/null || true)" ] || continue
+      if [ "$(code_sig "$c")" = "$TIP_CODE" ]; then CI_ROUNDS=2; break; fi
     done < <(fgit log --format=%H --grep="^Zforge-Ci-Fix: $TIP_CODE\\$" refs/remotes/tip --not "$BASE_SHA" 2> /dev/null || true)
   fi
   if [ -n "\${LOCAL_MODE:-}" ]; then CI_ROUNDS=2; fi
@@ -40401,10 +40438,10 @@ persist_evidence() {
       PERSIST_FORGED=1
       vcode=none
     fi
-    # I2: a commit pushed during an agent run that carries a Zforge-Command-Handled or Zforge-Ticket-Sig line (only
+    # I2: a commit pushed during an agent run that carries a Zforge-Command-Handled, -Ticket-Sig or -Usage-Limit line (only
     # zforge writes them; zforge run refuses them too) fails the persist, and the run is rewound.
-    if [ -z "\${LOCAL_MODE:-}" ] && grep -Eq '^Zforge-(Command-Handled|Ticket-Sig):' <<< "\${n:-}"; then
-      echo "::error::a commit pushed during the run carries a Zforge-Command-Handled or Zforge-Ticket-Sig line"
+    if [ -z "\${LOCAL_MODE:-}" ] && grep -Eq '^Zforge-(Command-Handled|Ticket-Sig|Usage-Limit):' <<< "\${n:-}"; then
+      echo "::error::a commit pushed during the run carries a Zforge-Command-Handled, Zforge-Ticket-Sig or Zforge-Usage-Limit line"
       PERSIST_HANDLED=1
       return 1
     fi
@@ -41198,9 +41235,41 @@ work_open() {
     return 1
   fi
 }
+# The comment for a run that stopped at a usage limit (nothing for any other failure); $@: more options.
+limit_comment() {
+  tcli usage-limit --from "$result" --stage "$stage" \${PR:+--pr "$PR"} --run-id "$GITHUB_RUN_ID" --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --config "$ZFORGE_CONFIG" "$@"
+}
+# A comment a usage limit makes pointless goes to the log only: the limit's own comment says what to do.
+side_comment() {
+  if [ -z "$LIMIT_TEXT" ]; then comment "$1"; else echo "zforge: not posted, the run stopped at a usage limit: \${1//::/ }"; fi
+}
+# A stop at a usage limit costs nothing: a trusted commit on the remote tip (its tree, pushed with a lease, as cmd_claim
+# does it) names the claim of this run, a CI fix round or a person's /zforge command, which then does not count.
+limit_free() {
+  local line tip commit
+  if [ -n "\${CI_FIX_RUN:-}" ]; then
+    [[ "\${CI_CLAIM:-}" =~ ^[0-9a-f]{40}$ ]] || return 1
+    line="ci-fix $CI_CLAIM"
+  elif [[ "\${CMD:-}" =~ ^(revise-spec|revise-plan|fix)\\ ([0-9]{1,19})$ ]]; then
+    line="command \${BASH_REMATCH[2]}"
+  else
+    return 0
+  fi
+  fresh_repo
+  tip="$(own_sha)" || return 1
+  fgit fetch -q --no-tags "$ORIGIN_URL" "+refs/heads/zforge/$ID:refs/remotes/tip" || return 1
+  [ "$(fgit rev-parse refs/remotes/tip)" = "$tip" ] || return 1
+  commit="$(printf 'zforge: usage limit for %s\\n\\nZforge-Usage-Limit: %s\\n' "$ID" "$line" | GIT_AUTHOR_NAME=${BOT_NAME} GIT_AUTHOR_EMAIL=${BOT_EMAIL} \\
+    GIT_COMMITTER_NAME=${BOT_NAME} GIT_COMMITTER_EMAIL=${BOT_EMAIL} fgit commit-tree "$tip^{tree}" -p "$tip")" || return 1
+  fgit push -q --force-with-lease="refs/heads/zforge/$ID:$tip" "$ORIGIN_URL" "$commit:refs/heads/zforge/$ID" || return 1
+  LIMIT_FREED=1
+}
 ${RECORD_FUNCTIONS}${rv === null ? "" : reviewFunctions(rv, appNet, net3)}${KEEP_UNPUSHED}run_harness() {
-  local stage="$1" skill="$2" result rc=0 bad=0 viol=0 pid pok attempt why built raced
+  local stage="$1" skill="$2" result rc=0 bad=0 viol=0 pid pok attempt why built raced tell again began ran
   FIX_LOST=""
+  # Set when this run stopped at a usage limit of the account: the comment to post, and whether its claim was taken back.
+  LIMIT_TEXT=""
+  LIMIT_FREED=""
   result="$RUNS/run-$ITER-$stage.json"
   LAST_RESULT="$result"
   if [ -n "\${LOCAL_MODE:-}" ]; then
@@ -41237,7 +41306,8 @@ ${net3 ? '    chmod 700 -- "$RD" || return 1\n' : ""}${rv.secondLook === true ? 
 ${net3 ? '  net_agent_begin "$stage" || return 1\n' : ""}  rf_snap
   # From the launch until the evidence is persisted, any failure rewinds the own branch to its pre-run tip.
   REWIND_PENDING=1
-${rv !== null && (rv.e2eStart || rv.e2eCommand) ? '  if [ "$stage" = ai-review ]; then review_e2e; fi\n' : ""}${rv === null ? "" : '  if [ "$stage" = ai-review ]; then review_prompt || viol=1; fi\n'}  set +e
+${rv !== null && (rv.e2eStart || rv.e2eCommand) ? '  if [ "$stage" = ai-review ]; then review_e2e; fi\n' : ""}${rv === null ? "" : '  if [ "$stage" = ai-review ]; then review_prompt || viol=1; fi\n'}  began=$SECONDS
+  set +e
 ${rv === null ? `  ${net3 ? '"${AGENT_CMD[@]}" setsid -w' : "setsid"} timeout -k 30 "$HARNESS_TIMEOUT" ${STACK_ENV} "\${AGENT[@]}"${programArgs} > "$result" &
 ` : `  # The reviewer's command line comes from the trusted CLI (harness-args), never from the builder's allowance.
   if [ "$stage" = ai-review ]; then
@@ -41250,6 +41320,7 @@ ${rv === null ? `  ${net3 ? '"${AGENT_CMD[@]}" setsid -w' : "setsid"} timeout -k
   wait "$pid"
   rc=$?
   set -e
+  ran=$((SECONDS - began))
 ${net3 ? '  net_agent_end "$stage" || viol=1\n' : ""}  kill_session "$pid" || viol=1
 ${rv === null || rv.secondLook !== true ? "" : `  tools_dirty
   rf_restore || true
@@ -41280,7 +41351,9 @@ ${net3 ? '  net_agent_report "$stage"\n' : ""}${rv === null ? "" : '  if [ "$sta
       echo "::warning::cost record refused the failed run (its message says whether the cost was recorded); the failure stands"
     fi
   fi
-${rv === null || rv.secondLook !== true ? "" : '  if [ -n "$SL_RESULT" ] && [ -n "$TDIR" ]; then tcli cost record --change "$ID" --from "$SL_RESULT" --config "$ZFORGE_CONFIG" --stage second-look' + costTier + ' || echo "::warning::the cost of the second look could not be recorded"; fi\n'}  if [ "$viol" -ne 0 ]; then
+${rv === null || rv.secondLook !== true ? "" : '  if [ -n "$SL_RESULT" ] && [ -n "$TDIR" ]; then tcli cost record --change "$ID" --from "$SL_RESULT" --config "$ZFORGE_CONFIG" --stage second-look' + costTier + ' || echo "::warning::the cost of the second look could not be recorded"; fi\n'}  # A usage limit is no fault of the change: the trusted CLI reads it from the result and gives the one comment.
+  if [ "$bad" -ne 0 ] && [ "$viol" -eq 0 ] && [ -n "$TDIR" ]; then LIMIT_TEXT="$(limit_comment)" || LIMIT_TEXT=""; fi
+  if [ "$viol" -ne 0 ]; then
     rewind_unpersisted "the agent run could not be contained"
     return 1
   fi
@@ -41308,7 +41381,7 @@ ${format ? `  # Set only by this run's own format step (a skipped step must not 
       SYNC_FAILED=1
       echo "::warning::the work tree could not be brought to the pushed code"
     elif [ -n "$DISCARDED" ]; then
-      comment "Zforge: before the trusted tests of stage $stage the work tree was brought to the code pushed to zforge/$ID. These uncommitted, unpushed or untracked files were discarded (push them if they were meant to be part of the change): $DISCARDED"
+      side_comment "Zforge: before the trusted tests of stage $stage the work tree was brought to the code pushed to zforge/$ID. These uncommitted, unpushed or untracked files were discarded (push them if they were meant to be part of the change): $DISCARDED"
     fi
     # A saved test result is what marks a change as built: a build run that failed, or left no code on the branch,
     # gets none, so the next run builds again instead of verifying nothing.
@@ -41336,6 +41409,8 @@ ${format ? `    # The formatter could have rewritten the trusted copy. No new on
       TESTS_FAILED=1
       echo "::warning::tests failed or produced no result; recorded in test-result.json"
     fi
+    # A verify run that did not finish reviewed nothing: its passing tests alone record no verification.
+    if [ "$stage" = verify ] && [ "$bad" -ne 0 ]; then TESTED_SIG=""; fi
   fi
   # A branch created by this run is compared with BASE_SHA, so everything the agent pushed is named in the trailer.
   # A lease lost to a concurrent push is retried ON TOP of the new tip (never forcing): the trusted commit then names
@@ -41372,7 +41447,7 @@ ${rv === null ? "" : `  if [ -n "$REVIEW_SUM" ] && [ "$( { sha256sum < "$EV/ai-r
     if [ -n "$PERSIST_LEASE_FAIL" ]; then
       concurrent_push_stop "$stage"
     elif [ -n "\${PERSIST_HANDLED:-}" ]; then
-      rewind_unpersisted "a commit pushed during the run carries a Zforge-Command-Handled or Zforge-Ticket-Sig line, which only zforge's own commits may carry"
+      rewind_unpersisted "a commit pushed during the run carries a Zforge-Command-Handled, Zforge-Ticket-Sig or Zforge-Usage-Limit line, which only zforge's own commits may carry"
     else
       rewind_unpersisted "could not persist the evidence of stage $stage"
     fi
@@ -41390,17 +41465,43 @@ ${rv === null ? "" : `  if [ -n "$REVIEW_SUM" ] && [ "$( { sha256sum < "$EV/ai-r
     comment "Zforge: the verification record of stage $stage was cleared: $FORGED_WHY."
   fi
   if [ "$stage" = verify ] && [ "\${PERSIST_VCODE:-none}" = none ]; then
-    ${format ? `if [ -n "$FMT_COMMITTED" ]; then why="zforge's format step committed formatting changes after the verify run reviewed the code, so that review does not cover them; verify runs again on the formatted code"
+    # Only a reason that is the stop itself goes to the log after a usage limit; every other one is a comment.
+    tell=comment
+    ${format ? `if [ -n "$FMT_COMMITTED" ] && [ "$bad" -eq 0 ]; then why="zforge's format step committed formatting changes after the verify run reviewed the code, so that review does not cover them; verify runs again on the formatted code"
     el` : ""}if [ -n "\${DEPS_STALE:-}" ]; then why="$DEFAULT_BRANCH was merged in this job and stack.installCommand failed afterwards, so the tests ran on the dependencies of the earlier code"
     elif [ -n "\${PERSIST_FORGED:-}" ]; then why="$FORGED_WHY"
     elif [ -n "\${LINKS_BAD:-}" ]; then why="the tree has a symlink that resolves into zforge-evidence/, or a symlink inside it ($LINKS_BAD); remove it (code must not reach the evidence folder) and push again"
     elif [ -n "$TESTS_FAILED" ]; then why="the trusted tests failed (see zforge-evidence/$ID/test-output.txt)"
+    elif [ -z "$SYNC_FAILED" ] && [ "$bad" -ne 0 ]; then why="the verify agent run did not finish"; tell=side_comment
     elif [ -n "$SYNC_FAILED" ] || [ -z "$TESTED_SIG" ]; then why="the work tree could not be brought to, or compared with, the code pushed to zforge/$ID"
     else why="code was pushed during the verify run, so the tested code is no longer the code on zforge/$ID; comment /zforge to verify the new code"; fi
-    comment "Zforge: the verification of stage verify was not recorded: $why."
+    "$tell" "Zforge: the verification of stage verify was not recorded: $why."
   fi
   if [ "$bad" -ne 0 ]; then
-    comment "Zforge run failed at stage $stage (iteration $ITER). See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+    if [ -z "$LIMIT_TEXT" ]; then
+      why="."
+      if node -e '${stepLimitCheck()}' "$result" 2> /dev/null; then
+        why=": the agent reached its limit of steps before it finished."
+        # A CI fix round (ai-fix) runs because the client's checks are red, so nothing there says the change is fine.
+        [ -n "$TESTS_FAILED" ] || [ "$stage" = ai-fix ] || why="$why As far as zforge knows, nothing is wrong with the change itself."
+      # timeout gives 124 at the deadline, and 137 when it had to kill; either code sooner is not the deadline.
+      elif { [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; } && [ "$ran" -ge "$HARNESS_TIMEOUT" ]; then
+        why=": the agent was stopped after $((HARNESS_TIMEOUT / 60)) minutes, before it finished."
+      fi
+      # Only a comment on the pull request starts a run; a failed /zforge command has its own comment (cmd_failed).
+      if [ -n "\${CMD:-}" ] && [ -z "\${CI_FIX_RUN:-}" ]; then again=""
+      elif [ -z "\${PR:-}" ]; then again=" To try the stage again, remove the zforge label from this issue and add it again."
+      # After a failed CI fix round with unchanged code, /zforge only ends at await-ci (ci_rounds).
+      elif [ -n "\${CI_FIX_RUN:-}" ]; then again=' Comment \`/zforge fix <what to do>\` to try the stage again.'
+      else again=" Comment /zforge to try the stage again."; fi
+      comment "Zforge run failed at stage $stage (iteration $ITER)$why$again See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+    else
+      if ! limit_free; then
+        echo "::warning::the stop could not be left uncounted (the branch moved or the push was refused)"
+        LIMIT_TEXT="$(limit_comment --counted 2> /dev/null)" || LIMIT_TEXT="Zforge paused at stage $stage: the usage limit was reached. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      fi
+      comment "$LIMIT_TEXT"
+    fi
     return 1
   fi
 }
@@ -42420,7 +42521,7 @@ ${jiraId2 ? `  # jira.projectKey: a spec needs the ticket's Jira id, so a ticket
     continue
   fi
   if ! run_harness "$STAGE" "$SKILL"; then
-    if [ -n "$CMD" ]; then cmd_failed; fi
+    if [ -n "$CMD" ] && [ -z "$LIMIT_FREED" ]; then cmd_failed; fi
     FAILED=1
     break
   fi
@@ -42527,6 +42628,8 @@ ci_claim() {
   commit="$(printf 'zforge: ci fix for %s\\n\\nZforge-Ci-Fix: %s\\n' "$ID" "$TIP_CODE" | GIT_AUTHOR_NAME=${BOT_NAME} GIT_AUTHOR_EMAIL=${BOT_EMAIL} \\
     GIT_COMMITTER_NAME=${BOT_NAME} GIT_COMMITTER_EMAIL=${BOT_EMAIL} fgit commit-tree "$tip^{tree}" -p "$tip")" || return 1
   fgit push -q --force-with-lease="refs/heads/zforge/$ID:$tip" "$ORIGIN_URL" "$commit:refs/heads/zforge/$ID" || return 1
+  # limit_free names it when the round stops at a usage limit.
+  CI_CLAIM="$commit"
   tgit fetch -q --no-tags "$FR" "$commit" || return 1
   tgit update-ref "refs/remotes/origin/zforge/$ID" "$commit" || return 1
   tgit reset -q --mixed "$commit" || return 1
@@ -42876,6 +42979,10 @@ function sortDeep(v) {
   if (v !== null && typeof v === "object") return Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k, x]) => [k, sortDeep(x)]));
   return v;
 }
+
+// src/ci/timeouts.ts
+var RUN_JOB_MINUTES = 60;
+var REVIEW_RUN_JOB_MINUTES = 90;
 
 // src/ci/workflow.ts
 var PINNED_ACTIONS = {
@@ -43362,7 +43469,7 @@ function renderDoc(config3, adapter, ship) {
         ...servicesBlock(),
         "runs-on": "ubuntu-latest",
         // With the reviewer a job runs review-loop stages for up to AI_TIME_BUDGET (30 minutes), plus one run and its tests.
-        "timeout-minutes": ai === null ? 60 : 90,
+        "timeout-minutes": ai === null ? RUN_JOB_MINUTES : REVIEW_RUN_JOB_MINUTES,
         // code: the CODE SIG of the verified tip (set with stage=deploy); the deploy job deploys only that code.
         // ai_stage, iterations, out_of_time, change: set when the loop stopped inside an open AI review round (restart).
         outputs: {
@@ -43975,7 +44082,7 @@ var CommandDeployAdapter = class {
     const { env, cleanup } = deployEnv(ctx.environment);
     const secrets = [...secretValuesFrom(env), ...(this.cfg.secrets ?? []).map((n) => env[n] ?? "").filter((x) => x.length >= 4)];
     const command = scrubSecrets(this.cfg.command, secrets);
-    return new Promise((resolve11) => {
+    return new Promise((resolve12) => {
       const out = streamCapture(WORK_BUF);
       const err = streamCapture(WORK_BUF);
       let timedOut = false;
@@ -43988,7 +44095,7 @@ var CommandDeployAdapter = class {
         cleanup();
         const last = scrubSecrets(extra, secrets);
         const output2 = joinStreams(out.end(secrets).text, err.end(secrets).text, MAX_OUTPUT2 - last.length).text + last;
-        resolve11({
+        resolve12({
           adapter: this.name,
           command,
           startedAt,
@@ -44333,13 +44440,19 @@ async function hookStop(_argv) {
     const missing = missingCheckpoints(folder, required4).map((id) => `checkpoint:${id}`);
     const counter = join23(process.env["ZFORGE_STATE_DIR"] || tmpdir6(), "zforge-stop-blocks", folder.changeId, stage);
     if (missing.length === 0) {
-      rmSync4(counter, { force: true });
+      try {
+        rmSync4(counter, { force: true });
+      } catch {
+      }
       return [];
     }
     const blocks2 = readCounter(counter);
     if (blocks2 >= MAX_BLOCKS) return [];
-    mkdirSync5(join23(counter, ".."), { recursive: true });
-    writeFileSync7(counter, String(blocks2 + 1));
+    try {
+      mkdirSync5(join23(counter, ".."), { recursive: true });
+      writeFileSync7(counter, String(blocks2 + 1));
+    } catch {
+    }
     return [`cannot stop at stage ${stage}: missing checkpoints (record them with checkpoint record):`, ...missing];
   });
 }
@@ -46253,6 +46366,25 @@ import { mkdirSync as mkdirSync10, mkdtempSync as mkdtempSync6, readFileSync as 
 import { tmpdir as osTmpdir } from "node:os";
 import { join as join30, resolve as resolve9, sep as sep4 } from "node:path";
 
+// src/harness/usage-limit.ts
+var reached = ({ limit, licence }) => `the Claude ${licence ? "licence" : "account"} reached its ${limit.name ?? "usage"} limit`;
+var when = (resets) => `${/^[0-9]/.test(resets) ? "at" : "on"} ${resets}`;
+function limitLine(o) {
+  return `${reached(o)}${o.limit.resets === null ? "" : `, which resets ${when(o.limit.resets)}`}. The limit is what stopped it, not this change`;
+}
+function limitComment(o) {
+  const after = o.limit.resets === null ? "Claude Code gave no reset time. When the limit has reset," : `The limit resets ${when(o.limit.resets)}. After that,`;
+  const next = o.pr === null ? "remove the label `zforge` from this ticket and add it again" : "comment `/zforge` and zforge goes on from this stage";
+  return [
+    `<!-- zforge:usage-limit ${o.runId} -->`,
+    `Zforge paused at stage ${o.stage}: ${reached(o)}. The limit is what stopped it, not this change.`,
+    "",
+    `${after} ${next}. A run started earlier stops again.`,
+    "",
+    `${o.counted === true ? "" : "This stop is not counted: it uses up no fix round and no redraft. "}[Open the run](${o.runUrl})`
+  ].join("\n");
+}
+
 // src/local/progress.ts
 import { mkdirSync as mkdirSync7, readdirSync as readdirSync8, readFileSync as readFileSync26, renameSync as renameSync2, unlinkSync as unlinkSync2, writeFileSync as writeFileSync9 } from "node:fs";
 import { homedir } from "node:os";
@@ -46965,8 +47097,8 @@ async function commitEvidence(git, worktree, changeId2, stage, runLabel, start, 
   } catch (e) {
     return none(`could not remove zforge-work/: ${e.message}`);
   }
-  const forged = (await git(["log", "--format=%B", `${start}..HEAD`])).split("\n").some((l) => /^Zforge-(Verified-Code|Local-Run|Ticket-Sig|Command-Handled):/.test(l));
-  if (forged) return none("an agent commit carries a Zforge-Verified-Code, Zforge-Local-Run, Zforge-Ticket-Sig or Zforge-Command-Handled line");
+  const forged = (await git(["log", "--format=%B", `${start}..HEAD`])).split("\n").some((l) => /^Zforge-(Verified-Code|Local-Run|Ticket-Sig|Command-Handled|Usage-Limit):/.test(l));
+  if (forged) return none("an agent commit carries a Zforge-Verified-Code, Zforge-Local-Run, Zforge-Ticket-Sig, Zforge-Command-Handled or Zforge-Usage-Limit line");
   const evRel = `zforge-evidence/${changeId2}`;
   const ev = join29(worktree, evRel);
   if (isLink(join29(worktree, "zforge-evidence")) || isLink(ev)) return none("the evidence folder is a symlink");
@@ -47242,25 +47374,25 @@ function waitsOn(stage, config3) {
   return approvers === void 0 || doc === void 0 ? WAITS_ON[stage] : `It waits for ${approverWords(approvers)} to add the label zforge:${doc}-approved.`;
 }
 function gitRunner(cwd, env = process.env) {
-  return (args) => new Promise((resolve11, reject) => {
+  return (args) => new Promise((resolve12, reject) => {
     execFile(toolPath("git", env), args, { cwd, env, encoding: "utf8", maxBuffer: 256 << 20 }, (e, stdout, stderr) => {
       if (e) reject(new Error(`git ${args[0] ?? ""} failed: ${(stderr || e.message).trim()}`));
-      else resolve11(stdout);
+      else resolve12(stdout);
     });
   });
 }
 function envRunner(env) {
-  return (cmd, args) => new Promise((resolve11) => {
+  return (cmd, args) => new Promise((resolve12) => {
     let stdout = "";
     const child = spawn5(toolPath(cmd, env), args, { env, stdio: ["ignore", "pipe", "ignore"] });
     child.stdout.setEncoding("utf8");
     child.stdout.on("data", (d) => stdout += d);
-    child.on("error", (e) => resolve11({ stdout: `spawn failed: ${e.message}`, exitCode: 1 }));
-    child.on("close", (code) => resolve11({ stdout, exitCode: code ?? 1 }));
+    child.on("error", (e) => resolve12({ stdout: `spawn failed: ${e.message}`, exitCode: 1 }));
+    child.on("close", (code) => resolve12({ stdout, exitCode: code ?? 1 }));
   });
 }
 var FORCE_MS = 3e3;
-var spawnStreaming = (cmd, args, o) => new Promise((resolve11) => {
+var spawnStreaming = (cmd, args, o) => new Promise((resolve12) => {
   let stdout = "";
   let timedOut = false;
   let signalled = false;
@@ -47317,7 +47449,7 @@ var spawnStreaming = (cmd, args, o) => new Promise((resolve11) => {
     process.off("SIGTERM", onSignal);
     group("SIGKILL");
     if (hard !== void 0) clearTimeout(hard);
-    resolve11({ ...r, ...signalled && process.platform === "win32" ? { exitCode: 130 } : {}, timedOut, ...signalled ? { signalled } : {} });
+    resolve12({ ...r, ...signalled && process.platform === "win32" ? { exitCode: 130 } : {}, timedOut, ...signalled ? { signalled } : {} });
   };
   child.on("error", (e) => done({ exitCode: 127, stdout: `spawn failed: ${e.message}` }));
   child.on("close", (code) => done({ exitCode: code ?? 1, stdout }));
@@ -48007,7 +48139,10 @@ Zforge-Local-Run: zforge run`
       if (installFinding !== null) out("The install failed; that is recorded as a high finding and the app is not started.");
     }
     const withIndex = (idx) => /* @__PURE__ */ ((r) => (args) => r([...hardArgs, ...args]))(gitIn(path2, { ...snap.env, GIT_INDEX_FILE: idx }));
+    const workState = async () => `${await treeOutsideWork(withIndex, tmp)}
+${await hw(["status", "--porcelain", "--untracked-files=all", "--", ".", ":(exclude)zforge-work"])}`;
     const treeBefore = reviewing ? await treeOutsideWork(withIndex, tmp) : null;
+    const stateBefore = await workState().catch(() => null);
     out(`Running ${stage} for ${id} with ${cli} ${version2.found} in ${path2}`);
     keepWorktree = true;
     const minutes = o.timeoutMinutes ?? 30;
@@ -48172,8 +48307,27 @@ ${r.output}
     const owned = stage === "ai-fix" && !humanFix ? CI_OWNED : [...CI_OWNED, REPLIES_INPUT, FIX_EMPTY];
     const ciRecords = (await hw(["diff", "--name-only", "-z", "--no-renames", "--diff-filter=ACDMT", start, "HEAD", "--", ...owned.map((n) => `zforge-evidence/${id}/${n}`)])).split("\0").filter(Boolean).sort();
     if (ciRecords.length > 0) throw new Stop(`the agent changed records only CI may write: ${ciRecords.join(", ")}; nothing was pushed; ${kept}`);
-    const run = adapter.parseRun(result.stdout);
+    const run = adapter.parseRun(result.stdout, harnessEnv);
     if (result.exitCode !== 0 || run.isError) {
+      const limit = adapter.usageLimit?.(result.stdout) ?? null;
+      if (limit !== null) {
+        if (claim2 !== null) {
+          try {
+            const line = `Zforge-Usage-Limit: command ${claim2.id}`;
+            const back = (await hw(["commit-tree", `${start}^{tree}`, "-p", start, "-m", `zforge: usage limit for ${id}`, "-m", line])).trim();
+            await hw(["push", "--quiet", "--no-verify", "origin", `${back}:refs/heads/${branch}`]);
+            claimDone = true;
+          } catch (e) {
+            err(`warning: the /zforge command could not be given back: ${firstLine(e)}; comment it again`);
+          }
+        }
+        const committed2 = (await hw(["rev-parse", "HEAD"])).trim() !== (await hw(["rev-parse", `${start}^{commit}`])).trim();
+        const work = committed2 || stateBefore === null || await workState().then((s2) => s2 !== stateBefore, () => true);
+        keepWorktree = o.keep || work;
+        const copy = work ? " The worktree holds work that was not pushed: copy what you want to keep first. Then" : " First";
+        const clear = !keepWorktree ? "" : `${copy} remove the kept worktree (git worktree remove --force "${path2}")${committed2 ? ` and your local branch (git branch -D ${branch})` : ""}.`;
+        throw new Stop(`the ${stage} run stopped: ${limitLine({ limit, licence: run.billing === "licence" })}. Nothing was pushed. Run the same command again after the reset.${clear}`);
+      }
       const raw = adapter.runFailure?.(result.stdout) ?? null;
       const why = raw === null ? null : cleanLine(raw);
       if (why !== null) out(`The agent's result: ${why}`);
@@ -48723,7 +48877,10 @@ async function gatherState(gh, o) {
   const branch = `zforge/${o.key}`;
   const pr = pickPr(await gh.pullsByHead(branch), o.repo);
   const branchExists = await gh.branchExists(branch);
-  const markers = pr === null ? [] : markerLines(await gh.issueComments(pr.number));
+  const comments = pr === null ? [] : await gh.issueComments(pr.number);
+  const markers = markerLines(comments);
+  const limit = `<!-- zforge:usage-limit ${o.runId} -->`;
+  const limited = comments.some((c) => c.login === WORKFLOW_BOT && c.body.split("\n").some((l) => l.trim() === limit));
   let deployedCommit = null;
   if (branchExists) {
     const raw = await gh.fileOnBranch(branch, `zforge-evidence/${o.key}/deploy.json`);
@@ -48733,7 +48890,7 @@ async function gatherState(gh, o) {
     } catch {
     }
   }
-  return { ...o, pr, branchExists, markers, deployedCommit };
+  return { ...o, pr, branchExists, markers, deployedCommit, limited };
 }
 function noticesFor(s2) {
   if (s2.pr === null && !s2.branchExists && !s2.delivered) return [];
@@ -48773,7 +48930,8 @@ function noticesFor(s2) {
   }
   if (s2.deployNext && s2.pr !== null) addRun(`Zforge: deploy job started${on} (run ${s2.runId}).`, "It may wait for its environment approval on GitHub.");
   if (s2.deployedCommit !== null) add2(`Zforge: deployed${on} (${s2.deployedCommit.slice(0, 12)}).`, "The verified change is deployed; a person merges the pull request on GitHub.");
-  if (s2.runFailed && s2.job === "deploy") addRun(`Zforge: the deploy job failed or its approval was refused (run ${s2.runId}).`, "See the run on GitHub; nothing more was deployed by it.");
+  if (s2.runFailed && s2.limited === true) addRun(`Zforge: the usage limit was reached (run ${s2.runId}).`, "The limit is what stopped it, not this change. After the limit resets, a person comments /zforge on the pull request.");
+  else if (s2.runFailed && s2.job === "deploy") addRun(`Zforge: the deploy job failed or its approval was refused (run ${s2.runId}).`, "See the run on GitHub; nothing more was deployed by it.");
   else if (s2.runFailed) addRun(`Zforge: a run failed (run ${s2.runId}).`, s2.pr === null ? "See the run on GitHub; a person starts the run again." : "See the run on GitHub; a person comments /zforge on the pull request to try again.");
   return out;
 }
@@ -49335,7 +49493,8 @@ var SUBCOMMANDS = [
   "net report",
   "net line",
   "net own",
-  "settings"
+  "settings",
+  "usage-limit"
 ];
 
 // src/cli/command.ts
@@ -49751,7 +49910,7 @@ function validTarget(kind, rawHost, rawPort) {
   return { kind, host, port };
 }
 async function startProxy(o) {
-  const resolve11 = o.resolve ?? defaultResolve;
+  const resolve12 = o.resolve ?? defaultResolve;
   const dial = o.dial ?? defaultDial;
   const sockets = /* @__PURE__ */ new Set();
   const log = (phase, verdict, host, port) => {
@@ -49777,7 +49936,7 @@ async function startProxy(o) {
     }
     let ip;
     try {
-      const answers = await resolve11(target.host);
+      const answers = await resolve12(target.host);
       if (answers.length === 0 || answers.some(forbiddenAddress)) throw new Error("refused address");
       ip = answers[0];
     } catch {
@@ -50179,7 +50338,7 @@ function settingsMarkdown() {
       ["COPILOT_GITHUB_TOKEN", "`auth: copilot-licence`"],
       ["JIRA_API_TOKEN", "`jira.tickets: true`"],
       ["JIRA_EMAIL", "`jira.tickets: true` without `jira.email`"]
-    ].map(([name, when]) => `| \`${name}\` | ${when} | \`gh secret set ${name} --repo <owner>/<repo>\` |`),
+    ].map(([name, when2]) => `| \`${name}\` | ${when2} | \`gh secret set ${name} --repo <owner>/<repo>\` |`),
     "| the name in `agents[].secret` | `auth: openai-compatible` | `gh secret set <NAME> --repo <owner>/<repo>` |",
     "| each name in `deploy.secrets` | your deploy command needs it | `gh secret set <NAME> --env <environment> --repo <owner>/<repo>` |",
     "",
@@ -50196,7 +50355,7 @@ function settingsMarkdown() {
       ["zforge:deploy-approved", "`deploy.approval: label`"],
       ["zforge:local", "`localHarnesses` is not empty"],
       ["zforge:ai-review-override", "optional: a person accepts an AI review as it is"]
-    ].map(([name, when]) => `| \`${name}\` | ${when} | \`gh label create ${name} --repo <owner>/<repo>\` |`),
+    ].map(([name, when2]) => `| \`${name}\` | ${when2} | \`gh label create ${name} --repo <owner>/<repo>\` |`),
     "",
     "## Repository settings",
     "",
@@ -50458,6 +50617,38 @@ async function settingsCmd(argv) {
   return failed ? 1 : 0;
 }
 
+// src/cli/usage-limit.ts
+import { resolve as resolve11 } from "node:path";
+async function usageLimitCmd(argv) {
+  const v = parse4(argv, {
+    ...COMMON_OPTS,
+    from: { type: "string" },
+    stage: { type: "string" },
+    pr: { type: "string" },
+    "run-id": { type: "string" },
+    "run-url": { type: "string" },
+    counted: { type: "boolean" }
+  });
+  const from = required2(v, "from");
+  const stage = required2(v, "stage");
+  if (!/^[a-z][a-z-]{0,39}$/.test(stage)) throw new UsageError(`--stage must be a stage name, not ${JSON.stringify(stage)}`);
+  const runId = required2(v, "run-id");
+  if (!/^[0-9]{1,20}$/.test(runId)) throw new UsageError("--run-id must be digits");
+  const runUrl = required2(v, "run-url");
+  if (!/^https?:\/\/[^\s()<>]+$/.test(runUrl)) throw new UsageError("--run-url must be a URL");
+  const cfg = config2(v);
+  const runnerTemp = process.env["RUNNER_TEMP"];
+  const limit = getAdapter(cfg.harness).usageLimit?.(readFromFile(from, resolve11("zforge-evidence"), runnerTemp ? [runnerTemp] : [])) ?? null;
+  if (limit === null) return 0;
+  const licence = cfg.agents.find((a) => a.harness === cfg.harness)?.auth === "claude-licence";
+  const pr = typeof v["pr"] === "string" ? parsePr(v["pr"]) : null;
+  process.stderr.write(`::error::${limitLine({ limit, licence })}
+`);
+  process.stdout.write(`${limitComment({ limit, licence, stage, pr, runId, runUrl, counted: v["counted"] === true })}
+`);
+  return 0;
+}
+
 // src/cli/main.ts
 var HANDLERS = {
   "validate-config": validateConfig,
@@ -50524,7 +50715,8 @@ var HANDLERS = {
   "net report": netReport,
   "net line": netLine,
   "net own": netOwn,
-  settings: settingsCmd
+  settings: settingsCmd,
+  "usage-limit": usageLimitCmd
 };
 async function main(argv) {
   try {
