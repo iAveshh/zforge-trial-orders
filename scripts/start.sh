@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Starts the invoice service and the application, and stops both together. Run `npm run build` first.
+# Builds the application, starts it and the invoice service, and stops both together.
 # PORT (3000) is the application, INVOICE_PORT (3100) the invoice service.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+npm run build
 
 export INVOICE_PORT="${INVOICE_PORT:-3100}"
 pids=()
