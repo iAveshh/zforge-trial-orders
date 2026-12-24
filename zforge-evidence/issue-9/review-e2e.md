@@ -1,22 +1,22 @@
-# End to end check of issue-9 (PR 19)
+# End to end: issue-9 (PR 19)
 
-The app ran at http://127.0.0.1:3000 (the database was empty). I created the fixtures through the API: customer 1 (Harbour Hardware), product 1 (BOLT-M6), then:
-- order 1: draft, line of 5 BOLT-M6, placed, invoiced (INV-2026-00001), shipped;
-- order 2: draft, no invoice, cancelled.
+App: http://127.0.0.1:3000 (started by zforge; `aiReview.e2e.use`: api, browser). Test data was created in the running app for these checks: customer 1 (Harbour Hardware), product 1 (BOLT-M6), orders 1 (draft, then placed and cancelled) and 2 (placed, invoiced INV-2026-00001, shipped). The database was empty when the checks started (GET /api/orders returned an empty list).
 
-## Checks
+Checks, by acceptance criterion:
 
-1. AC4, POST /api/orders: pass. `invoiceNumber` is null on the new draft.
-2. AC4, POST /api/orders/1/lines: pass. `invoiceNumber` is null.
-3. AC4, POST /api/orders/1/place: pass. `invoiceNumber` is null (not invoiced yet).
-4. AC4, POST /api/orders/1/invoice: pass. The invoice is INV-2026-00001, id 1.
-5. AC4, POST /api/orders/1/ship: pass. `invoiceId` 1 and `invoiceNumber` "INV-2026-00001".
-6. AC1 and AC2, GET /orders/1: pass. HTML `<a href="/invoices/1">Invoice INV-2026-00001</a>`.
-7. AC1, screenshot /orders/1 as review-e2e-1.png: pass. The link reads "Invoice INV-2026-00001".
-8. AC4, POST /api/orders/2/cancel: pass. `invoiceNumber` is null.
-9. AC3, GET /orders/2 (no invoice): pass. No `/invoices/` link.
-10. AC5, screenshot /orders as review-e2e-2.png: pass. The list is unchanged and shows no invoice numbers.
+- AC1, pass: GET /orders/2 (invoiced) shows `<a href="/invoices/1">Invoice INV-2026-00001</a>`. Screenshot `review-e2e-1.png` shows "Invoice INV-2026-00001".
+- AC2, pass: the same link points to `/invoices/1`, the invoice id of order 2.
+- AC3, pass: GET /orders/1 (draft, no invoice) has no invoice link or invoice number. Screenshot `review-e2e-2.png` shows the actions and the add-line form as before.
+- AC4, pass: `invoiceNumber` is present in the order JSON of every call listed:
+  - POST /api/orders: `null` (order 1 created, no invoice);
+  - POST /api/orders/1/lines: `null`;
+  - POST /api/orders/1/place: `null`;
+  - POST /api/orders/1/cancel: `null` (order 1 cancelled, no invoice);
+  - POST /api/orders/2/ship: `"INV-2026-00001"` with `invoiceId: 1`.
+  - POST /api/orders/2/cancel (invoiced, shipped): refused with 409 `wrong_status`, as before.
+- AC5, pass: GET /orders screenshot `review-e2e-3.png` shows the same columns (Order, Customer, Status, Created, Delivery) and no invoice number.
+- AC6: not an app check. It rests on zforge's trusted record (`zforge-evidence/issue-9/test-result.json`, exit code 0), not on a request.
 
-AC6 is not an end to end check. It rests on zforge's trusted test record (test-result.json, exit 0; test-output.txt, 133 tests passed).
+Counts: 10 checks passed, 0 failed (the 409 check is counted as a check; it is not an acceptance criterion).
 
-Passed: 10. Failed: 0.
+Evidence files: `review-e2e-1.png`, `review-e2e-2.png`, `review-e2e-3.png` (in `zforge-work/e2e/`).
