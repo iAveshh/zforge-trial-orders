@@ -1,4 +1,4 @@
-# Customer prices: price lists
+# Customer prices: price lists (issue-34)
 
 ## Why
 
@@ -6,11 +6,11 @@ Agreed prices are kept in a spreadsheet that only one person has. This change pu
 
 ## What changed
 
-Planned: two tables for price lists and their prices, a nullable price list on customers, four calls (add a list, list them, set a product price on a list, give a customer a list) and their tests, and the `docs/api.md` section for them. Order prices are not changed.
+Planned: two tables for price lists and their prices, a nullable price list on customers, with list names unique regardless of case (a taken name gives a `name_taken` error), four calls (add a list, list them, set a product price on a list, give a customer a list) and their tests, and the `docs/api.md` section for them, including the new error code. Order prices are not changed.
 
 ## How verified
 
-Not built yet. The plan is to run `bash scripts/test.sh` and `npm run build`, to check each acceptance criterion in the tests, and to check `docs/api.md` against the calls.
+Not built yet. The plan is to run `bash scripts/test.sh` and `npm run build`, to check each acceptance criterion in the tests (including the duplicate-name refusal), and to check `docs/api.md` against the calls.
 
 ## Risk and rollback
 

@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS on the first draft: AC6 name rule did not match Design; price bound was not a number; the customer priceListId field went beyond the ticket; the Errors table rows were not listed; the migration location was unnamed; the spec asserted the risk tier. Changed: AC6 now uses the Design name rule; the price ceiling is 2147483647 (stated as an assumption); the priceListId addition is marked as beyond the ticket; the error codes per call are listed and docs/api.md gets the rows; the schema place is left to the plan; the tier assertion is removed. Not changed: none.",
     "at": "2026-12-24T16:36:14.033Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T16:59:51.513Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict APPROVE. Applied two gaps: a concurrent unique-index clash maps to name_taken, and the price order in a list is stated (productId, lowest first).",
+    "at": "2026-12-24T17:00:11.022Z"
   }
 ]
