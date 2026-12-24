@@ -148,6 +148,19 @@ describe('order page and invoice', () => {
     await stub.stop();
   });
 
+  it('gives the invoice id and number in the order JSON', async () => {
+    const product = await newProduct(invoiceApp, { stock: 5 });
+    const draft = await newOrder(invoiceApp);
+    expect(draft).toMatchObject({ invoiceId: null, invoiceNumber: null });
+    const order = await placedOrder(invoiceApp, product.id);
+    const invoice = (await invoiceApp.post(`/api/orders/${order.id}/invoice`)).json;
+    const shipped = await invoiceApp.post(`/api/orders/${order.id}/ship`, SHIPMENT);
+    expect(shipped.status).toBe(200);
+    expect(shipped.json).toMatchObject({ invoiceId: invoice.id, invoiceNumber: invoice.number });
+    const stored = await invoiceApp.db.pool.query('SELECT number FROM invoices WHERE order_id = $1', [order.id]);
+    expect(shipped.json.invoiceNumber).toBe(stored.rows[0].number);
+  });
+
   it('shows the amounts of the invoice for placed and shipped orders', async () => {
     const wide = await newProduct(invoiceApp, { priceCents: 333, taxRate: 1500, stock: 10 });
     const narrow = await newProduct(invoiceApp, { priceCents: 25, taxRate: 1000, stock: 10 });
