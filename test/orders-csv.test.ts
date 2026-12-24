@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { csvField, csvLine } from '../src/orders/csv.js';
 import { getOrder, listOrderExport } from '../src/orders/store.js';
@@ -72,6 +73,18 @@ describe('csv', () => {
 
   it('formats an order with no lines as 7.50', () => {
     expect(formatCents(750)).toBe('7.50');
+  });
+});
+
+describe('API documentation', () => {
+  it('documents the CSV export in the Orders section', async () => {
+    const docs = await readFile(new URL('../docs/api.md', import.meta.url), 'utf8');
+    const start = docs.indexOf('## Orders');
+    const section = docs.slice(start, docs.indexOf('## Invoices'));
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(section).toContain('GET /api/orders.csv');
+    expect(section).toContain('order,customer,status,created,delivery,total');
+    expect(section).toContain('filename');
   });
 });
 
