@@ -1,0 +1,108 @@
+{
+  "round": 1,
+  "codeSig": "ca885304eafd8fb66907753fb53c3774980907f054beae2116fce1df3bafc281",
+  "at": "2026-12-24T23:16:22.772Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "n-1",
+      "severity": "low",
+      "file": "test/returns-report.test.ts",
+      "title": "Navigation test is labelled AC3, but the spec's AC3 is the sums",
+      "body": "The navigation test title ends with \"(AC3)\". In the spec the navigation link is criterion 7, and criterion 3 is the pieces sums. The PR description already maps AC7 to this test, so the label only misleads a reader of the test output. Rename the label to (AC7).",
+      "status": "open",
+      "suggestion": "Change the title suffix from (AC3) to (AC7).",
+      "evidence": "test/returns-report.test.ts (diff line 440): it('links to the report from the navigation after the Stock report link on every page (AC3)'); pr.md line 27: \"AC7: ... links to the report from the navigation ... (AC3)\".",
+      "line": 245,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the refund total count only paid refunds?",
+      "body": "On zforge-evidence/issue-32/spec.md:58 (not a file this change touches):\n\nOpen question in the spec: should the refund total of a product count only refunds already paid (refunded_at set), or every priced refund? The change counts every priced refund, whether or not the return is paid (src/reports/store.ts, buildReturnsRows; returnsReport). Options: (a) keep counting all priced refunds, as the spec draft and the PR description state; (b) count only returns with refunded_at set, a small follow-up in returnsReport and buildReturnsRows. A person needs to answer this on the pull request.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md line 58: \"Should the refund total count only the refunds already paid (refunded_at set)? This draft counts all priced refunds...\"",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-2",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "New page shows refund totals with no authorisation",
+      "body": "The new route GET /reports/returns (src/reports/routes.ts) shows purchasing data across all orders: product codes, returned pieces by condition and refund totals. The app has no authorisation layer on any route (no auth code in src/), and the PR says the new page follows the stock report in that respect. The spec does not settle who may see this data. Options: (a) accept that the page is as open as the other reports and the app; (b) restrict it when the app gains an authorisation layer; (c) add a check for this page now. A person needs to decide this on the pull request.",
+      "status": "open",
+      "evidence": "grep for authoriz/authenticat/Authorization/session in src/ finds no files. src/reports/routes.ts:70-75 adds the route with no check. pr.md Review line: \"The app has no authorization layer on any route, and the new page follows the stock report in that respect.\"",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 2,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "ca885304eafd8fb66907753fb53c3774980907f054beae2116fce1df3bafc281",
+      "at": "2026-12-24T23:16:22.772Z",
+      "open": [
+        "test/returns-report.test.ts\u0000Navigation test is labelled AC3, but the spec's AC3 is the sums"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 2
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: GET /reports/returns answers 200 with heading Returns report. e2e: GET /reports/returns returned HTTP 200 with &lt;h1>Returns report&lt;/h1> (routes.ts returnsReportPage); test 'answers 200 with the title (AC1)' passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: one row per product with code, name, unopened, damaged, refund formatted by the order page's formatter. routes.ts:30-38 renders code, name, unopened, damaged and formatCents(refundCents); buildReturnsRows gives one row per product. Trusted test 'lists the products with returns...' passed. Not seen with data in the running app (no data there)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: unopened and damaged are sums of returned quantities by condition. store.ts buildReturnsRows adds quantity to unopened when condition is 'unopened', else to damaged. Trusted test 'counts unopened and damaged pieces of a product separately, across returns' passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: refund priced as GET /api/orders/:id/returns, whether or not refunded. store.ts buildReturnsRows calls lineRefundCents (refund.ts) with the same before/requested rule as priceReturns in returns/store.ts; the query does not filter on refunded_at. Trusted test 'gives the refunds of a product as the order returns answer them, before and after a refund (AC4)' passed (1199 before and after refund)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: sort by unopened+damaged descending, then code. store.ts buildReturnsRows final sort compares pieces, then code with &lt; and >. Trusted test 'puts a larger total first, then equal totals in code order' passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: products without returns are absent; no returns gives 200 with headers and no rows. e2e: GET /reports/returns on the running app (no returns recorded) gave 200, the five headers and an empty tbody (review-e2e-1.png). Test 'has the headers and no body rows' and 'leaves out a product that has no returned lines' passed."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: Returns report link after Stock report on every page. src/web/layout.ts:46 adds the link after the Stock report link. e2e: GET /reports/stock nav shows Stock report then Returns report. Test 'links to the report ... on every page' passed for /, /products and /no-such-page."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: loading the report writes nothing. store.ts returnsReport runs one SELECT and no write; test 'changes no return, product, stock or invoice rows when it is loaded (AC8)' compares snapshots and passed."
+    }
+  ]
+}
