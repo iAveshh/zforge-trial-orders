@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type pg from 'pg';
 import type { QueryConfig } from 'pg';
 import { customerRoutes } from './customers/routes.js';
+import { emailRoutes } from './emails/routes.js';
 import { readFields } from './http/body.js';
 import { AppError, notFound } from './http/errors.js';
 import { findRoute, type Reply, type Route } from './http/router.js';
@@ -104,7 +105,15 @@ function failure(error: unknown, api: boolean): Reply {
 }
 
 export function createApp(options: AppOptions): Server {
-  const routes = [HEALTH, ...overviewRoutes, ...productRoutes, ...customerRoutes, ...orderRoutes, ...invoiceRoutes];
+  const routes = [
+    HEALTH,
+    ...overviewRoutes,
+    ...productRoutes,
+    ...customerRoutes,
+    ...orderRoutes,
+    ...invoiceRoutes,
+    ...emailRoutes,
+  ];
 
   const invoiceServiceUrl = options.invoiceServiceUrl ?? 'http://127.0.0.1:3100';
 
