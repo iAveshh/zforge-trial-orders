@@ -1,0 +1,158 @@
+{
+  "round": 4,
+  "codeSig": "101645143bf4d1aa98bd9b4b15f8feca45d6f98539859f6a8cd87ef0216a99b0",
+  "at": "2026-12-24T21:25:41.221Z",
+  "depth": "balanced",
+  "restarts": 1,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Keep a record of each transfer?",
+      "body": "On zforge-evidence/issue-43/spec.md (not a file this change touches):\n\nOpen question from the spec: should each transfer be kept as a record (who moved what, and when) so the weekly van moves can be looked up later? The spec adds no record. Options: (a) leave as is and take the record in a follow-up ticket; (b) add a transfers table now, with the record written in the same transaction as the move. Option (b) would store who moved what and when; the spec does not say who may read it or how long it is kept.",
+      "status": "open",
+      "outside": true,
+      "suggestion": "A person answers this on the pull request. The builder does not act on it.",
+      "evidence": "zforge-evidence/issue-43/spec.md, Open questions: \"Should each transfer be kept as a record (who moved what, when) so the weekly van moves can be looked up later? This spec does not add one; a follow-up ticket can add it if wanted.\"",
+      "raisedRound": 1
+    },
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "test/transfers.test.ts",
+      "criterion": 9,
+      "title": "Concurrency tests not shown to catch a lock-order regression",
+      "body": "The plan (Task 3, step 2) asks for two temporary mutations in src/transfers/store.ts (source-then-destination lock order, descending insert order), each run for 20 rounds of opposite transfers, to show the concurrency tests can fail. The pull request description still has no record of that run: its How verified section lists the tests and results only. The concurrency tests run one Promise.all pair per round, so a regression to the wrong lock order could pass them. Still open in this round.",
+      "suggestion": "Run the two mutations from plan Task 3 step 2 and record the failing rounds and responses in pr.md's How verified section. If they pass under the wrong order, add rounds to the concurrency tests.",
+      "status": "accepted",
+      "evidence": "zforge-evidence/issue-43/pr.md \"How verified\" lists AC1 to AC11 and the shipment race test, with no mutation run; test/transfers.test.ts:514-520 runs 20 rounds of one opposite pair each.",
+      "closedAt": "2026-12-24T21:01:18.842Z",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "reply"
+    }
+  ],
+  "e2e": {
+    "passed": 11,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "850f19188dd898549b67a5c164fb456c7d9da60faf0d44e6ced1d49c03d7b66a",
+      "at": "2026-12-24T20:40:29.075Z",
+      "open": [
+        "test/transfers.test.ts\u0000Concurrency tests not shown to catch a lock-order regression"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "baf340c4576c56c24de57e7c58114c5a3fbe694a7c7c9524d0358968f7f69c17",
+      "at": "2026-12-24T20:57:50.464Z",
+      "open": [
+        "test/transfers.test.ts\u0000Concurrency tests not shown to catch a lock-order regression"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "baf340c4576c56c24de57e7c58114c5a3fbe694a7c7c9524d0358968f7f69c17",
+      "at": "2026-12-24T21:03:18.299Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 4,
+      "codeSig": "101645143bf4d1aa98bd9b4b15f8feca45d6f98539859f6a8cd87ef0216a99b0",
+      "at": "2026-12-24T21:25:41.221Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: 201, source -10, destination +10. Live POST /api/transfers 1->2 qty 10: HTTP 201, from Main 20 and North 15 before, 20 and 15 read back after 5 more moves; first move 30/5 -> 20/15 confirmed by GET /api/products/1/stock. src/transfers/store.ts:183-192."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: 201 body shows productId, fromWarehouseId, toWarehouseId, quantity and both counts after the move. Live 201 body: {productId:1,fromWarehouseId:1,toWarehouseId:2,quantity:10,from:{warehouseId:1,quantity:20},to:{warehouseId:2,quantity:15}}. store.ts:207-214 builds it after the UPDATEs in the same transaction."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: short source gives 409 not_enough_stock, nothing changes. Live qty 31 from Main (20 left): HTTP 409 not_enough_stock 'Not enough stock of RV-9 in Main: 20 left, 31 needed'; GET afterwards shows Main still 20. store.ts:170-178 throws before any UPDATE."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: same warehouse gives 400 invalid_input, nothing changes. Live from 1 to 1: HTTP 400 invalid_input 'From and to must be different warehouses'. src/transfers/input.ts:99 refuses before any database call."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: bad quantity or missing or wrong field gives 400, nothing changes. Live: quantity \"1\" -> 400 'must be a whole number'; quantity 0 -> 400 'must be at least 1'; productId 0 and missing fields refused in the test file (test/transfers.test.ts:257-282, 445-460, passed). Bounds src/transfers/input.ts:95-98."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: destination over 1,000,000 gives 400, nothing changes. Live: North set to 999995 via POST /api/products/1/stock, then 1->2 qty 10: HTTP 400 'Destination warehouse would hold more than 1000000 pieces'; GET afterwards shows Main 20, North 999995. store.ts:179-181."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: unknown product, from or to gives 404 not_found, nothing changes. Live: productId 999999 -> 404 'Product not found'; fromWarehouseId 999999 -> 404 and toWarehouseId 999999 -> 404 'fromWarehouseId or toWarehouseId names no warehouse'. store.ts:216-224 maps the foreign key errors; counts unchanged afterwards."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: a source with no count counts as 0, so a move answers 409. Live: qty 1 from East (warehouse 3, created with no stock row) -> HTTP 409 'Not enough stock of RV-9 in East: 0 left, 1 needed'. store.ts:166-167 defaults a missing row to 0."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: opposite transfers both finish, rows present or absent, total unchanged. Live, rows present: Main->North 5 and North->Main 5 sent at the same time, both HTTP 201; total 25 before and after (Main 20, North 5, East 0). Tests: test/transfers.test.ts:504-547 (20 rounds, rows present and absent) passed in zforge-evidence/issue-43/test-output.txt; lock order store.ts:152-164."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Spec: docs/api.md describes POST /api/transfers, its body, its 201 answer and its error codes, and lists it in the error table. docs/api.md:9-29 has the ## Transfers section (body, 201 answer, failures, nothing changes); the invalid_input, not_found and not_enough_stock rows (lines 38, 42, 50) name POST /api/transfers."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Spec: existing tests pass, including the products.stock guard. zforge-evidence/issue-43/test-output.txt: bash scripts/test.sh exit 0, test/no-product-stock-writers.test.ts (2 tests) passed, 36 files and 553 tests passed; npm run build exit 0; test-result.json exitCode 0."
+    }
+  ],
+  "dismissReadTo": 8046246274
+}
