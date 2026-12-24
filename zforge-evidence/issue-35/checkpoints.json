@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:09:04.096Z",
+    "advisorError": "advisor tool not available in this harness (advisor is disabled in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (APPROVE): criteria testable, design fits addLine and the existing schema. Changes made: criterion 6 now a second-connection test; criterion 7 adds no-row and no-duplicate tests; design states the single-statement snapshot; seed.ts use of addLine verified.",
+    "at": "2026-12-24T18:09:27.340Z"
+  }
+]
