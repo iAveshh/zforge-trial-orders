@@ -31,9 +31,22 @@
     "at": "2026-12-24T14:10:32.305Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
-    "summary": "Not blocked: the verified evidence is complete for a sandbox deploy on HEAD 6851451, and the deploy is not risky or irreversible. scripts/deploy-sandbox.mjs builds into .sandbox-deploy, creates a temporary database on the server named by DATABASE_URL or ZFORGE_DB_URL, starts the invoice service and the app on loopback ports, checks /health, then kills both processes and drops the database in cleanup. Nothing stays running and nothing reaches an outside host; the change has no schema change. Open items for the human reviewer: AC8 is not verified (no pre-change API response to compare); decisions d-1 (cancelled-order total) and d-2 (active sort marker); the quadratic array spread in listLinesOf (nit); the working copy of checkpoints.json lacks the two earlier pre-deploy records that HEAD has, most likely removed by the workflow's pre-deploy drop (not confirmed).",
-    "at": "2026-12-24T14:12:26.606Z"
+    "summary": "",
+    "at": "2026-12-24T15:30:43.751Z",
+    "advisorError": "advisor returned procedure instructions instead of a verdict on three calls in this stage; no verdict was given"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP, on 3776171: the code is sound (parseSort whitelists the key, sort values never reach SQL or HTML, listLinesOf is parameterised, list and order page both total with orderTotals, ties newest first). The one concern was documentation: pr.md and review.md said this change made src/app.ts pass the query string to every route, but src/app.ts was not in the change; corrected in both files before this record. AC8 stays not verified (no pre-change API response); decisions d-1 and d-2 are open for the human. Review and security scans were manual (the review skills were denied in this run).",
+    "at": "2026-12-24T15:31:22.498Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP, on 3776171: the deploy is low risk. scripts/deploy-sandbox.mjs builds locally, copies to a sandbox folder and uses a temporary database that it drops afterwards; no real hosting change. The code matches the spec (sort key whitelisted, sort values never reach SQL or HTML, listLinesOf parameterised, list and order page both total with orderTotals). The concerns are evidence notes, not code defects: the working copy of checkpoints.json differs from HEAD (workflow-written, not confirmed as the cause); the recorded test run predates the merge of main, and the in-stage run on HEAD passed. AC8 stays not verified; d-1 and d-2 are open for the human.",
+    "at": "2026-12-24T15:31:40.140Z"
   }
 ]

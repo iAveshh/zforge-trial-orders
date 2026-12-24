@@ -9,13 +9,17 @@ The order list shows only the newest orders first and has no total. To see the o
 - The order list has a Total column with the same total as the order page (net with shipping plus tax, from `orderTotals`).
 - `/orders?sort=customer`, `/orders?sort=total` and `/orders?sort=date` sort the list. Without `sort`, or with an empty, unknown or repeated value, the list stays newest first.
 - The Created, Customer and Total column titles are links to those sort URLs.
-- The query string reaches the route handlers. The list loads the lines of its orders in one query and computes each total with `orderTotals`.
+- The list route reads the query string, which `src/app.ts` already passed to every route before this change. The list loads the lines of its orders in one query and computes each total with `orderTotals`.
 - The sort is a pure function in `src/orders/sort.ts`; only a whitelisted key reaches the page.
-- The `GET /api/orders` handler (`src/orders/routes.ts`, its own route entry) is not in the changed lines. `src/app.ts` now passes the query string to every route; the API route ignores it.
+- `GET /api/orders` keeps its route entry in `src/orders/routes.ts`, which is not in the changed lines; the API route ignores the query string.
 
 ## How verified
 
-Tests run: `bash scripts/test.sh` passed on the current tree: typecheck; 14 test files and 139 tests (vitest). `npm run build` passed on the current tree. The workflow's recorded run is in `test-result.json` and `test-output.txt`.
+- Tests: `bash scripts/test.sh` (typecheck and the vitest suite) and `npm run build` were run on the current tree in the verify stage; both finished with no failures. The workflow's recorded run is in `test-result.json` and `test-output.txt`; it ran before the merge of `main`, so it covers fewer test files than the current tree.
+- Manual checks: the AI reviewer's end-to-end run (round 1, run by zforge's review step; its log is in `review-e2e.md`) started the app against a seeded database and checked the list with HTTP requests. It also took one screenshot, `review-e2e-1.png`, of `/orders?sort=total` showing the three header links.
+- Not verified: the keyboard use of the sort links, the appearance of the page in other browsers, and AC8 (see below).
+
+Acceptance criteria:
 
 - AC1: test/orders.test.ts - shows in the Total column the total of the order page - passed
 - AC2: test/orders.test.ts - sorts by customer name, ignoring case - passed
@@ -24,12 +28,8 @@ Tests run: `bash scripts/test.sh` passed on the current tree: typecheck; 14 test
 - AC5: test/orders.test.ts - lists newest first with no sort, an empty, an unknown or a repeated sort - passed
 - AC6: test/orders.test.ts - lists newest first with no sort, an empty, an unknown or a repeated sort - passed
 - AC7: test/orders.test.ts - shows the total column and a sort link for each column of the order list - passed
-- AC8: test/orders.test.ts - keeps the API list as it was: the same fields, newest first (it also checks `id`, `customerName`, `status`, `note` and `deliveryDate` of the three seeded orders, not `customerId`, `createdAt` or `placedAt`; no pre-change response was recorded, so the response is not compared byte for byte; the `GET /api/orders` handler is unchanged in the diff by inspection) - not verified
+- AC8: test/orders.test.ts - keeps the API list as it was: the same fields, newest first. The test asserts the exact key set of every order, the newest-first order, and the `id`, `customerName`, `status`, `note` and `deliveryDate` values of the seeded orders. It does not compare the values of `customerId`, `createdAt` or `placedAt`, or the response bytes, because no pre-change response was recorded. - not verified
 - AC9: test/sort.test.ts - sorts by customer name, ignoring case, with newest first on ties; sorts by total, highest first, with newest first on ties; sorts by date, newest first, with the higher id first on the same time - passed
-
-Manual checks: the AI reviewer's end-to-end run (round 1, run by zforge's review step, not by this verify stage; its log is in `review-e2e.md`) started the app against a seeded database of three draft orders and checked the list with HTTP requests: criteria 1 to 7 passed; criterion 8 passed by shape only, with no pre-change response to compare; criterion 9 (equal sort values) was covered by the unit tests only. It also took one screenshot, `review-e2e-1.png`, of `/orders?sort=total` showing the three header links.
-
-Not verified: the keyboard use of the sort links, the appearance of the page in other browsers, and AC8 (the API response against the pre-change response; the test checks the field set, the order and the values of `id`, `customerName`, `status`, `note` and `deliveryDate` of the seeded orders, not `customerId`, `createdAt` or `placedAt`, and not the bytes).
 
 ## Risk and rollback
 
