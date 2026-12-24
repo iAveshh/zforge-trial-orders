@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "d0d6888fec6e8425da0088c7a95b991a57f13ff2273c5b62e00d9e1131b7ec65",
-  "at": "2026-12-24T20:57:52.626Z",
+  "round": 2,
+  "codeSig": "0612ab279d19ccda21e28289e87ca91ac2964b8d1a5832267c342da8499f3f45",
+  "at": "2026-12-24T21:39:40.012Z",
   "depth": "balanced",
   "restarts": 1,
   "findings": [
@@ -9,14 +9,15 @@
       "id": "l-1",
       "severity": "low",
       "file": "src/orders/pages.ts",
-      "line": 141,
-      "criterion": 8,
       "title": "Cancelled order that was never placed says it waits for placing",
-      "body": "The warehouse row falls back to 'No warehouse chosen until the order is placed' whenever warehouseName is null. That is right for a draft, but an order cancelled before it was placed (status cancelled, placedAt null) can never be placed, so the text is misleading on its page. Confirmed live: GET /orders/6 shows this text for a cancelled order with no warehouse. Suggestion: show a different text for a cancelled order, for example 'None: the order was cancelled before it was placed'.",
-      "suggestion": "<dd>${order.warehouseName ?? (order.status === 'cancelled' ? 'None: the order was cancelled before it was placed' : 'No warehouse chosen until the order is placed')}</dd>",
-      "status": "open",
-      "evidence": "src/orders/pages.ts:141 '&lt;dd>${order.warehouseName ?? 'No warehouse chosen until the order is placed'}&lt;/dd>'; review order 6 (cancelled before placing) has warehouseId null, and its page uses this fallback text.",
-      "raisedRound": 1
+      "body": "F​ixed in the current code. The warehouse row now shows 'None: the order was cancelled before it was placed' for a cancelled order with no warehouse, and keeps the draft text for a draft. Checked live: order 5 (cancelled before placing) shows the new text.",
+      "status": "fixed",
+      "criterion": 8,
+      "evidence": "src/orders/pages.ts:140-143 has the cancelled branch. Live: GET /orders/5 after POST /api/orders/5/cancel shows 'Warehouse: None: the order was cancelled before it was placed' (review-e2e-3.png).",
+      "line": 141,
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [
@@ -27,8 +28,8 @@
       "title": "Ticket asks for a warehouse per line; the change builds one per order",
       "body": "On zforge-evidence/issue-42/spec.md (not a file this change touches):\n\nThe ticket (zforge-work/ticket.md, criteria 1-4) asks for a warehouse chosen on each order line, lines of one order may come from different warehouses, the order page shows each line's warehouse, and shipping takes each line from its own warehouse. The spec and the change instead choose one warehouse per order, at placement (spec Goals, Non-goals and Risks 'Parent conflict'). The spec says the requester settled this in zforge-work/feedback.md, which is not among the review inputs. Question: does the one-warehouse-per-order rule replace the ticket's criteria 1-4? Option A: yes, accept the change as built and c​lose the ticket's per-line criteria. Option B: no, the change must be reworked for a warehouse per line.",
       "status": "open",
-      "evidence": "zforge-work/ticket.md:19 '1. When a line is added to an order, the form and the API (`warehouseId`) take the warehouse of that line.' and :20 'The lines of one order can come from different warehouses.' versus spec.md:17 'A warehouse per line and mixed orders: one order always leaves from one warehouse.'",
       "outside": true,
+      "evidence": "zforge-work/ticket.md:19 '1. When a line is added to an order, the form and the API (`warehouseId`) take the warehouse of that line.' and :20 'The lines of one order can come from different warehouses.' versus spec.md:17 'A warehouse per line and mixed orders: one order always leaves from one warehouse.'",
       "raisedRound": 1
     },
     {
@@ -38,8 +39,8 @@
       "title": "Open questions reads 'None' but the review counts one open question",
       "body": "On zforge-evidence/issue-42/spec.md (not a file this change touches):\n\nThe Open questions section of the spec says 'None. The requester c​losed the open questions of the first draft', yet the review facts count one open question in the spec. Question: is every open question c​losed? Option A: yes, no change needed; confirm on the pull request. Option B: no, name the question that is still open so it can be decided.",
       "status": "open",
-      "evidence": "zforge-evidence/issue-42/spec.md:126 'None. The requester c​losed the open questions of the first draft: ...'",
       "outside": true,
+      "evidence": "zforge-evidence/issue-42/spec.md:126 'None. The requester c​losed the open questions of the first draft: ...'",
       "raisedRound": 1
     }
   ],
@@ -47,7 +48,7 @@
     "passed": 10,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -63,68 +64,81 @@
         "low": 1,
         "decision": 2
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "0612ab279d19ccda21e28289e87ca91ac2964b8d1a5832267c342da8499f3f45",
+      "at": "2026-12-24T21:39:40.012Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: first warehouse by name (case ignored) holding all of each product, else first by name. Live: order 2 (A x4, East holds 6) placed in East; order 5 (B x5, no warehouse holds it) placed in East; order 1 placed in Main. store.ts:185-201 chooseWarehouse orders by holds DESC, lower(name), id."
+      "evidence": "Spec: first warehouse by name (case ignored) holding each product in full, else first by name. Live: order 1 (REV-A x4; East 6, Main 10) placed in East (warehouseId 2); order 3 (REV-A x20, no warehouse holds it) placed in East (fallback). store.ts:185-201 orders by holds DESC, lower(name), id."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: lines of one product add up; no stock row counts 0. Live: order 1 has A x3 and A x4 (7) while East holds 6, so it was placed in Main (East alone would not hold 7). Order 3 (B x1): East has no row for B, counted 0, so Main chosen. store.ts:187-190 sums per product and LEFT JOINs product_stock with coalesce 0."
+      "evidence": "Spec: lines of one product add up; missing row counts 0. Live: order 2 (REV-A x3 + x4 = 7; East holds 6) placed in Main (warehouseId 1). store.ts:187-193 sums per product and LEFT JOINs product_stock with coalesce 0. Missing-row case: trusted test 'counts a product with no stock row ... as 0' passed (test-output.txt)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: placing changes no product_stock row; status placed. Live: stock of A read as Main 10 / East 6 after placing order 1 (no change); order 5 placed in East with no warehouse holding B x5, status placed, and stock of B stayed Main 2 / East 0 (GET /api/products/2/stock). store.ts:203-217 only updates orders."
+      "evidence": "Spec: placing changes no product_stock row; status placed. Live: GET /api/products/1/stock after placing orders 1 and 2 gave Main 10, East 6 (unchanged). store.ts:203-217 updates only orders."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: shipping takes every line from the order's warehouse in product order. Live: shipping order 2 from East moved A from East 6 to 2 and left Main at 10 (GET /api/products/1/stock). store.ts:237-248 uses GROUP BY product_id ORDER BY product_id and warehouse_id = the order's warehouse."
+      "evidence": "Spec: shipping takes every line from the order's warehouse, in product order, other warehouses unchanged. Live: POST /api/orders/1/ship (placed from East) then GET /api/products/1/stock: East 6 -> 2, Main 10. store.ts:237-248 GROUP BY product_id ORDER BY product_id, warehouse_id = $3."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: shortage in the order's warehouse gives 409 not_enough_stock naming code and warehouse; no stock change; order stays placed. Live: shipping order 4 (East, A x4, East at 2) returned 409 'Not enough stock of E2E-A in East: 2 left, 4 needed'; order 4 page still shows status placed; later stock read East 4 = 2 + 2 returned, Main 3 unchanged. store.ts:249-262."
+      "evidence": "Spec: shortage in the order's warehouse gives 409 not_enough_stock naming code and warehouse, no stock change, order stays placed. Live: POST /api/orders/3/ship answered 409 'Not enough stock of REV-A in East: 2 left, 20 needed'; order 3 in the list is still placed; East stayed 2 (later return gave 4 = 2 + 2). store.ts:249-262."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: unopened returned pieces go to the order's warehouse. Live: return of 2 unopened pieces of order 2 (shipped from East) returned 201; East went from 2 to 4 and Main stayed at 3 (GET /api/products/1/stock). returns/store.ts:108-117 inserts into orders.warehouse_id."
+      "evidence": "Spec: unopened returned pieces go to the order's warehouse. Live: POST /api/orders/1/returns (unopened, 2 pieces, order shipped from East) answered 201; GET /api/products/1/stock: East 2 -> 4, Main 10. returns/store.ts:108-115 inserts o.warehouse_id."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: warehouseId and warehouseName on every order answer incl. list; null for draft and cancelled-before-placing. Live: GET /api/orders lists order 6 (cancelled before placing) and order 7 draft with nulls, and placed/shipped orders with ids and names; POST place answers include them. store.ts:53-56 SUMMARY."
+      "evidence": "Spec: warehouseId and warehouseName on every order answer, the list included; null for a draft and for an order cancelled before placing. Live: GET /api/orders lists orders 3, 2, 1 with warehouseId/warehouseName (East, Main, East); POST /api/orders answered null for a draft; POST /api/orders/5/cancel answered null for both. store.ts:53-56 SUMMARY."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: order page shows the warehouse name of placed orders, says none chosen for a draft, no warehouse selector. Live: GET /orders/4 shows 'Warehouse East'; GET /orders/7 (draft) shows 'No warehouse chosen until the order is placed'; no warehouse select or input on either page. Screenshots review-e2e-1.png (order 4) and review-e2e-2.png (order 7). pages.ts:139-141."
+      "evidence": "Spec: order page shows the warehouse name of a placed order, says none is chosen for a draft, no warehouse selector. Live: /orders/1 shows 'Warehouse East' (review-e2e-1.png); /orders/4 draft shows 'No warehouse chosen until the order is placed' and no warehouse selector (review-e2e-2.png). pages.ts:139-143."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: add-line call takes no warehouse; lines have no warehouse. Live: POST /api/orders/1/lines with warehouseId 999999 answered 201; the line object has no warehouse field (keys id, productId, code, name, quantity, unitPriceCents, taxRate, agreedPrice, normalPriceCents). test/orders.test.ts 'ignores a warehouse sent with a line' also in trusted run."
+      "evidence": "Spec: the add-line call takes no warehouse; lines have none. Live: POST /api/orders/4/lines with warehouseId 999999 answered 201; the line has no warehouse key and the order's warehouseId stays null. Trusted test 'ignores a warehouse sent with a line' passed."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "Spec: no warehouse at all gives 409 conflict code no_warehouse and changes nothing. Not reachable live: the API has no way to remove warehouses. Checked by reading store.ts:199 (throws conflict 'no_warehouse' inside the placement transaction, rolled back) and by test/order-warehouse.test.ts 'refuses to place when there is no warehouse, and changes nothing', which is in the trusted run (order-warehouse.test.ts, 10 passed, exit 0)."
+      "evidence": "Spec: no warehouse at all gives 409 conflict, code no_warehouse, nothing changes. Not reproducible live: the API has no way to remove warehouses. Checked by reading store.ts:199 (conflict inside the placement transaction, rolled back) and by trusted test 'refuses to place when there is no warehouse, and changes nothing' (order-warehouse.test.ts, passed in test-output.txt)."
     },
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "Spec: after migration 012 placed orders have Main; shipments and returns use Main; drafts have none. Live: placed orders 1 and 3 show Main, shipped order 3 shipped from Main; draft 7 has null. Migration: db/migrations/012_order_warehouse.sql:20 backfills placed_at IS NOT NULL to Main. Trusted run: test/order-warehouse-migration.test.ts 2 passed."
+      "evidence": "Spec: after migration 012 placed orders have Main; drafts have none. Not reproducible live (migration already applied). Checked by reading db/migrations/012_order_warehouse.sql:20 (backfill of placed_at IS NOT NULL to Main) and by trusted test 'gives each placed order Main, and leaves the drafts without a warehouse' (order-warehouse-migration.test.ts, passed)."
     },
     {
       "criterion": 12,
       "verdict": "met",
-      "evidence": "Spec: docs/api.md states rules 1, 4, 5, 6, 7 and the no_warehouse row. Read docs/api.md: rule 1 line 46 (place row); rule 4 line 29 (Stock); rule 5 line 67 (not_enough_stock, with warehouse and message); rule 6 lines 54-55 (Returns); rule 7 line 39 (warehouseId and warehouseName); no_warehouse row line 63."
+      "evidence": "Spec: docs/api.md states rules 1, 4, 5, 6, 7 and the no_warehouse row. docs/api.md: rule 1 line 46 (place); rule 4 line 29 (Stock); rule 5 line 67 (not_enough_stock names warehouse and message); rule 6 lines 54-55 (Returns); rule 7 line 39 (warehouseId, warehouseName); no_warehouse row line 63."
     }
   ]
 }
