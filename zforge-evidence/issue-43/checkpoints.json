@@ -49,5 +49,11 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: transfer code matches the spec (ordered inserts and locks, source check before destination cap, rollback on failure, 404 mapping, input bounds, docs). Test output: typecheck, 524 tests passed including test/transfers.test.ts (26), build exit 0. review.md and security.md recorded with no open findings.",
     "at": "2026-12-24T20:44:07.836Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Verified evidence complete (only deploy.json missing, expected). Change is additive: new POST /api/transfers route, input reader, and a transaction that locks stock rows in id order and rolls back on refusal. No schema migration. Deploy is a staging write to the PR branch and reversible by a second transfer.",
+    "at": "2026-12-24T21:14:17.458Z"
   }
 ]
