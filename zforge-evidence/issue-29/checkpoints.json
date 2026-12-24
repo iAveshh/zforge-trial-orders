@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T19:13:53.604Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS. Changed the spec: explicit lock order (return row, then order); declined and error refund outcomes (409 refund_declined, 502 refund_failed); a refund function seam for tests; the amount reuses returnRefundCents under the lock; a concurrency acceptance criterion (AC8); a forward-migration rollback; the cancelled-order question closed (invoiced orders cannot be cancelled); and a note that the provider call sits inside the lock as a follow-up.",
+    "at": "2026-12-24T19:14:54.421Z"
+  }
+]
