@@ -2,25 +2,26 @@
 
 ## Why
 
-The catalogue has a few hundred products and the products page only lists them all. Users scroll to find one. A search by name or code, on the page and in the API, fixes this.
+The products page has a few hundred products and no way to find one without scrolling the whole list. The API has no way to ask for a subset either.
 
 ## What changed
 
 Planned, not built yet:
 
-- The product store takes an optional search text and matches name and code, ignoring case, with plain substring matching, so `%` and `_` are literal.
-- `GET /products` and `GET /api/products` accept `q`, read with the existing text check. The app passes the parsed query string to handlers.
-- The products page gets a search box. A GET form searches without JavaScript. A small script also searches as each character is typed and updates the list in place. The live search has no automated check; the review returns it as `unverified` until a person decides.
-- `docs/api.md` documents `q`, and tests cover the match rules, the API and the page markup.
+- `/products?q=<text>` and `GET /api/products?q=<text>` return the products whose name or code contains the text, ignoring case. `%` and `_` are matched literally.
+- The products page gets a GET search form with a `q` box and a Search button. The box keeps the text searched for. No script; the search runs on submit.
+- `q` is trimmed, refused above 200 characters or with a NUL character, and an empty `q` shows all products.
 
 ## How verified
 
-Not built yet. The plan is to run `bash scripts/test.sh` with new tests for the API and the page markup, covering the criteria in the spec. The live search (spec criterion 12) has no automated test and is not run by the test command.
+Not built yet. The plan: store and route tests for the match rules, the refusals and the form markup, run with `bash scripts/test.sh`; a browser check of `/products?q=bolt` with a screenshot.
 
 ## Risk and rollback
 
-Read-only change: one new optional parameter and one query field on the handler context. No schema or data change. Roll back by reverting the commit.
+Low surface: one optional query parameter, bound as a SQL parameter. No schema, data or configuration change. Rollback by reverting the commit.
 
 ## Out of scope
 
-Searching by price, stock, reorder level or weight; searching customers, orders or invoices; pagination; sorting.
+- Live search while typing.
+- Searching by price, stock, reorder level or weight.
+- Pagination, sorting, and any change to how products are added, edited or seeded.
