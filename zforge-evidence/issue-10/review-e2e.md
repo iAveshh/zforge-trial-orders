@@ -1,21 +1,21 @@
-# End to end: issue-10 (PR 20)
+# End to end review, issue-10 (round 2)
 
-The app ran at http://127.0.0.1:3000 (started by zforge; log in `zforge-work/e2e/app.log`). Its database was empty, so the review seeded three customers (beta, Alpha, gamma), two products, three draft orders and their lines through `review http POST` (bodies in `zforge-work/review/data/`).
+App: http://127.0.0.1:3000 (running, use: api, browser). The database was empty at the start, so the review seeded it through the API: product REV-P1 (1000 cents, 20% tax); customers beta (id 1), Alpha (id 2), gamma (id 3); orders #1 (beta, qty 2), #2 (Alpha, qty 3), #3 (gamma, qty 1). Each order was created in that order, so the newest first order is gamma, Alpha, beta.
 
-Seeded orders: #1 beta, one cheap line (10.00 + 20% tax); #2 Alpha, two dear lines (50.00 each, 5% tax); #3 gamma, three cheap lines.
-
-| # | Criterion | What was sent | Result |
+| Criterion | Check | Result | Evidence |
 |---|---|---|---|
-| 1 | Total column equals the order page Total | GET /orders; GET /orders/1, /2, /3 | pass: list 19.50, 112.50, 43.50 = pages 19.50, 112.50, 43.50 |
-| 2 | sort=customer ascending, case-insensitive | GET /orders?sort=customer | pass: Alpha, beta, gamma |
-| 3 | sort=total highest first | GET /orders?sort=total | pass: #2 112.50, #3 43.50, #1 19.50 |
-| 4 | sort=date newest first | GET /orders?sort=date | pass: #3, #2, #1 |
-| 5 | no sort: newest first | GET /orders | pass: #3, #2, #1 |
-| 6 | sort empty or unknown: 200, newest first | GET /orders?sort=, GET /orders?sort=unknown | pass: both 200, #3, #2, #1 |
-| 7 | header links | GET /orders HTML; screenshot `review-e2e-1.png` (GET /orders?sort=total) | pass: three links in the HTML and visible in the screenshot |
-| 8 | API unchanged | GET /api/orders | pass by shape: eight summary fields, no lines or totals, newest first; handler not in the diff |
-| 9 | equal sort values: newest first | not exercised live (no ties in the seed data) | checked by test/sort.test.ts, passed |
+| 1 | GET /orders Total for #1, #2, #3 equals the order page Total | pass | 31.50, 43.50, 19.50 on the list and on /orders/1, /orders/2, /orders/3 |
+| 2 | GET /orders?sort=customer | pass | Alpha, beta, gamma (200) |
+| 3 | GET /orders?sort=total | pass | #2 43.50, #1 31.50, #3 19.50 (200) |
+| 4 | GET /orders?sort=date | pass | #3, #2, #1 (200) |
+| 5 | GET /orders (no sort) | pass | #3, #2, #1, the same order as /api/orders |
+| 6 | GET /orders?sort= and GET /orders?sort=unknown | pass | both 200, #3, #2, #1 |
+| 7 | Column title links | pass | HTML links for Customer, Created and Total; review-e2e-1.png |
+| 8 | GET /api/orders | pass | 8 summary fields per order, newest first; route unchanged in the diff. Compared by shape, not bytes, as no pre-change response exists |
+| 9 | Equal sort values newest first | not exercised live | seeded data has no ties; covered by test/sort.test.ts (passed) |
 
-Not sent: the repeated-parameter case `sort=total&sort=customer` (the command refuses `&`); it is covered by the unit test and the integration test, both passed.
+Note: with this seed, sort=customer and sort=total give the same live order (Alpha, beta, gamma), so the live check does not tell the two keys apart; the unit tests do.
 
-Screenshots: `review-e2e-1.png`.
+Screenshot: review-e2e-1.png (/orders?sort=total): the Total column shows 43.50, 31.50, 19.50 and the three header links.
+
+Counts: 8 passed, 0 failed (criteria 1 to 8 checked live; criterion 9 by unit test).

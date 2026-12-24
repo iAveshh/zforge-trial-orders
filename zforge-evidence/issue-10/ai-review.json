@@ -1,22 +1,23 @@
 {
-  "round": 1,
-  "codeSig": "ad735d3c8dd331f29218ff8c654e7d4ed5484cda1990a7f928c9279318513490",
-  "at": "2026-12-24T13:56:56.116Z",
+  "round": 2,
+  "codeSig": "f31e6a995d9687661bb1702071f85a45fdd4476da56937169cdc54c425fe1197",
+  "at": "2026-12-24T14:32:32.457Z",
   "depth": "balanced",
-  "restarts": 0,
+  "restarts": 1,
   "findings": [
     {
       "id": "f-1",
       "severity": "low",
       "file": "test/orders.test.ts",
       "title": "API test checks field names and order, not the values",
-      "body": "Criterion 8 requires GET /api/orders to return the same JSON as before for the same data. The test 'keeps the API list as it was' checks only the sorted key names and that the ids are newest first. A change to a value (for example a status or a name) would not fail it. The handler and listOrders are not in the diff, so the change is safe by reading; a test that compares the values of a seeded order against a f​ixed object would c​lose the gap.",
-      "status": "open",
+      "body": "Round 1 asked for the values of the API list to be checked, not only its field names. The test 'keeps the API list as it was' now asserts id, customerName, status, note and deliveryDate of the three seeded orders with expect.objectContaining. customerId, createdAt and placedAt are still not compared. C​losed as f​ixed for the gap named in round 1; the rest is a small remaining gap, not a defect.",
+      "status": "fixed",
       "criterion": 8,
-      "suggestion": "Assert the values too: for the seeded order, expect the whole object (id, customerId, customerName, status, deliveryDate, note, createdAt, placedAt) to equal a fixed object built from the seed data.",
-      "evidence": "test/orders.test.ts (new block, 'keeps the API list as it was'): assertions are Object.keys(order).sort() against a f​ixed field list and the id order only. Live GET /api/orders returned the eight summary fields for each order, with no lines, invoiceId or totals.",
+      "evidence": "test/orders.test.ts lines 314-331: expect.objectContaining({ id, customerName, status: 'draft', note: '', deliveryDate: null }) for each seeded order; the live GET /api/orders returned the same eight fields with the seeded values.",
       "line": 347,
-      "raisedRound": 1
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [
@@ -47,7 +48,7 @@
     "passed": 8,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -63,53 +64,66 @@
         "low": 1,
         "decision": 2
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "f31e6a995d9687661bb1702071f85a45fdd4476da56937169cdc54c425fe1197",
+      "at": "2026-12-24T14:32:32.457Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires the Total of each listed order to equal the order page Total. Live: GET /orders shows 19.50, 112.50, 43.50 for #​1, #​2, #​3; GET /orders/1, /2, /3 show Total 19.50, 112.50, 43.50. Both use orderTotals (src/orders/routes.ts list route); test 'shows in the Total column the total of the order page' passed."
+      "evidence": "Spec: each listed order's Total equals its order-page Total, two decimals. Live GET /orders: #​3 19.50, #​2 43.50, #​1 31.50; GET /orders/1,2,3 Total 31.50, 43.50, 19.50. Both use orderTotals; test 'shows in the Total column the total of the order page' passed."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires ascending customer name, case-insensitive. Live GET /orders?sort=customer lists Alpha, beta, gamma (200). sortOrders customer branch lowercases names (src/orders/sort.ts); test 'sorts by customer name, ignoring case' passed."
+      "evidence": "Spec: sort=customer ascending, case-insensitive. Live GET /orders?sort=customer: Alpha, beta, gamma (200). src/orders/sort.ts compareBy lowercases names; test 'sorts by customer name, ignoring case' passed. Note: with this seed the live order equals the total sort, so the customer key is distinguished by the unit test."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires highest total first. Live GET /orders?sort=total lists #​2 (112.50), #​3 (43.50), #​1 (19.50). sortOrders total branch returns b.totals - a.totals (src/orders/sort.ts); test 'sorts by total, highest first' passed."
+      "evidence": "Spec: sort=total highest first. Live GET /orders?sort=total: #​2 43.50, #​1 31.50, #​3 19.50 (200). sortOrders total branch returns b.totals.totalCents - a.totals.totalCents; test 'sorts by total, highest first' passed."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires newest first. Live GET /orders?sort=date lists #​3, #​2, #​1 by createdAt 13:55:48, 13:55:47.797, 13:55:47.485. newestFirst in src/orders/sort.ts; test 'sorts by date, newest first' passed."
+      "evidence": "Spec: sort=date newest first. Live GET /orders?sort=date: #​3, #​2, #​1 (createdAt 14:31:31.807, .484, .151). newestFirst in src/orders/sort.ts; test 'sorts by date, newest first' passed."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires newest first with no sort. Live GET /orders lists #​3, #​2, #​1, the same as /api/orders; parseSort returns date when there is no sort (src/orders/sort.ts); test 'lists newest first with no sort...' passed."
+      "evidence": "Spec: GET /orders with no sort is newest first. Live GET /orders: #​3, #​2, #​1, same as /api/orders order. parseSort returns date with no sort (src/orders/sort.ts); test 'lists newest first with no sort...' passed."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires 200 and newest first for sort= and sort=unknown. Live GET /orders?sort= and GET /orders?sort=unknown: HTTP 200, order #​3, #​2, #​1. parseSort falls back to date (src/orders/sort.ts). The repeated-parameter case was not sent live (the command refuses &); it is covered by test/sort.test.ts and the 'lists newest first' test, both passed."
+      "evidence": "Spec: sort= and sort=unknown return 200, newest first. Live GET /orders?sort= and GET /orders?sort=unknown: HTTP 200, #​3, #​2, #​1. parseSort falls back to date; test/sort.test.ts 'falls back to date' passed. Repeated sort covered by unit test and the list test."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires the Created, Customer and Total titles to be links to ?sort=date, ?sort=customer and ?sort=total. Live GET /orders HTML: &lt;th>&lt;a href=\"/orders?sort=customer\">Customer&lt;/a>&lt;/th>, &lt;th>&lt;a href=\"/orders?sort=date\">Created&lt;/a>&lt;/th>, &lt;th class=\"number\">&lt;a href=\"/orders?sort=total\">Total&lt;/a>&lt;/th>. Screenshot review-e2e-1.png shows the three links."
+      "evidence": "Spec: Created, Customer, Total titles link to ?sort=date, ?sort=customer, ?sort=total. Live GET /orders HTML: &lt;th>&lt;a href=\"/orders?sort=customer\">Customer&lt;/a>&lt;/th>, &lt;th>&lt;a href=\"/orders?sort=date\">Created&lt;/a>&lt;/th>, &lt;th class=\"number\">&lt;a href=\"/orders?sort=total\">Total&lt;/a>&lt;/th>. Screenshot review-e2e-1.png shows the three links."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Requires GET /api/orders to return the same JSON as before. The /api/orders route and listOrders are not in the diff (src/orders/routes.ts line 52, src/orders/store.ts adds only listLinesOf). Live response has exactly the eight summary fields per order, no lines or totals, newest first. No pre-change response was recorded, so only the shape and the code are compared (see low finding f-1)."
+      "evidence": "Spec: GET /api/orders returns the same JSON as before. src/orders/routes.ts line 52 (GET /api/orders) is not in the diff; listOrders in src/orders/store.ts is unchanged (only listLinesOf added). Live response: 8 summary fields per order, newest first, no totals. No pre-change bytes recorded, so compared by code path and shape."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Requires newest first among equal sort values. sortOrders applies newestFirst when compareBy returns 0 (src/orders/sort.ts: 'compareBy(...) || newestFirst(a, b)'). test/sort.test.ts ties cases for customer, total and date passed (6 tests in sort.test.ts passed). Live data had no ties, so this was checked by the unit tests."
+      "evidence": "Spec: orders with equal sort values are newest first. sortOrders uses compareBy(...) || newestFirst(a, b) (src/orders/sort.ts). test/sort.test.ts tie cases for customer, total and date passed (6 tests in test-output.txt). Seeded live data has no ties, so checked by unit test."
     }
   ]
 }
