@@ -1,0 +1,119 @@
+{
+  "round": 3,
+  "codeSig": "201cff38b23c1a70aecaff4de9ffcd438f7973f1f27d47f0ded1c7a815d430c1",
+  "at": "2026-12-24T13:11:08.434Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the overview Low stock count link to a filtered list?",
+      "body": "On zforge-evidence/issue-5/spec.md (not a file this change touches):\n\nOpen question from the spec (Open questions section): the spec says 'None for the spec' but adds that if the requester wants the overview count to link to a filtered list, that is a follow-up. As built, the overview's 'Low stock' entry links to the unfiltered /products page (src/web/overview.ts), so the count does not lead to the low-stock rows. Options: (a) keep the change as built, with the link to /products, and treat a filtered list as a follow-up; (b) add a filtered list (for example /products?low=1) before merge, which is a new route and a new user-visible behaviour the spec does not describe. A person needs to decide. The builder does not act on this decision.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md line 64: 'None for the spec. If the requester wants the count on the overview to link to a filtered list, that is a follow-up and not part of this change.' src/web/overview.ts: '&lt;dt>&lt;a href=\"/products\">Low stock&lt;/a>&lt;/dt>'.",
+      "raisedRound": 1
+    },
+    {
+      "id": "e2e-app-start",
+      "severity": "high",
+      "file": "PR description",
+      "title": "the app did not start",
+      "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\nnode:internal/modules/cjs/loader:1580\n  throw err;\n  ^\n\nError: Cannot find module '/home/runner/work/_temp/home-zforge-code/review-app/dist/server.js'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1343:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.24.0\nInvoice service on http://127.0.0.1:3100",
+      "status": "fixed",
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "trusted"
+    }
+  ],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "c37e0913e60c9d8326a7426d7e5e0033420d99603c7c2eae7d3874d497d70010",
+      "at": "2026-12-24T12:37:20.926Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "c37e0913e60c9d8326a7426d7e5e0033420d99603c7c2eae7d3874d497d70010",
+      "at": "2026-12-24T12:44:11.608Z",
+      "open": [
+        "PR description\u0000the app did not start"
+      ],
+      "serious": [
+        "PR description\u0000the app did not start"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "201cff38b23c1a70aecaff4de9ffcd438f7973f1f27d47f0ded1c7a815d430c1",
+      "at": "2026-12-24T13:11:08.434Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Live: after POST /api/products REV-A (stock 2, reorder 2), GET /products row 'REV-A ... Review item A Low stock' (review-e2e-1.png shows it). Code: src/products/routes.ts:45 uses isLowStock; test 'marks a product at or below its reorder level' passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Live: REV-B (stock 9, reorder 2) row on GET /products reads 'Review item B' with no Low stock (review-e2e-1.png). Test 'does not mark a product above its reorder level' passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Live: REV-C (stock 0, reorder 0) row has no Low stock on GET /products. store.ts:24 requires reorderLevel > 0. Test 'never marks a product with a reorder level of 0' and unit test passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Live: GET / shows 'Low stock' dd 1 with 3 products; GET /api/products under the same rule gives 1 (REV-A only), and the page shows 1 marked row. overview.ts:13 SQL matches store.ts:24. Tests 'shows the count that the API data gives' and 'agrees with the number of marked rows' passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "No product update route exists, so not exercised live. Code: overview.ts and routes.ts run their queries on every request, with no cache. Test 'follows changes in stock and reorder level without other steps' (direct DB UPDATEs, then GET / and GET /products) passed in test-output.txt (112 passed)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Live: GET /api/products returned products with exactly id, code, name, priceCents, taxRate, stock, reorderLevel, weightGrams; the diff does not touch the JSON handler or COLUMNS (src/products/store.ts:19-20). Test 'keeps the product fields unchanged' passed."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "zforge's own run test-result.json: 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 12 files and 112 tests passed, including 10 in test/low-stock.test.ts."
+    }
+  ]
+}
