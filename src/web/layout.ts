@@ -43,6 +43,7 @@ export function layout(title: string, content: Html): Html {
             <a href="/products">Products</a>
             <a href="/warehouses">Warehouses</a>
             <a href="/reports/stock">Stock report</a>
+            <a href="/reports/returns">Returns report</a>
             <a href="/price-lists">Price lists</a>
             <a href="/customers">Customers</a>
           </nav>

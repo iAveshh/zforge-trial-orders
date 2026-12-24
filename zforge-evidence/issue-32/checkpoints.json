@@ -1,0 +1,66 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T22:43:15.199Z",
+    "advisorError": "advisor tool not available in this run (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer gave CONCERNS: (1) helpers are exported from src/returns/refund.ts, not store.ts; spec now imports from refund.ts and keys before by order line id; (2) AC2 now pins the refund total to the order page money formatter. Verified GET /api/orders/:id/returns uses listReturns. Refund sum per product confirmed additive per line.",
+    "at": "2026-12-24T22:43:49.875Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Advisor not available (advisor disabled in zforge.yaml), so the reviewer subagent reviewed the plan. Verdict CONCERNS: add a DB test that the report total equals the API refundCents before and after a refund; mark the read-only snapshot test as a guard that passes at once; group entries by return before pricing; state the code-point tie-break as deliberate. All four applied to the plan.",
+    "at": "2026-12-24T22:53:44.810Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T22:59:38.162Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE on the revised plan: test arithmetic checked (400, 399, 799, 1199), all acceptance criteria mapped, tests isolated per startApp, only allowed commands used. Applied its minor points: per-return sum wording narrowed to one-line returns, shipping helper named for Task 3.",
+    "at": "2026-12-24T23:00:25.832Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all eight acceptance criteria have tests; refund priced via lineRefundCents from refund.ts; report is read-only; tests exit 0 and build exit 0; security review found no issues. Minor notes only: AC7 nav test labelled AC3; open question on paid-only refunds for purchasing to confirm.",
+    "at": "2026-12-24T23:13:50.143Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T23:18:44.660Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change meets the eight acceptance criteria; 659 of 659 tests pass with typecheck and build exit 0; the store reuses lineRefundCents, the query is read-only, output is escaped. Human-review notes: whether unpaid refunds count is a product decision (the spec counts them); review and security were written by hand, not by /code-review or /security-review.",
+    "at": "2026-12-24T23:19:04.579Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T23:19:17.704Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: the evidence is complete (tests 659 of 659 pass with typecheck and build exit 0; the change is read-only with no migration, and rollback is a code revert). For the human reviewer: the new route has no access check, as the stock report has none; whether unpaid refunds count is an open product question (the spec counts them); the report reads every return line per load, not timed on a large dataset; review and security were written by hand, not by /code-review or /security-review.",
+    "at": "2026-12-24T23:19:39.074Z"
+  }
+]
