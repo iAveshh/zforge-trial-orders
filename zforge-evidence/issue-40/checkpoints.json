@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS: placeholder city for Main, underspecified duplicate-name mapping, btrim vs readText trimming, rollback order. Changed: Main keeps an explicit placeholder city, the 23505 mapping on the name constraint uses conflict('name_taken'), the CHECK uses a non-space regex, rollback order stated.",
     "at": "2026-12-24T16:23:14.531Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T16:34:54.646Z",
+    "advisorError": "advisor tool is not available in this harness (advisor.enabled is false)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict APPROVE. Minor gap fixed: the test list now names whitespace-only name or city and over-long city (AC6, AC7). Revision applied: Main is in Millbrook, names are unique regardless of case via a unique index on lower(name), and the migration takes the next free number (004 today).",
+    "at": "2026-12-24T16:35:25.397Z"
   }
 ]
