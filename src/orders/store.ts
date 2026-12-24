@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { conflict, notFound } from '../http/errors.js';
+import type { PricedLine } from '../pricing/price.js';
 import { deliveryDate } from './delivery.js';
 import { canMove, type Status } from './status.js';
 
@@ -61,6 +62,21 @@ export async function listLines(db: Queryable, orderId: number): Promise<OrderLi
     [orderId],
   );
   return result.rows;
+}
+
+/** The priced lines of many orders in one query. An order with no lines has no entry. */
+export async function listLinesOf(db: Queryable, orderIds: number[]): Promise<Map<number, PricedLine[]>> {
+  const lines = new Map<number, PricedLine[]>();
+  if (orderIds.length === 0) return lines;
+  const result = await db.query(
+    `SELECT l.order_id AS "orderId", l.quantity, l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
+     FROM order_lines l WHERE l.order_id = ANY($1::int[]) ORDER BY l.id`,
+    [orderIds],
+  );
+  for (const { orderId, ...line } of result.rows) {
+    lines.set(orderId, [...(lines.get(orderId) ?? []), line]);
+  }
+  return lines;
 }
 
 export async function getOrder(db: Queryable, id: number): Promise<Order> {

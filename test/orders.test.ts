@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deliveryDate } from '../src/orders/delivery.js';
+import { listLinesOf } from '../src/orders/store.js';
 import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { startInvoiceService, type Running } from './helpers/invoice-service.js';
@@ -133,6 +134,23 @@ describe('orders', () => {
       app.get('/orders/abc'),
     ];
     for (const response of await Promise.all(calls)) expect(response.status).toBe(404);
+  });
+
+  it('loads the lines of many orders at once, leaving out an order with no lines', async () => {
+    const cheap = await newProduct(app, { priceCents: 100, taxRate: 1000 });
+    const dear = await newProduct(app, { priceCents: 250, taxRate: 2000 });
+    const withLines = await newOrder(app);
+    await app.post(`/api/orders/${withLines.id}/lines`, { productId: cheap.id, quantity: 2 });
+    await app.post(`/api/orders/${withLines.id}/lines`, { productId: dear.id, quantity: 3 });
+    const noLines = await newOrder(app);
+
+    const lines = await listLinesOf(app.db.pool, [withLines.id, noLines.id]);
+    expect([...lines.keys()]).toEqual([withLines.id]);
+    expect(lines.get(withLines.id)).toEqual([
+      { quantity: 2, unitPriceCents: 100, taxRate: 1000 },
+      { quantity: 3, unitPriceCents: 250, taxRate: 2000 },
+    ]);
+    expect((await listLinesOf(app.db.pool, [])).size).toBe(0);
   });
 });
 

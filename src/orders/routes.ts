@@ -5,7 +5,18 @@ import { orderTotals } from '../pricing/price.js';
 import { listProducts } from '../products/store.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
-import { addLine, cancelOrder, createOrder, getOrder, listOrders, placeOrder, shipOrder, type Order } from './store.js';
+import { parseSort, sortOrders } from './sort.js';
+import {
+  addLine,
+  cancelOrder,
+  createOrder,
+  getOrder,
+  listLinesOf,
+  listOrders,
+  placeOrder,
+  shipOrder,
+  type Order,
+} from './store.js';
 
 function create({ pool, fields }: Context, read: Fields = fields): Promise<Order> {
   const { customerId, note } = readNewOrder(read);
@@ -52,7 +63,17 @@ export const orderRoutes: Route[] = [
   ...action('place', ({ pool, id }) => placeOrder(pool, id)),
   ...action('cancel', ({ pool, id }) => cancelOrder(pool, id)),
   ...action('ship', ship),
-  { method: 'GET', path: '/orders', handle: async ({ pool }) => ({ page: ordersPage(await listOrders(pool)) }) },
+  {
+    method: 'GET',
+    path: '/orders',
+    handle: async ({ pool, query }) => {
+      const sort = parseSort(query);
+      const orders = await listOrders(pool);
+      const lines = await listLinesOf(pool, orders.map((order) => order.id));
+      const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
+      return { page: ordersPage(sortOrders(rows, sort)) };
+    },
+  },
   {
     method: 'GET',
     path: '/orders/new',
