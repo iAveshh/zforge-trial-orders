@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
+import { ensureFirstAccount } from './accounts/service.js';
 import { migrate } from './db/migrate.js';
 import { createPool } from './db/pool.js';
 import { databaseUrl } from './db/url.js';
@@ -9,6 +10,8 @@ const host = process.env.HOST || '127.0.0.1';
 
 const pool = createPool(databaseUrl());
 await migrate(pool, fileURLToPath(new URL('../db/migrations', import.meta.url)));
+// A failure here stops startup, as a failed migration does.
+await ensureFirstAccount(pool, process.env);
 
 const invoiceServiceUrl = `http://127.0.0.1:${process.env.INVOICE_PORT || 3100}`;
 const server = createApp({ pool, invoiceServiceUrl });

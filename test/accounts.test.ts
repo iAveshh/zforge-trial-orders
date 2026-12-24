@@ -1,4 +1,5 @@
 import { createHash, randomBytes, scrypt as scryptCallback } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readSessionCookie } from '../src/accounts/cookie.js';
 import type { TestApp } from './helpers/app.js';
@@ -448,6 +449,44 @@ describe('sign-in routes', () => {
   it('leaves the existing pages answering 200 with no cookie', async () => {
     expect((await app.get('/')).status).toBe(200);
     expect((await app.get('/api/products')).status).toBe(200);
+  });
+});
+
+describe('startup and documentation', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+  it('runs the first-account bootstrap after the migrations and before the server listens', () => {
+    const text = read('../src/server.ts');
+    const migrated = text.indexOf('await migrate(');
+    const bootstrap = text.indexOf('await ensureFirstAccount(pool, process.env);');
+    expect(migrated).toBeGreaterThan(-1);
+    expect(bootstrap).toBeGreaterThan(migrated);
+    expect(text.indexOf('createApp(')).toBeGreaterThan(bootstrap);
+  });
+
+  it('documents the settings and the sign-in calls, and drops the no-sign-in sentence', () => {
+    const readme = read('../README.md');
+    expect(readme).toContain('ADMIN_EMAIL');
+    expect(readme).toContain('ADMIN_PASSWORD');
+    expect(readme).not.toContain('There is no sign-in yet');
+    const api = read('../docs/api.md');
+    expect(api).toContain('POST /api/sign-in');
+    expect(api).toContain('POST /api/sign-out');
+    expect(api).toMatch(/\| `wrong_credentials` \| 401 \|/);
+  });
+
+  it('lists the two calls in each Errors row that applies to every POST', () => {
+    const lines = read('../docs/api.md').split('\n');
+    for (const code of ['foreign_origin', 'invalid_input', 'too_large', 'internal_error', 'wrong_credentials']) {
+      const row = lines.find((line) => line.startsWith(`| \`${code}\``)) ?? '';
+      expect(row, code).not.toBe('');
+      if (code === 'wrong_credentials') {
+        expect(row).toContain('`POST /api/sign-in`');
+        continue;
+      }
+      expect(row, code).toContain('`POST /api/sign-in`');
+      expect(row, code).toContain('`POST /api/sign-out`');
+    }
   });
 });
 
