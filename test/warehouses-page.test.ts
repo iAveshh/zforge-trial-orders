@@ -67,3 +67,92 @@ describe('warehouse store reads', () => {
     ]);
   });
 });
+
+/** The text of each cell of the table's header row. */
+function headerCells(page: string): string[] {
+  const head = page.slice(page.indexOf('<thead>'), page.indexOf('</thead>'));
+  return [...head.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]!);
+}
+
+/** The names of the warehouses listed in the table body, in order, with their ids. */
+function listedWarehouses(page: string): { id: number; name: string }[] {
+  const body = page.slice(page.indexOf('<tbody>'), page.indexOf('</tbody>'));
+  return [...body.matchAll(/<a href="\/warehouses\/(\d+)">([^<]*)<\/a>/g)].map((m) => ({
+    id: Number(m[1]),
+    name: m[2]!,
+  }));
+}
+
+const NAV_LINK = /<a href="\/products">Products<\/a>\s*<a href="\/warehouses">Warehouses<\/a>\s*<a href="\/reports\/stock">Stock report<\/a>/;
+
+describe('warehouses overview', () => {
+  let app: TestApp;
+
+  beforeAll(async () => {
+    app = await startApp();
+  });
+  afterAll(() => app.stop());
+
+  async function warehouseCount(): Promise<number> {
+    return (await app.db.pool.query('SELECT count(*)::int AS n FROM warehouses')).rows[0].n;
+  }
+
+  it('answers 200 with the title, the headers and the warehouses in id order, Main first (AC1)', async () => {
+    const response = await app.get('/warehouses');
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('<h1>Warehouses</h1>');
+    expect(headerCells(response.text)).toEqual(['Name', 'City']);
+    expect(listedWarehouses(response.text)[0]).toEqual({ id: expect.any(Number), name: 'Main' });
+    const ids = listedWarehouses(response.text).map((w) => w.id);
+    expect(ids).toEqual([...ids].sort((a, b) => a - b));
+  });
+
+  it('adds a warehouse from the form, redirects to the list and lists it (AC2)', async () => {
+    const before = await warehouseCount();
+    const response = await app.form('/warehouses', { name: 'North', city: 'Eastford' });
+    expect(response.status).toBe(303);
+    expect(response.location).toBe('/warehouses');
+    expect(await warehouseCount()).toBe(before + 1);
+    const page = (await app.get('/warehouses')).text;
+    expect(listedWarehouses(page).map((w) => w.name)).toContain('North');
+  });
+
+  it('refuses a name that exists in another letter case with 409 and adds no row (AC3)', async () => {
+    const before = await warehouseCount();
+    const response = await app.form('/warehouses', { name: 'main', city: 'Town' });
+    expect(response.status).toBe(409);
+    expect(response.text).toContain('A warehouse with this name already exists');
+    expect(await warehouseCount()).toBe(before);
+  });
+
+  it('refuses a blank name or city with 400 and adds no row (AC4)', async () => {
+    const before = await warehouseCount();
+    const noName = await app.form('/warehouses', { name: '   ', city: 'Town' });
+    expect(noName.status).toBe(400);
+    expect(noName.text).toContain('Name is required');
+    const noCity = await app.form('/warehouses', { name: 'Dock', city: ' ' });
+    expect(noCity.status).toBe(400);
+    expect(noCity.text).toContain('City is required');
+    expect(await warehouseCount()).toBe(before);
+  });
+
+  it('shows a name with markup escaped, not as markup (AC12)', async () => {
+    expect((await app.form('/warehouses', { name: '<i>W</i>', city: 'Town' })).status).toBe(303);
+    const page = (await app.get('/warehouses')).text;
+    expect(page).toContain('&lt;i&gt;W&lt;/i&gt;');
+    expect(page).not.toContain('<i>W</i>');
+  });
+
+  it('has the add form posting to /warehouses with name and city fields (AC2)', async () => {
+    const page = (await app.get('/warehouses')).text;
+    expect(page).toContain('<form class="fields" method="post" action="/warehouses">');
+    expect(page).toContain('<input name="name" required maxlength="100" />');
+    expect(page).toContain('<input name="city" required maxlength="100" />');
+  });
+
+  it('links to the warehouses from the navigation after the Products link on every page (AC10)', async () => {
+    for (const path of ['/warehouses', '/products', '/reports/stock', '/no-such-page']) {
+      expect((await app.get(path)).text).toMatch(NAV_LINK);
+    }
+  });
+});

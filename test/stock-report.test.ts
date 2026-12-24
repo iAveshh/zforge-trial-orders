@@ -156,7 +156,7 @@ describe('stock report page', () => {
   });
 
   it('links to the report from the navigation after the Products link on every page (AC7)', async () => {
-    const link = /<a href="\/products">Products<\/a>\s*<a href="\/reports\/stock">Stock report<\/a>/;
+    const link = /<a href="\/products">Products<\/a>\s*<a href="\/warehouses">Warehouses<\/a>\s*<a href="\/reports\/stock">Stock report<\/a>/;
     expect((await app.get('/')).text).toMatch(link);
     expect((await app.get('/products')).text).toMatch(link);
     expect((await app.get('/no-such-page')).text).toMatch(link);
