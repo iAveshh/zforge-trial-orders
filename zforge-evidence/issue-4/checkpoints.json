@@ -23,5 +23,11 @@
     "source": "advisor",
     "summary": "Advisor asked for: green commit points (failing runs not committed; Task 1 test file committed with Task 2), identical form markup in template and page test, confirmed vitest include covers test/products-search.test.ts, afterAll drop in Task 1, split the 640 and 6 store checks. All applied in zforge-work/plan.md.",
     "at": "2026-12-24T12:33:19.363Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor reviewed the revised plan. Confirmed the URL constructor fix and the feedback. Checked the test app helper, readText in input.ts and the database helper. Changes: route tests get their own database, store tests use a separate empty database, the Task 1 order check uses the database ORDER BY, a trimmed 200-character boundary case was added, exact readText messages were recorded, and commit trailer and environment-limit notes were added.",
+    "at": "2026-12-24T12:40:56.247Z"
   }
 ]
