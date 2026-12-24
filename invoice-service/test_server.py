@@ -118,3 +118,56 @@ def test_plain_order_renders_as_before(port):
     status, result = call(port, "POST", "/invoices", json.dumps(INVOICE))
     assert status == 200
     assert result["html"] == GOLDEN.read_text(encoding="utf-8")
+
+
+CREDIT_NOTE = {
+    "title": "Credit note",
+    "show_shipping": False,
+    "shipping_cents": 0,
+    "customer": ["Harbour Hardware", "1 Quay Street"],
+    "lines": [{"description": "Bolt", "quantity": 1, "unit_price_cents": 643, "tax_rate": 2000, "before": 1}],
+}
+
+
+def test_credit_note_has_its_title_and_no_shipping_row(port):
+    status, result = call(port, "POST", "/invoices", json.dumps(CREDIT_NOTE))
+    assert status == 200
+    page = result["html"]
+    assert "<title>Credit note</title>" in page
+    assert "<h1>Credit note</h1>" in page
+    assert "Shipping" not in page
+    assert "Invoice" not in page
+
+
+def test_credit_note_tax_of_a_second_return_agrees_with_the_totals(port):
+    status, result = call(port, "POST", "/invoices", json.dumps(CREDIT_NOTE))
+    assert status == 200
+    assert (result["net_cents"], result["tax_cents"], result["total_cents"]) == (643, 128, 771)
+    # The row shows the same tax as the totals: 1.28.
+    assert '<td class="number">1.28</td><td class="number">6.43</td>' in result["html"]
+
+
+def test_without_title_or_show_shipping_the_page_is_the_invoice(port):
+    status, result = call(port, "POST", "/invoices", json.dumps(INVOICE))
+    assert status == 200
+    assert "<title>Invoice INV-2026-00001</title>" in result["html"]
+    assert "<td>Shipping</td>" not in result["html"]
+    assert "<th>Shipping</th>" in result["html"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        json.dumps({**INVOICE, "title": 5}),
+        json.dumps({**INVOICE, "show_shipping": "no"}),
+        json.dumps({**INVOICE, "show_shipping": 0}),
+        json.dumps({**INVOICE, "lines": [{**INVOICE["lines"][0], "before": "1"}]}),
+        json.dumps({**INVOICE, "lines": [{**INVOICE["lines"][0], "before": -1}]}),
+        json.dumps({**INVOICE, "lines": [{**INVOICE["lines"][0], "before": True}]}),
+        json.dumps({**INVOICE, "lines": [{**INVOICE["lines"][0], "before": 1.5}]}),
+    ],
+)
+def test_refuses_bad_title_show_shipping_and_before(port, body):
+    status, result = call(port, "POST", "/invoices", body)
+    assert status == 400
+    assert result["error"]["code"] == "invalid_input"
