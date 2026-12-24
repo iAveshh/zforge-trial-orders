@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T12:14:16.690Z",
+    "advisorError": "advisor tool returned replies that say no advisor call returned an answer; repeated calls gave no advice on the spec"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Advisor tool returned no usable advice (its replies said no call had returned), so the reviewer subagent reviewed the spec. Verdict CONCERNS. Code claims checked and accurate (app.ts line 53 and 63, readText, html escaping, test helper passes query strings, no CSP). Changes made: criterion 4 test asserts value=bolt; criterion 5 test uses a product with markup in its name; criterion 9 counts trimmed length; with JavaScript a refused text leaves the last list shown with no message; out-of-scope wording fixed (reorder level and weight are not asked for); dropping criterion 12 needs the ticket author's agreement as well as the approver's. Open for the approver: criterion 12 (live search) has no automated check and stays unverified until a person decides; criterion 4 has only the review screenshot and criterion 11 has no check beyond markup tests; the 200-character cap and trimming are assumptions.",
+    "at": "2026-12-24T12:15:22.110Z"
+  }
+]
