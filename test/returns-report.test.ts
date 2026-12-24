@@ -241,6 +241,20 @@ describe('returns report page', () => {
   });
 });
 
+describe('returns report navigation link', () => {
+  it('links to the report from the navigation after the Stock report link on every page (AC3)', async () => {
+    const app = await startApp();
+    try {
+      const link = /<a href="\/reports\/stock">Stock report<\/a>\s*<a href="\/reports\/returns">Returns report<\/a>/;
+      expect((await app.get('/')).text).toMatch(link);
+      expect((await app.get('/products')).text).toMatch(link);
+      expect((await app.get('/no-such-page')).text).toMatch(link);
+    } finally {
+      await app.stop();
+    }
+  });
+});
+
 describe('returns report page with no returns', () => {
   it('has the headers and no body rows', async () => {
     const app = await startApp();
