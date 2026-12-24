@@ -1,16 +1,29 @@
 {
-  "round": 1,
-  "codeSig": "5f9eb01e27b78393aac5c836f880cf52e645ede5ea51264f4c1190ae28c7f0cb",
-  "at": "2026-12-24T18:01:56.971Z",
+  "round": 2,
+  "codeSig": "849ecfb0155fa6ea52a2661dc43e6f1ee616950f9ea2839b6391db714212fd7a",
+  "at": "2026-12-24T18:24:41.817Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [],
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "db/migrations/008_resend.sql",
+      "title": "Migration file name differs from the spec (008, not 005)",
+      "body": "The spec's Design section names the migration db/migrations/005_resend.sql. Migration 005 already exists in the repository (005_returns.sql), so the change uses 008_resend.sql. The number choice is sound and the migration runs after 007, but the deviation is not mentioned in the pull request description or the spec. Note the file name in pr.md, or correct the spec's file name in a later revision.",
+      "status": "open",
+      "suggestion": "Add one sentence to the pull request description: the migration is 008_resend.sql because 005 is taken by 005_returns.sql.",
+      "evidence": "Spec: \"a new migration `db/migrations/005_resend.sql`\". Repository: db/migrations/005_returns.sql exists; changed file is db/migrations/008_resend.sql (line 2: ALTER TABLE emails DROP CONSTRAINT emails_status_check;).",
+      "line": 2,
+      "raisedRound": 2
+    }
+  ],
   "bodyOnly": [],
   "e2e": {
-    "passed": 6,
+    "passed": 8,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -24,58 +37,73 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "849ecfb0155fa6ea52a2661dc43e6f1ee616950f9ea2839b6391db714212fd7a",
+      "at": "2026-12-24T18:24:41.817Z",
+      "open": [
+        "db/migrations/008_resend.sql\u0000Migration file name differs from the spec (008, not 005)"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: order page lists every e-mail of the order (subject, recipient, status), oldest first, 'No e-mails' when none. E2E: GET /orders/1 lists 'Order 1 has been placed' / orders@​harbour.example.com / waiting (review-e2e-1.png); GET /orders/2 shows '&lt;p>No e-mails&lt;/p>'. Oldest first by ORDER BY id in listEmailsOfOrder (src/emails/store.ts:42-49)."
+      "evidence": "Spec: order page lists all e-mails of the order (subject, recipient, status), oldest first, 'No e-mails' when none. E2E: GET /orders/1 shows the e-mail 'Order 1 has been placed' / orders@​harbour.example.com / waiting (review-e2e-1.png); GET /orders/2 shows 'No e-mails' (review-e2e-2.png). Order by id in src/emails/store.ts listEmailsOfOrder."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: only e-mails of the shown order are listed. E2E: /orders/2 shows 'No e-mails' while /orders/1 lists its own e-mail, so the other order's e-mail is not shown. Query filters WHERE order_id = $1 (src/emails/store.ts:45). Test: test/order-emails.test.ts 'lists the e-mails of this order only'."
+      "evidence": "Spec: only e-mails of the shown order. E2E: /orders/2 lists none while /orders/1 lists only its own e-mail (id 1). Query filters WHERE order_id = $1 (src/emails/store.ts). Test test/order-emails.test.ts 'lists the e-mails of this order only' passed in the trusted run."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: sent/failed e-mail has a Resend button, waiting has none. E2E: /orders/1 shows the waiting e-mail with an empty actions cell, no form. The button for sent/failed is rendered at src/orders/pages.ts:158-159 (condition status === 'sent' || 'failed'). Trusted test run exit 0; test/order-emails.test.ts 'gives a Resend button only to sent and failed e-mails' is present. sent/failed rows cannot be created through the app (no sender), so the button was not seen live."
+      "evidence": "Spec: Resend button for sent or failed, none for waiting. E2E: /orders/1 shows the waiting e-mail with no button (review-e2e-1.png). The button condition is src/orders/pages.ts emailsSection (status === 'sent' || 'failed'). No sent or failed row can be created through the app (no sender), so the button was checked by test/order-emails.test.ts 'gives a Resend button only to sent and failed e-mails' (passed, trusted run)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: POST /api/emails/:id/resend on sent/failed answers 200 with the e-mail, status waiting. Code: resendEmail UPDATE ... WHERE status IN ('sent','failed') RETURNING (src/emails/store.ts:55-65); route json response (src/emails/routes.ts:8-9). Tests test/emails.test.ts 'resends a sent e-mail: 200 with the e-mail, now waiting' (line ~328) and 'resends a failed e-mail' (~343) passed in the trusted run (test-result.json exitCode 0). Not exercised live: no sent/failed row can be created through the app."
+      "evidence": "Spec: POST /api/emails/:id/resend on sent or failed answers 200 with the e-mail, now waiting. Code: src/emails/store.ts resendEmail UPDATE ... WHERE status IN ('sent','failed') RETURNING; src/emails/routes.ts returns json. Tests test/emails.test.ts 'resends a sent e-mail: 200 with the e-mail, now waiting' and 'resends a failed e-mail' passed in the trusted run. Not live: no sent or failed row exists in the app."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: resend of a waiting e-mail answers 409 wrong_status, e-mail unchanged. E2E: POST /api/emails/1/resend returned HTTP 409 {\"error\":{\"code\":\"wrong_status\"}}; afterwards /orders/1 still shows status waiting. Code: src/emails/store.ts:62-64."
+      "evidence": "Spec: resend of a waiting e-mail answers 409 wrong_status, e-mail unchanged. E2E: POST /api/emails/1/resend returned HTTP 409 {\"error\":{\"code\":\"wrong_status\"}}; GET /api/emails afterwards still shows status waiting."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: resend of a missing e-mail answers 404 not_found. E2E: POST /api/emails/999999/resend returned HTTP 404 {\"error\":{\"code\":\"not_found\"}}. Code: src/emails/store.ts:63 throws notFound('E-mail')."
+      "evidence": "Spec: resend of a missing e-mail answers 404 not_found. E2E: POST /api/emails/999999/resend returned HTTP 404 {\"error\":{\"code\":\"not_found\"}}. Code: resendEmail throws notFound('E-mail') when the follow-up SELECT finds no row."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: Resend button resends and redirects to the same order, where the e-mail shows waiting. E2E: POST /emails/1/resend (waiting) returned the 409 error page 'E-mail is waiting and needs no resend'. Redirect path: src/emails/routes.ts:12-14 redirects to /orders/&lt;orderId>. Test test/order-emails.test.ts 'resends a failed e-mail from the page' (~line 520) passed in the trusted run. The success redirect was not seen live: no failed e-mail exists in the app."
+      "evidence": "Spec: the Resend button resends and redirects to the same order, where the e-mail shows waiting. E2E: the form route POST /emails/1/resend answered 409 with the error page 'E-mail is waiting and needs no resend' (the waiting case). Redirect code: src/emails/routes.ts returns redirect to /orders/&lt;orderId>. Test test/order-emails.test.ts 'resends a failed e-mail from the page' (303 to /orders/&lt;id>, shows waiting) passed in the trusted run. Success redirect not seen live: no failed e-mail exists in the app."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: subject and body unchanged by a resend. Code: the UPDATE sets only status (src/emails/store.ts:57); RETURNING carries subject and body. Test test/emails.test.ts 'resends a sent e-mail' asserts subject 'the subject' and body 'the body' after resend (~line 264-272), passed in the trusted run."
+      "evidence": "Spec: subject and body unchanged by a resend. Code: src/emails/store.ts UPDATE sets only status; RETURNING carries subject and body. Test test/emails.test.ts 'resends a sent e-mail' asserts subject 'the subject' and body 'the body' after the resend, passed in the trusted run."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: migration accepts sent and failed and refuses other values. Migration db/migrations/008_resend.sql replaces the check with IN ('waiting','sent','failed'). Test test/emails.test.ts 'stores a new e-mail as waiting and accepts sent and failed, but refuses any other status' (~line 454-475) inserts sent/failed and expects /check constraint/ for 'bogus'; trusted run exit 0 (test-output.txt: emails.test.ts 27 passed)."
+      "evidence": "Spec: migration accepts sent and failed and refuses any other status. db/migrations/008_resend.sql drops emails_status_check (created inline in 004_outbox.sql) and adds CHECK (status IN ('waiting','sent','failed')). Test test/emails.test.ts 'stores a new e-mail as waiting and accepts sent and failed, but refuses any other status' passed in the trusted run (test-output.txt: emails.test.ts 27 passed)."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "Spec: GET /api/emails keeps its fields and answers the same except status. E2E: GET /api/emails returned {\"emails\":[{\"id\",\"orderId\",\"to\",\"subject\",\"body\",\"status\"}]} with the documented keys. listEmails is unchanged (src/emails/store.ts:24-30, ORDER BY id DESC); the diff only adds functions. Existing emails tests passed in the trusted run."
+      "evidence": "Spec: GET /api/emails keeps its fields and answers the same except status. E2E: GET /api/emails returned keys id, orderId, to, subject, body, status, newest first. src/emails/store.ts listEmails is unchanged in the diff. Test test/emails.test.ts 'returns the e-mails newest first, with exactly the documented keys' (line 167) passed in the trusted run."
     }
   ]
 }
