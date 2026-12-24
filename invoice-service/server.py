@@ -103,8 +103,13 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    # The default of 5 waiting connections is too few for requests that arrive together.
+    request_queue_size = 64
+
+
 def create_server(port):
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    return Server(("127.0.0.1", port), Handler)
 
 
 def main():

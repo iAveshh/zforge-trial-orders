@@ -21,17 +21,17 @@ export function readText(
   return text;
 }
 
-/** A whole number. Without min, the limit is the same on both sides of zero. */
+/** A whole number. */
 export function readWhole(
   fields: Fields,
   key: string,
   label: string,
-  { max, min = -max }: { max: number; min?: number },
+  { max, min }: { max: number; min?: number },
 ): number {
   const value = fields[key];
   if (typeof value !== 'number' || !Number.isInteger(value)) throw invalid(`${label} must be a whole number`);
-  if (value > max) throw invalid(`${label} must be at most ${max}`);
-  if (value < min) throw invalid(`${label} must be at least ${min}`);
+  if (Math.abs(value) > max) throw invalid(`${label} is too large (at most ${max})`);
+  if (min !== undefined && value < min) throw invalid(`${label} must be at least ${min}`);
   return value;
 }
 
