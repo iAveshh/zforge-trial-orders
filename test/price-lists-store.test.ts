@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppError } from '../src/http/errors.js';
-import { addPriceList, listPriceLists, readPriceListName } from '../src/price-lists/store.js';
+import { addProduct } from '../src/products/store.js';
+import { addPriceList, listPriceLists, readPrice, readPriceListName, setPrice } from '../src/price-lists/store.js';
 import { createTestDatabase, type TestDatabase } from './helpers/database.js';
+import { WIDGET } from './helpers/fixtures.js';
 
 let db: TestDatabase;
 beforeAll(async () => {
@@ -63,5 +65,61 @@ describe('price lists: create and list', () => {
 
   it('trims the name it reads', () => {
     expect(readPriceListName({ name: '  Trade  ' })).toBe('Trade');
+  });
+});
+
+describe('price lists: prices', () => {
+  let listId: number;
+  let productId: number;
+  beforeAll(async () => {
+    listId = (await addPriceList(db.pool, 'Retail')).id;
+    productId = (await addProduct(db.pool, WIDGET)).id;
+  });
+
+  it('sets the price of a product on a list', async () => {
+    const list = await setPrice(db.pool, listId, { productId, priceCents: 590 });
+    expect(list).toEqual({ id: listId, name: 'Retail', prices: [{ productId, priceCents: 590 }] });
+  });
+
+  it('changes the price when the product is set again, keeping one price', async () => {
+    const list = await setPrice(db.pool, listId, { productId, priceCents: 640 });
+    expect(list.prices).toEqual([{ productId, priceCents: 640 }]);
+  });
+
+  it.each([
+    ['above the limit', 10_000_001],
+    ['negative', -1],
+    ['a fraction', 1.5],
+    ['text', '100'],
+    ['missing', undefined],
+  ])('refuses a price that is %s', (_label, priceCents) => {
+    expect(thrown(() => readPrice({ productId, priceCents }))).toMatchObject({ status: 400, code: 'invalid_input' });
+  });
+
+  it.each([0, 10_000_000])('accepts the price %i', (priceCents) => {
+    expect(readPrice({ productId, priceCents })).toEqual({ productId, priceCents });
+  });
+
+  it('refuses a missing product in the fields', () => {
+    expect(thrown(() => readPrice({ priceCents: 100 }))).toMatchObject({ status: 400, code: 'invalid_input' });
+  });
+
+  it('answers not_found for an unknown product and saves nothing', async () => {
+    const error = await rejected(setPrice(db.pool, listId, { productId: 999_999, priceCents: 700 }));
+    expect(error).toMatchObject({ status: 404, code: 'not_found' });
+    const list = (await listPriceLists(db.pool)).find((item) => item.id === listId);
+    expect(list?.prices).toEqual([{ productId, priceCents: 640 }]);
+  });
+
+  it('answers not_found for an unknown list', async () => {
+    const error = await rejected(setPrice(db.pool, 999_999, { productId, priceCents: 700 }));
+    expect(error).toMatchObject({ status: 404, code: 'not_found' });
+  });
+
+  it.each([0, -1, 2_147_483_648])('answers not_found for the product id %i before any query', async (badId) => {
+    expect(await rejected(setPrice(db.pool, listId, { productId: badId, priceCents: 700 }))).toMatchObject({
+      status: 404,
+      code: 'not_found',
+    });
   });
 });

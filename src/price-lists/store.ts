@@ -1,6 +1,6 @@
 import type pg from 'pg';
-import { conflict } from '../http/errors.js';
-import { readText, type Fields } from '../http/input.js';
+import { conflict, notFound } from '../http/errors.js';
+import { MAX_ID, readText, readWhole, type Fields } from '../http/input.js';
 
 export interface PriceListPrice {
   productId: number;
@@ -47,4 +47,58 @@ export async function listPriceLists(pool: pg.Pool): Promise<PriceList[]> {
     byList.set(row.price_list_id, list);
   }
   return lists.map((list) => ({ id: list.id, name: list.name, prices: byList.get(list.id) ?? [] }));
+}
+
+/** The price and the product of a request. Only a value that is not a whole number is refused here. */
+export function readPrice(fields: Fields): { productId: number; priceCents: number } {
+  return {
+    productId: readWhole(fields, 'productId', 'Product', { max: Number.MAX_SAFE_INTEGER }),
+    priceCents: readWhole(fields, 'priceCents', 'Price in cents', { min: 0, max: 10_000_000 }),
+  };
+}
+
+/** An id outside 1..MAX_ID cannot be a row, so it is refused before the database sees it. */
+function checkId(id: number, what: string): void {
+  if (id < 1 || id > MAX_ID) throw notFound(what);
+}
+
+function isForeignKeyViolation(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && Reflect.get(error, 'code') === '23503';
+}
+
+async function loadPriceList(pool: pg.Pool, id: number): Promise<PriceList> {
+  const list = (await pool.query('SELECT id, name FROM price_lists WHERE id = $1', [id])).rows[0];
+  if (!list) throw notFound('Price list');
+  const prices = (
+    await pool.query(
+      'SELECT product_id, price_cents FROM price_list_prices WHERE price_list_id = $1 ORDER BY product_id',
+      [id],
+    )
+  ).rows as { product_id: number; price_cents: number }[];
+  return {
+    id: list.id,
+    name: list.name,
+    prices: prices.map((row) => ({ productId: row.product_id, priceCents: row.price_cents })),
+  };
+}
+
+/** Sets the price of a product on a list, adding it or changing it, and returns the list. */
+export async function setPrice(
+  pool: pg.Pool,
+  listId: number,
+  price: { productId: number; priceCents: number },
+): Promise<PriceList> {
+  checkId(listId, 'Price list');
+  checkId(price.productId, 'Product');
+  try {
+    await pool.query(
+      `INSERT INTO price_list_prices (price_list_id, product_id, price_cents) VALUES ($1, $2, $3)
+       ON CONFLICT (price_list_id, product_id) DO UPDATE SET price_cents = EXCLUDED.price_cents`,
+      [listId, price.productId, price.priceCents],
+    );
+  } catch (error) {
+    if (isForeignKeyViolation(error)) throw notFound('Price list or product');
+    throw error;
+  }
+  return loadPriceList(pool, listId);
 }
