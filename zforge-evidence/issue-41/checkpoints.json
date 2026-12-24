@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS: backfill could lose stock without a Main row; rollback did not work without a down migration; order step was at placement, not shipment; shipment error path and POST race unspecified; product creation not transactional; FK and delete behaviour unstated; missed readers; open questions. Changed: migration refuses without exactly one Main row and checks totals; products.stock kept (expand step) with a down migration; shipment path specified with conditional decrement and race test; POST as a single upsert; addProduct in a transaction; error mapping and check order stated; grep gate for readers; tier risk:high recommended.",
     "at": "2026-12-24T18:22:22.697Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:29:46.252Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: rollback drops other-warehouse counts (now stated as accepted risk); migration order gate (build waits for 005-008 on main, added); Returns writes to products.stock (kept as open question, asked of requester); vague criteria AC2, AC5, AC11 (made explicit); addProduct insert no longer names stock (added). Spec re-stored.",
+    "at": "2026-12-24T18:30:22.641Z"
   }
 ]
