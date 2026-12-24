@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T16:22:52.686Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS on six points; applied all: shipped quantity is order_lines.quantity, lines must belong to the return's order, missing shipped_at refused, requests before shipped_at refused, helpers named for the migration test, per-return rounding recorded as an accepted limit.",
+    "at": "2026-12-24T16:23:28.641Z"
+  }
+]
