@@ -14,7 +14,9 @@ A large price list has about 400 prices, and typing them one by one through the 
 
 ## How verified
 
-Command: `bash scripts/test.sh && npm run build`. The typecheck, the test run and the build all passed.
+Command: `bash scripts/test.sh && npm run build`. The typecheck, the test run (25 files) and the build all passed.
+
+Review: a code review of the diff against the spec and a security review were recorded (review.md, security.md). The pre-done checkpoint was answered by the reviewer subagent with no blocking concern.
 
 Acceptance criteria:
 

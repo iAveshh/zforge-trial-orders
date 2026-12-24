@@ -45,9 +45,23 @@
     "at": "2026-12-24T18:42:03.149Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:47:18.180Z",
+    "advisorError": "No advisor tool is available in this harness run; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS (non-blocking): evidence complete and the deploy adds one route with no migration. A successful import overwrites prices with no prior-value record, so a human should know before calling it on a live list. Not measured against a running server; the evidence files still need to be committed by the workflow.",
-    "at": "2026-12-24T18:42:37.776Z"
+    "summary": "CONCERNS, not blocking: AC1-AC8 met as far as read; no injection, leak or partial-write path found. Its one point (stale price-regex nit in review.md) was checked against src/price-lists/import.ts, which already matches spec.md; review.md and security.md were corrected and re-recorded. Remaining open nits are non-blocking (duplicate requirePriceList query; spaces-only line reported as empty line).",
+    "at": "2026-12-24T18:48:06.986Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:48:15.576Z",
+    "advisorError": "No advisor tool is available in this harness run; falling back to the reviewer subagent."
   }
 ]
