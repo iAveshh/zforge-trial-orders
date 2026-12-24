@@ -1,16 +1,38 @@
 {
-  "round": 1,
-  "codeSig": "a2c02af3a31d2d75651b1a83e903f10a9faba9335b77431947797f0cb57322b5",
-  "at": "2026-12-24T19:28:04.117Z",
+  "round": 2,
+  "codeSig": "586360ed4397e34c0be545252c7cec71b5d8328a0b9aec4815d8cfaa8ce2800f",
+  "at": "2026-12-24T19:46:31.553Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
-  "bodyOnly": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "AC14 two-Main migration test cannot be built under the unique index",
+      "body": "On zforge-evidence/issue-41/spec.md (not a file this change touches):\n\nAC14 requires the migration tests to check the failure with zero or two Main rows. The unique index warehouses_name_lower_key (db/migrations/007_warehouses.sql:10, UNIQUE on lower(name)) makes two warehouses with lower(name) = 'main' impossible, so a two-Main test can only run by dropping that index first. Migration 009 still refuses any count other than one (009_product_stock.sql:13, &lt;> 1). Options: (a) accept the zero-Main test plus the exactly-one guard, and drop the two-row requirement from AC14 in the spec; (b) keep the requirement, and have the migration test drop warehouses_name_lower_key inside its own transaction before it inserts a second Main. A person decides on the pull request; the builder does not act on this.",
+      "status": "open",
+      "outside": true,
+      "criterion": 14,
+      "evidence": "spec.md AC14: \"AC5 and AC6 are tested by migration tests ... (checking the failure with zero or two Main rows)\". db/migrations/007_warehouses.sql:10: \"CREATE UNIQUE INDEX warehouses_name_lower_key ON warehouses (lower(name));\". test-output.txt has no two-Main case.",
+      "raisedRound": 2
+    },
+    {
+      "id": "criteria-unverified",
+      "severity": "high",
+      "file": "PR description",
+      "title": "Acceptance criteria without a verdict",
+      "status": "open",
+      "body": "The spec lists 14 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 14:\n\n- Criterion 14: Spec: scripts/test.sh passes with new tests for AC1-AC11 and migration tests for zero and two Main rows. test-result.json exitCode 0 (bash scripts/test.sh && npm run build). test-output.txt: 32 files",
+      "raisedRound": 2
+    }
+  ],
   "e2e": {
     "passed": 8,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -24,78 +46,95 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "586360ed4397e34c0be545252c7cec71b5d8328a0b9aec4815d8cfaa8ce2800f",
+      "at": "2026-12-24T19:46:31.553Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires one entry per warehouse in id order with quantity 0 where no count. GET /api/products/1/stock returned 200 [{warehouseId:1,name:Main,quantity:12},{warehouseId:2,name:North,quantity:0}]. src/products/store.ts listStock: LEFT JOIN warehouses ORDER BY w.id."
+      "evidence": "Spec: one entry per warehouse in id order, 0 where no count. GET /api/products/1/stock returned 200 [{warehouseId:1,name:Main,quantity:12},{warehouseId:2,name:North,quantity:0}]. src/products/store.ts listStock: LEFT JOIN warehouses ORDER BY w.id."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires POST {warehouseId:2,quantity:40} to set the absolute count and create the row. POST answered 200 {warehouseId:2,name:North,quantity:40}; a later POST of 6 replaced it. store.ts setStock is one INSERT ... ON CONFLICT DO UPDATE. test/product-stock.test.ts 'sets the counted quantity...' passed."
+      "evidence": "Spec: POST {warehouseId:2,quantity:40} answers 200 with the absolute count and creates the row. Request answered 200 {warehouseId:2,name:North,quantity:40}; GET stock then showed North 40. Replacement covered by test/product-stock.test.ts 'sets the counted quantity...' (file passed, 16 tests)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires 404 not_found for unknown product (GET, POST) and unknown warehouseId naming warehouseId, with no stock change. GET /api/products/999999/stock and POST /api/products/999999/stock both 404 'Product not found'. POST warehouseId 999 gave 404 'warehouseId names no warehouse'. Stock unchanged afterwards."
+      "evidence": "Spec: unknown product on GET and POST is 404 not_found; unknown warehouseId is 404 naming warehouseId; no change. GET and POST /api/products/999999/stock: 404 not_found 'Product not found'. POST warehouseId 999: 404 not_found 'warehouseId names no warehouse'. North still 40 afterwards (GET at 19:45:09)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires 400 invalid_input naming quantity for missing, fractional, negative or >1,000,000. Live POSTs: missing -> 400 'quantity must be a whole number'; 1.5 -> same; -1 -> 'quantity must be at least 0'; 1000001 -> 'quantity is too large (at most 1000000)'. All 400 invalid_input."
+      "evidence": "Spec: quantity missing, fractional, below 0 or above 1,000,000 gives 400 invalid_input naming quantity. quantity 1000001: 400 'quantity is too large (at most 1000000)'. quantity 1.5: 400 'quantity must be a whole number'. Missing and negative via readWhole min 0 in src/products/store.ts readStockCount; their test passed."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Migration db/migrations/009_product_stock.sql lines 10-16 raise unless exactly one Main; backfill and totals checks at lines 25-37. test-output.txt: test/product-stock-migration.test.ts 3 passed, including 'refuses to run, and creates nothing, when no warehouse is named Main'. Two-Main case checked by reading the = 1 check only (unique index forbids it)."
+      "evidence": "Spec: migration fails and changes nothing unless exactly one Main; totals match. db/migrations/009_product_stock.sql lines 10-16 raise on count &lt;> 1; lines 28-37 check totals and no stock outside Main. test-output.txt: product-stock-migration.test.ts 3 tests passed (zero-Main case). Two-Main case not separately tested; unreachable under warehouses_name_lower_key (see d-1)."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires the spec's rollback SQL to restore products.stock, drop the default, remove product_stock and the schema_migrations row, and let the previous code start. test/product-stock-migration.test.ts 'rollback SQL restores products.stock from Main...' passed in test-output.txt; the test runs the spec SQL verbatim."
+      "evidence": "Spec: rollback SQL restores products.stock from Main, drops the default, removes product_stock and the schema_migrations row. test/product-stock-migration.test.ts 'rollback SQL restores products.stock from Main...' runs the spec SQL verbatim and checks the schema and the old code's start. Passed in test-output.txt."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires a new product's stock in the Main row and no row when the insert conflicts. POST /api/products stock 12 answered 201 stock 12 (number). src/products/store.ts addProduct: one transaction, product insert first, Main row only after a returned id. Tests 'stores the stock of a new product in Main' and 'writes no stock row when the product code is taken' passed."
+      "evidence": "Spec: new product stock goes to the Main row; no stock row if the insert conflicts. POST /api/products with stock 12: 201, stock 12 as a number. src/products/store.ts addProduct: product insert ON CONFLICT DO NOTHING RETURNING id, Main row only when an id comes back, one transaction. Test 'writes no stock row when the product code is taken' passed."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Requires the stock in GET /api/products and on /products to be the sum. After Main 12 + North 40, GET /api/products showed stock 52 and the products page showed 52 (zforge-work/e2e/review-e2e-1.png). src/products/store.ts COLUMNS uses coalesce(sum(ps.quantity)). Test 'shows the sum over all warehouses' passed."
+      "evidence": "Spec: stock in GET /api/products and on /products is the sum. GET /api/products showed stock 52 (Main 12 + North 40). After the shipment, the /products page (zforge-work/e2e/review-e2e-1.png) shows 49 = Main 9 + North 40. src/products/store.ts COLUMNS: coalesce(sum(ps.quantity))."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Requires the overview low-stock count to use the sum. With Main 6 + North 6 = 12 above reorder level 10, the overview showed Low stock 0 (zforge-work/e2e/review-e2e-3.png). Main alone (6) would count as low, so the sum is what is tested. src/web/overview.ts uses the summed subquery."
+      "evidence": "Spec: overview low-stock count uses the summed stock. With sum 49 and reorder level 10 the overview (zforge-work/e2e/review-e2e-2.png) shows Low stock 0; Main alone (9) would count as low. src/web/overview.ts uses the summed subquery."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "Requires shipment from Main only, with not_enough_stock 'in Main' and no change on refusal. Order 1 (3 pieces) shipped: Main 6->3, North stays 6. Order 2 (5 pieces) refused 409 not_enough_stock 'Not enough stock of REV-1 in Main: 3 left, 5 needed' though North held 6; stock then Main 3, North 6. src/orders/store.ts shipOrder UPDATE is restricted to the Main row."
+      "evidence": "Spec: shipment takes from Main only; short in Main gives 409 not_enough_stock 'in Main' and no change. 13 pieces (North has 40): 409 'Not enough stock of REV-1 in Main: 12 left, 13 needed', stock unchanged. 3 pieces: 200 shipped, Main 12 to 9, North stays 40. src/orders/store.ts shipOrder UPDATE is on the Main row only."
     },
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "Requires a consistent row in both orders of a POST racing a shipment, forced by a row lock. test/product-stock.test.ts 'ends at the count minus the shipped pieces when the shipment commits last' and 'ends at the count when the count commits last, and never goes negative' passed in test-output.txt. holdRow takes FOR UPDATE in a second transaction."
+      "evidence": "Spec: a POST racing a shipment leaves the row consistent in both orders, with the race forced by a row lock. Not reproducible over HTTP. test/product-stock.test.ts 'ends at the count minus the shipped pieces when the shipment commits last' and 'ends at the count when the count commits last, and never goes negative' passed (file in test-output.txt, 16 tests). holdRow takes FOR UPDATE in a second transaction."
     },
     {
       "criterion": 12,
       "verdict": "met",
-      "evidence": "Requires no code reading or writing products.stock except the migration and rollback. test/no-product-stock-writers.test.ts 'finds no code that reads or writes products.stock...' passed in test-output.txt (2 tests). The diff's src/ and db/ hits are only the migration, the moved Returns writer (src/returns/store.ts now writes product_stock) and the reads in COLUMNS and overview."
+      "evidence": "Spec: no code reads or writes products.stock except the migration and rollback. test/no-product-stock-writers.test.ts 'finds no code that reads or writes products.stock...' passed (2 tests, test-output.txt). My grep of src/ for products.stock and stock writes found none; src/returns/store.ts now writes product_stock."
     },
     {
       "criterion": 13,
       "verdict": "met",
-      "evidence": "Requires docs/api.md to document both endpoints and error cases. The diff adds a '## Stock' section (docs/api.md lines 57-71) covering both endpoints, the absolute count, the race behaviour, and the not_found, invalid_input, too_large, foreign_origin and internal_error rows for the stock routes; the not_enough_stock row now says 'in Main'."
+      "evidence": "Spec: docs/api.md documents both stock endpoints and their error cases. docs/api.md lines 57-71 '## Stock': GET and POST, absolute count, race behaviour. The error table covers the stock routes for invalid_input, too_large, foreign_origin, not_found and internal_error; not_enough_stock says 'in Main'."
     },
     {
       "criterion": 14,
-      "verdict": "met",
-      "evidence": "Requires bash scripts/test.sh to pass with new tests for AC1-AC11. zforge-evidence/issue-41/test-result.json exitCode 0 for 'bash scripts/test.sh && npm run build'; test-output.txt shows 30 files and 378 tests passed, including product-stock, product-stock-migration, no-product-stock-writers, and returns/emails/orders/low-stock/seed updates."
+      "verdict": "unverified",
+      "evidence": "Spec: scripts/test.sh passes with new tests for AC1-AC11 and migration tests for zero and two Main rows. test-result.json exitCode 0 (bash scripts/test.sh && npm run build). test-output.txt: 32 files passed; product-stock 16, product-stock-migration 3, no-product-stock-writers 2 tests passed. The two-Main case is not present and cannot be built under the unique index (decision d-1), so a person decides."
     }
   ]
 }
