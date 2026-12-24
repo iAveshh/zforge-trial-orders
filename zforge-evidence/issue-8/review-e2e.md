@@ -1,18 +1,29 @@
-# End to end review: issue-8 (PR 17)
+# End to end checks (round 3)
 
-The app ran at http://127.0.0.1:3000 (zforge started it). The review created a customer (id 1), a product `REV-1` (id 1) and a draft order (id 1) through the API, then checked each criterion. All checks passed.
+The app ran at http://127.0.0.1:3000 (the facts said it was running). Every check below was sent to it with `node .zforge/zforge.mjs review http` or `review screenshot`. Order 1 and product 1 were used.
 
-## Criterion by criterion
+## Criterion 1: quantity 0 through the API is refused, nothing saved
+- PASS. `POST /api/orders/1/lines` with quantity 0 gave 400, `invalid_input`, "Quantity must be at least 1". Evidence: the response in this run (13:24:11) and `review-e2e-1.png`, which shows no 0 line.
 
-1. **Quantity 0 through the API is refused (400, invalid_input, nothing saved).** Pass. `POST /api/orders/1/lines` `{"productId":1,"quantity":0}` returned 400 `{"error":{"code":"invalid_input","message":"Quantity must be at least 1"}}`. The order page afterwards showed no 0 line.
-2. **Quantity -5 through the API is refused (400, invalid_input, nothing saved).** Pass. Same response shape with quantity -5. No -5 line on the order page.
-3. **Quantity 0 or -5 through the order form is refused with a page that states the problem.** Pass. `POST /orders/1/lines` (urlencoded) with quantity 0 and with -5 each returned 400 and an HTML page titled "That did not work" with the paragraph "Quantity must be at least 1". No line was saved.
-4. **Quantity 1 through the API adds the line (201).** Pass. Returned 201 with one line, quantity 1, productId 1.
-5. **Quantity 1 through the order form adds the line and redirects to the order page.** Pass. `POST /orders/1/lines` returned 303 with location `/orders/1`. The order page lists the line. Evidence: `review-e2e-1.png`.
-6. **Quantities above 100,000, fractions, text and missing values are still refused.** Pass. API responses: 100001 gives 400 "Quantity is too large (at most 100000)"; 1.5, "2" and a missing quantity each give 400 "Quantity must be a whole number".
+## Criterion 2: quantity -5 through the API is refused, nothing saved
+- PASS. Same request with quantity -5 gave 400, `invalid_input` (13:24:13). No -5 line in `review-e2e-1.png`.
 
-## Notes
+## Criterion 3: quantity 0 and -5 through the order form show a quantity problem
+- PASS. `POST /orders/1/lines` (urlencoded) with quantity 0 gave 400 "That did not work" with "Quantity must be at least 1" (13:24:19).
+- PASS. Same with quantity -5 (13:24:21).
+- Note: a multipart upload (`--form`) to this route returned "Product must be a whole number" for the product field. That came from how the request was sent, not from this change, so the urlencoded form was used for the checks.
 
-- The order page (after the API and form checks) lists exactly two lines, both quantity 1 (one from each path). No refused quantity was saved.
-- The error page for criterion 3 is a response to a POST, so it was checked from the response body, not a screenshot. The screenshot tool only captures GET pages.
-- The review wrote test data (customer 1, product REV-1, order 1) into the running app's database.
+## Criterion 4: quantity 1 through the API adds the line, 201
+- PASS. `POST /api/orders/1/lines` with quantity 1 gave 201 and the order now lists a quantity-1 line (13:24:25).
+
+## Criterion 5: quantity 1 through the order form redirects to the order page
+- PASS. `POST /orders/1/lines` (urlencoded) with quantity 1 gave 303, location `/orders/1` (13:24:27). Evidence: `review-e2e-1.png` (the order page after the change, showing the saved quantity-1 lines).
+
+## Criterion 6: above 100,000, fractions, text and missing values still refused
+- PASS. Quantity 100001 gave 400 "Quantity is too large (at most 100000)" (13:24:30).
+- PASS. Quantity 1.5 gave 400 "Quantity must be a whole number" (13:24:32).
+- PASS. Quantity "2" (text) gave 400 "Quantity must be a whole number" (13:24:35).
+- PASS. Missing quantity gave 400 "Quantity must be a whole number" (13:24:37).
+
+## Result
+10 checks passed, 0 failed. Screenshot: `review-e2e-1.png` (order 1 page).
