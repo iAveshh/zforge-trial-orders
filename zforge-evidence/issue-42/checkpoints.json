@@ -4,5 +4,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS: unknown warehouseId needs an explicit existence check (not_found, not a raw FK error); optional warehouseId parsing and null handling; GROUP BY product and warehouse in shipping; docs/api.md Stock and not_enough_stock text; rollback is forward-only, not a column drop; parent issue 39 conflict must block plan approval; tier not pre-decided. Spec revised for all of these; test fixture scope added.",
     "at": "2026-12-24T20:03:20.456Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:12:17.390Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer returned CONCERNS: add tests for no_warehouse, null warehouse on drafts and the draft page text; state the migration precondition (010 and 011 must be on the default branch); fix the check order (no_lines before no_warehouse); name the stock shortage after placement in Risks. All four are applied in the spec.",
+    "at": "2026-12-24T20:12:53.379Z"
   }
 ]

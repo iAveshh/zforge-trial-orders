@@ -1,26 +1,30 @@
-# Warehouses: choice at order time (issue-42, #42)
+# Warehouses: one warehouse for each order
 
 ## Why
 
-Every order leaves from `Main`, also when only `North` has the goods. The person taking the order needs to choose where the goods of each line come from.
+Every order left from `Main`, also when only another warehouse had the goods, so such an order could not ship. Each order now gets one warehouse when it is placed, and shipping and returns use that warehouse.
 
 ## What changed
 
 Planned, not built yet:
 
-- A migration adds the warehouse of each order line; existing lines get `Main`.
-- Adding a line takes an optional `warehouseId` (default `Main`) in the form and the API.
-- The order page shows the warehouse of each line.
-- Shipping takes each line's stock from that line's warehouse.
+- Migration `012_order_warehouse.sql` adds the warehouse of an order. Placed orders get `Main`; drafts have none.
+- Placing an order picks the first warehouse by name that holds everything, else the first by name. Placing reserves nothing.
+- Shipping takes every line from the order's warehouse. A refusal stays `not_enough_stock` and names that warehouse.
+- Unopened returns go back into the order's warehouse.
+- The order API and the order page show the warehouse. No selector is added.
+- `docs/api.md` is corrected for the stock, placement, refusal and returns rules.
 
 ## How verified
 
-Not built yet. The plan is to run `bash scripts/test.sh` with tests for the default `Main`, a line in another warehouse, a mixed order, an unknown warehouse and a refused shipment that names the warehouse, and to check the migration on existing data.
+Not built yet. The plan is to run the test script, which covers the placement choice, shipment and refusal from another warehouse, returns to another warehouse, the migration backfill, and two shipments from one warehouse. The full picture is written at verify.
 
 ## Risk and rollback
 
-The change touches the shipping path and adds a migration. The migration is additive; reverting the code and dropping the column restores shipments from `Main`. Open question for the requester: the parent issue 39 says an order never splits across warehouses, which this change does not follow (see the spec).
+The migration is forward-only: reverting the code alone would ship and return placed orders from `Main` while stock already taken from another warehouse is not restored. The backfill locks placed order rows while it runs. Migration 012 must come after migrations 010 and 011, which belong to two open changes that must merge first.
 
 ## Out of scope
 
-Moving stock between warehouses, the stock report, changing a line's warehouse after it is added, and the automatic choice of a warehouse at placement.
+- Choosing a warehouse per line, mixed orders and a warehouse selector on the add-line form.
+- Moving stock between warehouses and the stock report.
+- Reserving stock at placement and any new order status.
