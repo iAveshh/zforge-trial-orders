@@ -44,9 +44,15 @@
     "at": "2026-12-24T22:15:26.363Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: diff limited to listed files; typed zero of any spelling left out (AC9, tested); Origin check covers new POST routes; API answers unchanged; tests 614 passed and build passed; review.md and security.md show no open finding.",
+    "at": "2026-12-24T22:22:35.022Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence complete and consistent; each spec acceptance criterion maps to a named test. The change adds no migration, config or dependency, and the API is unchanged. Refunds go through the same refundReturn as the API, and the new POST routes sit behind the global Origin check. The deploy is a sandbox run with a temporary database and only checks /health. Open minor points: a typed 00 is not left out as 0 (review.md, finding 2), and the deploy check does not exercise the new routes.",
-    "at": "2026-12-24T22:15:53.119Z"
+    "summary": "CONCERNS (not STOP): evidence complete (AC1-AC9 mapped, verify complete, tests and build exit 0 at the workflow run). Concerns for the deploy stage: confirm the protected environment uses the stand-in refund provider; the rollback is a code revert and does not undo returns, stock or refunds written by the page; the test run predates the last fix commit, so the workflow must rerun the tests on HEAD.",
+    "at": "2026-12-24T22:23:14.078Z"
   }
 ]

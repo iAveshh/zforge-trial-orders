@@ -1,16 +1,15 @@
 # Security review: returns web page (issue-31)
 
-Scan performed: yes. Read by hand from `git diff main...HEAD` (no `/security-review`).
+Scan performed. Read `git diff main...HEAD` for the source files: `src/orders/pages.ts`, `src/orders/routes.ts`, `src/returns/routes.ts`, `src/returns/store.ts`, and the tests added.
 
-- Injection (SQL): the new store helper `returnRowsOf` uses a parameterised query (`$1` with `[orderId]`). No string concatenation into SQL. Result: no issue.
-- Injection (HTML / XSS): all page output goes through the `html` tagged template, which escapes interpolated values. Interpolated values from the store are the return id, the condition, the refund time, the cents amount and the product code and name. Result: no issue.
-- Injection (form input): the route reads `line_<id>` and `state` from the form. Quantities are parsed by `formWhole` (non-whole values give `invalid_input`). `state` goes through `readReturn`, which accepts only `unopened` or `damaged`. Result: no issue.
-- Access control: the new routes sit at the same level as the other order-page POST forms, with no new permission check. The store checks that the order and the return exist and answers `not_found` otherwise. A return or a refund can be made by anyone who can already use the order page's other forms. Result: no change in access model.
-- Authentication: no change to how requests are authenticated. Result: no change.
-- Cross-site request forgery: `src/app.ts` refuses a POST with a foreign `Origin` header with `foreign_origin` before the route runs. The new routes are covered by it, and the test `refuses a foreign Origin with 403 and saves nothing` checks this for both routes. Result: no issue.
-- Secrets in code or logs: the diff adds no secret, token, or environment value. The errors the page shows are the store's messages, with no stack trace. Result: no issue.
-- Dependency changes: none. `package.json` and the lock file are not in the diff. Result: no issue.
+- Injection (SQL): `listReturnRows` and `returnRowsOf` use a parameterized query (`$1` bound to the order id). No new string-built SQL. Result: no issue.
+- Injection (HTML / XSS): the new section is built with the `html` tagged template, which escapes interpolated values. Store text (condition, product names, codes, refund time) goes through it. The form action ids are numbers from the store. Result: no issue.
+- Cross-site request forgery: the two new POST routes (`/orders/:id/returns`, `/returns/:id/refund`) are covered by the global Origin check in `src/app.ts` (`isForeign`, answers `foreign_origin`). Tests cover a foreign Origin on both routes. Result: no issue.
+- Authorization and authentication: the routes add no new access path. They use the same store functions as the API (`recordReturn`, `refundReturn`), and the order page already has no auth beyond the existing app setup. No change to who may act. Result: no change in access.
+- Input validation: form fields are read through `formWhole` (rejects text and fractions) and `readReturn` (checks the state and the lines). Path ids are checked by the store (`not_found` for a malformed id), and `getOrder` runs before the redirect is built. The redirect targets are built from a numeric id, so no open redirect. Result: no issue.
+- Secrets in code or logs: no secret, token or environment value is added in the diff. Errors shown on the page are the store's messages; no stack trace reaches the page. Result: no issue.
+- Dependency changes: none. No `package.json` or lock file change in the diff. Result: no issue.
 - Unsafe deserialization or command execution: none in the diff. Result: no issue.
-- Money: the page calls the same `refundReturn` as the API, so the paid amount is the stored `refund_cents`. A repeated press is refused with `already_refunded`, tested. Result: no issue.
+- Money and stock: the refund goes through `refundReturn` and the stock change through `recordReturn`, the same functions as the API, so the page cannot pay or restock differently from the API. Result: no issue.
 
-Conclusion: no security finding in this change.
+Result: no security finding. Nothing was changed in this stage.

@@ -14,18 +14,18 @@ The office records returns and pays them back only through the API. Nobody can d
 
 ## How verified
 
-- `bash scripts/test.sh` (type check, API and page tests, invoice service tests) passed, and `npm run build` passed.
+- `bash scripts/test.sh` (type check and the full test suite, including the API, page and invoice service tests) passed, and `npm run build` passed.
 - Manual checks: none on a running app.
 - Per acceptance criterion, in order:
-- AC1: test/returns-web.test.ts "shows the return form and the empty list on a shipped order" - passed
-- AC2: test/returns-web.test.ts "records the return, redirects to the order, and the page lists it" - passed
+- AC1: test/returns-web.test.ts "shows the return form and the empty list on a shipped order (AC1, AC2)" - passed
+- AC2: test/returns-web.test.ts "records the return, redirects to the order, and the page lists it (AC2)" - passed
 - AC3: test/returns-web.test.ts "pays back a paid return, redirects to the order, and the page shows the refund time with no button" - passed
-- AC4: test/returns-web.test.ts "refuses more pieces than were shipped with 409 and saves nothing" and "refuses text and fractions with 400 and saves nothing" - passed
-- AC5: test/returns-web.test.ts "refuses a second payment with 409" and "refuses a return whose invoice is not paid" (already_refunded, not_paid); test/returns-web-refund-refusals.test.ts "shows refund_declined, saves nothing, and keeps the Pay back button" and "shows refund_failed, saves nothing, and keeps the Pay back button" - passed
-- AC6: test/returns-web.test.ts "shows no returns section on a placed or draft order" - passed
-- AC7: test/returns-api.test.ts and test/returns-refund.test.ts unchanged and passing - passed
+- AC4: test/returns-web.test.ts "refuses more pieces than were shipped with 409 and saves nothing (AC4)" and "refuses text and fractions with 400 and saves nothing (AC4, AC9)" - passed
+- AC5: test/returns-web.test.ts "refuses a second payment with 409 and changes nothing" (already_refunded) and "refuses a return whose invoice is not paid with 409 and changes nothing" (not_paid); test/returns-web-refund-refusals.test.ts "shows refund_declined, saves nothing, and keeps the Pay back button (AC5)" and "shows refund_failed, saves nothing, and keeps the Pay back button (AC5)" - passed
+- AC6: test/returns-web.test.ts "shows no returns section on a placed or draft order (AC6)" - passed
+- AC7: test/returns-api.test.ts and test/returns-refund.test.ts, unchanged by this change and passing - passed
 - AC8: test/returns-web.test.ts "changes stock by the same amounts and refunds the same as the same return through the API" and "changes no stock for a damaged return from the page" - passed
-- AC9: test/returns-web.test.ts "leaves out a line with a typed 0 or an empty field", "refuses a negative quantity with 409 and saves nothing", and "refuses text and fractions with 400 and saves nothing" - passed
+- AC9: test/returns-web.test.ts "leaves out a line with a typed 0 or an empty field (AC9)", "leaves out a line typed as any spelling of zero, such as 00 or -0 (AC9)", "refuses a negative quantity with 409 and saves nothing (AC9)", and "refuses text and fractions with 400 and saves nothing (AC4, AC9)" - passed
 
 Not verified: a live browser session against a running server. The refusal tests for the page replace the stand-in payment provider's answer in the test process only.
 
