@@ -71,6 +71,11 @@ export async function listOrderExport(pool: pg.Pool): Promise<OrderExportRow[]> 
   }));
 }
 
+export async function listOrdersOfCustomer(pool: pg.Pool, customerId: number): Promise<OrderSummary[]> {
+  return (await pool.query(`${SUMMARY} WHERE o.customer_id = $1 ORDER BY o.created_at DESC, o.id DESC`, [customerId]))
+    .rows;
+}
+
 export async function listLines(db: Queryable, orderId: number): Promise<OrderLine[]> {
   const result = await db.query(
     `SELECT l.id, l.product_id AS "productId", p.code, p.name, l.quantity,

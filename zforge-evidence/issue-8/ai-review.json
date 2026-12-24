@@ -1,0 +1,115 @@
+{
+  "round": 3,
+  "codeSig": "73e50d839a2e0cc8badaa7599936f98206db2767dc464a36b31fb38bfa648c9f",
+  "at": "2026-12-24T13:25:13.067Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Confirm the spec has no open question",
+      "body": "On zforge-evidence/issue-8/spec.md (not a file this change touches):\n\nThe spec's Open questions section lists one entry, 'None for the requester. The ticket's Links and context field is empty, so no external references were used.' It states no question. Under the review rules every open-questions entry is a decision, so a person should confirm the answer. Options: (a) confirm there is no open question and c​lose this decision; (b) name a question the spec should answer before merge, for example whether a quantity of 0 sent by existing API clients (the spec's first risk) needs a notice. No code change is requested by this decision.",
+      "status": "open",
+      "outside": true,
+      "evidence": "zforge-evidence/issue-8/spec.md, Open questions: \"None for the requester. The ticket's 'Links and context' field is empty, so no external references were used.\"",
+      "raisedRound": 1
+    },
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "PR description",
+      "title": "PR description misdates the workflow test run",
+      "body": "The 'How verified' section says the workflow's test-result.json and test-output.txt were written at 12:53, before commit 349c273, and record exit code 0 for the code before the test refactor. The files say otherwise: test-result.json is at 2026-12-24T13:11:34.905Z with exitCode 0, and test-output.txt shows the run starting at 13:11:22. That run is after the refactor, so the evidence covers the current code. Correct the timestamp and the claim about which code it ran on.",
+      "suggestion": "Change the workflow test run line to: The workflow's test-result.json and test-output.txt (13:11, after commit 349c273) record exit code 0 with 11 files and 108 tests passing.",
+      "status": "accepted",
+      "evidence": "zforge-evidence/issue-8/pr.md 'How verified': \"(12:53, before `349c273`)\"; zforge-evidence/issue-8/test-result.json: \"at\": \"2026-12-24T13:11:34.905Z\"; test-output.txt: \"Start at 13:11:22\"",
+      "closedAt": "2026-12-24T13:23:37.556Z",
+      "raisedRound": 2,
+      "closedRound": 2,
+      "closedBy": "reply"
+    }
+  ],
+  "e2e": {
+    "passed": 10,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "73e50d839a2e0cc8badaa7599936f98206db2767dc464a36b31fb38bfa648c9f",
+      "at": "2026-12-24T13:13:24.271Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "73e50d839a2e0cc8badaa7599936f98206db2767dc464a36b31fb38bfa648c9f",
+      "at": "2026-12-24T13:22:43.967Z",
+      "open": [
+        "PR description\u0000PR description misdates the workflow test run"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "73e50d839a2e0cc8badaa7599936f98206db2767dc464a36b31fb38bfa648c9f",
+      "at": "2026-12-24T13:25:13.067Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: quantity 0 via POST /api/orders/:id/lines gives 400 invalid_input and saves nothing. Live: POST /api/orders/1/lines {productId:1,quantity:0} -> 400 {error:{code:invalid_input,message:'Quantity must be at least 1'}} (13:24:11). src/orders/input.ts:12 has min: 1. Order page shows no 0 line (review-e2e-1.png)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: quantity -5 via the API gives 400 invalid_input and saves nothing. Live: POST /api/orders/1/lines {productId:1,quantity:-5} -> 400 invalid_input 'Quantity must be at least 1' (13:24:13). No -5 line on the order page (review-e2e-1.png)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: form quantity 0 or -5 refused with a page stating the quantity problem. Live: POST /orders/1/lines urlencoded productId=1&quantity=0 -> 400 HTML 'That did not work' with &lt;p>Quantity must be at least 1&lt;/p> (13:24:19); quantity=-5 -> same page (13:24:21). Route src/orders/routes.ts:16 calls readLine."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: quantity 1 via the API gives 201 and adds the line. Live: POST /api/orders/1/lines {productId:1,quantity:1} -> 201, the order's lines include quantity 1 for productId 1 (13:24:25). Test 'adds a line with quantity 1 through the API' in test/orders.test.ts passed (test-output.txt, orders.test.ts 26 tests passed)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: quantity 1 via the order form adds the line and redirects to the order page. Live: POST /orders/1/lines urlencoded productId=1&quantity=1 -> 303 location /orders/1 (13:24:27). Order page shows the quantity-1 lines (review-e2e-1.png). Test 'adds a line with quantity 1 through the order form' passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: above 100,000, fractions, text and missing values still refused. Live via API: 100001 -> 400 'Quantity is too large (at most 100000)' (13:24:30); 1.5 -> 400 'Quantity must be a whole number' (13:24:32); \"2\" -> 400 'Quantity must be a whole number' (13:24:35); missing -> 400 'Quantity must be a whole number' (13:24:37). MAX_QUANTITY unchanged at src/orders/input.ts:3."
+    }
+  ]
+}
