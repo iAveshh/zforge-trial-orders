@@ -1,0 +1,40 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor asked to confirm the Design: invalid() gives 400 invalid_input (src/http/errors.ts), and the form route has no catch, so src/app.ts failure() renders a 400 errorPage with the message. The design holds for both API and form. Spec updated to state this as verified; the remaining build check is the new test assertions for the code and the form page text. No change to the approach.",
+    "at": "2026-12-24T12:24:58.996Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Two advisor reviews of the draft. Applied: confirmed the form wiring and formWhole/readWhole behaviour; replaced the unsupported lines check on the list endpoint (listOrders has no lines) with a check on the order page for the probe product's row; moved the form refusal test and the quantity-1 tests into the red run (Task 1); reduced to 2 tasks; removed an unsupported formatting claim.",
+    "at": "2026-12-24T12:34:22.352Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T13:09:05.167Z",
+    "advisorError": "advisor tool returned only a reminder to call it again and gave no verdict on the pre-done question, three times"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Every acceptance criterion maps to a test; the code change is the single min: 1 in readLine; expectNoProbeLine is not vacuous; review.md and pr.md claims match the code; the three open nits are not defects. The advisor gave no verdict, so this is the reviewer fallback. The 13:02 run printed no exit status and the 12:53 workflow output predates the test-only commit 349c273.",
+    "at": "2026-12-24T13:09:26.938Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T13:10:20.341Z",
+    "advisorError": "advisor tool returned only a reminder to call it again and gave no verdict on the pre-deploy question"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, addressed before recording. The deploy script is reversible: it builds, uses a randomly named temporary database, checks /health and drops that database; no shared database or persisted release, no data migration. The one concern was that the only HEAD test run printed no exit status; rerun at 13:10 on HEAD: 11 files and 108 tests passed, and npm run build completed clean. The security review is manual because the skill was denied. The advisor gave no verdict for pre-deploy.",
+    "at": "2026-12-24T13:11:00.619Z"
+  }
+]
