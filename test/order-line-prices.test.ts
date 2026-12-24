@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addCustomer, setCustomerPriceList } from '../src/customers/store.js';
 import { addLine, createOrder, getOrder, listLines, placeOrder } from '../src/orders/store.js';
-import { addPriceList } from '../src/price-lists/store.js';
+import { addPriceList, setPrice } from '../src/price-lists/store.js';
 import { addProduct } from '../src/products/store.js';
 import { createTestDatabase, type TestDatabase } from './helpers/database.js';
 import { CUSTOMER, WIDGET } from './helpers/fixtures.js';
@@ -20,6 +20,32 @@ async function rejected(promise: Promise<unknown>): Promise<unknown> {
   }
   throw new Error('the promise did not reject');
 }
+
+describe('line prices: the customer list price on a new line', () => {
+  let productId: number;
+  let listId: number;
+  beforeAll(async () => {
+    productId = (await addProduct(db.pool, { ...WIDGET, code: 'LIST-1', priceCents: 500 })).id;
+    listId = (await addPriceList(db.pool, 'Contract prices')).id;
+    await setPrice(db.pool, listId, { productId, priceCents: 420 });
+  });
+
+  it('a customer whose list has the product gets the list price on a new line', async () => {
+    const customer = await addCustomer(db.pool, { ...CUSTOMER, email: 'contract@harbour.example.com' });
+    await setCustomerPriceList(db.pool, customer.id, listId);
+    const order = await createOrder(db.pool, customer.id, '');
+    const updated = await addLine(db.pool, order.id, productId, 3);
+    expect(updated.lines).toEqual([expect.objectContaining({ productId, quantity: 3, unitPriceCents: 420 })]);
+  });
+
+  it('a product on the list gives exactly one line', async () => {
+    const customer = await addCustomer(db.pool, { ...CUSTOMER, email: 'one-line@harbour.example.com' });
+    await setCustomerPriceList(db.pool, customer.id, listId);
+    const order = await createOrder(db.pool, customer.id, '');
+    await addLine(db.pool, order.id, productId, 1);
+    expect(await listLines(db.pool, order.id)).toHaveLength(1);
+  });
+});
 
 describe('line prices: customers without a list, missing product, placed order', () => {
   let productId: number;
