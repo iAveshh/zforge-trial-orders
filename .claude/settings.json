@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .zforge/zforge.mjs hook stop"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(node .zforge/zforge.mjs deploy *)",
+            "command": "node .zforge/zforge.mjs hook pre-deploy"
+          }
+        ]
+      }
+    ]
+  },
+  "advisorModel": "claude-haiku-5-5"
+}

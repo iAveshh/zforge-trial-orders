@@ -1,0 +1,69 @@
+# This file is protected: the workflow always reads it from the default branch, never from a PR.
+client: "Order desk"
+# The agent and how it signs in.
+agents:
+  - harness: claude-code
+    auth: claude-licence
+model: "claude-haiku-5-5"   # the model every agent uses
+localHarnesses: [claude-code]   # a developer may run a ticket on their own computer (label zforge:local)
+stack:
+  language: typescript
+  tools:
+    python: "3.12"   # the invoice service
+  # Type check, API and page tests, invoice service tests.
+  testCommand: "bash scripts/test.sh"
+  buildCommand: "npm run build"
+  installCommand: "bash scripts/install.sh"
+codeHost:
+  kind: github
+  defaultBranch: "main"
+# The database of the tests and of the sandbox deploy. The password is a fixed test value.
+environments:
+  resources:
+    db:
+      local:
+        pack: container@1
+        image: postgres:16.16@sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea
+        port: 5432
+        env: { POSTGRES_PASSWORD: postgres }
+        health: pg_isready -U postgres
+        outputs: { url: "postgres://postgres:postgres@localhost:{port}/postgres" }
+deploy:
+  adapter: command
+  # Builds the app, starts it with a temporary database, checks /health and stops it. No real hosting.
+  command: "node scripts/deploy-sandbox.mjs"
+  timeoutSeconds: 300
+  environment: "staging"
+  approval: environment
+# Asked to review each high-risk change.
+reviewers: ["iAveshh"]
+tiers:
+  default: medium
+  rules:
+    - tier: high
+      labels:
+        - "risk:high"
+    # A low-risk change only waits for the approval of its spec, and is not deployed.
+    - tier: low
+      labels:
+        - "risk:low"
+advisor:
+  enabled: true
+  model: "claude-haiku-5-5"
+# The AI reviewer reviews each change after verify.
+aiReview:
+  enabled: true
+  e2e:
+    start: "bash scripts/start.sh"
+    ready: http://127.0.0.1:3000/health
+    use: [api, browser]
+network:
+  mode: report
+telemetry:
+  optIn: false
+thirdParty:
+  - name: image:postgres
+    version: sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea
+    license: PostgreSQL
+    reviewedAt: "2026-12-24"
+    source: https://github.com/postgres/postgres/blob/master/COPYRIGHT
