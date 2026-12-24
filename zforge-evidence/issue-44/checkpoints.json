@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer APPROVE: the revision matches the three feedback points (quantity-0 products shown with 0, Open questions None., move form only for products above 0 with a note otherwise). Criteria are numbered and testable. Minor, not applied: Goals says oldest first, criterion 1 says ordered by id; these agree for creation-ordered ids.",
     "at": "2026-12-24T21:40:03.666Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:46:34.320Z",
+    "advisorError": "advisor tool is not available in this harness; the reviewer subagent is used instead"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS on the plan. Applied: test command also runs the invoice-service pytest (stated); the POST /warehouses/999999/transfers test now sends a valid body; the note precedence (no movable product first) is stated and tested. Signatures, ordering and the stock-report nav regex were confirmed by the reviewer.",
+    "at": "2026-12-24T21:47:25.337Z"
   }
 ]
