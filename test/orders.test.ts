@@ -350,5 +350,16 @@ describe('order list sorting', () => {
     for (const order of orders) expect(Object.keys(order).sort()).toEqual(fields);
     const ids = orders.map((order: { id: number }) => order.id);
     expect(ids).toEqual([...ids].sort((a: number, b: number) => b - a));
+    // The values of the orders seeded in this block, newest first: gamma, Alpha, beta.
+    const seeded = orders.filter((order: { id: number }) => created.includes(order.id));
+    expect(seeded).toEqual(
+      [
+        [created[2], 'gamma'],
+        [created[1], 'Alpha'],
+        [created[0], 'beta'],
+      ].map(([id, customerName]) =>
+        expect.objectContaining({ id, customerName, status: 'draft', note: '', deliveryDate: null }),
+      ),
+    );
   });
 });
