@@ -1,0 +1,118 @@
+{
+  "round": 1,
+  "codeSig": "20b92507637fbf3c0ef631f4794fd3c5dc6499c3d8910f7b31b7515e78c93155",
+  "at": "2026-12-24T23:31:31.414Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Account emails are kept with no deletion path; expired sessions are kept too",
+      "body": "On zforge-evidence/issue-47/spec.md (not a file this change touches):\n\nThe change stores each account's email address (personal data) in accounts.email, and expired session rows in sessions. Where: the Postgres tables accounts and sessions. How long: until someone deletes them by SQL; no code path deletes an account or an expired session. Who can read: anyone with database access. The spec's non-goals defer account deletion, and its risks defer the cleanup of expired sessions; the spec does not state a retention rule for the stored emails. Options: (a) accept this for this part as the spec describes, with deletion and cleanup as follow-ups before any page requires a sign-in; (b) add a retention rule now, for example a periodic removal of sessions expired for a set number of days, and a way to remove an account and its sessions. The builder does not act on this; a person answers it on the pull request.",
+      "status": "open",
+      "outside": true,
+      "evidence": "src/accounts/store.ts createAccount: 'INSERT INTO accounts (email, password_hash) VALUES ($1, $2) RETURNING id'. zforge-evidence/issue-47/spec.md Non-goals: 'Sign-up, password change, password reset, account listing or account deletion.' Risks: 'expired sessions rows are never removed in this part. Follow-up: a periodic cleanup, not in this part.'",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 11,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "20b92507637fbf3c0ef631f4794fd3c5dc6499c3d8910f7b31b7515e78c93155",
+      "at": "2026-12-24T23:31:31.414Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires 200 + session Set-Cookie with HttpOnly, SameSite=Lax for a correct pair. src/accounts/routes.ts POST /api/sign-in returns status 200 with headers sessionCookie(token); src/accounts/cookie.ts sets 'HttpOnly; SameSite=Lax; Max-Age=2592000'. Trusted test 'signs in through the API: 200...' passed (test-output.txt). Live success path not exercised: no known account credentials in the running app."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Live: POST /api/sign-in with wrong password, zero-byte email, empty password and numeric password each answered 401 {\"error\":{\"code\":\"wrong_credentials\",\"message\":\"The email or password is wrong\"}} with identical body. Unknown email, missing email and 255-char email covered by passing test 'answers the same 401 wrong_credentials for every malformed or wrong input'."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "src/accounts/store.ts findAccountByEmail uses lower(email) = lower($1) on trimmed input; createAccount stores email.trim().toLowerCase(). Trusted tests 'matches the email ignoring letter case and surrounding spaces' and 'stores the trimmed, lower-cased email' passed. Live success not exercised (no account)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Live: GET /sign-in 200; HTML has &lt;h1>Sign in&lt;/h1>, &lt;form method=\"post\" action=\"/sign-in\">, input name=\"email\", input name=\"password\" type=\"password\". src/accounts/pages.ts signInPage. Screenshot zforge-work/e2e/review-e2e-1.png shows the page."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Live: POST /sign-in form with a wrong pair returned 401 page with &lt;p data-code=\"wrong_credentials\"> and no set-cookie header. Success path: src/accounts/routes.ts returns { redirect: '/', headers: set-cookie }, router send() writes 303 with location; trusted test 'signs in from the form: 303 to /...' passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Live: POST /api/sign-out with no cookie and with 'session=not-a-real-token' each answered 204 with a set-cookie header (value hidden by the tool). routes.ts deletes the row when ctx.session is set and always returns 204 with clearedSessionCookie() (Max-Age=0). Row deletion with a real session covered by passing test 'signs out: 204 deletes the session...'."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "src/accounts/store.ts findSessionAccount filters 'sessions.expires_at > now()'. Trusted test 'gives nothing for a session that has expired' passed (test-output.txt)."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "src/accounts/service.ts ensureFirstAccount: hash outside, then inTransaction with pg_advisory_xact_lock(ACCOUNTS_LOCK) and EXISTS check before insert; unique index on lower(email) in db/migrations/014_accounts.sql. Trusted tests 'creates one account from both settings, and a second call creates nothing more' and 'creates exactly one account when two starts run at the same time' passed. Not exercised live: running app had no ADMIN_* settings."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "service.ts returns the 'accounts exist; first account not created' branch when EXISTS is true, with no insert or update. Trusted test 'changes nothing when an account already exists' passed (email and hash compared before and after)."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Live: app started with no ADMIN_* settings and zforge-work/e2e/app.log has no bootstrap line (both missing: no log, app listens). service.ts: both blank -> return with no log; one missing -> log names it; over 254/1024 or zero-byte email -> log names setting and limit, never the value. Trusted tests 'does nothing and logs nothing...', 'logs the missing setting...', 'refuses over-limit or zero-byte settings...' passed."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "passwords.ts hashPassword returns 'scrypt$N=16384$r=8$p=5$&lt;salt>$&lt;key>'. Live 401 bodies contain no password or token. signIn and ensureFirstAccount log only f​ixed outcome strings. Trusted tests 'logs no email, password or token' and 'stores the scrypt parameters...' passed."
+    },
+    {
+      "criterion": 12,
+      "verdict": "met",
+      "evidence": "store.ts createSession stores hashToken(token) = sha256 hex in sessions.token_hash and returns the raw token only to the cookie. Trusted test 'creates a session whose token is 43 base64url characters and stores only its SHA-256 hash' passed (also checks the raw token is absent from sessions)."
+    },
+    {
+      "criterion": 13,
+      "verdict": "met",
+      "evidence": "Live after the change: GET / 200 (Overview page), GET /api/products 200 {\"products\":[]}, GET /sign-in 200. No route reads ctx.session except sign-out (routes.ts). Trusted test 'leaves the existing pages answering 200 with no cookie' and the full suite (688 tests) passed."
+    },
+    {
+      "criterion": 14,
+      "verdict": "met",
+      "evidence": "README.md Settings table lists ADMIN_EMAIL and ADMIN_PASSWORD (diff lines 18-19). docs/api.md documents POST /api/sign-in and POST /api/sign-out (Accounts section) and has the wrong_credentials row in the Errors table. Trusted test 'documents the settings and the sign-in calls...' passed."
+    },
+    {
+      "criterion": 15,
+      "verdict": "met",
+      "evidence": "zforge-evidence/issue-47/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: typecheck clean, 47 files / 688 tests passed, build exit 0."
+    }
+  ]
+}
