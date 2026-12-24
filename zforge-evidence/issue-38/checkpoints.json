@@ -37,5 +37,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Applied: golden copies now use plain lines only and are committed in Task 0; the invoice read path is named (getOrder, listLines); the label text uses formatCents (12.50, no currency sign); Task 1 insert path fixed; criterion 11 page test added to Task 8; the docs task states it has no failing test; the printable golden comes from the Python renderer; the reviewer's points on the read path and typing are answered in Task 4.",
     "at": "2026-12-24T19:20:38.121Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Advisor not available (advisor disabled in zforge.yaml), so the reviewer subagent reviewed the draft. Verdict CONCERNS: Tasks 1, 3 and 5 committed a failing test alone, leaving the tree red. Changed: each red test is now committed with the green task that follows it. Also added a float case for normal_price_cents. Checked and fine: all 11 criteria mapped, helper facts, only the listed commands, 009 precondition.",
+    "at": "2026-12-24T19:28:24.928Z"
   }
 ]
