@@ -93,6 +93,8 @@ The calls below return the order with its `lines`, its `shipment` and its `invoi
 | `POST /api/orders/:id/cancel` | none | cancels a draft or placed order |
 | `POST /api/orders/:id/ship` | `{ "carrier": "Northern Freight", "trackingCode": "NF-000123" }` | ships a placed order and takes the stock |
 
+The unit price of a new line is the price of the product on the order customer's price list when the product is on it, else the product's normal price. The tax rate always comes from the product. Later changes to a price list or to a product price do not change existing lines.
+
 ## Invoices
 
 `POST /api/orders/:id/invoice` makes the invoice of a placed or shipped order and returns it:
