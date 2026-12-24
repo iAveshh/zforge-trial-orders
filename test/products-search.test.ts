@@ -111,7 +111,7 @@ describe('product search API and route', () => {
 
   it('answers a request whose path starts with two slashes, then keeps serving', async () => {
     expect((await app.get('//')).status).toBe(404);
-    expect((await app.get('/health')).status).toBe(200);
+    expect((await app.get('/products')).status).toBe(200);
   });
 
   it('matches a plus sign sent as %2B', async () => {
