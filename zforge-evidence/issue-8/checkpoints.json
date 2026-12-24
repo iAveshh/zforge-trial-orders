@@ -4,5 +4,11 @@
     "source": "advisor",
     "summary": "Advisor asked to confirm the Design: invalid() gives 400 invalid_input (src/http/errors.ts), and the form route has no catch, so src/app.ts failure() renders a 400 errorPage with the message. The design holds for both API and form. Spec updated to state this as verified; the remaining build check is the new test assertions for the code and the form page text. No change to the approach.",
     "at": "2026-12-24T12:24:58.996Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Two advisor reviews of the draft. Applied: confirmed the form wiring and formWhole/readWhole behaviour; replaced the unsupported lines check on the list endpoint (listOrders has no lines) with a check on the order page for the probe product's row; moved the form refusal test and the quantity-1 tests into the red run (Task 1); reduced to 2 tasks; removed an unsupported formatting claim.",
+    "at": "2026-12-24T12:34:22.352Z"
   }
 ]
