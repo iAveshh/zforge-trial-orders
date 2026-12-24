@@ -1,0 +1,67 @@
+{
+  "cliSha256": "0edd6d37da7f6486bc4f06d10293205a765346eda4c2013c3e94f27b25ed8d64",
+  "files": {
+    ".claude/agents/reviewer.md": "8f2ae0597861136a2653a9464ac71664d78dd3feed9f0649a225987beecfeca0",
+    ".claude/skills/zforge-build/SKILL.md": "a4dc5fec997d20174f2a5be6ea08a5e1c3e5255c25325db52efe42ae7193805b",
+    ".claude/skills/zforge-checkpoint/SKILL.md": "1d96755e8fe6a0aecdaa1f4d8b1e28bde783959e736b5e15aa26f0cef8de6a1c",
+    ".claude/skills/zforge-deploy/SKILL.md": "207b578cacdfc779550b98bb6c57b7a5d19c6af4e71517ae67bdd87afbcf6ca7",
+    ".claude/skills/zforge-intake/SKILL.md": "987bff03e4d56240dc0f20bc523d43185c4157aa8226dfe439667a0fab020a00",
+    ".claude/skills/zforge-plan/SKILL.md": "77b88bdda2845fd987e97d8f9735a5ebe17019b6411437f1e9ab511791baa6b4",
+    ".claude/skills/zforge-review/SKILL.md": "bdefa41e7f92eea0af51e1882ce11a5bedd72fbb67e546ee1c782a343da92593",
+    ".claude/skills/zforge-second-look/SKILL.md": "ee732d3fea9dd7d4319285ed635a795bb4b5c946c61150fd4167c5a94b4de6cd",
+    ".claude/skills/zforge-verify/SKILL.md": "420fc15670ccc47ddd2081acd06a184dd400cbc4fca8f874ad4cdfe79b8d9088",
+    ".github/ISSUE_TEMPLATE/zforge-change.yml": "d87e1e9f7dbdf80ef577121c8d3c7469e5ee3142dfe0c2f28d435f032eb0ad71",
+    ".github/workflows/zforge.yml": "0c3ada3a29390e88e779428fc843a912e0b48ca90976127f1cdc85ef9871c292",
+    ".zforge/packs/azurite/README.md": "dc587b966b2d5c515ed96219a4c1489c75b951963b8ea75fdea5c8d1c02128ad",
+    ".zforge/packs/azurite/pack.yaml": "c3bf18fbf489dc2098bb393ed39075eb25fdd7646f0b33c92e3951817e2be917",
+    ".zforge/packs/container/README.md": "9fc15ea9d8f27e555507eb265d7e2ee5215a72b10732252e74dacaca360c4dbd",
+    ".zforge/packs/container/pack.yaml": "fec955bfeb12f29495390587855b13143707e8d81b49dcef3a8b7aac98fde8e8",
+    ".zforge/packs/gcp-emulators/README.md": "b73e00eb2344ac71afe5d8c257ab1dda5ed5d45c7068820298cd5ddae73df903",
+    ".zforge/packs/gcp-emulators/pack.yaml": "9501cf3079c6aeed0237269fe8d3954e9c8848316dcd159db9bd90d88ea60cb5",
+    ".zforge/packs/localstack/README.md": "b11bfc95eab327f7520e13f5fc9c0e986720213b88c19c9d79f56d1b32ca267a",
+    ".zforge/packs/localstack/pack.yaml": "fb9c78519b1e2322e1b693e95e498e93d90404a8e72c94d258fc4c4c6e6c116b",
+    ".zforge/prelude.sh": "b39a9f36a7082c8cc82274f8c6967b60bb1098acfe59df1b39df2ac331563e42"
+  },
+  "harness": "claude-code",
+  "owner": "@iAveshh",
+  "pins": {},
+  "thirdParty": [
+    {
+      "license": "MIT",
+      "name": "zod",
+      "reviewedAt": "2026-12-09",
+      "source": "https://www.npmjs.com/package/zod/v/4.6.7",
+      "version": "4.6.7"
+    },
+    {
+      "license": "ISC",
+      "name": "yaml",
+      "reviewedAt": "2026-12-09",
+      "source": "https://www.npmjs.com/package/yaml/v/2.9.1",
+      "version": "2.9.1"
+    },
+    {
+      "license": "MIT",
+      "name": "picomatch",
+      "reviewedAt": "2026-12-09",
+      "source": "https://www.npmjs.com/package/picomatch/v/4.0.7",
+      "version": "4.0.7"
+    }
+  ],
+  "workflowActions": {
+    "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-node": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+    "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+  },
+  "writtenPins": {
+    "actions/checkout@v7": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-dotnet@v6": "0f4a354dd5547a28c70b7853dbd95d5b67886e73",
+    "actions/setup-go@v7": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+    "actions/setup-java@v6": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+    "actions/setup-node@v7": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+    "actions/setup-python@v7": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@v7": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+  },
+  "zforgeVersion": "2.1.0"
+}
