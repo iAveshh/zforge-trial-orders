@@ -1,6 +1,7 @@
 import { listCustomers } from '../customers/store.js';
 import { formWhole, type Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
+import { orderTotals } from '../pricing/price.js';
 import { listProducts } from '../products/store.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
@@ -60,7 +61,10 @@ export const orderRoutes: Route[] = [
   {
     method: 'GET',
     path: '/orders/:id',
-    handle: async ({ pool, id }) => ({ page: orderPage(await getOrder(pool, id), await listProducts(pool)) }),
+    handle: async ({ pool, id }) => {
+      const order = await getOrder(pool, id);
+      return { page: orderPage(order, await listProducts(pool), orderTotals(order.lines)) };
+    },
   },
   {
     method: 'POST',

@@ -26,4 +26,20 @@ describe('a failing invoice service', () => {
       if (answer) await stub.stop();
     }
   });
+
+  it('shows the amounts on the order page while the invoice service is down', async () => {
+    const stub = await startFixedService(500, '{}');
+    await stub.stop();
+    const app = await startApp({ invoiceServiceUrl: stub.url });
+    try {
+      const order = await placedOrder(app, (await newProduct(app)).id);
+      const page = await app.get(`/orders/${order.id}`);
+      expect(page.status).toBe(200);
+      expect(page.text).toContain('<dt>Net, with shipping</dt>');
+      expect(page.text).toContain('<dt>Tax</dt>');
+      expect(page.text).toContain('<dt>Total</dt>');
+    } finally {
+      await app.stop();
+    }
+  });
 });
