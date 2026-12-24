@@ -1,0 +1,73 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T17:30:47.159Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)."
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS and listed 10 points. Changed the spec: order of e-mails now oldest first everywhere; migration names emails_status_check with exact DROP/ADD and a down step; replaced the existing test assertion that refuses status sent (test/emails.test.ts 260-265); the inert-until-sender state is stated in Problem; the form route's error and redirect behaviour is specified; the docs Calls column is updated for the shared error rows; the atomic update wording is corrected; the test file is fixed as test/order-emails.test.ts; cancelled orders are addressed in Non-goals. All points were applied; none was rejected.",
+    "at": "2026-12-24T17:31:30.644Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T17:38:03.792Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS on three points, all applied: added a risk line for the rollback restore path (duplicate sends once a sender exists, lost sent/failed history); the docs/api.md note is now in the Documentation paragraph of Design; decisions on sender and saved address are attributed to the requester's revision request, not an unnamed product owner. Checked and fine: headings, numbered acceptance criteria, migration atomicity and the missing-migration check in src/db/migrate.ts, constraint name.",
+    "at": "2026-12-24T17:38:39.521Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T17:45:18.734Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS. Changed: added an end-to-end test (resend, then order page shows waiting); named the 409 helper conflict('wrong_status'); quoted the docs sentence instead of a line number. The id 0 point is already the documented not_found rule in docs/api.md, so it stays.",
+    "at": "2026-12-24T17:45:44.113Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. The change is complete and fit for human review: AC1-AC10 each have a test, the SQL is parameterised, the HTML is escaped, the origin check covers the new POST routes, and the migration name 008 is the documented deviation from the spec (plan.md line 7). Two points raised: (1) security.md showed a redacted authorization line; the bullet is reworded and rewritten, and no redaction remains. (2) the reviewer saw only the tail of test-output.txt; the full output shows 226 of 226 tests passed, with typecheck and build exit 0.",
+    "at": "2026-12-24T17:58:57.326Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:21:03.706Z",
+    "advisorError": "No advisor tool is available in this session"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all ten acceptance criteria are implemented and covered by tests; parameterised SQL, origin check on both POST routes, escaped output; no blocking defect. Test run exit 0 (226 tests).",
+    "at": "2026-12-24T18:21:34.291Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:21:48.575Z",
+    "advisorError": "No advisor tool is available in this session"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete (verify passes, tests exit 0, review and security written); migration 008 widens the status check and is safe for existing waiting rows; nothing sets sent or failed, so the deploy is low risk; rollback is documented and is not part of this deploy.",
+    "at": "2026-12-24T18:22:09.388Z"
+  }
+]
