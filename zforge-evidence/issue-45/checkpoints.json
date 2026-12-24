@@ -1,0 +1,60 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:00:10.400Z",
+    "advisorError": "advisor tool not available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE, with five non-blocking tightenings, all applied: report reuses isLowStock with the Total; products in ascending code order within the low and not-low groups; nav link position pinned after Products and tested on three pages; warehouse names are unique via the lower(name) index, so headers need no id.",
+    "at": "2026-12-24T20:00:40.509Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS on the plan. Changed: sort kept in SQL order with a stable low-first sort (collation as the products page); quantities matched by warehouse id; error page for AC7 named; Route import and tsconfig.build.json coverage to be checked in the build task.",
+    "at": "2026-12-24T20:09:55.666Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:20:21.738Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Applied: AC4 code-order test input stated as SQL code order; AC1 counts tbody rows; AC6 vacuous clause cited against CHECK (quantity >= 0) in migration 009. PR number in header is 67 per run prompt, kept. Task 3 has no git diff command, kept as is per feedback 'change nothing else'.",
+    "at": "2026-12-24T20:20:50.674Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:33:57.150Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: diff matches spec AC1 to AC11; tests 513/513 and build pass; review.md and security.md cover the change. Nits only: ReportRow.id unused; AC2 test order (Main, North) also matches name order.",
+    "at": "2026-12-24T20:34:15.910Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:34:33.182Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete (evidence verify passed; tests and build exit 0); change is a read-only GET page and nav link with no migration or write path, rollback is a revert. Column order relies on listWarehouses ORDER BY id, confirmed in src/warehouses/store.ts. No irreversible deploy risk.",
+    "at": "2026-12-24T20:34:56.359Z"
+  }
+]
