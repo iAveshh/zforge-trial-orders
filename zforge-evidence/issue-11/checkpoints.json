@@ -16,5 +16,11 @@
     "source": "advisor",
     "summary": "Advisor reviewed the plan. Changes made: split the work into four tasks (route and catalogue test; shutdown test with INVOICE_PORT; docs; full check), each ending green; the hanging-pool and recording-pool cases now start a real invoice service and expect invoiceService ok; the silent raw server is torn down with closeAllConnections then close; the database variable is named as DATABASE_URL or ZFORGE_DB_URL as read by src/db/url.ts, with no value written.",
     "at": "2026-12-24T13:49:53.957Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor checked the draft against the code: scripts/test.sh does not run npm run build, but shutdown test builds its own copy, so no stale dist risk. freePort is async, spawn env kept with INVOICE_PORT added, catalogue needs the startInvoiceService import, helper signatures match. Task 2 (docs) has no red test; the plan now names the concrete read-back check. Plan redrafted with the feedback: shutdown edit merged into Task 1, Task 2 is docs, 3 tasks, net server sockets destroyed in teardown.",
+    "at": "2026-12-24T14:01:42.883Z"
   }
 ]
