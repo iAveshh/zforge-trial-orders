@@ -99,6 +99,55 @@ describe('refund store', () => {
     });
   });
 
+  describe('the provider seam', () => {
+    /** A provider double that answers with `status` and records each amount it is asked to refund. */
+    function double(status: 'succeeded' | 'declined' | 'error') {
+      const amounts: number[] = [];
+      const fn = async (amountCents: number) => {
+        amounts.push(amountCents);
+        return { status, reference: 'ref_double' };
+      };
+      return { fn, amounts };
+    }
+
+    async function paidReturn() {
+      const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+      const order = await shipped([[product.id, 3]]);
+      const ret = await recordReturn(order.id, order.lines[0].id, 1);
+      await payInvoice(order.id);
+      return ret;
+    }
+
+    it('answers 409 refund_declined and saves nothing (AC6)', async () => {
+      const ret = await paidReturn();
+      const provider = double('declined');
+      await expect(refundReturn(app.db.pool, ret.id, provider.fn)).rejects.toMatchObject({
+        status: 409,
+        code: 'refund_declined',
+      });
+      expect((await storedRefund(ret.id)).refunded_at).toBeNull();
+    });
+
+    it('answers 502 refund_failed and saves nothing (AC6)', async () => {
+      const ret = await paidReturn();
+      const provider = double('error');
+      await expect(refundReturn(app.db.pool, ret.id, provider.fn)).rejects.toMatchObject({
+        status: 502,
+        code: 'refund_failed',
+      });
+      expect((await storedRefund(ret.id)).refunded_at).toBeNull();
+    });
+
+    it("calls the provider once with the return's refundCents (AC4)", async () => {
+      const ret = await paidReturn();
+      const provider = double('succeeded');
+      const refunded = await refundReturn(app.db.pool, ret.id, provider.fn);
+      expect(provider.amounts).toEqual([400]);
+      expect(refunded.refundCents).toBe(400);
+      expect((await storedRefund(ret.id)).refund_cents).toBe(400);
+    });
+  });
+
   it('stores the amount the GET answer shows for a partial return after an earlier one (AC7)', async () => {
     const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
     const order = await shipped([[product.id, 3]]);

@@ -1,6 +1,6 @@
 import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
-import { conflict, notFound } from '../http/errors.js';
+import { AppError, conflict, notFound } from '../http/errors.js';
 import { refund, type Charge } from '../payments/provider.js';
 import { getOrder, lockOrder } from '../orders/store.js';
 import type { ReturnLineInput, ReturnState } from './input.js';
@@ -184,6 +184,11 @@ export function refundReturn(
     const amount = returnRefundCents(refundLines);
 
     const result = await refundFn(amount);
+    // Both throw before the UPDATE below, so nothing is saved.
+    if (result.status === 'declined') throw conflict('refund_declined', 'The refund was declined');
+    if (result.status === 'error') {
+      throw new AppError(502, 'refund_failed', 'The payment provider failed. Nothing was refunded');
+    }
     const refundedAt = new Date();
     await client.query(
       'UPDATE returns SET refunded_at = $2, refund_cents = $3, refund_reference = $4 WHERE id = $1',
