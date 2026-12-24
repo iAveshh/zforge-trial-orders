@@ -26,3 +26,27 @@ describe('warehouses table', () => {
     await expect(insert).rejects.toMatchObject({ code: '23514' });
   });
 });
+
+describe('warehouses API', () => {
+  let app: TestApp | undefined;
+  afterEach(async () => {
+    await app?.stop();
+    app = undefined;
+  });
+
+  it('lists the Main warehouse with its id, name and city', async () => {
+    app = await startApp();
+    const response = await app.get('/api/warehouses');
+    expect(response.status).toBe(200);
+    expect(response.json).toEqual({ warehouses: [{ id: expect.any(Number), name: 'Main', city: 'Millbrook' }] });
+  });
+
+  it('adds a warehouse with 201, and the list shows it after Main', async () => {
+    app = await startApp();
+    const created = await app.post('/api/warehouses', { name: 'North', city: 'Eastford' });
+    expect(created.status).toBe(201);
+    expect(created.json).toEqual({ id: expect.any(Number), name: 'North', city: 'Eastford' });
+    const list = await app.get('/api/warehouses');
+    expect(list.json.warehouses.map((warehouse: { name: string }) => warehouse.name)).toEqual(['Main', 'North']);
+  });
+});
