@@ -5,7 +5,7 @@ import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { startInvoiceService, type Running } from './helpers/invoice-service.js';
 import { CUSTOMER } from './helpers/fixtures.js';
-import { newOrder, newProduct, placedOrder, SHIPMENT, stockOf } from './helpers/orders.js';
+import { mainStockOf, newOrder, newProduct, placedOrder, SHIPMENT, stockOf } from './helpers/orders.js';
 
 let app: TestApp;
 beforeAll(async () => {
@@ -78,7 +78,7 @@ describe('orders', () => {
     const response = await app.post(`/api/orders/${order.id}/ship`, SHIPMENT);
     expect(response.status).toBe(200);
     expect(response.json).toMatchObject({ status: 'shipped', shipment: SHIPMENT });
-    expect(await stockOf(app, product.id)).toBe(3);
+    expect(await mainStockOf(app, product.id)).toBe(3);
   });
 
   it('ships nothing when one product is short', async () => {
