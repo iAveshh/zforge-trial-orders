@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.venv/
+.sandbox-deploy/
+__pycache__/
+.pytest_cache/
