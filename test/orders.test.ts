@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deliveryDate } from '../src/orders/delivery.js';
+import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
+import { startInvoiceService, type Running } from './helpers/invoice-service.js';
 import { newOrder, newProduct, placedOrder, SHIPMENT, stockOf } from './helpers/orders.js';
 
 let app: TestApp;
@@ -131,6 +133,45 @@ describe('orders', () => {
       app.get('/orders/abc'),
     ];
     for (const response of await Promise.all(calls)) expect(response.status).toBe(404);
+  });
+});
+
+describe('order page and invoice', () => {
+  let stub: Running;
+  let invoiceApp: TestApp;
+  beforeAll(async () => {
+    stub = await startInvoiceService();
+    invoiceApp = await startApp({ invoiceServiceUrl: stub.url });
+  });
+  afterAll(async () => {
+    await invoiceApp.stop();
+    await stub.stop();
+  });
+
+  it('shows the amounts of the invoice for placed and shipped orders', async () => {
+    const wide = await newProduct(invoiceApp, { priceCents: 333, taxRate: 1500, stock: 10 });
+    const narrow = await newProduct(invoiceApp, { priceCents: 25, taxRate: 1000, stock: 10 });
+    for (const shipped of [false, true]) {
+      const order = await newOrder(invoiceApp);
+      for (const productId of [wide.id, narrow.id]) {
+        await invoiceApp.post(`/api/orders/${order.id}/lines`, { productId, quantity: 1 });
+      }
+      await invoiceApp.post(`/api/orders/${order.id}/place`);
+      if (shipped) expect((await invoiceApp.post(`/api/orders/${order.id}/ship`, SHIPMENT)).status).toBe(200);
+      const created = await invoiceApp.post(`/api/orders/${order.id}/invoice`);
+      expect(created.status).toBe(201);
+
+      const page = (await invoiceApp.get(`/orders/${order.id}`)).text;
+      const amounts: [string, number][] = [
+        ['Net, with shipping', created.json.netCents],
+        ['Tax', created.json.taxCents],
+        ['Total', created.json.totalCents],
+      ];
+      for (const [label, cents] of amounts) {
+        const amount = formatCents(cents).replace('.', '\\.');
+        expect(page).toMatch(new RegExp(`<dt>${label}</dt>\\s*<dd>${amount}</dd>`));
+      }
+    }
   });
 });
 
