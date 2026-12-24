@@ -30,5 +30,31 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Applied: AC4 code-order test input stated as SQL code order; AC1 counts tbody rows; AC6 vacuous clause cited against CHECK (quantity >= 0) in migration 009. PR number in header is 67 per run prompt, kept. Task 3 has no git diff command, kept as is per feedback 'change nothing else'.",
     "at": "2026-12-24T20:20:50.674Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:33:57.150Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: diff matches spec AC1 to AC11; tests 513/513 and build pass; review.md and security.md cover the change. Nits only: ReportRow.id unused; AC2 test order (Main, North) also matches name order.",
+    "at": "2026-12-24T20:34:15.910Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:34:33.182Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete (evidence verify passed; tests and build exit 0); change is a read-only GET page and nav link with no migration or write path, rollback is a revert. Column order relies on listWarehouses ORDER BY id, confirmed in src/warehouses/store.ts. No irreversible deploy risk.",
+    "at": "2026-12-24T20:34:56.359Z"
   }
 ]
