@@ -127,6 +127,7 @@ interface ReturnRow {
   id: number;
   condition: ReturnState;
   refundedAt: Date | null;
+  createdAt: Date;
   lineId: number;
   quantity: number;
   unitPriceCents: number;
@@ -212,15 +213,22 @@ export function refundReturn(
   });
 }
 
-/**
- * The returns of an order, oldest first by id. The refund is not stored, so it is worked out again:
- * each return is priced after the pieces of the earlier returns, as it was when it was recorded.
- * The order is by id, not created_at, because ids are given while the order is locked.
- */
-export async function listReturns(pool: pg.Pool, orderId: number): Promise<ReturnAnswer[]> {
-  await getOrder(pool, orderId);
+/** A return of an order as the page and the list read it, with its time of recording. */
+export interface ReturnRecord {
+  id: number;
+  condition: ReturnState;
+  lines: ReturnLineInput[];
+  refundCents: number;
+  /** When the refund was paid, as an ISO time; null until it is refunded. */
+  refundedAt: string | null;
+  createdAt: Date;
+}
+
+/** The returned lines of an order, one row per line, in return id order. */
+async function returnRowsOf(pool: pg.Pool, orderId: number): Promise<ReturnRow[]> {
   const result = await pool.query(
-    `SELECT r.id, r.condition, r.refunded_at AS "refundedAt", rl.order_line_id AS "lineId", rl.quantity,
+    `SELECT r.id, r.condition, r.refunded_at AS "refundedAt", r.created_at AS "createdAt",
+       rl.order_line_id AS "lineId", rl.quantity,
        l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
      FROM returns r
      JOIN return_lines rl ON rl.return_id = r.id
@@ -229,36 +237,69 @@ export async function listReturns(pool: pg.Pool, orderId: number): Promise<Retur
      ORDER BY r.id, rl.id`,
     [orderId],
   );
+  return result.rows as ReturnRow[];
+}
 
+/**
+ * Groups the rows of one order into returns, oldest first, and works out each refund. Each return is
+ * priced after the pieces of the earlier returns, as it was when it was recorded.
+ */
+function priceReturns(rows: ReturnRow[]): ReturnRecord[] {
   // Map keeps insertion order, so the returns stay in id order.
   const groups = new Map<number, ReturnRow[]>();
-  for (const row of result.rows as ReturnRow[]) {
+  for (const row of rows) {
     groups.set(row.id, [...(groups.get(row.id) ?? []), row]);
   }
 
   const returnedBefore = new Map<number, number>();
-  const answers: ReturnAnswer[] = [];
-  for (const [id, rows] of groups) {
-    const refundLines: RefundLine[] = rows.map((row) => ({
+  const records: ReturnRecord[] = [];
+  for (const [id, group] of groups) {
+    const refundLines: RefundLine[] = group.map((row) => ({
       orderLineId: row.lineId,
       unitPriceCents: row.unitPriceCents,
       taxRate: row.taxRate,
       before: returnedBefore.get(row.lineId) ?? 0,
       requested: row.quantity,
     }));
-    answers.push({
+    records.push({
       id,
-      orderId,
-      condition: rows[0]!.condition,
-      lines: rows.map((row) => ({ lineId: row.lineId, quantity: row.quantity })),
+      condition: group[0]!.condition,
+      lines: group.map((row) => ({ lineId: row.lineId, quantity: row.quantity })),
       refundCents: returnRefundCents(refundLines),
-      refundedAt: rows[0]!.refundedAt?.toISOString() ?? null,
+      refundedAt: group[0]!.refundedAt?.toISOString() ?? null,
+      createdAt: group[0]!.createdAt,
     });
-    for (const row of rows) {
+    for (const row of group) {
       returnedBefore.set(row.lineId, (returnedBefore.get(row.lineId) ?? 0) + row.quantity);
     }
   }
-  return answers;
+  return records;
+}
+
+/**
+ * The returns of an order, oldest first by id. The refund is not stored, so it is worked out again:
+ * each return is priced after the pieces of the earlier returns, as it was when it was recorded.
+ * The order is by id, not created_at, because ids are given while the order is locked.
+ */
+export async function listReturns(pool: pg.Pool, orderId: number): Promise<ReturnAnswer[]> {
+  await getOrder(pool, orderId);
+  return priceReturns(await returnRowsOf(pool, orderId)).map((record) => ({
+    id: record.id,
+    orderId,
+    condition: record.condition,
+    lines: record.lines,
+    refundCents: record.refundCents,
+    refundedAt: record.refundedAt,
+  }));
+}
+
+/**
+ * The returns of an order with their time of recording, oldest first by id, for the order page. Each
+ * refund is worked out as listReturns works it out. An unknown order is not_found.
+ */
+export async function listReturnRows(pool: pg.Pool, orderId: number): Promise<ReturnRecord[]> {
+  await getOrder(pool, orderId);
+  return priceReturns(await returnRowsOf(pool, orderId));
 }
 
 export interface ReturnDetailLine {
