@@ -1,0 +1,11 @@
+{
+  "zforgeVersion": "2.1.0",
+  "harness": "claude-code",
+  "auth": "claude-licence",
+  "model": "claude-haiku-5-5",
+  "tier": "low",
+  "gates": [
+    "spec"
+  ],
+  "docStandard": 2
+}
