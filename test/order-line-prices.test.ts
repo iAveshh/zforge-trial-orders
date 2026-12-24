@@ -111,6 +111,68 @@ describe('line prices: existing lines keep their price', () => {
   });
 });
 
+describe('line prices: the agreed-price facts of a line', () => {
+  it('marks a line priced from the list and keeps the normal price of the product at that time', async () => {
+    const productId = (await addProduct(db.pool, { ...WIDGET, code: 'FACT-1', priceCents: 500 })).id;
+    const listId = (await addPriceList(db.pool, 'Facts list')).id;
+    await setPrice(db.pool, listId, { productId, priceCents: 420 });
+    const customer = await addCustomer(db.pool, { ...CUSTOMER, email: 'facts@harbour.example.com' });
+    await setCustomerPriceList(db.pool, customer.id, listId);
+    const order = await createOrder(db.pool, customer.id, '');
+    const updated = await addLine(db.pool, order.id, productId, 1);
+    expect(updated.lines).toEqual([
+      expect.objectContaining({ unitPriceCents: 420, agreedPrice: true, normalPriceCents: 500 }),
+    ]);
+  });
+
+  it('marks a list line also when the list price equals the normal price', async () => {
+    const productId = (await addProduct(db.pool, { ...WIDGET, code: 'FACT-2', priceCents: 500 })).id;
+    const listId = (await addPriceList(db.pool, 'Facts equal')).id;
+    await setPrice(db.pool, listId, { productId, priceCents: 500 });
+    const customer = await addCustomer(db.pool, { ...CUSTOMER, email: 'facts-equal@harbour.example.com' });
+    await setCustomerPriceList(db.pool, customer.id, listId);
+    const order = await createOrder(db.pool, customer.id, '');
+    const updated = await addLine(db.pool, order.id, productId, 1);
+    expect(updated.lines).toEqual([
+      expect.objectContaining({ unitPriceCents: 500, agreedPrice: true, normalPriceCents: 500 }),
+    ]);
+  });
+
+  it('leaves a line not agreed, with no normal price, when the customer has no list or the list lacks the product', async () => {
+    const productId = (await addProduct(db.pool, { ...WIDGET, code: 'FACT-3', priceCents: 500 })).id;
+    const plain = await addCustomer(db.pool, { ...CUSTOMER, email: 'facts-plain@harbour.example.com' });
+    const plainOrder = await createOrder(db.pool, plain.id, '');
+    expect((await addLine(db.pool, plainOrder.id, productId, 1)).lines).toEqual([
+      expect.objectContaining({ agreedPrice: false, normalPriceCents: null }),
+    ]);
+
+    const listId = (await addPriceList(db.pool, 'Facts other products')).id;
+    const other = await addCustomer(db.pool, { ...CUSTOMER, email: 'facts-other@harbour.example.com' });
+    await setCustomerPriceList(db.pool, other.id, listId);
+    const otherOrder = await createOrder(db.pool, other.id, '');
+    expect((await addLine(db.pool, otherOrder.id, productId, 1)).lines).toEqual([
+      expect.objectContaining({ agreedPrice: false, normalPriceCents: null }),
+    ]);
+  });
+
+  it('keeps the three values of a line when the product price and the list price change later', async () => {
+    const productId = (await addProduct(db.pool, { ...WIDGET, code: 'FACT-4', priceCents: 500 })).id;
+    const listId = (await addPriceList(db.pool, 'Facts later')).id;
+    await setPrice(db.pool, listId, { productId, priceCents: 420 });
+    const customer = await addCustomer(db.pool, { ...CUSTOMER, email: 'facts-later@harbour.example.com' });
+    await setCustomerPriceList(db.pool, customer.id, listId);
+    const order = await createOrder(db.pool, customer.id, '');
+    await addLine(db.pool, order.id, productId, 1);
+    const before = (await getOrder(db.pool, order.id)).lines;
+
+    await db.pool.query('UPDATE products SET price_cents = 700 WHERE id = $1', [productId]);
+    await setPrice(db.pool, listId, { productId, priceCents: 470 });
+
+    expect((await getOrder(db.pool, order.id)).lines).toEqual(before);
+    expect(before).toEqual([expect.objectContaining({ unitPriceCents: 420, agreedPrice: true, normalPriceCents: 500 })]);
+  });
+});
+
 describe('line prices: customers without a list, missing product, placed order', () => {
   let productId: number;
   beforeAll(async () => {
