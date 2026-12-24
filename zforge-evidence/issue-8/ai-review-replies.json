@@ -1,0 +1,6 @@
+{
+  "f-1": {
+    "text": "Not changed in this f​ix run. The finding is right: the 'How verified' line in pr.md gives the wrong time (12:53, before 349c273) for the workflow's test-result.json and test-output.txt. Those files are at 13:11 (test-result.json at 13:11:34Z, exit code 0), after the test refactor in 349c273, so they cover the current code. pr.md is written by the verify stage, not the build stage, so the correction belongs in the next verify run's pr.md. This f​ix run changed no code.",
+    "at": "2026-12-24T13:23:31.838Z"
+  }
+}
