@@ -1,0 +1,8 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor review of the spec. Checked the id path: findRoute accepts only a positive whole :id up to MAX_ID, so other segments return the normal 404 before any query; Design and AC10 now say so. Repository type: covered as back-end (no contract change, no migration, logging unchanged) and front-end (keyboard check and before/after screenshots in How verified). Changes made: the logging bullet now says only unexpected non-AppError errors are logged; AC10 no longer claims 'no database query'; AC1 and AC8 split into single statements (AC1-AC9 now cover the page, the list links, the empty and unknown cases; AC10-AC13 cover the id guard and regressions). The #7 in the title is inferred from the change id and is listed under Assumptions. Advice on the acceptance criteria: they cover the ticket.",
+    "at": "2026-12-24T12:12:17.250Z"
+  }
+]
