@@ -26,9 +26,9 @@ Requests and answers are JSON. Amounts are whole cents and tax rates are basis p
 
 ## Customers
 
-`GET /api/customers` returns `{ "customers": [ ... ] }`.
+`GET /api/customers` returns `{ "customers": [ ... ] }`. Each customer has `priceListId`, the id of its price list, or `null` when it has none.
 
-`POST /api/customers` adds a customer and returns it. `addressLine2` is optional.
+`POST /api/customers` adds a customer and returns it, with `priceListId` set to `null`. `addressLine2` is optional.
 
 ```json
 {
@@ -39,6 +39,41 @@ Requests and answers are JSON. Amounts are whole cents and tax rates are basis p
   "city": "Portmouth",
   "postcode": "PM1 2AB",
   "country": "United Kingdom"
+}
+```
+
+`POST /api/customers/:id/price-list` gives a customer a price list and returns the customer. `{ "priceListId": null }` removes the price list. An unknown customer or price list is `not_found`.
+
+```json
+{ "priceListId": 1 }
+```
+
+## Price lists
+
+`GET /api/price-lists` returns `{ "priceLists": [ ... ] }`, oldest first. Each list has `id`, `name` and `prices`, where `prices` holds `{ "productId", "priceCents" }` for each product on the list, in product order.
+
+`POST /api/price-lists` adds a list with no prices and returns it, with status 201. The name is required and at most 200 characters. A name is unique ignoring case and surrounding spaces, so `Trade` and ` trade ` cannot both be added; the second is refused with `name_taken`.
+
+```json
+{ "name": "Trade" }
+```
+
+`POST /api/price-lists/:id/prices` sets the price of a product on the list, adding it or changing it, and returns the list. A product has at most one price on a list. The price is a whole number of cents from 0 to 10,000,000.
+
+```json
+{ "productId": 1, "priceCents": 590 }
+```
+
+## Warehouses
+
+`GET /api/warehouses` returns `{ "warehouses": [ ... ] }`, oldest first. The first warehouse is `Main` in `Millbrook`.
+
+`POST /api/warehouses` adds a warehouse and returns it with status 201. Names are unique regardless of letter case.
+
+```json
+{
+  "name": "North",
+  "city": "Eastford"
 }
 ```
 
@@ -93,11 +128,12 @@ Every failing `/api/` call answers with its HTTP status and this body:
 
 | Code | Status | When it happens | Calls |
 |---|---|---|---|
-| `invalid_input` | 400 | A body that is not JSON or not a JSON object (an empty body counts as no fields), or a field that is missing, not of the right type, too long or out of range. Customer email must look like an address. | `GET /api/products` (the `q` query parameter), `POST /api/products`, `POST /api/customers`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/emails/:id/resend` |
-| `too_large` | 413 | The body is over 102,400 bytes (100 × 1024). | `POST /api/products`, `POST /api/customers`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/emails/:id/resend` |
-| `foreign_origin` | 403 | The `Origin` header names another site, or is not a valid URL. | `POST /api/products`, `POST /api/customers`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/emails/:id/resend` |
-| `not_found` | 404 | The customer, product, order, invoice or e-mail named does not exist. Also when the path does not exist, the method is wrong, or the `:id` is not a positive whole number without a leading zero, at most 10 digits, and at most 2147483647. For a `POST`, the origin and body checks run first, so the answer can be `foreign_origin`, `too_large` or `invalid_input` instead. | `POST /api/orders` (customer), `POST /api/orders/:id/lines` (order or product), `POST /api/orders/:id/place` (order), `POST /api/orders/:id/cancel` (order), `POST /api/orders/:id/ship` (order), `POST /api/orders/:id/invoice` (order), `POST /api/invoices/:id/pay` (invoice), `POST /api/emails/:id/resend` (e-mail) |
+| `invalid_input` | 400 | A body that is not JSON or not a JSON object (an empty body counts as no fields), or a field that is missing, not of the right type, too long or out of range. Customer email must look like an address. | `GET /api/products` (the `q` query parameter), `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend` |
+| `too_large` | 413 | The body is over 102,400 bytes (100 × 1024). | `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend` |
+| `foreign_origin` | 403 | The `Origin` header names another site, or is not a valid URL. | `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend` |
+| `not_found` | 404 | The customer, product, order, invoice or e-mail named does not exist. Also when the path does not exist, the method is wrong, or the `:id` is not a positive whole number without a leading zero, at most 10 digits, and at most 2147483647. For a `POST`, the origin and body checks run first, so the answer can be `foreign_origin`, `too_large` or `invalid_input` instead. | `POST /api/orders` (customer), `POST /api/orders/:id/lines` (order or product), `POST /api/orders/:id/place` (order), `POST /api/orders/:id/cancel` (order), `POST /api/orders/:id/ship` (order), `POST /api/orders/:id/invoice` (order), `POST /api/invoices/:id/pay` (invoice), `POST /api/price-lists/:id/prices` (price list or product), `POST /api/customers/:id/price-list` (customer or price list), `POST /api/emails/:id/resend` (e-mail) |
 | `code_taken` | 409 | Another product already has the code. | `POST /api/products` |
+| `name_taken` | 409 | Another warehouse or price list already has the name, in any letter case. | `POST /api/warehouses`, `POST /api/price-lists` |
 | `wrong_status` | 409 | The order cannot move to the new status, or the order is not placed or shipped when it is invoiced. An e-mail that is waiting cannot be resent. | `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/emails/:id/resend` |
 | `no_lines` | 409 | The order has no lines. | `POST /api/orders/:id/place` |
 | `not_draft` | 409 | Lines are added to an order that is not a draft. | `POST /api/orders/:id/lines` |
@@ -109,4 +145,4 @@ Every failing `/api/` call answers with its HTTP status and this body:
 | `invoice_service_unavailable` | 502 | The invoice service did not answer within 5 seconds, answered with an error, or sent an answer that cannot be read. Nothing is saved. | `POST /api/orders/:id/invoice` |
 | `totals_differ` | 502 | The invoice service computed other totals. Nothing is saved. | `POST /api/orders/:id/invoice` |
 | `payment_failed` | 502 | The payment provider failed. Nothing is paid. The attempt is still recorded with status `error`. | `POST /api/invoices/:id/pay` |
-| `internal_error` | 500 | Any other failure. | `GET /api/products`, `POST /api/products`, `GET /api/customers`, `POST /api/customers`, `GET /api/orders`, `GET /api/orders.csv`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/emails/:id/resend` |
+| `internal_error` | 500 | Any other failure. | `GET /api/products`, `POST /api/products`, `GET /api/customers`, `POST /api/customers`, `GET /api/warehouses`, `POST /api/warehouses`, `GET /api/price-lists`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `GET /api/orders`, `GET /api/orders.csv`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/emails/:id/resend` |

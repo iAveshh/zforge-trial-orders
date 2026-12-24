@@ -1,6 +1,6 @@
 import type pg from 'pg';
-import { invalid } from '../http/errors.js';
-import { readText, type Fields } from '../http/input.js';
+import { invalid, notFound } from '../http/errors.js';
+import { MAX_ID, readText, readWhole, type Fields } from '../http/input.js';
 
 export interface NewCustomer {
   name: string;
@@ -14,10 +14,43 @@ export interface NewCustomer {
 
 export interface Customer extends NewCustomer {
   id: number;
+  /** The price list of the customer, or null when it has none. */
+  priceListId: number | null;
 }
 
 const COLUMNS = `id, name, email, address_line1 AS "addressLine1", address_line2 AS "addressLine2",
-  city, postcode, country`;
+  city, postcode, country, price_list_id AS "priceListId"`;
+
+/** The price list of a request: null removes it. Only a value that is not a whole number is refused here. */
+export function readPriceListId(fields: Fields): number | null {
+  if (fields.priceListId === null) return null;
+  return readWhole(fields, 'priceListId', 'Price list', { max: Number.MAX_SAFE_INTEGER });
+}
+
+function isForeignKeyViolation(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && Reflect.get(error, 'code') === '23503';
+}
+
+/** Gives a customer a price list, or removes it with null, and returns the customer. */
+export async function setCustomerPriceList(
+  pool: pg.Pool,
+  id: number,
+  priceListId: number | null,
+): Promise<Customer> {
+  if (id < 1 || id > MAX_ID) throw notFound('Customer');
+  if (priceListId !== null && (priceListId < 1 || priceListId > MAX_ID)) throw notFound('Price list');
+  try {
+    const result = await pool.query(`UPDATE customers SET price_list_id = $2 WHERE id = $1 RETURNING ${COLUMNS}`, [
+      id,
+      priceListId,
+    ]);
+    if (!result.rows[0]) throw notFound('Customer');
+    return result.rows[0];
+  } catch (error) {
+    if (isForeignKeyViolation(error)) throw notFound('Price list');
+    throw error;
+  }
+}
 
 export function readCustomer(fields: Fields): NewCustomer {
   const email = readText(fields, 'email', 'Email');
