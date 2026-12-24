@@ -36,5 +36,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: AC1 to AC6 hold in the code; the t-json-responses test (bda8713) covers the add-line, place and cancel responses; the SQL is parameterised and html escapes the number; the isForeign and no-login facts in security.md are accurate; the evidence states the denied /security-review and /code-review runs and the test counts (133 workflow record, 134 this stage).",
     "at": "2026-12-24T14:18:17.332Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T15:26:52.261Z",
+    "advisorError": "advisor returned instructions for the next steps and no verdict on the pre-done question"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the five changed files complete the invoice-number change; the create, ship, add-line, place and cancel responses carry invoiceNumber; the link keeps its href and escapes the number; tests 152 vitest plus 20 pytest and build passed; no security findings in the diff.",
+    "at": "2026-12-24T15:26:53.917Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T15:28:25.860Z",
+    "advisorError": "advisor returned instructions for the remaining steps and no verdict on the pre-deploy question"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: the change is additive and reversible (revert the commit); no defect found in the five changed files; evidence complete (evidence verify: complete). Open points for the human: test-result.json has no commit id, so confirm the tested tree matches the deployed tree; evidence files are modified but not committed; cost.json lists two failed verify runs.",
+    "at": "2026-12-24T15:28:50.862Z"
   }
 ]

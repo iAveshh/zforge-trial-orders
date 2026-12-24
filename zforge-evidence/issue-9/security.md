@@ -1,15 +1,20 @@
-scan performed
+# Security review of issue-9
 
-`/security-review` was not run: the Skill call was denied ("don't ask" mode). The review below is manual. What was read in this stage: `git diff origin/main...HEAD` (including the fix commits `41d5811` and `3dc6ff4`, which change only tests, one query read in `getOrder`, and a doc sentence); `src/app.ts` and `src/web/html.ts` in full; `src/invoices/routes.ts` in full (the `GET /invoices/:id` handler, lines 33-41); `src/orders/routes.ts` lines 30-89 (the `action` helper, the order JSON routes and `GET /orders/:id`); `src/orders/store.ts` and `src/customers/routes.ts` by grep (`listOrders`, `listOrderExport`, `listOrdersOfCustomer`, `getOrder`, and the customer page's use of `listOrdersOfCustomer`).
+Scan performed: yes. What was examined:
 
-- Injection (SQL): the query `SELECT id, number FROM invoices WHERE order_id = $1` uses a bound parameter, like the existing query. Result: no injection.
-- Injection (HTML/XSS): the number is interpolated in the `html` tagged template. `src/web/html.ts` escapes `& < > " '` in every value that is not already `Html`, and renders `null`, `undefined` and `false` as empty. The number is rendered only when `invoiceId` is not null. Result: escaped.
-- Authorization and authentication: `src/app.ts` has no login and no per-user authorization on any route. Its only request check, `isForeign`, refuses a POST whose Origin header names another host; a POST with no Origin header is allowed, and GET requests are not checked.
-- Where the number is returned: `invoiceNumber` is set only in `getOrder`, which returns the `Order` type. `Order` is returned by the POST order actions (create, add-line, place, cancel and ship, in `src/orders/routes.ts`) and by the order page `GET /orders/:id`. The order list (`GET /api/orders`, `GET /orders`), the CSV export (`GET /api/orders.csv`) and the customer page (`listOrdersOfCustomer`, used only at `src/customers/routes.ts:111`) use `OrderSummary`, which does not carry the number.
-- The invoice page: `GET /invoices/:id` loads the invoice by its numeric id and renders it with no login check (`src/invoices/routes.ts:33-41`). The invoice page already showed the invoice number before this change; the existing test checks `INV-<year>-` on that page. This change adds no new route and does not change who can reach any route.
-- Secrets: no secret, token or environment value appears in the diff or in the evidence.
-- Dependencies: `package.json` and the lock file are unchanged. No new package.
-- Unsafe deserialization or command execution: none added.
-- Logging: no new log line.
+- Read by hand: the change in `git diff origin/main...HEAD` for the code, tests and docs (`src/`, `docs/`, `test/`).
+- Searched with grep, not read in full: the text evidence files under `zforge-evidence/issue-9/`, for token, secret, password, api key, bearer, database URL, private key and `ZFORGE_DB_` values. The only hits were key names such as `tokens` in `cost.json`, log lines in `test-output.txt`, and the word "secret" in this file. `baseline.json` was read in full and holds only test log text.
+- Not scanned: the PNG files `review-e2e-1.png` and `review-e2e-2.png`.
+- `/security-review` was not run.
 
-Result: no security issue introduced by this change. Pre-existing gap, not caused by this change: the app has no authentication or per-user authorization, so any caller can read orders and invoices by numeric id.
+Items:
+
+- Injection: the new SQL `SELECT id, number FROM invoices WHERE order_id = $1` uses a bound parameter. Result: no injection.
+- Output escaping: the invoice number is rendered with `html` in `src/orders/pages.ts`. The helper in `src/web/html.ts` escapes `& < > " '`. Result: no XSS.
+- Authorization and authentication: no route, guard or session code changed. The order JSON already returned for these routes; only the added field is new. Result: no change in access.
+- Secrets: no secret, token or environment value is added in code, tests, docs, logs or evidence text. Result: none found.
+- Dependencies: no change to `package.json` or lock files in the diff. Result: none.
+- Unsafe deserialization or command execution: none added. Result: none found.
+- Data exposure: `invoiceNumber` is the same number already shown on the invoice page, to the same callers that already receive `invoiceId`. Result: no new exposure.
+
+Result: no security findings.
