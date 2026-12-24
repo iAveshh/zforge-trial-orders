@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "20b92507637fbf3c0ef631f4794fd3c5dc6499c3d8910f7b31b7515e78c93155",
-  "at": "2026-12-24T23:31:31.414Z",
+  "at": "2026-12-24T23:44:55.092Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -19,15 +19,28 @@
     }
   ],
   "e2e": {
-    "passed": 11,
+    "passed": 15,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "20b92507637fbf3c0ef631f4794fd3c5dc6499c3d8910f7b31b7515e78c93155",
       "at": "2026-12-24T23:31:31.414Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "20b92507637fbf3c0ef631f4794fd3c5dc6499c3d8910f7b31b7515e78c93155",
+      "at": "2026-12-24T23:44:55.092Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -42,77 +55,77 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires 200 + session Set-Cookie with HttpOnly, SameSite=Lax for a correct pair. src/accounts/routes.ts POST /api/sign-in returns status 200 with headers sessionCookie(token); src/accounts/cookie.ts sets 'HttpOnly; SameSite=Lax; Max-Age=2592000'. Trusted test 'signs in through the API: 200...' passed (test-output.txt). Live success path not exercised: no known account credentials in the running app."
+      "evidence": "Spec: correct pair gives 200 and session Set-Cookie with HttpOnly and SameSite=Lax. routes.ts returns status 200 with sessionCookie(token); cookie.ts sets HttpOnly; SameSite=Lax; Max-Age=2592000. Live: six wrong or malformed pairs answered 401 (requests 1-7). Success path: trusted test 'signs in through the API: 200...' passed (test-output.txt). No live account exists to sign in with."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Live: POST /api/sign-in with wrong password, zero-byte email, empty password and numeric password each answered 401 {\"error\":{\"code\":\"wrong_credentials\",\"message\":\"The email or password is wrong\"}} with identical body. Unknown email, missing email and 255-char email covered by passing test 'answers the same 401 wrong_credentials for every malformed or wrong input'."
+      "evidence": "Spec: all wrong or malformed pairs give 401 wrong_credentials with the same body. Live: wrong password, zero-byte email, empty password, numeric password, unknown email, missing email and over-long email each returned 401 with the identical body {\"error\":{\"code\":\"wrong_credentials\",\"message\":\"The email or password is wrong\"}}. Code: service.ts signIn and wellFormed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "src/accounts/store.ts findAccountByEmail uses lower(email) = lower($1) on trimmed input; createAccount stores email.trim().toLowerCase(). Trusted tests 'matches the email ignoring letter case and surrounding spaces' and 'stores the trimmed, lower-cased email' passed. Live success not exercised (no account)."
+      "evidence": "Spec: email match ignores case and surrounding spaces; stored trimmed and lower-cased. store.ts findAccountByEmail uses lower(email) = lower($1) on trimmed input; createAccount stores email.trim().toLowerCase(). Trusted tests 'matches the email ignoring letter case and surrounding spaces' and 'stores the trimmed, lower-cased email' passed. Live success not exercised: no account."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Live: GET /sign-in 200; HTML has &lt;h1>Sign in&lt;/h1>, &lt;form method=\"post\" action=\"/sign-in\">, input name=\"email\", input name=\"password\" type=\"password\". src/accounts/pages.ts signInPage. Screenshot zforge-work/e2e/review-e2e-1.png shows the page."
+      "evidence": "Spec: GET /sign-in is 200 with &lt;h1>Sign in&lt;/h1> and a form posting to /sign-in with fields email and password. Live GET /sign-in returned 200 with &lt;h1>Sign in&lt;/h1>, form method=\"post\" action=\"/sign-in\", input name=\"email\", input name=\"password\" type=\"password\". Screenshot zforge-work/e2e/review-e2e-1.png shows the form."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Live: POST /sign-in form with a wrong pair returned 401 page with &lt;p data-code=\"wrong_credentials\"> and no set-cookie header. Success path: src/accounts/routes.ts returns { redirect: '/', headers: set-cookie }, router send() writes 303 with location; trusted test 'signs in from the form: 303 to /...' passed."
+      "evidence": "Spec: valid form post gives 303 to / with cookie; wrong pair gives error page with wrong_credentials and no cookie. Live: form post with a wrong pair returned 401 HTML with &lt;p data-code=\"wrong_credentials\"> and no set-cookie header (request 8). Success path: routes.ts returns { redirect: '/', headers }; trusted test 'signs in from the form: 303 to /...' passed."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Live: POST /api/sign-out with no cookie and with 'session=not-a-real-token' each answered 204 with a set-cookie header (value hidden by the tool). routes.ts deletes the row when ctx.session is set and always returns 204 with clearedSessionCookie() (Max-Age=0). Row deletion with a real session covered by passing test 'signs out: 204 deletes the session...'."
+      "evidence": "Spec: sign-out with a session cookie gives 204, deletes the row and sends Max-Age=0; no or unknown cookie is also 204 with Max-Age=0. Live: sign-out with no cookie (request 10) and with an unknown cookie (request 9) each returned 204 with a set-cookie header; its value is hidden by the tool. Trusted test 'signs out: 204 deletes the session...' passed and asserts Max-Age=0 and the row deletion."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "src/accounts/store.ts findSessionAccount filters 'sessions.expires_at > now()'. Trusted test 'gives nothing for a session that has expired' passed (test-output.txt)."
+      "evidence": "Spec: an expired session does not sign in. store.ts findSessionAccount filters sessions.expires_at > now(). Trusted test 'gives nothing for a session that has expired' passed (test-output.txt)."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "src/accounts/service.ts ensureFirstAccount: hash outside, then inTransaction with pg_advisory_xact_lock(ACCOUNTS_LOCK) and EXISTS check before insert; unique index on lower(email) in db/migrations/014_accounts.sql. Trusted tests 'creates one account from both settings, and a second call creates nothing more' and 'creates exactly one account when two starts run at the same time' passed. Not exercised live: running app had no ADMIN_* settings."
+      "evidence": "Spec: first account created once from both settings; concurrent starts create exactly one. service.ts ensureFirstAccount hashes outside, then inTransaction runs pg_advisory_xact_lock and an EXISTS check before the insert; unique index accounts_email_lower_key in 014_accounts.sql. Trusted tests 'creates one account from both settings...' and 'creates exactly one account when two starts run at the same time' passed. Live app had no ADMIN_* settings, so not exercised live."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "service.ts returns the 'accounts exist; first account not created' branch when EXISTS is true, with no insert or update. Trusted test 'changes nothing when an account already exists' passed (email and hash compared before and after)."
+      "evidence": "Spec: with an existing account the settings change nothing. service.ts returns 'accounts exist; first account not created' when EXISTS is true, with no insert or update. Trusted test 'changes nothing when an account already exists' passed (id, email and hash compared before and after)."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "Live: app started with no ADMIN_* settings and zforge-work/e2e/app.log has no bootstrap line (both missing: no log, app listens). service.ts: both blank -> return with no log; one missing -> log names it; over 254/1024 or zero-byte email -> log names setting and limit, never the value. Trusted tests 'does nothing and logs nothing...', 'logs the missing setting...', 'refuses over-limit or zero-byte settings...' passed."
+      "evidence": "Spec: both settings missing gives no log; one missing or an over-limit or zero-byte value gives a log naming the setting, never its value. zforge-work/e2e/app.log has no bootstrap line for the app's start with no settings. service.ts: both blank returns with no log; one missing logs its name; over 254 or 1024 or zero byte logs the setting and limit. Trusted tests 'does nothing and logs nothing...', 'logs the missing setting...' and 'refuses over-limit or zero-byte settings...' passed."
     },
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "passwords.ts hashPassword returns 'scrypt$N=16384$r=8$p=5$&lt;salt>$&lt;key>'. Live 401 bodies contain no password or token. signIn and ensureFirstAccount log only f​ixed outcome strings. Trusted tests 'logs no email, password or token' and 'stores the scrypt parameters...' passed."
+      "evidence": "Spec: password_hash is a scrypt string; no password, ADMIN_PASSWORD value or raw token in any table, log or response body. passwords.ts hashPassword returns 'scrypt$N=16384$r=8$p=5$...'. Live 401 and page bodies contain no password or token. Log lines are f​ixed strings in service.ts. Trusted tests 'logs no email, password or token' and 'stores the scrypt parameters...' passed."
     },
     {
       "criterion": 12,
       "verdict": "met",
-      "evidence": "store.ts createSession stores hashToken(token) = sha256 hex in sessions.token_hash and returns the raw token only to the cookie. Trusted test 'creates a session whose token is 43 base64url characters and stores only its SHA-256 hash' passed (also checks the raw token is absent from sessions)."
+      "evidence": "Spec: sessions.token_hash holds the SHA-256 of the cookie token; the raw token is never stored. store.ts createSession stores hashToken(token) (sha256 hex) and returns the raw token only to the cookie. Trusted test 'creates a session whose token is 43 base64url characters and stores only its SHA-256 hash' passed; it also checks that the raw token is absent from sessions."
     },
     {
       "criterion": 13,
       "verdict": "met",
-      "evidence": "Live after the change: GET / 200 (Overview page), GET /api/products 200 {\"products\":[]}, GET /sign-in 200. No route reads ctx.session except sign-out (routes.ts). Trusted test 'leaves the existing pages answering 200 with no cookie' and the full suite (688 tests) passed."
+      "evidence": "Spec: existing routes answer as before and none requires a session. Live after the change: GET / returned 200 (Overview page), GET /api/products returned 200 {\"products\":[]} (requests 13-14). Only sign-out reads ctx.session. Trusted test 'leaves the existing pages answering 200 with no cookie' and the full suite (688 tests) passed."
     },
     {
       "criterion": 14,
       "verdict": "met",
-      "evidence": "README.md Settings table lists ADMIN_EMAIL and ADMIN_PASSWORD (diff lines 18-19). docs/api.md documents POST /api/sign-in and POST /api/sign-out (Accounts section) and has the wrong_credentials row in the Errors table. Trusted test 'documents the settings and the sign-in calls...' passed."
+      "evidence": "Spec: docs/api.md documents the two API calls and the wrong_credentials row; README Settings table lists ADMIN_EMAIL and ADMIN_PASSWORD. Diff: README.md lines 18-19; docs/api.md Accounts section and Errors row 'wrong_credentials'. Trusted test 'documents the settings and the sign-in calls...' passed."
     },
     {
       "criterion": 15,
       "verdict": "met",
-      "evidence": "zforge-evidence/issue-47/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: typecheck clean, 47 files / 688 tests passed, build exit 0."
+      "evidence": "Spec: bash scripts/test.sh, the type check and npm run build pass. zforge-evidence/issue-47/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: typecheck clean, 47 files and 688 tests passed, build exit 0."
     }
   ]
 }
