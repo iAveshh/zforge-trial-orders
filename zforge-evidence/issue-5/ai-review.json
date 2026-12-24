@@ -13,8 +13,8 @@
       "title": "Should the overview Low stock count link to a filtered list?",
       "body": "On zforge-evidence/issue-5/spec.md (not a file this change touches):\n\nOpen question from the spec (Open questions section): the spec says 'None for the spec' but adds that if the requester wants the overview count to link to a filtered list, that is a follow-up. As built, the overview's 'Low stock' entry links to the unfiltered /products page (src/web/overview.ts), so the count does not lead to the low-stock rows. Options: (a) keep the change as built, with the link to /products, and treat a filtered list as a follow-up; (b) add a filtered list (for example /products?low=1) before merge, which is a new route and a new user-visible behaviour the spec does not describe. A person needs to decide. The builder does not act on this decision.",
       "status": "open",
-      "outside": true,
       "evidence": "spec.md line 64: 'None for the spec. If the requester wants the count on the overview to link to a filtered list, that is a follow-up and not part of this change.' src/web/overview.ts: '&lt;dt>&lt;a href=\"/products\">Low stock&lt;/a>&lt;/dt>'.",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -63,5 +63,9 @@
         "decision": 1
       }
     }
-  ]
+  ],
+  "fixNoop": {
+    "codeSig": "c37e0913e60c9d8326a7426d7e5e0033420d99603c7c2eae7d3874d497d70010",
+    "at": "2026-12-24T12:45:16.260Z"
+  }
 }
