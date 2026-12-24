@@ -31,8 +31,16 @@ export function readProduct(fields: Fields): NewProduct {
   };
 }
 
-export async function listProducts(pool: pg.Pool): Promise<Product[]> {
-  return (await pool.query(`SELECT ${COLUMNS} FROM products ORDER BY code`)).rows;
+/** The products whose name or code contains the text, ignoring case. An empty text returns all. */
+export async function listProducts(pool: pg.Pool, search = ''): Promise<Product[]> {
+  if (!search) return (await pool.query(`SELECT ${COLUMNS} FROM products ORDER BY code`)).rows;
+  return (
+    await pool.query(
+      `SELECT ${COLUMNS} FROM products
+       WHERE strpos(lower(name), lower($1)) > 0 OR strpos(lower(code), lower($1)) > 0 ORDER BY code`,
+      [search],
+    )
+  ).rows;
 }
 
 export async function addProduct(pool: pg.Pool, product: NewProduct): Promise<Product> {
