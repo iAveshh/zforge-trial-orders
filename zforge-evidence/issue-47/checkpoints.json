@@ -50,5 +50,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS on the revised plan. Changed: task 5 no longer claims the existing suite covers the new branches; the Context grep step names its action; route handlers follow an existing route module; criterion 14 gets an automated test on README and docs/api.md. Kept: the zero-byte ADMIN_EMAIL reading and the blank ADMIN_EMAIL reading, flagged to the owner; the eight tasks, since the feedback asks to keep them.",
     "at": "2026-12-24T23:11:25.488Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: no blocking defect. Acceptance criteria 1-14 met on reading the diff and spec; test-result.json exit 0 (47 files, 688 tests, typecheck and build pass). Accepted by spec: no failed-sign-in limit, no Secure attribute, expired sessions kept. Minor nit: dummyHash caches a rejected promise if hashing ever fails.",
+    "at": "2026-12-24T23:27:01.322Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete (evidence verify passes). The sandbox deploy creates and drops its own temporary database and never migrates the real one. Migration 014 is additive (two new tables) and is irreversible once applied, as documented in the rollback. Non-blocking: the deploy job's ADMIN_* values would reach the temporary app only; the parent is not handled on SIGKILL, which can leave a temporary database behind.",
+    "at": "2026-12-24T23:27:32.991Z"
   }
 ]
