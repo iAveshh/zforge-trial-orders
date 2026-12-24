@@ -29,5 +29,24 @@
     "source": "advisor",
     "summary": "Complete and safe for human review. Only docs/api.md changed in code. Tests and build passed on rerun in this stage. All eight acceptance criteria met: the Errors table lists 17 codes, each status matches its throw site, and the 13 /api/ calls match the Calls column. The invoice_service_unavailable triggers and the persistence claims were checked in source. Security scan of the diff and the evidence folder found no secrets. The e2e FAIL in review-e2e.md predates the table correction and is no longer current.",
     "at": "2026-12-24T15:44:49.882Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T16:23:35.586Z",
+    "advisorError": "No advisor tool is available in this harness session"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Diff touches only docs/api.md (adds a Errors section, removes nothing). All 17 codes listed once; each HTTP status matches its throw site in src/. Limits and the not_found wording match the source. Tests exit 0 per test-result.json. review.md is consistent with the diff.",
+    "at": "2026-12-24T16:23:57.857Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. The change is docs/api.md only, adding a Errors section with no existing text removed. Nothing under src/, test/, zforge.yaml, .zforge/ or .github/ changed. Tests exited 0 and evidence verify reports complete. Nothing in the change is code, so the deploy risk is low and reversible.",
+    "at": "2026-12-24T16:24:23.836Z"
   }
 ]

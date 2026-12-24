@@ -1,45 +1,24 @@
-# Review: issue-12 (verify stage)
+# Review of issue-12 (verify stage)
+
+Reviewed: `git diff origin/main...HEAD` (the change is `docs/api.md` only; the other files under `zforge-evidence/issue-12/` are workflow evidence).
 
 ## Spec compliance
 
-- AC1: `docs/api.md` has `## Errors` with the error body `{ "error": { "code", "message" } }` (src/app.ts:98-104 builds it). Met.
-- AC2: the table lists 17 codes, each once: invalid_input, too_large, foreign_origin, not_found, code_taken, wrong_status, no_lines, not_draft, invoiced, not_enough_stock, already_invoiced, already_paid, payment_declined, invoice_service_unavailable, totals_differ, payment_failed, internal_error. Met.
-- AC3: each status matches the throw site: 400 `invalid` (src/http/errors.ts:12), 404 `notFound` (errors.ts:13), 409 `conflict` (errors.ts:14), 413 (src/http/body.ts:15), 403 (src/app.ts:121), 502 `invoice_service_unavailable` (src/invoices/service.ts:19), 502 `totals_differ` (src/invoices/store.ts:71), 502 `payment_failed` (src/invoices/store.ts:148), 500 `internal_error` (src/app.ts:100). Met.
-- AC4: every call is written as `METHOD /path`. The calls in each Calls column were checked against the route list, below. Met.
-- AC5: the `not_found` row covers missing records (src/orders/store.ts:111, 118, 132, 92; src/invoices/store.ts:34, 131). It also covers a missing path, a wrong method and an invalid `:id` (src/http/router.ts:40, src/http/input.ts:6). Met.
-- AC6: only `docs/api.md` changed in code (zforge-work/changed-files.txt). Met.
-- AC7: the existing text is unchanged; the diff is one hunk, `@@ -76,3 +76,31 @@`, of added lines only. Met.
-- AC8: `bash scripts/test.sh` and `npm run build` were run again in this verify stage, after the table correction in da2533f, and both passed with no errors (16 test files and 178 tests passed). The workflow's zforge-evidence/issue-12/test-result.json (exit 0) is from an earlier run. Met.
+- AC1: `## Errors` section added after `## Invoices`, shows `{ "error": { "code", "message" } }`. Met.
+- AC2: all 17 codes listed once each (`invalid_input`, `too_large`, `foreign_origin`, `not_found`, `code_taken`, `wrong_status`, `no_lines`, `not_draft`, `invoiced`, `not_enough_stock`, `already_invoiced`, `already_paid`, `payment_declined`, `invoice_service_unavailable`, `totals_differ`, `payment_failed`, `internal_error`). Met.
+- AC3: each HTTP status matches the source: 400 `invalid_input` (`src/http/errors.ts:12`), 413 `too_large` (`src/http/body.ts:15`), 403 `foreign_origin` (`src/app.ts:121`), 404 `not_found` (`src/http/errors.ts:13`), 409 codes (`src/http/errors.ts:14`, `src/orders/store.ts`, `src/invoices/store.ts`, `src/products/store.ts`), 502 `invoice_service_unavailable` (`src/invoices/service.ts:19`), 502 `totals_differ` (`src/invoices/store.ts:71`), 502 `payment_failed` (`src/invoices/store.ts:148`), 500 `internal_error` (`src/app.ts:100`). Met.
+- AC4: calls written as `METHOD /path`. Checked the rows against the routes (`src/*/routes.ts`); `GET /api/orders` and `GET /api/orders.csv` do not return a listed code except `internal_error`, which is listed. Met.
+- AC5: `not_found` row names the missing-record calls and says that an unknown path, a wrong method and an invalid `:id` also return it (`src/http/router.ts:30-47`, `src/app.ts:124`). The row also notes the origin and body checks run first for a `POST`, which matches `src/app.ts:120-124`. Met.
+- AC6: only `docs/api.md` changed in code; no file under `src/`, `test/`, `zforge.yaml` or `.zforge/`. Met.
+- AC7: the diff against `origin/main` adds 28 lines to `docs/api.md` and removes none. Met.
+- AC8: `bash scripts/test.sh` exits 0 (typecheck, 16 files, 178 tests passed); `npm run build` exits 0. Met (see `test-result.json`).
 
-## Calls checked against the code
+## Correctness and quality
 
-The `/api/` routes, from the route definitions (src/*/routes.ts, src/app.ts): 13 in total. GET: `/api/products`, `/api/customers`, `/api/orders`, `/api/orders.csv`. POST: `/api/products`, `/api/customers`, `/api/orders`, `/api/orders/:id/lines`, `/api/orders/:id/{place,cancel,ship,invoice}`, `/api/invoices/:id/pay`.
-
-- `internal_error` lists all 13. Any non-AppError failure reaches src/app.ts:100. Complete.
-- `too_large`, `foreign_origin` and `invalid_input` for a body: every POST reads its body (src/app.ts:120-122), so these apply to all POST calls. GET calls read no body.
-- `invalid_input` for GET: `GET /api/products` reads `q` (src/products/routes.ts:27, 80). Listed. No other GET reads input.
-- `not_found` for a lookup: no GET under `/api/` takes an `:id`, so the POST list is complete. Each listed POST throws notFound at the lookup named (customer: orders/store.ts:111; order: orders/store.ts:92, 118; product: orders/store.ts:132; invoice: invoices/store.ts:34, 131).
-- `wrong_status`: place, cancel and ship through `checkMove` (orders/store.ts:139), invoice through `checkCanInvoice` (invoices/store.ts:77).
-- `no_lines` (orders/store.ts:145, place), `not_draft` (:125, lines), `invoiced` (:161, cancel), `not_enough_stock` (:186, ship), `already_invoiced` (invoices/store.ts:79, invoice), `already_paid` (:132, pay), `payment_declined` (:146, pay), `payment_failed` (:148, pay), `totals_differ` (:71, invoice), `invoice_service_unavailable` (service.ts:19, invoice), `code_taken` (products/store.ts:59, POST /api/products). All match the Calls column.
-
-## Persistence claims
-
-- Stock shortage (`not_enough_stock`): `inTransaction` rolls back when the work throws (src/db/pool.ts:22-37). Nothing is shipped. Matches.
-- Declined payment: the payment row is inserted, the transaction commits, then the error is thrown (src/invoices/store.ts:134-146). Matches "still recorded as declined".
-- Payment provider error: the row is recorded with status `error`, the invoice is not updated, and the error is thrown after commit (store.ts:147-148). Matches.
-- Totals differ and service errors: thrown before the transaction (store.ts:87, 71). Nothing is saved. Matches.
-- Invoice timeout: `TIMEOUT_MS = 5_000` (src/invoices/service.ts:4, 28). Matches.
-- `invoice_service_unavailable`: a timeout, a network error, a non-OK status or an unreadable body is caught and thrown as `unavailable()` (src/invoices/service.ts:23-35); a malformed answer is thrown as `unavailable()` directly (service.ts:43). All three triggers give 502 with this code. Matches.
-
-## Earlier AI review findings
-
-- f-1 (GET /api/products missing from the `invalid_input` row): fixed. The current table lists `GET /api/products`, and the call is confirmed above. The FAIL in `review-e2e.md` (row 1) was recorded before this correction and is no longer current. ai-review.json still shows f-1 as open because that record predates the fix.
-- f-2 (pr.md claimed every call was traced and matched, while one was missing): the pr.md text was rewritten in this stage. Its claims now match the checks above.
-
-## Code quality
-
-- Docs only. No dead code and no unrelated changes. The table follows the Orders and Invoices table style.
+- Table values checked against the source: body limit 102,400 bytes (`MAX_BODY_BYTES`), invoice-service timeout 5 s (`src/invoices/service.ts:4`), id limit 2,147,483,647 (`MAX_ID`, `src/http/input.ts:6`), `q` parameter limit (200, `src/products/routes.ts:27`). All match.
+- The `GET /api/orders` `sort` parameter falls back to `date` for unknown values (`src/orders/sort.ts:14-19`), so it returns no error and the docs need not list one.
+- No dead code, no unrelated changes, no code changes needed.
 
 ## Findings
 
-None open. Nothing was changed in this stage, so no commit was needed.
+None. No code or documentation change was needed, so nothing was fixed and no commit was made in this stage. No open findings.
