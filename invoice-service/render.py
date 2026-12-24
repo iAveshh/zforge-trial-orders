@@ -10,6 +10,7 @@ body { font: 14px/1.45 system-ui, sans-serif; color: #111; max-width: 48rem; mar
 table { border-collapse: collapse; width: 100%; }
 th, td { border-bottom: 1px solid #ccc; padding: 0.35rem 0.5rem 0.35rem 0; text-align: left; }
 .number { text-align: right; white-space: nowrap; }
+@media (max-width: 30rem) { table { font-size: 0.8rem; } th, td { padding-right: 0.3rem; } }
 @media print { body { padding: 0; max-width: none; } }
 """
 
