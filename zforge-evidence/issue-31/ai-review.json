@@ -1,30 +1,30 @@
 {
-  "round": 1,
-  "codeSig": "313b7cfc183e7ccad2d0587685427404000ddb134eca5ccdd6ccf82a7eb3b272",
-  "at": "2026-12-24T22:19:33.085Z",
+  "round": 2,
+  "codeSig": "410c2dd91e05ed083f5f5d8dd0d6121e047039e4cc569adfcc211176b2922eed",
+  "at": "2026-12-24T22:31:21.884Z",
   "depth": "balanced",
-  "restarts": 0,
+  "restarts": 1,
   "findings": [
     {
       "id": "f-1",
       "severity": "low",
       "file": "src/returns/routes.ts",
       "title": "A typed 00 is sent as quantity 0 and refused, not left out",
-      "body": "AC9 says an empty quantity or a typed 0 is left out. recordFromForm only skips the exact strings '' and '0', so '00' goes through formWhole as the number 0 and is passed to the store. The store then refuses the whole return with return_not_allowed ('A returned quantity must be a whole number above zero.'). Nothing is saved, so the failure is safe, but the line is not left out as the spec says. The same applies to any other spelling of zero that formWhole reads as 0.",
-      "status": "open",
-      "criterion": 9,
-      "suggestion": "const value = fields[`line_${line.id}`];\n    const typed = typeof value === 'string' ? value.trim() : value;\n    if (typed === undefined || typed === '') return [];\n    const quantity = formWhole(typed);\n    if (quantity === 0) return [];\n    return [{ lineId: line.id, quantity }];",
-      "evidence": "src/returns/routes.ts:23: `if (typed === undefined || typed === '' || typed === '0') return [];`. E2E: POST /orders/1/returns with body `state=unopened&line_1=00` returned HTTP 409 with data-code return_not_allowed and the text 'A returned quantity must be a whole number above zero.' A typed '0' on the same route, as the only line, gave 'A return must list at least one order line.' (the line was left out). Saved returns stayed at 2 after the refusal.",
+      "body": "Previous low finding. The current code parses each line with formWhole and leaves out any line whose quantity is 0, so a typed 00 (or -0) is now left out like a typed 0 as AC9 requires. Checked on the running app: POST /orders/1/returns with state=unopened&line_1=00 answers 409 with the store's message 'A return must list at least one order line.' (the line was left out) and not 'A returned quantity must be a whole number above zero.'. Test test/returns-web.test.ts 'leaves out a line typed as any spelling of zero' covers 00 and -0.",
+      "status": "fixed",
+      "evidence": "src/returns/routes.ts recordFromForm: `const quantity = formWhole(typed); if (quantity === 0) return [];`. formWhole (src/http/input.ts:40) returns Number('00') = 0. E2E: POST /orders/1/returns line_1=00 -> HTTP 409 data-code return_not_allowed 'A return must list at least one order line.'",
       "line": 23,
-      "raisedRound": 1
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [],
   "e2e": {
-    "passed": 17,
-    "failed": 1
+    "passed": 9,
+    "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -40,53 +40,66 @@
         "low": 1,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "410c2dd91e05ed083f5f5d8dd0d6121e047039e4cc569adfcc211176b2922eed",
+      "at": "2026-12-24T22:31:21.884Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: shipped order page has a return form with a state select and a pieces input per line. src/orders/pages.ts:64-97 renders select name=state (unopened, damaged) and input name=line_&lt;id> per line. E2E GET /orders/1 (shipped) shows both; screenshot review-e2e-1.png."
+      "evidence": "Spec: shipped order page has a return form with state select (unopened/damaged) and a pieces input per line. src/orders/pages.ts returnsSection renders select name=\"state\" and input name=\"line_&lt;lineId>\" per line. E2E: GET /orders/1 (shipped) shows both; screenshot review-e2e-2.png."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: valid pieces record through recordReturn and the page lists date, pieces per line, condition and refundCents. E2E POST /orders/1/returns (urlencoded state=unopened&line_1=1) gave 303 to /orders/1; GET /api/orders/1/returns shows refundCents 1500; GET /orders/1 shows 2026-12-24, unopened, 'REV-1: 1', 15.00. Screenshot review-e2e-2.png."
+      "evidence": "Spec: valid pieces record via recordReturn; page lists date, pieces per line, condition, refundCents. E2E: POST /orders/1/returns state=unopened&line_1=1 -> 303 to /orders/1; GET /api/orders/1/returns -> refundCents 1500, condition unopened, lines [{lineId 1, quantity 1}]; page shows 2026-12-24, unopened, 'REV-1: 1', 15.00 (review-e2e-2.png). Damaged return from the page also recorded (303), see criterion 8."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: unrefunded return shows Pay back; pressing it refunds and shows the refund time with no button. E2E: before payment POST /returns/1/refund gave 409 not_paid; after the invoice was paid, POST /returns/1/refund gave 303 to /orders/1. GET /orders/1 then shows 2026-12-24T22:18:00.593Z for return 1 and no button; return 2 still shows Pay back. Screenshot review-e2e-3.png."
+      "evidence": "Spec: unrefunded return shows Pay back; pressing it refunds and shows refund time, no button. E2E: POST /returns/1/refund before payment -> 409 not_paid; after POST /api/invoices/1/pay -> POST /returns/1/refund 303 to /orders/1; page shows refund time 2026-12-24T22:30:33.451Z and no button for return 1, while return 2 (damaged, unrefunded) keeps Pay back (review-e2e-3.png, review-e2e-4.png)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: return_not_allowed and invalid_input show the store's reason and save nothing. E2E: line_1=5 (2 pieces left) gave 409 return_not_allowed 'Order line 1: more pieces than were shipped and not yet returned.'; line_1=1.5 and line_1=abc gave 400 invalid_input 'Quantity must be a whole number'. GET /api/orders/1/returns still listed 2 returns after all refusals."
+      "evidence": "Spec: return_not_allowed and invalid_input show the store's reason and save nothing. E2E: line_1=5 -> 409 return_not_allowed 'Order line 1: more pieces than were shipped and not yet returned.'; line_1=1.5 and line_1=abc -> 400 invalid_input 'Quantity must be a whole number'. Later GET /api/orders/1/returns lists only the one valid return, so the refusals saved nothing."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: not_paid, already_refunded, refund_declined, refund_failed show the store's reason and change nothing. E2E on the running app: not_paid (409, 'The invoice of the order is not paid') and already_refunded (409, 'The return is already refunded'), with the stored return unchanged. refund_declined and refund_failed cannot be forced on the running app (its stand-in provider always succeeds), so they were checked by test/returns-web-refund-refusals.test.ts: it asserts 409 with 'The refund was declined' and 502 with 'The payment provider failed. Nothing was refunded', refunded_at stays null, and"
+      "evidence": "Spec: not_paid, already_refunded, refund_declined, refund_failed show the store's reason and change nothing. E2E on the app: not_paid 409 'The invoice of the order is not paid'; already_refunded 409 'The return is already refunded' on the second press, stored refundedAt unchanged. refund_declined and refund_failed cannot be forced on the running app (stand-in provider always succeeds); test/returns-web-refund-refusals.test.ts asserts 409 'The refund was declined' and 502 'The payment provider failed. Nothing was refunded', refundedAt stays null, and passed in test-output.txt."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: no returns section for an order that is not shipped. E2E GET /orders/2 (draft) has no Returns heading and no return form. src/orders/pages.ts renders the section only when order.status === 'shipped' (the orderPage call site). A placed order is covered by test/returns-web.test.ts 'shows no returns section on a placed or draft order'."
+      "evidence": "Spec: order page of a non-shipped order has no returns section. E2E: GET /orders/2 (draft) has no Returns heading and no return form. src/orders/pages.ts renders returnsSection only when order.status === 'shipped'. test/returns-web.test.ts 'shows no returns section on a placed or draft order' passed."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: API answers unchanged and their tests green. The diff keeps POST /api/orders/:id/returns, GET /api/orders/:id/returns and POST /api/returns/:id/refund as they were in src/returns/routes.ts. E2E GET /api/orders/1/returns returns the same fields as ReturnAnswer. test/returns-api.test.ts and test/returns-refund.test.ts passed in zforge-evidence/issue-31/test-output.txt."
+      "evidence": "Spec: API answers of POST /api/orders/:id/returns, GET /api/orders/:id/returns and POST /api/returns/:id/refund unchanged; tests green. src/returns/routes.ts keeps the API routes as before. E2E GET /api/orders/1/returns returns the ReturnAnswer fields (id, orderId, condition, lines, refundCents, refundedAt). test-result.json exit 0; test-output.txt: 45 files, 615 tests passed."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: a page return moves stock as the API does; damaged changes none. E2E: stock of REV-1 was 17 after shipping 3 of 20; after the unopened page return (line_1=1) GET /api/products showed 18, matching the store rule (src/returns/store.ts recordReturn adds unopened pieces to the order's warehouse). After the damaged page return (303) stock was still 18. test/returns-web.test.ts compares page and API stock changes and passed."
+      "evidence": "Spec: page return changes stock as the API does; damaged changes none. E2E: product REV-1 stock 17 after shipping 3 of 20; after unopened page return (line_1=1) stock 18; after damaged page return (line_1=1) stock still 18 (GET /api/products). test/returns-web.test.ts compares page and API stock changes and passed."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: empty or typed 0 left out; negative gives return_not_allowed; non-whole gives invalid_input; nothing saved when refused. E2E: empty line_1 and typed line_1=0 as the only line both gave 409 'A return must list at least one order line.' (left out); line_1=-1 gave 409 return_not_allowed; line_1=1.5 and abc gave 400 invalid_input; nothing saved. The spelling '00' is not left out (finding f-1, low), so the criterion is met for the cases the spec names, with that edge open."
+      "evidence": "Spec: empty or typed 0 left out; negative -> return_not_allowed; non-whole -> invalid_input; nothing saved when refused. E2E: line_1=00 left out (409 'at least one order line'); line_1=-1 -> 409 return_not_allowed 'A returned quantity must be a whole number above zero.'; 1.5 and abc -> 400 invalid_input; nothing saved. Empty field and typed 0 are covered by test/returns-web.test.ts (passed); code: src/returns/routes.ts recordFromForm skips '' and quantity 0."
     }
   ]
 }
