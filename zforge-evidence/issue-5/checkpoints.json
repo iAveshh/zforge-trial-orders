@@ -4,5 +4,11 @@
     "source": "advisor",
     "summary": "Advisor reviewed the spec. Changes made: the overview count is one added query in the existing counts query (no separate helper); the page and overview rule are stated to match and are tested on the same fixtures; Repository type covered (back-end: no migration, JSON API unchanged, backward compatible, no flag, logging unchanged; front-end: keyboard and screen-reader check and before/after screenshots or a reason in How verified); Risks reworded to say the two rules must match by construction. Spec and pr.md re-stored.",
     "at": "2026-12-24T12:08:18.487Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor reviewed the draft twice. Changes made: overview check now compares the value with a count from GET /api/products and with the rows on /products (not only an increment); no literal 0 baseline; criterion 5 covered by direct SQL updates of stock and reorder level, with the order path stated as untested here; the JSON check is labelled a contract guard, not red-green; the database address is taken from databaseUrl() (DATABASE_URL or ZFORGE_DB_URL), not the host and port variables; no test reads overview markup; overview pattern is whitespace-tolerant; each test file has its own database, so no delta approach.",
+    "at": "2026-12-24T12:17:34.839Z"
   }
 ]
