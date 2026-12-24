@@ -37,5 +37,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS. Changed: added an end-to-end test (resend, then order page shows waiting); named the 409 helper conflict('wrong_status'); quoted the docs sentence instead of a line number. The id 0 point is already the documented not_found rule in docs/api.md, so it stays.",
     "at": "2026-12-24T17:45:44.113Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. The change is complete and fit for human review: AC1-AC10 each have a test, the SQL is parameterised, the HTML is escaped, the origin check covers the new POST routes, and the migration name 008 is the documented deviation from the spec (plan.md line 7). Two points raised: (1) security.md showed a redacted authorization line; the bullet is reworded and rewritten, and no redaction remains. (2) the reviewer saw only the tail of test-output.txt; the full output shows 226 of 226 tests passed, with typecheck and build exit 0.",
+    "at": "2026-12-24T17:58:57.326Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. The migration is safe on existing rows: it drops and re-adds emails_status_check inside the migration transaction, and every existing row is waiting. The evidence is complete and evidence verify passes. Concern for the human approver: migrate.ts refuses a migration numbered below the newest applied one, so 008 is only safe if 005 to 007 (said by plan.md to belong to other changes) do not later land unapplied. Rollback is described in pr.md. Nothing is inert for users until a sender exists, since no e-mail gets the Resend button before then.",
+    "at": "2026-12-24T17:59:38.635Z"
   }
 ]

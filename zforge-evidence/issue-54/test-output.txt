@@ -10,43 +10,41 @@ $ bash scripts/test.sh
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-orders/zforge-trial-orders[39m
 
- [32m✓[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1984[2mms[22m[39m
- [32m✓[39m test/orders.test.ts [2m([22m[2m37 tests[22m[2m)[22m[33m 1212[2mms[22m[39m
- [32m✓[39m test/invoices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 776[2mms[22m[39m
-   [32m✓[39m invoices [2m(5)[22m
-     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[32m 300[2mms[22m[39m
- [32m✓[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 737[2mms[22m[39m
- [32m✓[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 629[2mms[22m[39m
- [32m✓[39m test/orders-csv.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 606[2mms[22m[39m
- [32m✓[39m test/customer-page.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 282[2mms[22m[39m
- [32m✓[39m test/health.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 7591[2mms[22m[39m
+ [32m✓[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 2013[2mms[22m[39m
+ [32m✓[39m test/orders.test.ts [2m([22m[2m37 tests[22m[2m)[22m[33m 1202[2mms[22m[39m
+ [32m✓[39m test/invoices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 778[2mms[22m[39m
+ [32m✓[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 745[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 647[2mms[22m[39m
+ [32m✓[39m test/orders-csv.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 600[2mms[22m[39m
+ [32m✓[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 457[2mms[22m[39m
+ [32m✓[39m test/health.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 7620[2mms[22m[39m
    [32m✓[39m health with the database and the invoice service [2m(7)[22m
-     [33m[2m✓[22m[39m answers 503 when the invoice service is stopped[33m 391[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 within 3 seconds when the invoice service never answers[33m 2178[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 within 3 seconds when the database query never answers[33m 2248[2mms[22m[39m
-     [33m[2m✓[22m[39m gives the query a 2 second timeout and waits about that long[33m 2206[2mms[22m[39m
- [32m✓[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 534[2mms[22m[39m
- [32m✓[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 405[2mms[22m[39m
- [32m✓[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 286[2mms[22m[39m
- [32m✓[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 269[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 when the invoice service is stopped[33m 392[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 within 3 seconds when the invoice service never answers[33m 2173[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 within 3 seconds when the database query never answers[33m 2249[2mms[22m[39m
+     [33m[2m✓[22m[39m gives the query a 2 second timeout and waits about that long[33m 2217[2mms[22m[39m
+ [32m✓[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 408[2mms[22m[39m
+ [32m✓[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 345[2mms[22m[39m
+ [32m✓[39m test/customer-page.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 373[2mms[22m[39m
+ [32m✓[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 304[2mms[22m[39m
  [32m✓[39m test/price.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 205[2mms[22m[39m
- [32m✓[39m test/sort.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m test/text.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m test/status.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
- [32m✓[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 10913[2mms[22m[39m
+ [32m✓[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 195[2mms[22m[39m
+ [32m✓[39m test/text.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/sort.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/status.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 10862[2mms[22m[39m
    [32m✓[39m shutdown [2m(2)[22m
-     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent headers[33m 5391[2mms[22m[39m
-     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent body[33m 5164[2mms[22m[39m
+     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent headers[33m 5345[2mms[22m[39m
+     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent body[33m 5175[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m19 passed[39m[22m[90m (19)[39m
 [2m      Tests [22m [1m[32m226 passed[39m[22m[90m (226)[39m
-[2m   Start at [22m 17:57:17
-[2m   Duration [22m 11.19s[2m (tests 95%, import 4%, transform 1%)[22m
+[2m   Start at [22m 18:00:01
+[2m   Duration [22m 11.10s[2m (tests 96%, import 3%)[22m
 
 [2m    Isolate [22m [33m19 workers spawned[39m[2m · ~115ms startup each (spawn + environment, per file)[22m
-[2m            [22m [2mat least ~615ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+[2m            [22m [2mat least ~612ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
 
 ....................                                                     [100%]
 20 passed in 0.55s
@@ -54,13 +52,13 @@ $ bash scripts/test.sh
 [stderr]
 [90mstderr[2m | test/health.test.ts[2m > [22m[2mhealth with the database and the invoice service[2m > [22m[2manswers 503 when the invoice service is stopped
 [22m[39mhealth: invoice service check failed [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:43013
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:42029
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m43013[39m
+    port: [33m42029[39m
   }
 }
 
@@ -69,25 +67,25 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:45841
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:41469
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m45841[39m
+    port: [33m41469[39m
   }
 }
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:45841
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:41469
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m45841[39m
+    port: [33m41469[39m
   }
 }
 
