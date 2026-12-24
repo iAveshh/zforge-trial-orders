@@ -1,0 +1,53 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:31:55.737Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS: readTransfer takes numbers only, so the form needs a formWhole adapter and the path id set after the spread; getWarehouse renamed to avoid readWarehouse clash; unknown warehouse on transfer answered as Warehouse not found; quantity-0 products left out of the move select; test plan extended to cover AC3, AC4, AC6, AC9 cap, AC10 and AC11. All applied to spec.md.",
+    "at": "2026-12-24T21:32:57.685Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:39:50.787Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE: the revision matches the three feedback points (quantity-0 products shown with 0, Open questions None., move form only for products above 0 with a note otherwise). Criteria are numbered and testable. Minor, not applied: Goals says oldest first, criterion 1 says ordered by id; these agree for creation-ordered ids.",
+    "at": "2026-12-24T21:40:03.666Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:46:34.320Z",
+    "advisorError": "advisor tool is not available in this harness; the reviewer subagent is used instead"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS on the plan. Applied: test command also runs the invoice-service pytest (stated); the POST /warehouses/999999/transfers test now sends a valid body; the note precedence (no movable product first) is stated and tested. Signatures, ordering and the stock-report nav regex were confirmed by the reviewer.",
+    "at": "2026-12-24T21:47:25.337Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Diff matches spec acceptance criteria AC1 to AC12 with tests; test command and build exit 0 (41 files, 603 tests); fromWarehouseId taken from path; SQL parameterised; POST routes covered by isForeign. Minor, not blocking: readTransfer runs before the path warehouse check, so a malformed form on an unknown id answers 400 not 404.",
+    "at": "2026-12-24T22:01:17.561Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence set complete (evidence verify passed). Test command and build exit 0. No schema or migration change; rollback is a revert of routes and a nav link. Sandbox deploy looks low risk. Reviewer read the artefacts, not the source diff.",
+    "at": "2026-12-24T22:01:51.334Z"
+  }
+]
