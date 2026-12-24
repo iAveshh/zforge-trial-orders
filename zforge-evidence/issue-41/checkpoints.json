@@ -71,16 +71,15 @@
     "at": "2026-12-24T19:23:55.604Z"
   },
   {
-    "id": "pre-deploy",
-    "source": "advisor",
-    "summary": "",
-    "at": "2026-12-24T19:24:18.151Z",
-    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Diff matches spec AC1-AC14; 378 tests, typecheck and build pass. Open: migration two-Main-row failure path is untested (documented as not verified in pr.md); Returns and addProduct write nothing or fail silently if no Main warehouse exists (nit, a warehouse cannot be renamed through the API). Both race orders are tested. security.md is a hand read of the diff.",
+    "at": "2026-12-24T19:42:17.342Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not STOP. Evidence is complete: tests exit 0, build exit 0, all spec criteria map to passing tests, review, security and pr evidence verify. Migration 009 is additive and runs in one transaction. Rollback SQL matches the migration table layout. Not blocking, but for the human before deploy: (1) a failed start after 009 commits needs the hand-run rollback SQL with the old code stopped; the spec has no written recovery step, so the deploy procedure should add one. (2) The stop-before-start order is not in the repo and must be done externally. (3) The rollback discards counts outside Main, as the spec accepts. (4) Two-Main migration case untested; the warehouses name index makes it unreachable.",
-    "at": "2026-12-24T19:25:10.707Z"
+    "summary": "CONCERNS, not STOP. Sandbox deploy uses a temporary database and touches no real data. Evidence verify passes. Documented risks, accepted in the spec: production must stop the old app before the new one starts (external step, not in repo scripts); the rollback SQL drops counts held outside Main; the migration's two-Main-row failure path is untested. Workflow-owned: deploy.json names an older commit and evidence files are not yet committed.",
+    "at": "2026-12-24T19:43:04.049Z"
   }
 ]
