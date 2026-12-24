@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type pg from 'pg';
 import type { QueryConfig } from 'pg';
+import { readSessionCookie } from './accounts/cookie.js';
 import { customerRoutes } from './customers/routes.js';
 import { emailRoutes } from './emails/routes.js';
 import { readFields } from './http/body.js';
@@ -83,13 +84,22 @@ function isForeign(request: IncomingMessage): boolean {
 }
 
 function send(response: ServerResponse, reply: Reply): void {
+  const extra = reply.headers ?? {};
   if ('redirect' in reply) {
-    response.writeHead(303, { location: reply.redirect }).end();
+    response.writeHead(303, { ...extra, location: reply.redirect }).end();
+    return;
+  }
+  if ('empty' in reply) {
+    response.writeHead(204, { ...extra }).end();
     return;
   }
   if ('text' in reply) {
     // The filename comes from code, never from a request.
-    const headers: Record<string, string> = { 'content-type': reply.contentType, 'x-content-type-options': 'nosniff' };
+    const headers: Record<string, string | string[]> = {
+      ...extra,
+      'content-type': reply.contentType,
+      'x-content-type-options': 'nosniff',
+    };
     if (reply.filename !== undefined) headers['content-disposition'] = `attachment; filename="${reply.filename}"`;
     response.writeHead(reply.status ?? 200, headers).end(reply.text);
     return;
@@ -98,7 +108,9 @@ function send(response: ServerResponse, reply: Reply): void {
     'json' in reply
       ? ['application/json; charset=utf-8', JSON.stringify(reply.json)]
       : ['text/html; charset=utf-8', reply.page.text];
-  response.writeHead(reply.status ?? 200, { 'content-type': type, 'x-content-type-options': 'nosniff' }).end(body);
+  response
+    .writeHead(reply.status ?? 200, { ...extra, 'content-type': type, 'x-content-type-options': 'nosniff' })
+    .end(body);
 }
 
 function failure(error: unknown, api: boolean): Reply {
@@ -141,9 +153,10 @@ export function createApp(options: AppOptions): Server {
         fields = await readFields(request, api ? 'json' : 'form');
       }
       if (!found) throw notFound();
+      const session = readSessionCookie(request.headers.cookie);
       send(
         response,
-        await found.route.handle({ pool: options.pool, invoiceServiceUrl, id: found.id, fields, query }),
+        await found.route.handle({ pool: options.pool, invoiceServiceUrl, id: found.id, fields, query, session }),
       );
     } catch (error) {
       send(response, failure(error, api));

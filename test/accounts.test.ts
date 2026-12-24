@@ -1,5 +1,6 @@
 import { createHash, randomBytes, scrypt as scryptCallback } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readSessionCookie } from '../src/accounts/cookie.js';
 import { ensureFirstAccount, signIn } from '../src/accounts/service.js';
 import { dummyHash, hashPassword, verifyPassword } from '../src/accounts/passwords.js';
 import { AppError } from '../src/http/errors.js';
@@ -97,6 +98,29 @@ describe('migration 014: accounts and sessions', () => {
     await db.pool.query('DELETE FROM accounts WHERE id = $1', [id]);
     const left = await db.pool.query('SELECT count(*)::int AS n FROM sessions');
     expect(left.rows[0].n).toBe(0);
+  });
+});
+
+describe('session cookie reading', () => {
+  it('gives nothing when there is no cookie header', () => {
+    expect(readSessionCookie(undefined)).toBeUndefined();
+  });
+
+  it('reads the session value among other cookies', () => {
+    expect(readSessionCookie('a=1; session=abc; b=2')).toBe('abc');
+  });
+
+  it('matches the name exactly', () => {
+    expect(readSessionCookie('xsession=abc')).toBeUndefined();
+    expect(readSessionCookie('session_old=abc')).toBeUndefined();
+  });
+
+  it('treats an empty session value as no cookie', () => {
+    expect(readSessionCookie('session=')).toBeUndefined();
+  });
+
+  it('returns the first of two session parts', () => {
+    expect(readSessionCookie('session=first; session=second')).toBe('first');
   });
 });
 
