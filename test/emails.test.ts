@@ -321,6 +321,84 @@ describe('the e-mail store: list by order and resend', () => {
   });
 });
 
+describe('POST /api/emails/:id/resend', () => {
+  let app: TestApp;
+
+  beforeAll(async () => {
+    app = await startApp();
+  });
+
+  afterAll(() => app.stop());
+
+  /** An e-mail of a new order, inserted with SQL, with the given status. */
+  async function emailWithStatus(status: string): Promise<{ id: number; orderId: number }> {
+    const orderId = await insertOrder(app.db.pool);
+    const result = await app.db.pool.query(
+      `INSERT INTO emails (order_id, to_address, subject, body, status)
+       VALUES ($1, 'orders@harbour.example.com', 'the subject', 'the body', $2) RETURNING id`,
+      [orderId, status],
+    );
+    return { id: result.rows[0].id, orderId };
+  }
+
+  async function storedStatus(id: number): Promise<string> {
+    return (await app.db.pool.query('SELECT status FROM emails WHERE id = $1', [id])).rows[0].status;
+  }
+
+  it('resends a sent e-mail: 200 with the e-mail, now waiting', async () => {
+    const { id, orderId } = await emailWithStatus('sent');
+    const response = await app.post(`/api/emails/${id}/resend`);
+    expect(response.status).toBe(200);
+    expect(response.json).toEqual({
+      id,
+      orderId,
+      to: 'orders@harbour.example.com',
+      subject: 'the subject',
+      body: 'the body',
+      status: 'waiting',
+    });
+    expect(await storedStatus(id)).toBe('waiting');
+  });
+
+  it('resends a failed e-mail', async () => {
+    const { id } = await emailWithStatus('failed');
+    expect((await app.post(`/api/emails/${id}/resend`)).status).toBe(200);
+    expect(await storedStatus(id)).toBe('waiting');
+  });
+
+  it('answers 409 wrong_status for a waiting e-mail and leaves it unchanged', async () => {
+    const { id } = await emailWithStatus('waiting');
+    const response = await app.post(`/api/emails/${id}/resend`);
+    expect(response.status).toBe(409);
+    expect(response.json.error.code).toBe('wrong_status');
+    expect(await storedStatus(id)).toBe('waiting');
+  });
+
+  it('answers 404 not_found for an e-mail that does not exist', async () => {
+    const response = await app.post('/api/emails/999999/resend');
+    expect(response.status).toBe(404);
+    expect(response.json.error.code).toBe('not_found');
+  });
+
+  it('answers 404 not_found for an id of 0', async () => {
+    const response = await app.post('/api/emails/0/resend');
+    expect(response.status).toBe(404);
+    expect(response.json.error.code).toBe('not_found');
+  });
+
+  it('refuses a request from another site with foreign_origin and changes nothing', async () => {
+    const { id } = await emailWithStatus('sent');
+    const response = await fetch(`${app.base}/api/emails/${id}/resend`, {
+      method: 'POST',
+      headers: { origin: 'https://elsewhere.example', 'content-type': 'application/json' },
+      body: '{}',
+    });
+    expect(response.status).toBe(403);
+    expect((await response.json()).error.code).toBe('foreign_origin');
+    expect(await storedStatus(id)).toBe('sent');
+  });
+});
+
 /** A customer and an order, inserted with SQL so that the outbox is tested on its own. */
 async function insertOrder(pool: pg.Pool): Promise<number> {
   const customer = await pool.query(
