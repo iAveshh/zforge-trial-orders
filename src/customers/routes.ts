@@ -1,11 +1,15 @@
 import { notFound } from '../http/errors.js';
 import type { Route } from '../http/router.js';
+import { day } from '../orders/pages.js';
 import { listOrdersOfCustomer, type OrderSummary } from '../orders/store.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import { addCustomer, findCustomer, listCustomers, readCustomer, type Customer } from './store.js';
 
-const day = (date: Date) => date.toISOString().slice(0, 10);
+const addressOf = (customer: Customer) =>
+  [customer.addressLine1, customer.addressLine2, customer.city, customer.postcode, customer.country]
+    .filter(Boolean)
+    .join(', ');
 
 function customersPage(customers: Customer[]): Html {
   return layout(
@@ -24,11 +28,7 @@ function customersPage(customers: Customer[]): Html {
               (customer) => html`<tr>
                 <td class="name"><a href="/customers/${customer.id}">${customer.name}</a></td>
                 <td>${customer.email}</td>
-                <td class="name">
-                  ${[customer.addressLine1, customer.addressLine2, customer.city, customer.postcode, customer.country]
-                    .filter(Boolean)
-                    .join(', ')}
-                </td>
+                <td class="name">${addressOf(customer)}</td>
               </tr>`,
             )}
           </tbody>
@@ -49,9 +49,6 @@ function customersPage(customers: Customer[]): Html {
 }
 
 function customerPage(customer: Customer, orders: OrderSummary[]): Html {
-  const address = [customer.addressLine1, customer.addressLine2, customer.city, customer.postcode, customer.country]
-    .filter(Boolean)
-    .join(', ');
   return layout(
     'Customer',
     html`<dl>
@@ -60,7 +57,7 @@ function customerPage(customer: Customer, orders: OrderSummary[]): Html {
         <dt>Email</dt>
         <dd>${customer.email}</dd>
         <dt>Address</dt>
-        <dd>${address}</dd>
+        <dd>${addressOf(customer)}</dd>
       </dl>
       <h2>Orders</h2>
       ${orders.length === 0
@@ -110,9 +107,9 @@ export const customerRoutes: Route[] = [
     method: 'GET',
     path: '/customers/:id',
     handle: async ({ pool, id }) => {
-      const customer = await findCustomer(pool, id);
+      const [customer, orders] = await Promise.all([findCustomer(pool, id), listOrdersOfCustomer(pool, id)]);
       if (!customer) throw notFound('Customer');
-      return { page: customerPage(customer, await listOrdersOfCustomer(pool, id)) };
+      return { page: customerPage(customer, orders) };
     },
   },
   {

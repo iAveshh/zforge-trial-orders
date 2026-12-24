@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MAX_ID } from '../src/http/input.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { CUSTOMER } from './helpers/fixtures.js';
-import { newOrder, newProduct, placedOrder } from './helpers/orders.js';
+import { newProduct, placedOrder } from './helpers/orders.js';
 
 let app: TestApp;
 beforeAll(async () => {
@@ -97,9 +97,7 @@ describe('customer page', () => {
   it('keeps placed orders of other customers out of the page', async () => {
     // Guards against a page that lists every order.
     const product = await newProduct(app);
-    const other = await newOrder(app);
-    await app.post(`/api/orders/${other.id}/lines`, { productId: product.id, quantity: 1 });
-    await app.post(`/api/orders/${other.id}/place`);
+    await placedOrder(app, product.id);
     const customer = await newCustomer({ name: 'Empty Handed', email: 'empty@example.com' });
     const response = await app.get(`/customers/${customer.id}`);
     expect(orderHrefs(response.text)).toEqual([]);
