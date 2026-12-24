@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { conflict } from '../http/errors.js';
+import { conflict, notFound } from '../http/errors.js';
 import { readText, type Fields } from '../http/input.js';
 
 const { DatabaseError } = pg;
@@ -22,6 +22,30 @@ export function readWarehouse(fields: Fields): NewWarehouse {
 
 export async function listWarehouses(pool: pg.Pool): Promise<Warehouse[]> {
   return (await pool.query('SELECT id, name, city FROM warehouses ORDER BY id')).rows;
+}
+
+export async function getWarehouse(pool: pg.Pool, id: number): Promise<Warehouse> {
+  const row = (await pool.query('SELECT id, name, city FROM warehouses WHERE id = $1', [id])).rows[0];
+  if (!row) throw notFound('Warehouse');
+  return row;
+}
+
+export interface WarehouseProduct {
+  id: number;
+  code: string;
+  name: string;
+  quantity: number;
+}
+
+/** The products with a stock row in the warehouse, quantity 0 included, in code order. */
+export async function listWarehouseProducts(pool: pg.Pool, id: number): Promise<WarehouseProduct[]> {
+  return (
+    await pool.query(
+      `SELECT p.id, p.code, p.name, ps.quantity FROM product_stock ps JOIN products p ON p.id = ps.product_id
+       WHERE ps.warehouse_id = $1 ORDER BY p.code`,
+      [id],
+    )
+  ).rows;
 }
 
 export async function addWarehouse(pool: pg.Pool, warehouse: NewWarehouse): Promise<Warehouse> {
