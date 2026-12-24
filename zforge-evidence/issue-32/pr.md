@@ -14,9 +14,9 @@ Purchasing wants to know which products come back often. Until now returns could
 
 ## How verified
 
-- The full test suite (`bash scripts/test.sh`, including the type check) and the build (`npm run build`) passed.
+- The full test suite (`bash scripts/test.sh`, including the type check) passed, and the build (`npm run build`) passed.
 - New tests in `test/returns-report.test.ts` cover the pricing rules, the ordering, the page and the navigation link, and check that loading the report changes no rows.
-- Review: the diff was read against the base branch and checked against the spec. Security review: read by hand; no injection, secrets, dependency or authorization changes were found. The app has no authorization layer on any route, and the new page follows the stock report in that respect.
+- Review: the diff was read against the base branch and checked against the spec. Security review: read by hand; no injection, secrets, dependency or authorization changes were found. The new route has no access check, as the stock report route has none either.
 - Acceptance criteria:
 - AC1: test/returns-report.test.ts "returns report page" "answers 200 with the title (AC1)" - passed
 - AC2: test/returns-report.test.ts "returns report page" "lists the products with returns, most returned pieces first, and leaves out RR-C (AC1, AC2)" - passed
@@ -24,7 +24,7 @@ Purchasing wants to know which products come back often. Until now returns could
 - AC4: test/returns-report.test.ts "returns report from the database" "gives the refunds of a product as the order returns answer them, before and after a refund (AC4)" - passed
 - AC5: test/returns-report.test.ts "returns report rows" "puts a larger total first, then equal totals in code order" - passed
 - AC6: test/returns-report.test.ts "returns report rows" "leaves out a product that has no returned lines" and "returns report page with no returns" "has the headers and no body rows" - passed
-- AC7: test/returns-report.test.ts "returns report navigation link" "links to the report from the navigation after the Stock report link on every page (AC3)" - passed
+- AC7: test/returns-report.test.ts "returns report navigation link" "links to the report from the navigation after the Stock report link on every page (AC7)" - passed
 - AC8: test/returns-report.test.ts "returns report from the database" "changes no return, product, stock or invoice rows when it is loaded (AC8)" - passed
 
 Not verified:

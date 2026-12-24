@@ -10,95 +10,104 @@ $ bash scripts/test.sh
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-orders/zforge-trial-orders[39m
 
- [32m✓[39m test/health.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 7706[2mms[22m[39m
+ [32m✓[39m test/health.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 7799[2mms[22m[39m
    [32m✓[39m health with the database and the invoice service [2m(7)[22m
-     [33m[2m✓[22m[39m answers 503 when the invoice service is stopped[33m 473[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 within 3 seconds when the invoice service never answers[33m 2187[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 within 3 seconds when the database query never answers[33m 2185[2mms[22m[39m
-     [33m[2m✓[22m[39m gives the query a 2 second timeout and waits about that long[33m 2195[2mms[22m[39m
- [32m✓[39m test/product-stock.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 2383[2mms[22m[39m
- [32m✓[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 11003[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 when the invoice service is stopped[33m 527[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 within 3 seconds when the invoice service never answers[33m 2189[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 within 3 seconds when the database query never answers[33m 2191[2mms[22m[39m
+     [33m[2m✓[22m[39m gives the query a 2 second timeout and waits about that long[33m 2232[2mms[22m[39m
+ [32m✓[39m test/product-stock.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 2394[2mms[22m[39m
+ [32m✓[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 11074[2mms[22m[39m
    [32m✓[39m shutdown [2m(2)[22m
-     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent headers[33m 5429[2mms[22m[39m
-     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent body[33m 5155[2mms[22m[39m
- [32m✓[39m test/returns-print.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 12302[2mms[22m[39m
+     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent headers[33m 5435[2mms[22m[39m
+     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent body[33m 5205[2mms[22m[39m
+ [32m✓[39m test/returns-print.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 12415[2mms[22m[39m
    [32m✓[39m invoice service disagrees or does not answer [2m(8)[22m
-     [33m[2m✓[22m[39m answers 502 "did not answer" when the service never answers (AC8)[33m 10252[2mms[22m[39m
- [32m✓[39m test/transfers.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 3215[2mms[22m[39m
-   [32m✓[39m transfers concurrency [2m(3)[22m
-     [33m[2m✓[22m[39m lets opposite transfers of one product run at the same time, with rows that exist, without a deadlock[33m 493[2mms[22m[39m
-     [33m[2m✓[22m[39m answers both opposite transfers 409 when neither warehouse has a row yet, without a deadlock[33m 424[2mms[22m[39m
- [32m✓[39m test/order-warehouse.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2647[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 502 "did not answer" when the service never answers (AC8)[33m 10254[2mms[22m[39m
+ [32m✓[39m test/order-warehouse.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2655[2mms[22m[39m
    [32m✓[39m placing an order chooses its warehouse [2m(7)[22m
-     [33m[2m✓[22m[39m picks the first warehouse by name, letter case ignored, that holds the whole order (East)[33m 336[2mms[22m[39m
+     [33m[2m✓[22m[39m picks the first warehouse by name, letter case ignored, that holds the whole order (East)[33m 324[2mms[22m[39m
    [32m✓[39m shipping takes the stock from the warehouse of the order [2m(3)[22m
-     [33m[2m✓[22m[39m ships an order placed from East from East only, and leaves Main as it was[33m 355[2mms[22m[39m
-     [33m[2m✓[22m[39m ships two orders at the same moment that take the same two products in opposite order[33m 311[2mms[22m[39m
- [32m✓[39m test/orders.test.ts [2m([22m[2m40 tests[22m[2m)[22m[33m 2334[2mms[22m[39m
- [32m✓[39m test/invoices.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 2112[2mms[22m[39m
-   [32m✓[39m invoices [2m(5)[22m
-     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[33m 475[2mms[22m[39m
- [32m✓[39m test/warehouses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2213[2mms[22m[39m
+     [33m[2m✓[22m[39m ships two orders at the same moment that take the same two products in opposite order[33m 336[2mms[22m[39m
+ [32m✓[39m test/transfers.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 3255[2mms[22m[39m
+   [32m✓[39m transfers concurrency [2m(3)[22m
+     [33m[2m✓[22m[39m lets opposite transfers of one product run at the same time, with rows that exist, without a deadlock[33m 446[2mms[22m[39m
+     [33m[2m✓[22m[39m answers both opposite transfers 409 when neither warehouse has a row yet, without a deadlock[33m 379[2mms[22m[39m
+     [33m[2m✓[22m[39m lets a shipment and a transfer race for the same stock in Main: one wins and the totals agree[33m 312[2mms[22m[39m
+ [32m✓[39m test/warehouses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2289[2mms[22m[39m
    [32m✓[39m warehouses table [2m(3)[22m
-     [33m[2m✓[22m[39m has the Main warehouse in Millbrook from the start, and only that one[33m 311[2mms[22m[39m
+     [33m[2m✓[22m[39m has the Main warehouse in Millbrook from the start, and only that one[32m 300[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a second warehouse whose name differs only in case[33m 325[2mms[22m[39m
    [32m✓[39m warehouses API [2m(5)[22m
-     [33m[2m✓[22m[39m refuses a missing, empty or blank name or city with 400, and adds no row[33m 322[2mms[22m[39m
- [32m✓[39m test/returns-api.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 1722[2mms[22m[39m
-   [32m✓[39m return stock of an order from another warehouse [2m(1)[22m
-     [33m[2m✓[22m[39m puts unopened pieces back into the warehouse the order shipped from, and leaves Main as it was[33m 305[2mms[22m[39m
- [32m✓[39m test/warehouses-page.test.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 2111[2mms[22m[39m
- [32m✓[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 3878[2mms[22m[39m
-   [32m✓[39m the e-mail and its order change are saved together or not at all [2m(2)[22m
-     [33m[2m✓[22m[39m rolls back the shipping, the stock and the shipment when the e-mail cannot be saved[33m 368[2mms[22m[39m
- [32m✓[39m test/returns-web.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1432[2mms[22m[39m
- [32m✓[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1777[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a name that exists in any letter case with 409 name_taken, and adds no row[33m 357[2mms[22m[39m
+ [32m✓[39m test/warehouses-page.test.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 2223[2mms[22m[39m
+   [32m✓[39m warehouse page without another warehouse [2m(2)[22m
+     [33m[2m✓[22m[39m gives the first note when nothing is movable and no other warehouse exists (AC7)[33m 329[2mms[22m[39m
+ [32m✓[39m test/orders.test.ts [2m([22m[2m40 tests[22m[2m)[22m[33m 2348[2mms[22m[39m
+   [32m✓[39m orders [2m(22)[22m
+     [33m[2m✓[22m[39m ships only one of two orders for the last item at the same moment[33m 324[2mms[22m[39m
+ [32m✓[39m test/returns-api.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 1922[2mms[22m[39m
+ [32m✓[39m test/invoices.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 2055[2mms[22m[39m
+   [32m✓[39m invoices [2m(5)[22m
+     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[33m 589[2mms[22m[39m
+ [32m✓[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 3603[2mms[22m[39m
+ [32m✓[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1617[2mms[22m[39m
    [32m✓[39m a failing invoice service [2m(5)[22m
-     [33m[2m✓[22m[39m gives 502 and saves nothing when it is down[33m 484[2mms[22m[39m
-     [33m[2m✓[22m[39m gives 502 and saves nothing when it answers with something else[33m 351[2mms[22m[39m
-     [33m[2m✓[22m[39m shows the amounts on the order page while the invoice service is down[33m 375[2mms[22m[39m
- [32m✓[39m test/returns-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1515[2mms[22m[39m
- [32m✓[39m test/orders-csv.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1180[2mms[22m[39m
- [32m✓[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1136[2mms[22m[39m
- [32m✓[39m test/stock-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1202[2mms[22m[39m
- [32m✓[39m test/returns-refund.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1268[2mms[22m[39m
- [32m✓[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1119[2mms[22m[39m
- [32m✓[39m test/order-page-warehouse.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1064[2mms[22m[39m
+     [33m[2m✓[22m[39m gives 502 and saves nothing when it is down[33m 446[2mms[22m[39m
+     [33m[2m✓[22m[39m gives 502 and saves nothing when it answers with an error[33m 340[2mms[22m[39m
+ [32m✓[39m test/returns-web.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1621[2mms[22m[39m
+ [32m✓[39m test/returns-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1527[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1189[2mms[22m[39m
+ [32m✓[39m test/returns-refund.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1195[2mms[22m[39m
+ [32m✓[39m test/orders-csv.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1201[2mms[22m[39m
+ [32m✓[39m test/order-page-warehouse.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1159[2mms[22m[39m
    [32m✓[39m order page: the warehouse of the order [2m(3)[22m
-     [33m[2m✓[22m[39m shows the warehouse a placed order ships from, and that none is chosen for a draft[33m 542[2mms[22m[39m
- [32m✓[39m test/product-stock-migration.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 768[2mms[22m[39m
- [32m✓[39m test/price-lists.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 718[2mms[22m[39m
- [32m✓[39m test/returns-web-refund-refusals.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 671[2mms[22m[39m
- [32m✓[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 683[2mms[22m[39m
- [32m✓[39m test/customer-page.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 783[2mms[22m[39m
- [32m✓[39m test/price-list-pages.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 631[2mms[22m[39m
- [32m✓[39m test/order-line-prices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 623[2mms[22m[39m
- [32m✓[39m test/order-warehouse-migration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 491[2mms[22m[39m
- [32m✓[39m test/returns-rows.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 467[2mms[22m[39m
- [32m✓[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 497[2mms[22m[39m
- [32m✓[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 484[2mms[22m[39m
- [32m✓[39m test/price-lists-store.test.ts [2m([22m[2m53 tests[22m[2m)[22m[33m 452[2mms[22m[39m
- [32m✓[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 433[2mms[22m[39m
- [32m✓[39m test/returns-migration.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 366[2mms[22m[39m
- [32m✓[39m test/returns-condition-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 284[2mms[22m[39m
- [32m✓[39m test/warehouse-fixtures.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 397[2mms[22m[39m
- [32m✓[39m test/price-lists-import.test.ts [2m([22m[2m41 tests[22m[2m)[22m[32m 22[2mms[22m[39m
- [32m✓[39m test/no-product-stock-writers.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 14[2mms[22m[39m
- [32m✓[39m test/agreed-prices-migration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 292[2mms[22m[39m
- [32m✓[39m test/returns-input.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 11[2mms[22m[39m
- [32m✓[39m test/price.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the warehouse a placed order ships from, and that none is chosen for a draft[33m 410[2mms[22m[39m
+     [33m[2m✓[22m[39m says the order was cancelled before placing, not that it waits for placing[33m 338[2mms[22m[39m
+     [33m[2m✓[22m[39m has no warehouse selector or input on a draft or a placed order[33m 408[2mms[22m[39m
+ [32m✓[39m test/stock-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1450[2mms[22m[39m
+   [32m✓[39m stock report with no warehouses or no products [2m(2)[22m
+     [33m[2m✓[22m[39m has headers and no body rows when there are no products (AC10)[33m 309[2mms[22m[39m
+ [32m✓[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1261[2mms[22m[39m
+ [32m✓[39m test/returns-web-refund-refusals.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 849[2mms[22m[39m
+ [32m✓[39m test/product-stock-migration.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 950[2mms[22m[39m
+   [32m✓[39m migration 009 product_stock [2m(3)[22m
+     [33m[2m✓[22m[39m refuses to run, and creates nothing, when no warehouse is named Main[33m 408[2mms[22m[39m
+     [33m[2m✓[22m[39m gives each product its stock in Main, and no stock in another warehouse[33m 321[2mms[22m[39m
+ [32m✓[39m test/price-lists.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 798[2mms[22m[39m
+ [32m✓[39m test/order-line-prices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 496[2mms[22m[39m
+ [32m✓[39m test/order-warehouse-migration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 535[2mms[22m[39m
+ [32m✓[39m test/price-list-pages.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 560[2mms[22m[39m
+ [32m✓[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 607[2mms[22m[39m
+ [32m✓[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 643[2mms[22m[39m
+ [32m✓[39m test/customer-page.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 843[2mms[22m[39m
+ [32m✓[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 485[2mms[22m[39m
+ [32m✓[39m test/price-lists-store.test.ts [2m([22m[2m53 tests[22m[2m)[22m[33m 489[2mms[22m[39m
+ [32m✓[39m test/returns-rows.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 479[2mms[22m[39m
+ [32m✓[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 448[2mms[22m[39m
+ [32m✓[39m test/returns-migration.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 316[2mms[22m[39m
+ [32m✓[39m test/warehouse-fixtures.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 401[2mms[22m[39m
+ [32m✓[39m test/agreed-prices-migration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 340[2mms[22m[39m
+ [32m✓[39m test/returns-condition-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 324[2mms[22m[39m
+   [32m✓[39m migration 013 return_condition [2m(1)[22m
+     [33m[2m✓[22m[39m renames returns.state to condition, keeps each return value, and records the migration[33m 321[2mms[22m[39m
+ [32m✓[39m test/price-lists-import.test.ts [2m([22m[2m41 tests[22m[2m)[22m[32m 19[2mms[22m[39m
  [32m✓[39m test/returns-rules.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 15[2mms[22m[39m
- [32m✓[39m test/text.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m test/sort.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 10[2mms[22m[39m
- [32m✓[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/returns-input.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m test/no-product-stock-writers.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m test/price.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m test/sort.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m test/text.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
  [32m✓[39m test/status.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m47 passed[39m[22m[90m (47)[39m
 [2m      Tests [22m [1m[32m659 passed[39m[22m[90m (659)[39m
-[2m   Start at [22m 23:14:36
-[2m   Duration [22m 28.86s[2m (tests 95%, import 5%)[22m
+[2m   Start at [22m 23:19:58
+[2m   Duration [22m 29.32s[2m (tests 94%, import 5%, transform 1%)[22m
 
-[2m    Isolate [22m [33m47 workers spawned[39m[2m · ~151ms startup each (spawn + environment, per file)[22m
-[2m            [22m [2mat least ~2.22s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+[2m    Isolate [22m [33m47 workers spawned[39m[2m · ~148ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~2.17s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
 
 ...........................................                              [100%]
 43 passed in 0.59s
@@ -106,13 +115,13 @@ $ bash scripts/test.sh
 [stderr]
 [90mstderr[2m | test/health.test.ts[2m > [22m[2mhealth with the database and the invoice service[2m > [22m[2manswers 503 when the invoice service is stopped
 [22m[39mhealth: invoice service check failed [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:45211
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:39477
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m45211[39m
+    port: [33m39477[39m
   }
 }
 
@@ -135,25 +144,25 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/returns-print.test.ts[2m > [22m[2minvoice service disagrees or does not answer[2m > [22m[2manswers 502 "did not answer" when the service is down (AC8)
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:38203
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:46785
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m38203[39m
+    port: [33m46785[39m
   }
 }
 
 [90mstderr[2m | test/returns-print.test.ts[2m > [22m[2minvoice service disagrees or does not answer[2m > [22m[2manswers 502 "did not answer" when the service is down (AC8)
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:38203
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:46785
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m38203[39m
+    port: [33m46785[39m
   }
 }
 
@@ -190,25 +199,25 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:35225
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:42861
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m35225[39m
+    port: [33m42861[39m
   }
 }
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:35225
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:42861
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m35225[39m
+    port: [33m42861[39m
   }
 }
 

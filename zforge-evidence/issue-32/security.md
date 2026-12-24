@@ -1,13 +1,15 @@
 # Security review (issue-32, returns report)
 
-Scan performed: read of `git diff origin/main...HEAD` for src/reports/store.ts, src/reports/routes.ts, src/web/layout.ts and test/returns-report.test.ts, by hand (no `/security-review`).
+Scan performed by reading the diff against `origin/main` (`git diff origin/main...HEAD`) by hand. `/security-review` was not run.
 
-- Injection: the new SQL in `returnsReport` takes no request input; it is a fixed query with no interpolation. Result: no issue.
-- Output encoding: the page uses the existing `html` template helper, which escapes product code and name the same way as the stock report. Result: no issue.
-- Authorization and authentication: the app has no auth layer on any route (no session, auth or cookie code under src). The new route is read-only and follows the stock report's pattern. Result: no change in exposure; note that the report shows product names, refund amounts and return counts to any caller that can reach the app, as the existing reports already do.
-- Secrets in code or logs: none added. Result: no issue.
-- Dependency changes: none (no package.json or lockfile change in the diff). Result: no issue.
-- Unsafe deserialization or command execution: none. Result: no issue.
-- Writes: the report only reads (test "changes no return, product, stock or invoice rows" covers this). Result: no issue.
+Changed code: src/reports/store.ts (new `returnsReport` query and `buildReturnsRows`), src/reports/routes.ts (new `GET /reports/returns`), src/web/layout.ts (one navigation link), test/returns-report.test.ts. No dependency, migration or configuration change.
 
-Result: no security findings.
+- Injection (SQL): the new query in `returnsReport` takes no input; it has no interpolated or user-supplied values. Result: none found.
+- Injection (HTML/XSS): product code and name are written with the `html` template in src/reports/routes.ts, which escapes every value (src/web/html.ts). The refund uses `formatCents`. Result: none found.
+- Authorization and authentication: the new route has no access check. Neither the new route nor the stock report route, as written in src/reports/routes.ts, has an access check, so the new page follows that existing pattern. The report exposes product names, returned quantities and refund amounts to anyone who can reach the app. Result: no new exposure beyond the existing pages; flagged for the human reviewer as a property of the app, not of this change.
+- Secrets in code or logs: no secret, token, credential or environment value is added in the diff. No logging is added. Result: none found.
+- Dependencies: no package or lock file change in the diff. Result: none.
+- Unsafe deserialization or command execution: no deserialization, `eval`, shell or child-process call is added. Result: none found.
+- Data writes: the report only reads (`SELECT`); acceptance criterion 8 and its test check that loading the report writes nothing. Result: none found.
+
+Conclusion: no security issue found in this change.

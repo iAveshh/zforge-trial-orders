@@ -38,9 +38,29 @@
     "at": "2026-12-24T23:13:50.143Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T23:18:44.660Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change meets the eight acceptance criteria; 659 of 659 tests pass with typecheck and build exit 0; the store reuses lineRefundCents, the query is read-only, output is escaped. Human-review notes: whether unpaid refunds count is a product decision (the spec counts them); review and security were written by hand, not by /code-review or /security-review.",
+    "at": "2026-12-24T23:19:04.579Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T23:19:17.704Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking: evidence complete and tests/build exit 0; change is read-only, rollback is a code revert with no data change. Concerns: the new /reports/returns route has no auth, like every other route, so refund totals and return counts are visible to any caller that reaches the app (confirm for the protected environment); review and security were done by hand, acceptable at medium tier; review.md, security.md and pr.md are written via evidence write and persisted by the workflow. Cosmetic: a test label says AC3 where it checks AC7.",
-    "at": "2026-12-24T23:14:18.835Z"
+    "summary": "CONCERNS, not blocking: the evidence is complete (tests 659 of 659 pass with typecheck and build exit 0; the change is read-only with no migration, and rollback is a code revert). For the human reviewer: the new route has no access check, as the stock report has none; whether unpaid refunds count is an open product question (the spec counts them); the report reads every return line per load, not timed on a large dataset; review and security were written by hand, not by /code-review or /security-review.",
+    "at": "2026-12-24T23:19:39.074Z"
   }
 ]
