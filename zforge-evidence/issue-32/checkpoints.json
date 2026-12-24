@@ -30,5 +30,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer APPROVE on the revised plan: test arithmetic checked (400, 399, 799, 1199), all acceptance criteria mapped, tests isolated per startApp, only allowed commands used. Applied its minor points: per-return sum wording narrowed to one-line returns, shipping helper named for Task 3.",
     "at": "2026-12-24T23:00:25.832Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all eight acceptance criteria have tests; refund priced via lineRefundCents from refund.ts; report is read-only; tests exit 0 and build exit 0; security review found no issues. Minor notes only: AC7 nav test labelled AC3; open question on paid-only refunds for purchasing to confirm.",
+    "at": "2026-12-24T23:13:50.143Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: evidence complete and tests/build exit 0; change is read-only, rollback is a code revert with no data change. Concerns: the new /reports/returns route has no auth, like every other route, so refund totals and return counts are visible to any caller that reaches the app (confirm for the protected environment); review and security were done by hand, acceptable at medium tier; review.md, security.md and pr.md are written via evidence write and persisted by the workflow. Cosmetic: a test label says AC3 where it checks AC7.",
+    "at": "2026-12-24T23:14:18.835Z"
   }
 ]
