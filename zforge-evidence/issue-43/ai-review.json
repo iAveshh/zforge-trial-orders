@@ -1,9 +1,9 @@
 {
-  "round": 1,
-  "codeSig": "850f19188dd898549b67a5c164fb456c7d9da60faf0d44e6ced1d49c03d7b66a",
-  "at": "2026-12-24T20:40:29.075Z",
+  "round": 2,
+  "codeSig": "baf340c4576c56c24de57e7c58114c5a3fbe694a7c7c9524d0358968f7f69c17",
+  "at": "2026-12-24T20:57:50.464Z",
   "depth": "balanced",
-  "restarts": 0,
+  "restarts": 1,
   "findings": [],
   "bodyOnly": [
     {
@@ -23,11 +23,11 @@
       "severity": "low",
       "file": "test/transfers.test.ts",
       "title": "Concurrency tests not shown to catch a lock-order regression",
-      "body": "The plan (Task 3, step 2) asks for two temporary mutations (source-then-destination lock order, descending insert order), each run for 20 f​ixed rounds of opposite transfers, to show the concurrency tests can fail. The evidence has no record of that check. The tests as written run one pair of requests each, so a regression to the wrong lock order could pass them. Run the mutation check and record its result (failing rounds and response) in the pull request description.",
+      "body": "The plan (Task 3, step 2) asks for two temporary mutations in src/transfers/store.ts (source-then-destination lock order, descending insert order), each run for 20 rounds of opposite transfers, to show the concurrency tests can fail. The pull request description still has no record of that run: its How verified section lists the tests and results only. The concurrency tests run one Promise.all pair per round, so a regression to the wrong lock order could pass them. Still open in this round.",
       "status": "open",
       "criterion": 9,
-      "suggestion": "Run the two mutations from plan Task 3 step 2 and record the failing rounds in pr.md's \"How verified\" section. If they pass under the wrong order, add rounds to the concurrency tests.",
-      "evidence": "test/transfers.test.ts:504-520 runs one Promise.all pair per test; zforge-evidence/issue-43/pr.md \"How verified\" lists the tests and results but no mutation run.",
+      "suggestion": "Run the two mutations from plan Task 3 step 2 and record the failing rounds and responses in pr.md's How verified section. If they pass under the wrong order, add rounds to the concurrency tests.",
+      "evidence": "zforge-evidence/issue-43/pr.md \"How verified\" lists AC1 to AC11 and the shipment race test, with no mutation run; test/transfers.test.ts:514-520 runs 20 rounds of one opposite pair each.",
       "raisedRound": 1
     }
   ],
@@ -51,63 +51,78 @@
         "low": 1,
         "decision": 1
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "baf340c4576c56c24de57e7c58114c5a3fbe694a7c7c9524d0358968f7f69c17",
+      "at": "2026-12-24T20:57:50.464Z",
+      "open": [
+        "test/transfers.test.ts\u0000Concurrency tests not shown to catch a lock-order regression"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: 201, Main -10 and North +10. POST /api/transfers 1->2 qty 10 answered 201 with from 20, to 10; GET /api/products/1/stock then showed Main 20, North 10 (was 30 and 0)."
+      "evidence": "Spec: 201, Main -10, North +10. Live POST /api/transfers 1->2 qty 10: 201, from 20, to 15 (Main 30->20, North 5->15 per GET /api/products/1/stock). src/transfers/store.ts:169-192."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "201 body has productId, fromWarehouseId, toWarehouseId, quantity, from{warehouseId,quantity} and to{warehouseId,quantity} after the move (src/transfers/store.ts:207-214; live response for the 10-piece move)."
+      "evidence": "Spec: 201 shows productId, fromWarehouseId, toWarehouseId, quantity and both counts after the move. Live 201 body has all of them. src/transfers/store.ts:207-214 builds the body after the UPDATEs, in the same transaction."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: 409 not_enough_stock, nothing changes. Live: move 31 from North (10 held) gave 409 'Not enough stock of REV-1 in North: 10 left, 31 needed'; later stock listing unchanged (Main 20)."
+      "evidence": "Spec: short source gives 409 not_enough_stock, nothing changes. Live: qty 21 from Main (20) gave 409 'Not enough stock of RV-1 in Main: 20 left, 21 needed'; stock unchanged. store.ts:170-178 throws before any UPDATE."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: 400 invalid_input when from equals to. Live: from 1 to 1 gave 400 'From and to must be different warehouses' (src/transfers/input.ts:99)."
+      "evidence": "Spec: same warehouse gives 400 invalid_input, nothing changes. Live from 1 to 1: 400 'From and to must be different warehouses'. src/transfers/input.ts:99."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: bad quantity or field gives 400, nothing changes. Live: quantity \"1\" gave 400 invalid_input. Bounds in src/transfers/input.ts:95-98; quantities 0, -1, 1.5, 1000001 and missing fields tested in test/transfers.test.ts:257-270."
+      "evidence": "Spec: bad quantity or field gives 400, nothing changes. Live: quantity \"1\" -> 400 whole number; 0 -> 400 at least 1; 1.5 -> 400 whole number; 1000001 -> 400 too large; missing quantity -> 400; productId 0 -> 400. Bounds src/transfers/input.ts:95-98."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: destination over 1,000,000 gives 400, nothing changes. Live: North set to 999995, then move 10 to North gave 400 'Destination warehouse would hold more than 1000000 pieces'; Main still 20, North 999995."
+      "evidence": "Spec: destination over 1,000,000 gives 400, nothing changes. Live: North set to 999995, move 10 to North -> 400 'Destination warehouse would hold more than 1000000 pieces'; stock after: Main 20, North 999995. store.ts:179-181."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: unknown id gives 404 not_found, nothing changes. Live: unknown productId 999999 gave 404 'Product not found'; unknown fromWarehouseId and unknown toWarehouseId 999999 each gave 404 'fromWarehouseId or toWarehouseId names no warehouse'."
+      "evidence": "Spec: unknown product, from or to gives 404 not_found, nothing changes. Live: productId 999999 -> 404 'Product not found'; fromWarehouseId 999999 and toWarehouseId 999999 -> 404 'fromWarehouseId or toWarehouseId names no warehouse'. store.ts:216-224."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: source with no row counts 0, so 409. Live: move 1 from East (warehouse 3, no row) gave 409 'Not enough stock of REV-1 in East: 0 left, 1 needed'. Also test/transfers.test.ts:357."
+      "evidence": "Spec: source with no row counts 0, so 409. Live: move 1 from East (warehouse 3, no row) -> 409 'Not enough stock of RV-1 in East: 0 left, 1 needed'. store.ts:166-167 defaults a missing row to 0."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: opposite transfers both finish, with rows and without, total unchanged. Live (sent one after another): Main->North 5 and North->Main 5 both 201; total 30 before and after. Simultaneous cases: test 'lets opposite transfers ... without a deadlock' and 'answers both opposite transfers 409 ... without a deadlock' passed in test-output.txt."
+      "evidence": "Spec: opposite transfers both finish, with rows and without, total unchanged. Live: Main->North 5 and North->Main 5 both 201; total 35 before and after. test-output.txt: 'with rows that exist, without a deadlock' and 'neither warehouse has a row yet' passed. Mutation check open as f-1 (low)."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "docs/api.md lines 11-28 hold the ## Transfers section (body, 201 answer, failures, nothing changes); POST /api/transfers is in the invalid_input, not_found and not_enough_stock rows (lines 38, 42, 50)."
+      "evidence": "Spec: docs/api.md describes the endpoint, body, 201 answer and error codes, and lists it in the error table. docs/api.md:106 has ## Transfers (body, 201 answer, failures, nothing changes); the invalid_input, not_found and not_enough_stock rows of the Errors table name POST /api/transfers."
     },
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "zforge-evidence/issue-43/test-output.txt: scripts/test.sh exit 0, 34 files and 524 tests passed, including test/no-product-stock-writers.test.ts; npm run build exit 0. test-result.json exitCode 0."
+      "evidence": "Spec: existing tests pass, including the products.stock guard. zforge-evidence/issue-43/test-output.txt: scripts/test.sh exit 0, 34 files and 524 tests passed, including test/no-product-stock-writers.test.ts; npm run build exit 0."
     }
   ]
 }

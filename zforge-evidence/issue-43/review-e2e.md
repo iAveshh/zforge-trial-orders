@@ -1,21 +1,21 @@
-# End to end review, issue-43 (PR 68)
+# End to end review, issue-43 (PR 68), round 2
 
-App at http://127.0.0.1:3000 (ready at /health; started by zforge). Requests sent with `review http` and one `review screenshot`. Test data created in the review: product REV-1 (id 1, Main 30), warehouse North (id 2), warehouse East (id 3, no count).
+The app ran at http://127.0.0.1:3000 (`aiReview.e2e.use`: api, browser). The app's database was seeded for this review with warehouses North (id 2) and East (id 3), product RV-1 (id 1), and stock Main 30, North 5. Requests were sent with `node .zforge/zforge.mjs review http`.
 
-| Criterion | Check | Result | Evidence |
-|---|---|---|---|
-| 1 | POST /api/transfers 1->2 qty 10; GET stock: Main 20, North 10 | pass | live response, 201 |
-| 2 | 201 body fields and counts after the move | pass | 201 body, from 20 / to 10 |
-| 3 | Move 31 from North (10 held) | pass | 409 not_enough_stock; counts unchanged |
-| 4 | Same warehouse 1 -> 1 | pass | 400 invalid_input |
-| 5 | Quantity given as string "1" | pass | 400 invalid_input |
-| 6 | Move 10 into North at 999995 | pass | 400 invalid_input, counts unchanged |
-| 7 | Unknown product; unknown from; unknown to | pass | 404 not_found x3, counts unchanged |
-| 8 | Move 1 from East (no count) | pass | 409 not_enough_stock, 0 left |
-| 9 | Opposite moves 5 and 5, Main <-> North | pass | both 201, total 30 before and after. Sent one after another from the review; simultaneous cases are covered by the test suite (test-output.txt) |
-| 10 | docs/api.md | checked by reading the file (not an app page) | Transfers section and error table rows |
-| 11 | Existing tests | checked from trusted results | test-output.txt: 524 passed, exit 0 |
+Criterion by criterion:
 
-Screenshot: review-e2e-1.png (home page, taken for the browser check; no criterion depends on it).
+1. **AC1, pass.** `POST /api/transfers` 1->2, quantity 10: 201. Stock after: Main 20, North 15.
+2. **AC2, pass.** The 201 body has productId, fromWarehouseId, toWarehouseId, quantity, and from/to counts after the move (20 and 15).
+3. **AC3, pass.** Quantity 21 from Main (holds 20): 409 not_enough_stock, "20 left, 21 needed". Stock unchanged.
+4. **AC4, pass.** From 1 to 1: 400 invalid_input, "From and to must be different warehouses".
+5. **AC5, pass.** Quantity "1" (string), 0, 1.5, 1000001, a missing quantity, and productId 0: each 400 invalid_input. Nothing changed.
+6. **AC6, pass.** North set to 999995, then 10 moved from Main to North: 400 invalid_input, "Destination warehouse would hold more than 1000000 pieces". Stock unchanged (Main 20, North 999995).
+7. **AC7, pass.** productId 999999: 404 "Product not found". fromWarehouseId 999999 and toWarehouseId 999999: each 404 "fromWarehouseId or toWarehouseId names no warehouse".
+8. **AC8, pass.** Quantity 1 from East (no count row): 409, "0 left, 1 needed".
+9. **AC9, pass.** North reset to 15. Main->North 5 and North->Main 5 sent together: both 201. Total 35 before and after. The simultaneous cases with and without existing rows also passed in the test suite (test-output.txt).
+10. **AC10**: read, not an end to end request. `docs/api.md` has the `## Transfers` section and the error table rows. Not counted below.
+11. **AC11**: read, not an end to end request. `test-output.txt`: 524 tests passed, including the products.stock guard. Not counted below.
 
-Not exercised: a true simultaneous HTTP race from the review tool (the concurrency case is covered by test/transfers.test.ts).
+Screenshot: `review-e2e-1.png` (the home page, Overview, shows the app is up). Context only, not a criterion, not counted.
+
+Counts: AC1 to AC9 exercised, 9 passed, 0 failed.
