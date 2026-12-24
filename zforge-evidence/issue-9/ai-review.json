@@ -1,0 +1,104 @@
+{
+  "round": 1,
+  "codeSig": "0dd1828fdd6507c35630c26e0f0acff7b7b2ba399b4fcb24e00bfa502132fa1b",
+  "at": "2026-12-24T14:02:48.047Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "t-json-responses",
+      "severity": "medium",
+      "file": "test/orders.test.ts",
+      "title": "No test asserts invoiceNumber on the place, cancel or add-line responses",
+      "body": "The new test asserts invoiceNumber only on the ship response (and on the draft from newOrder, which is the create response). The place, cancel and add-line responses use the same getOrder and are correct in the running app, but a change to any of those routes would not be caught. AC4 names all of them.",
+      "status": "open",
+      "criterion": 4,
+      "suggestion": "Extend the test: assert invoiceNumber: null on the place, cancel and add-line responses of orders without an invoice.",
+      "evidence": "test/orders.test.ts:167-178 asserts only POST /api/orders/:id/ship and the newOrder draft. pr.md 'Not verified' says the place, cancel and add-line responses are not asserted. End to end, POST /api/orders/1/lines, /place and /cancel each returned \"invoiceNumber\" (null), so the code is correct.",
+      "line": 167,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "d-link-text",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the invoice link show the number only, or 'Invoice' plus the number?",
+      "body": "On zforge-evidence/issue-9/spec.md (not a file this change touches):\n\nThe spec's open question: the requester may want only the number as the link text. Options: (a) keep the current text 'Invoice INV-2026-00001' (the spec's assumption, implemented); (b) show only 'INV-2026-00001' as the link text. Option (b) is a one-line change in src/orders/pages.ts plus its test in test/invoices.test.ts. A person should answer on the pull request.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md, 'Open questions': 'None that block the work. If the requester wants only the number as the link text, that is a one-line change in src/orders/pages.ts and its test.' Current code, src/orders/pages.ts:149: &lt;a href=\"/invoices/${order.invoiceId}\">Invoice ${order.invoiceNumber}&lt;/a>",
+      "raisedRound": 1
+    },
+    {
+      "id": "pr-test-counts",
+      "severity": "medium",
+      "file": "PR description",
+      "title": "PR description gives 114 tests in 12 files; the trusted run had 133 in 13",
+      "body": "The PR description says 'bash scripts/test.sh (type check and 114 tests in 12 files)'. zforge's own run of the same command reports 13 test files and 133 tests, all passed. The description misstates the verification.",
+      "status": "open",
+      "suggestion": "Change the count to 133 tests in 13 files, or drop the numbers.",
+      "evidence": "pr.md, 'How verified': '(type check and 114 tests in 12 files)'. zforge-evidence/issue-9/test-output.txt: 'Test Files 13 passed (13)' and 'Tests 133 passed (133)'.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 10,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "0dd1828fdd6507c35630c26e0f0acff7b7b2ba399b4fcb24e00bfa502132fa1b",
+      "at": "2026-12-24T14:02:48.047Z",
+      "open": [
+        "test/orders.test.ts\u0000No test asserts invoiceNumber on the place, cancel or add-line responses",
+        "PR description\u0000PR description gives 114 tests in 12 files; the trusted run had 133 in 13"
+      ],
+      "serious": [
+        "test/orders.test.ts\u0000No test asserts invoiceNumber on the place, cancel or add-line responses",
+        "PR description\u0000PR description gives 114 tests in 12 files; the trusted run had 133 in 13"
+      ],
+      "counts": {
+        "high": 0,
+        "medium": 2,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires the invoice link to show the number. GET /orders/1 (invoiced, INV-2026-00001) returns &lt;a href=\"/invoices/1\">Invoice INV-2026-00001&lt;/a> (src/orders/pages.ts:149). Screenshot review-e2e-1.png shows 'Invoice INV-2026-00001'."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires the link to point to /invoices/&lt;invoice id>. The same page's href is /invoices/1, and the ship response has invoiceId 1."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires the page of an order without an invoice to show no invoice link or number. GET /orders/2 (draft, no invoice) has no href=\"/invoices/\" and no invoice text; the actions and the add-line form are unchanged (src/orders/pages.ts:148-150 renders the link only when invoiceId is not null)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires invoiceNumber in the order JSON of create, add-line, place, cancel and ship, with no other field changed. Checked: POST /api/orders null; POST /api/orders/1/lines null; POST /api/orders/1/place null; POST /api/orders/2/cancel null; POST /api/orders/1/ship \"INV-2026-00001\". docs/api.md:49 documents it. The diff adds only invoiceNumber to Order (src/orders/store.ts:36,78). Test coverage gap in finding t-json-responses."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires the order list page to be unchanged. GET /orders screenshot review-e2e-2.png shows the same columns (Order, Customer, Status, Created, Delivery) and no invoice numbers. The diff touches neither ordersPage nor listOrders (src/orders/store.ts SUMMARY and listOrders are unchanged)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires bash scripts/test.sh and npm run build to pass. zforge-evidence/issue-9/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 13 files, 133 tests passed; npm run build [exit 0]. Trusted run record, not re-run here."
+    }
+  ]
+}
