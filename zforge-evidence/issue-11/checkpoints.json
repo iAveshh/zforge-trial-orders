@@ -4,5 +4,11 @@
     "source": "advisor",
     "summary": "Advisor reviewed the spec over several rounds. Changes made: AC7 no longer asks for an invoice-service change; the catalogue health test and the shutdown assertion (exact 503 body, INVOICE_PORT set to a free port) are now in the test list; AC5 and AC6 each have a named test; the hang cases name a raw server and the pool query method; the e2e and deploy wiring was checked against start.sh and deploy-sandbox.mjs; the risk that a hung query holds a pool connection is documented in spec and pr.md, with no per-query timeout added (pg query_timeout is pool-wide). The issue number #11 is kept as an assumption.",
     "at": "2026-12-24T13:30:15.214Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Revision: closed the start-up 503 question (startApp in .zforge/zforge.mjs polls once a second and takes only 200-399 as ready). Health database query now a typed variable with query_timeout 2000 (pg 8.23.1 read timer in lib/client.js), race timer kept; recording fake pool test asserts query_timeout for AC7; Load risk softened (pool reclaim not verified). Verified invoice-service/server.py (GET /health exactly {status: ok}, INVOICE_PORT), src/app.ts HEALTH route and pool, shutdown/catalogue tests, docs/api.md line 7, start.sh and deploy-sandbox wiring. Added Non-goal on pool/route timeouts, reworded Alternatives, AC7 and AC8 wording, Assumptions bullet on start-up probe.",
+    "at": "2026-12-24T13:41:23.720Z"
   }
 ]
