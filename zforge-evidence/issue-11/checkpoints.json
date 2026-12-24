@@ -10,5 +10,11 @@
     "source": "advisor",
     "summary": "Revision: closed the start-up 503 question (startApp in .zforge/zforge.mjs polls once a second and takes only 200-399 as ready). Health database query now a typed variable with query_timeout 2000 (pg 8.23.1 read timer in lib/client.js), race timer kept; recording fake pool test asserts query_timeout for AC7; Load risk softened (pool reclaim not verified). Verified invoice-service/server.py (GET /health exactly {status: ok}, INVOICE_PORT), src/app.ts HEALTH route and pool, shutdown/catalogue tests, docs/api.md line 7, start.sh and deploy-sandbox wiring. Added Non-goal on pool/route timeouts, reworded Alternatives, AC7 and AC8 wording, Assumptions bullet on start-up probe.",
     "at": "2026-12-24T13:41:23.720Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor reviewed the plan. Changes made: split the work into four tasks (route and catalogue test; shutdown test with INVOICE_PORT; docs; full check), each ending green; the hanging-pool and recording-pool cases now start a real invoice service and expect invoiceService ok; the silent raw server is torn down with closeAllConnections then close; the database variable is named as DATABASE_URL or ZFORGE_DB_URL as read by src/db/url.ts, with no value written.",
+    "at": "2026-12-24T13:49:53.957Z"
   }
 ]
