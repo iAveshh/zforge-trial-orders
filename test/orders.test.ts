@@ -221,14 +221,12 @@ describe('order pages', () => {
     expect(response.text).toContain('no lines');
   });
 
-  it('shows the reason when a quantity is zero or less', async () => {
+  it.each(['0', '-5'])('shows the reason when a quantity of %s is typed into the form', async (quantity) => {
     const probe = await newProduct(app, { name: 'Quantity probe' });
     const order = await newOrder(app);
-    for (const quantity of ['0', '-5']) {
-      const response = await app.form(`/orders/${order.id}/lines`, { productId: String(probe.id), quantity });
-      expect(response.status).toBe(400);
-      expect(response.text).toContain('Quantity must be at least 1');
-    }
+    const response = await app.form(`/orders/${order.id}/lines`, { productId: String(probe.id), quantity });
+    expect(response.status).toBe(400);
+    expect(response.text).toContain('Quantity must be at least 1');
     expect((await app.get(`/orders/${order.id}`)).text).not.toContain('<td class="name">Quantity probe</td>');
   });
 
