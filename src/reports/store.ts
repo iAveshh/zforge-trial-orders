@@ -1,6 +1,31 @@
 import type pg from 'pg';
 import { isLowStock } from '../products/store.js';
 import { listWarehouses, type Warehouse } from '../warehouses/store.js';
+import type { ReturnState } from '../returns/input.js';
+import { lineRefundCents } from '../returns/refund.js';
+
+/** One returned line of the returns report: the line of the return, with its product and the line's price. */
+export interface ReturnsEntry {
+  returnId: number;
+  condition: ReturnState;
+  orderLineId: number;
+  productId: number;
+  code: string;
+  name: string;
+  quantity: number;
+  unitPriceCents: number;
+  taxRate: number;
+}
+
+/** One product's row of the returns report. */
+export interface ReturnsRow {
+  productId: number;
+  code: string;
+  name: string;
+  unopened: number;
+  damaged: number;
+  refundCents: number;
+}
 
 /** One product's row of the stock report: its quantity in each warehouse, in warehouse order. */
 export interface ReportRow {
@@ -55,6 +80,66 @@ export function buildStockRows(warehouses: Warehouse[], flat: FlatStock[]): Repo
     row.low = isLowStock({ stock: row.total, reorderLevel: row.reorderLevel });
   }
   return [...rows.filter((row) => row.low), ...rows.filter((row) => !row.low)];
+}
+
+/**
+ * Groups the returned lines into one row per product. Returns are priced oldest first, each line's
+ * refund after the pieces of that line returned by earlier returns, as the refunds are priced. A line
+ * named twice in one return is priced once. The input order does not matter.
+ */
+export function buildReturnsRows(entries: ReturnsEntry[]): ReturnsRow[] {
+  const returnIds = [...new Set(entries.map((entry) => entry.returnId))].sort((a, b) => a - b);
+  const byReturn = new Map<number, ReturnsEntry[]>();
+  for (const entry of entries) {
+    byReturn.set(entry.returnId, [...(byReturn.get(entry.returnId) ?? []), entry]);
+  }
+
+  const byProduct = new Map<number, ReturnsRow>();
+  const returnedBefore = new Map<number, number>();
+  for (const returnId of returnIds) {
+    // The pieces of each line this return brings back, summed over its entries for that line.
+    const groups = new Map<number, { entry: ReturnsEntry; quantity: number }>();
+    for (const entry of byReturn.get(returnId)!) {
+      const group = groups.get(entry.orderLineId);
+      if (!group) {
+        groups.set(entry.orderLineId, { entry, quantity: entry.quantity });
+        continue;
+      }
+      if (group.entry.unitPriceCents !== entry.unitPriceCents || group.entry.taxRate !== entry.taxRate) {
+        throw new Error(`Order line ${entry.orderLineId} has entries that disagree on price or tax rate.`);
+      }
+      group.quantity += entry.quantity;
+    }
+
+    for (const { entry, quantity } of groups.values()) {
+      const before = returnedBefore.get(entry.orderLineId) ?? 0;
+      const refund = lineRefundCents(
+        { unitPriceCents: entry.unitPriceCents, taxRate: entry.taxRate },
+        before,
+        quantity,
+      );
+      let row = byProduct.get(entry.productId);
+      if (!row) {
+        row = { productId: entry.productId, code: entry.code, name: entry.name, unopened: 0, damaged: 0, refundCents: 0 };
+        byProduct.set(entry.productId, row);
+      }
+      row.refundCents += refund;
+      if (entry.condition === 'unopened') row.unopened += quantity;
+      else row.damaged += quantity;
+    }
+
+    // Updated only after the whole return, so `before` does not advance inside one return.
+    for (const { entry, quantity } of groups.values()) {
+      returnedBefore.set(entry.orderLineId, (returnedBefore.get(entry.orderLineId) ?? 0) + quantity);
+    }
+  }
+
+  const rows = [...byProduct.values()];
+  return rows.sort((a, b) => {
+    const pieces = b.unopened + b.damaged - (a.unopened + a.damaged);
+    if (pieces !== 0) return pieces;
+    return a.code < b.code ? -1 : a.code > b.code ? 1 : 0;
+  });
 }
 
 /** The stock report: the warehouses in id order, and one row per product. */
