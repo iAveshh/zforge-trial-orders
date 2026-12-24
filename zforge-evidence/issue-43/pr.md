@@ -2,43 +2,45 @@
 
 ## Why
 
-Goods move from one warehouse to another each week, but the application had no way to record the move, so the stock counts in the two warehouses stayed wrong until someone counted by hand. A single call now moves the stock in one step.
+A van moves goods from one warehouse to another each week, but the app had no way to record that move. The stock counts in the two warehouses stayed wrong until someone counted by hand. This change adds one call that moves stock of one product from one warehouse to another.
 
 ## What changed
 
-- New `POST /api/transfers`. It takes `productId`, `fromWarehouseId`, `toWarehouseId` and `quantity` (1 to 1,000,000), and moves that many pieces of the product from the source warehouse to the destination warehouse in one database transaction.
-- On success it answers 201 with the moved amount and the count of the product in both warehouses after the move.
-- It refuses the move, with nothing changed, when the source holds fewer pieces than requested (409 `not_enough_stock`), when the source and destination are the same warehouse (400), when the destination would pass 1,000,000 pieces (400), and when a product or warehouse does not exist (404).
-- Rows are inserted and locked in ascending warehouse id order, so two opposite transfers of the same product cannot deadlock, even when neither warehouse has a count yet.
-- `docs/api.md` has a new `## Transfers` section, and the error table lists the new call under `invalid_input`, `not_found` and `not_enough_stock`.
-- No schema change and no migration. Shipments still take stock from `Main` only.
+- New endpoint `POST /api/transfers` taking `productId`, `fromWarehouseId`, `toWarehouseId` and `quantity`. It moves the pieces in one database transaction and answers 201 with the moved amount and the count of the product in both warehouses after the move.
+- A move is refused with nothing changed when the source warehouse holds fewer pieces than requested (409 `not_enough_stock`), when both warehouses are the same (400 `invalid_input`), when the destination would pass 1,000,000 pieces (400 `invalid_input`), or when the product or a warehouse does not exist (404 `not_found`).
+- A warehouse with no count of the product counts as holding 0. Rows with 0 are created inside the transaction, in warehouse id order, so opposite transfers do not wait on each other.
+- The new module lives in `src/transfers/` and is registered next to the warehouse routes.
+- `docs/api.md` has a `## Transfers` section, and `POST /api/transfers` is added to the `invalid_input`, `not_found` and `not_enough_stock` rows of the error table.
+
+Not changed: shipments still take stock from `Main` only, product stock counts are unchanged, and no migration was added.
 
 ## How verified
 
-Commands run: `bash scripts/test.sh` (type check and the full test suite) and `npm run build`. Both passed.
+- AC1: `test/transfers.test.ts` "moves the pieces and answers 201 with the counts after the move" - passed
+- AC2: `test/transfers.test.ts` "moves the pieces and answers 201 with the counts after the move" - passed
+- AC3: `test/transfers.test.ts` "answers 409 not_enough_stock naming the product, the source and what is left, and changes nothing" - passed
+- AC4: `test/transfers.test.ts` "refuses the same warehouse for from and to" (input) - passed
+- AC5: `test/transfers.test.ts` "refuses bad fields with 400 invalid_input, and changes nothing" and "refuses a string where a number is expected" (input) - passed
+- AC6: `test/transfers.test.ts` "answers 400 invalid_input when the destination would pass 1000000 pieces, and changes nothing" - passed
+- AC7: `test/transfers.test.ts` "answers 404 not_found for an unknown product, and changes nothing", "... for an unknown fromWarehouseId ...", "... for an unknown toWarehouseId ..." - passed
+- AC8: `test/transfers.test.ts` "counts a source with no row as 0, so a move of 1 answers 409 not_enough_stock" - passed
+- AC9: `test/transfers.test.ts` "lets opposite transfers of one product run at the same time, with rows that exist, without a deadlock" and "answers both opposite transfers 409 when neither warehouse has a row yet, without a deadlock" - passed
+- AC10: manual check of `docs/api.md`: the `## Transfers` section and the three error-table rows match the implemented behaviour - passed
+- AC11: full suite (`bash scripts/test.sh`, including `test/no-product-stock-writers.test.ts`) and `npm run build` - passed
 
-- AC1: test/transfers.test.ts, "moves the pieces and answers 201 with the counts after the move" - passed
-- AC2: test/transfers.test.ts, "moves the pieces and answers 201 with the counts after the move" - passed
-- AC3: test/transfers.test.ts, "answers 409 not_enough_stock naming the product, the source and what is left, and changes nothing" - passed
-- AC4: test/transfers.test.ts, "refuses the same warehouse for from and to" - passed
-- AC5: test/transfers.test.ts, "refuses bad fields with 400 invalid_input, and changes nothing" and "refuses a string where a number is expected" - passed
-- AC6: test/transfers.test.ts, "answers 400 invalid_input when the destination would pass 1000000 pieces, and changes nothing" - passed
-- AC7: test/transfers.test.ts, "answers 404 not_found for an unknown product, and changes nothing", "answers 404 not_found for an unknown fromWarehouseId, and changes nothing" and "answers 404 not_found for an unknown toWarehouseId, and changes nothing" - passed
-- AC8: test/transfers.test.ts, "counts a source with no row as 0, so a move of 1 answers 409 not_enough_stock" - passed
-- AC9: test/transfers.test.ts, "lets opposite transfers of one product run at the same time, with rows that exist, without a deadlock" and "answers both opposite transfers 409 when neither warehouse has a row yet, without a deadlock" - passed
-- AC10: manual check of docs/api.md: the Transfers section, the 201 answer and the error table rows - passed
-- AC11: the full test suite, including test/no-product-stock-writers.test.ts - passed
+Also covered: a shipment and a transfer racing for the same stock in `Main` (`test/transfers.test.ts` "lets a shipment and a transfer race for the same stock in Main: one wins and the totals agree") - passed.
 
-Not verified: behaviour under sustained production load, and the sandbox deploy check, which runs after this stage.
+Not verified: no manual run of the live app in a browser. The concurrency tests run against the local test database, not a production-like load.
 
 ## Risk and rollback
 
-Stock counts are what the call changes. A wrong update would show a false count to the desk. The protections are one transaction, row locks in a fixed order, the source check before any change, the destination cap, and the existing `quantity >= 0` database check. Rollback is removing the route registration, the `src/transfers` module and the docs section. Rows with a count of 0 that a transfer may create are harmless and can stay.
+- Stock counts are the value at stake. Each move runs in one transaction with row locks in warehouse id order, a check on the source quantity before any change, a cap on the destination, and the existing `quantity >= 0` database check.
+- Shipments and stock counts keep their current rules. A count or a shipment that commits after a transfer wins, as already documented.
+- Rollback: remove the route registration in `src/app.ts`, the `src/transfers/` module and the docs section. No schema change needs reverting. Rows with 0 created by a transfer are harmless and can stay.
 
 ## Out of scope
 
-- Transfers that are on the way for days (in-transit state, arrival, cancellation).
-- A transfer history table or list endpoint.
+- Transfers that are on the way for days (in transit state, arrival, cancellation).
+- A transfer history table or a list endpoint for transfers.
 - Changing how shipments choose their warehouse.
-- Changes to product stock counts or to the unused `products.stock` column.
-- A user interface for transfers.
+- Any user interface for transfers.

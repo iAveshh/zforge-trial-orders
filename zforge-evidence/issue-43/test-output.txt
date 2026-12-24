@@ -10,58 +10,58 @@ $ bash scripts/test.sh
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-orders/zforge-trial-orders[39m
 
- [32m✓[39m test/product-stock.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 2210[2mms[22m[39m
- [32m✓[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1758[2mms[22m[39m
- [32m✓[39m test/warehouses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 892[2mms[22m[39m
- [32m✓[39m test/transfers.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 1713[2mms[22m[39m
- [32m✓[39m test/health.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 7665[2mms[22m[39m
+ [32m✓[39m test/product-stock.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 2286[2mms[22m[39m
+   [32m✓[39m stock per warehouse API [2m(8)[22m
+     [33m[2m✓[22m[39m lists every warehouse in id order, with 0 where there is no count[33m 325[2mms[22m[39m
+ [32m✓[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1830[2mms[22m[39m
+ [32m✓[39m test/transfers.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 1842[2mms[22m[39m
+ [32m✓[39m test/warehouses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1017[2mms[22m[39m
+ [32m✓[39m test/health.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 7702[2mms[22m[39m
    [32m✓[39m health with the database and the invoice service [2m(7)[22m
-     [33m[2m✓[22m[39m answers 503 when the invoice service is stopped[33m 331[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 within 3 seconds when the invoice service never answers[33m 2206[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 within 3 seconds when the database query never answers[33m 2236[2mms[22m[39m
-     [33m[2m✓[22m[39m gives the query a 2 second timeout and waits about that long[33m 2285[2mms[22m[39m
- [32m✓[39m test/invoices.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1193[2mms[22m[39m
- [32m✓[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1034[2mms[22m[39m
-   [32m✓[39m a failing invoice service [2m(5)[22m
-     [33m[2m✓[22m[39m gives 502 and saves nothing when it is down[33m 318[2mms[22m[39m
- [32m✓[39m test/returns-api.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 960[2mms[22m[39m
- [32m✓[39m test/orders-csv.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 729[2mms[22m[39m
- [32m✓[39m test/orders.test.ts [2m([22m[2m38 tests[22m[2m)[22m[33m 1295[2mms[22m[39m
- [32m✓[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 10891[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 when the invoice service is stopped[33m 367[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 within 3 seconds when the invoice service never answers[33m 2224[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 within 3 seconds when the database query never answers[33m 2244[2mms[22m[39m
+     [33m[2m✓[22m[39m gives the query a 2 second timeout and waits about that long[33m 2269[2mms[22m[39m
+ [32m✓[39m test/orders-csv.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 708[2mms[22m[39m
+ [32m✓[39m test/invoices.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1172[2mms[22m[39m
+ [32m✓[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 928[2mms[22m[39m
+ [32m✓[39m test/orders.test.ts [2m([22m[2m38 tests[22m[2m)[22m[33m 1204[2mms[22m[39m
+ [32m✓[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 672[2mms[22m[39m
+ [32m✓[39m test/product-stock-migration.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 561[2mms[22m[39m
+ [32m✓[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 10777[2mms[22m[39m
    [32m✓[39m shutdown [2m(2)[22m
-     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent headers[33m 5290[2mms[22m[39m
-     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent body[33m 5131[2mms[22m[39m
- [32m✓[39m test/product-stock-migration.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 620[2mms[22m[39m
- [32m✓[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 689[2mms[22m[39m
- [32m✓[39m test/price-list-pages.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 525[2mms[22m[39m
- [32m✓[39m test/price-lists.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 649[2mms[22m[39m
- [32m✓[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1009[2mms[22m[39m
- [32m✓[39m test/customer-page.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 522[2mms[22m[39m
- [32m✓[39m test/order-line-prices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 510[2mms[22m[39m
- [32m✓[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 496[2mms[22m[39m
- [32m✓[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 344[2mms[22m[39m
- [32m✓[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 322[2mms[22m[39m
- [32m✓[39m test/price-lists-store.test.ts [2m([22m[2m53 tests[22m[2m)[22m[33m 360[2mms[22m[39m
- [32m✓[39m test/returns-migration.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 281[2mms[22m[39m
- [32m✓[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 344[2mms[22m[39m
+     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent headers[33m 5301[2mms[22m[39m
+     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent body[33m 5139[2mms[22m[39m
+ [32m✓[39m test/customer-page.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 577[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 845[2mms[22m[39m
+ [32m✓[39m test/returns-api.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 1137[2mms[22m[39m
+ [32m✓[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 511[2mms[22m[39m
+ [32m✓[39m test/price-lists.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 611[2mms[22m[39m
+ [32m✓[39m test/order-line-prices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 557[2mms[22m[39m
+ [32m✓[39m test/price-list-pages.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 547[2mms[22m[39m
+ [32m✓[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 339[2mms[22m[39m
+ [32m✓[39m test/price-lists-store.test.ts [2m([22m[2m53 tests[22m[2m)[22m[33m 391[2mms[22m[39m
+ [32m✓[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 369[2mms[22m[39m
+ [32m✓[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 364[2mms[22m[39m
  [32m✓[39m test/returns-rules.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m test/agreed-prices-migration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 311[2mms[22m[39m
- [32m✓[39m test/price-lists-import.test.ts [2m([22m[2m41 tests[22m[2m)[22m[32m 10[2mms[22m[39m
- [32m✓[39m test/no-product-stock-writers.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m test/returns-input.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/price-lists-import.test.ts [2m([22m[2m41 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/returns-migration.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 254[2mms[22m[39m
+ [32m✓[39m test/agreed-prices-migration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 229[2mms[22m[39m
+ [32m✓[39m test/price.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/returns-input.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/no-product-stock-writers.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/text.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
  [32m✓[39m test/sort.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m test/price.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m test/text.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m test/status.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
- [32m✓[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/status.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m34 passed[39m[22m[90m (34)[39m
 [2m      Tests [22m [1m[32m524 passed[39m[22m[90m (524)[39m
-[2m   Start at [22m 20:38:22
-[2m   Duration [22m 14.05s[2m (tests 96%, import 3%, transform 1%)[22m
+[2m   Start at [22m 20:45:19
+[2m   Duration [22m 14.12s[2m (tests 96%, import 3%, transform 1%)[22m
 
-[2m    Isolate [22m [33m34 workers spawned[39m[2m · ~83ms startup each (spawn + environment, per file)[22m
-[2m            [22m [2mat least ~853ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+[2m    Isolate [22m [33m34 workers spawned[39m[2m · ~85ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~881ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
 
 ..............................                                           [100%]
 30 passed in 0.54s
@@ -69,13 +69,13 @@ $ bash scripts/test.sh
 [stderr]
 [90mstderr[2m | test/health.test.ts[2m > [22m[2mhealth with the database and the invoice service[2m > [22m[2manswers 503 when the invoice service is stopped
 [22m[39mhealth: invoice service check failed [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:38839
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:38095
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m38839[39m
+    port: [33m38095[39m
   }
 }
 
@@ -106,25 +106,25 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:42127
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:32847
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m42127[39m
+    port: [33m32847[39m
   }
 }
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:42127
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:32847
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m42127[39m
+    port: [33m32847[39m
   }
 }
 
