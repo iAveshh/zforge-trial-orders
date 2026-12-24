@@ -76,6 +76,70 @@ describe('adding a price list from the form', () => {
   });
 });
 
+async function storedPrices(listId: number): Promise<{ productId: number; priceCents: number }[]> {
+  const lists = (await app.get('/api/price-lists')).json.priceLists as { id: number; prices: [] }[];
+  return lists.find((list) => list.id === listId)!.prices;
+}
+
+describe('setting a price from the detail page', () => {
+  it('sets the price in money and goes back to the list', async () => {
+    const list = await createList('Set By Form');
+    const response = await app.form(`/price-lists/${list.id}/prices`, { productId: String(productId), price: '5.90' });
+    expect(response.status).toBe(303);
+    expect(response.location).toBe(`/price-lists/${list.id}`);
+    expect(await storedPrices(list.id)).toEqual([{ productId, priceCents: 590 }]);
+  });
+
+  it('changes the price when the product is set again', async () => {
+    const list = await createList('Set Again By Form');
+    await app.form(`/price-lists/${list.id}/prices`, { productId: String(productId), price: '5.90' });
+    await app.form(`/price-lists/${list.id}/prices`, { productId: String(productId), price: '6.4' });
+    expect(await storedPrices(list.id)).toEqual([{ productId, priceCents: 640 }]);
+  });
+
+  it.each([
+    ['text', 'abc', 'Price must be an amount such as 5.90'],
+    ['three decimals', '5.901', 'Price must be an amount such as 5.90'],
+    ['empty', '', 'Price must be an amount such as 5.90'],
+    ['above the limit', '100000.01', 'Price must be at most 100000.00'],
+  ])('refuses a price that is %s, and changes nothing', async (_label, price, message) => {
+    const list = await createList(`Refused ${price}`);
+    const response = await app.form(`/price-lists/${list.id}/prices`, { productId: String(productId), price });
+    expect(response.status).toBe(400);
+    expect(response.text).toContain(message);
+    expect(await storedPrices(list.id)).toEqual([]);
+  });
+
+  it('refuses a product id that is not a whole number, and changes nothing', async () => {
+    const list = await createList('Bad Product');
+    const response = await app.form(`/price-lists/${list.id}/prices`, { productId: 'abc', price: '5.90' });
+    expect(response.status).toBe(400);
+    expect(response.text).toContain('Product must be a whole number');
+    expect(await storedPrices(list.id)).toEqual([]);
+  });
+
+  it('answers 404 for an unknown product, and changes nothing', async () => {
+    const list = await createList('Unknown Product');
+    const response = await app.form(`/price-lists/${list.id}/prices`, { productId: '999999', price: '5.90' });
+    expect(response.status).toBe(404);
+    expect(await storedPrices(list.id)).toEqual([]);
+  });
+
+  it('answers 404 for an unknown list', async () => {
+    const response = await app.form('/price-lists/999999/prices', { productId: String(productId), price: '5.90' });
+    expect(response.status).toBe(404);
+  });
+
+  it('shows a select of every product and a money input on the detail page', async () => {
+    const list = await createList('Form Fields');
+    const response = await app.get(`/price-lists/${list.id}`);
+    expect(response.text).toContain(`<form method="post" action="/price-lists/${list.id}/prices">`);
+    expect(response.text).toContain('<select name="productId">');
+    expect(response.text).toContain(`<option value="${productId}">`);
+    expect(response.text).toContain('<input name="price" required inputmode="decimal" placeholder="5.90"');
+  });
+});
+
 describe('price list detail page', () => {
   it('shows the normal price and the list price in money, and a dash for a product not on the list', async () => {
     const list = await createList('Detail Prices');

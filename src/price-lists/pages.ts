@@ -32,7 +32,17 @@ export function priceListPage(list: PriceList, products: Product[]): Html {
             })}
           </tbody>
         </table>
-      </div>`,
+      </div>
+      <h2>Set a price</h2>
+      <form method="post" action="/price-lists/${list.id}/prices">
+        <label>Product
+          <select name="productId">
+            ${products.map((product) => html`<option value="${product.id}">${product.code} ${product.name}</option>`)}
+          </select>
+        </label>
+        <label>Price <input name="price" required inputmode="decimal" placeholder="5.90" /></label>
+        <button>Set price</button>
+      </form>`,
   );
 }
 

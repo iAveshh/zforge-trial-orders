@@ -1,7 +1,22 @@
+import { invalid } from '../http/errors.js';
+import { formWhole, MAX_ID, readWhole, type Fields } from '../http/input.js';
 import type { Route } from '../http/router.js';
 import { listProducts } from '../products/store.js';
+import { parseHundredths } from '../shared/text.js';
 import { priceListPage, priceListsPage } from './pages.js';
 import { addPriceList, getPriceList, listPriceLists, readPrice, readPriceListName, setPrice } from './store.js';
+
+/** The form takes the price in units with at most two decimals, and the product as its id. */
+function readFormPrice(fields: Fields): { productId: number; priceCents: number } {
+  const priceCents = parseHundredths(String(fields.price ?? ''));
+  if (Number.isNaN(priceCents)) throw invalid('Price must be an amount such as 5.90');
+  if (priceCents > 10_000_000) throw invalid('Price must be at most 100000.00');
+  const productId = readWhole({ productId: formWhole(fields.productId) }, 'productId', 'Product', {
+    min: 1,
+    max: MAX_ID,
+  });
+  return { productId, priceCents };
+}
 
 export const priceListRoutes: Route[] = [
   {
@@ -20,6 +35,14 @@ export const priceListRoutes: Route[] = [
     handle: async ({ pool, fields }) => {
       await addPriceList(pool, readPriceListName(fields));
       return { redirect: '/price-lists' };
+    },
+  },
+  {
+    method: 'POST',
+    path: '/price-lists/:id/prices',
+    handle: async ({ pool, id, fields }) => {
+      await setPrice(pool, id, readFormPrice(fields));
+      return { redirect: `/price-lists/${id}` };
     },
   },
   {
