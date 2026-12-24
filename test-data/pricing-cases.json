@@ -1,0 +1,57 @@
+{
+  "shipping_cents": 750,
+  "cases": [
+    {
+      "name": "one line at 20 percent",
+      "lines": [{ "quantity": 2, "unit_price_cents": 1250, "tax_rate": 2000 }],
+      "expected": { "net_cents": 3250, "tax_cents": 500, "total_cents": 3750 }
+    },
+    {
+      "name": "exactly half a cent of tax rounds up",
+      "lines": [{ "quantity": 1, "unit_price_cents": 5, "tax_rate": 1000 }],
+      "expected": { "net_cents": 755, "tax_cents": 1, "total_cents": 756 }
+    },
+    {
+      "name": "half a cent above an even number also rounds up",
+      "lines": [{ "quantity": 1, "unit_price_cents": 25, "tax_rate": 1000 }],
+      "expected": { "net_cents": 775, "tax_cents": 3, "total_cents": 778 }
+    },
+    {
+      "name": "just under half a cent rounds down",
+      "lines": [{ "quantity": 1, "unit_price_cents": 2249, "tax_rate": 2 }],
+      "expected": { "net_cents": 2999, "tax_cents": 0, "total_cents": 2999 }
+    },
+    {
+      "name": "tax is rounded for each line before adding",
+      "lines": [
+        { "quantity": 1, "unit_price_cents": 5, "tax_rate": 1000 },
+        { "quantity": 1, "unit_price_cents": 5, "tax_rate": 1000 },
+        { "quantity": 1, "unit_price_cents": 5, "tax_rate": 1000 }
+      ],
+      "expected": { "net_cents": 765, "tax_cents": 3, "total_cents": 768 }
+    },
+    {
+      "name": "a line is rounded once, not each piece",
+      "lines": [{ "quantity": 10, "unit_price_cents": 33, "tax_rate": 700 }],
+      "expected": { "net_cents": 1080, "tax_cents": 23, "total_cents": 1103 }
+    },
+    {
+      "name": "no tax",
+      "lines": [{ "quantity": 3, "unit_price_cents": 999, "tax_rate": 0 }],
+      "expected": { "net_cents": 3747, "tax_cents": 0, "total_cents": 3747 }
+    },
+    {
+      "name": "mixed rates",
+      "lines": [
+        { "quantity": 4, "unit_price_cents": 1999, "tax_rate": 2000 },
+        { "quantity": 7, "unit_price_cents": 145, "tax_rate": 550 }
+      ],
+      "expected": { "net_cents": 9761, "tax_cents": 1655, "total_cents": 11416 }
+    },
+    {
+      "name": "largest quantity and price",
+      "lines": [{ "quantity": 100000, "unit_price_cents": 10000000, "tax_rate": 9999 }],
+      "expected": { "net_cents": 1000000000750, "tax_cents": 999900000000, "total_cents": 1999900000750 }
+    }
+  ]
+}
