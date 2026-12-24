@@ -59,6 +59,9 @@ export function createApp(options: AppOptions): Server {
   return createServer(async (request, response) => {
     const path = (request.url ?? '/').split('?', 1)[0]!;
     const api = path.startsWith('/api/');
+    // The URL constructor is not used here: it throws on a path such as //, outside the try below.
+    const at = (request.url ?? '').indexOf('?');
+    const query = new URLSearchParams(at < 0 ? '' : (request.url ?? '').slice(at + 1));
     try {
       const found = findRoute(routes, request.method ?? '', path);
       let fields = {};
@@ -67,7 +70,10 @@ export function createApp(options: AppOptions): Server {
         fields = await readFields(request, api ? 'json' : 'form');
       }
       if (!found) throw notFound();
-      send(response, await found.route.handle({ pool: options.pool, invoiceServiceUrl, id: found.id, fields }));
+      send(
+        response,
+        await found.route.handle({ pool: options.pool, invoiceServiceUrl, id: found.id, fields, query }),
+      );
     } catch (error) {
       send(response, failure(error, api));
     } finally {
