@@ -25,16 +25,16 @@
     "at": "2026-12-24T13:59:54.064Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T14:00:07.269Z",
-    "advisorError": "advisor tool rate-limited in this run; no answer returned"
+    "at": "2026-12-24T14:18:15.071Z",
+    "advisorError": "advisor replies in this stage restated the checkpoint instructions and did not answer the pre-done question; the reviewer subagent was run instead"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence complete and verify passes (excluding deploy.json); tests and build exit 0; the change is small, a parameterised query, escaped output, and an additive documented field; the deploy is the sandbox command with a temporary database and no migration, so rollback is a revert; remaining gaps are non-blocking (AC4 asserted for POST /api/orders and ship only, manual security review because the skill was denied).",
-    "at": "2026-12-24T14:00:20.911Z"
+    "summary": "APPROVE: AC1 to AC6 hold in the code; the t-json-responses test (bda8713) covers the add-line, place and cancel responses; the SQL is parameterised and html escapes the number; the isForeign and no-login facts in security.md are accurate; the evidence states the denied /security-review and /code-review runs and the test counts (133 workflow record, 134 this stage).",
+    "at": "2026-12-24T14:18:17.332Z"
   }
 ]
