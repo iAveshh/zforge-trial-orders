@@ -1,0 +1,86 @@
+{
+  "round": 1,
+  "codeSig": "1b66e37f601b845048e0fe49a7878f5bc3f9529b112ba68a81acd059a9f0f374",
+  "at": "2026-12-24T20:14:44.833Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 7,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "1b66e37f601b845048e0fe49a7878f5bc3f9529b112ba68a81acd059a9f0f374",
+      "at": "2026-12-24T20:14:44.833Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "addLine (src/orders/store.ts:154-165) stores COALESCE(list, normal) as unit price, agreed_price = list row found, normal_price_cents = p.price_cents. App: order 1 line E2E-1 unitPriceCents 1000 agreedPrice true normalPriceCents 1250; list-equals-normal line E2E-2 unitPriceCents 800 agreedPrice true normalPriceCents 800. order-line-prices.test.ts (13 tests) passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "LEFT JOIN price_list_prices makes agreed_price false and normal NULL without a list row. App: order 1 line E2E-3 (not on list) agreedPrice false normalPriceCents null; order 2 (customer with no list) line E2E-1 unitPriceCents 1250 agreedPrice false normalPriceCents null. Test 'leaves a line not agreed...' passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "db/migrations/010_agreed_prices.sql adds agreed_price boolean NOT NULL DEFAULT false and normal_price_cents NULL. test/agreed-prices-migration.test.ts 'reads a line written without the new columns as not agreed, with no normal price' passed (agreed-prices-migration.test.ts, 4 tests, test-output.txt). Not reachable through the app: pre-010 rows cannot be created via the API."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "App: list price of E2E-1 changed 1000 to 900 after order 1 was placed; invoice 1 page (zforge-work/e2e) still shows unit price 10.00 and 'Agreed price, normal price 12.50'. The product price_cents change has no API here; test 'keeps the three values of a line when the product price and the list price change later' passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "GET /invoices/1: '&lt;td class=\"name\">E2E-1 E2E widget&lt;br>Agreed price, normal price 12.50&lt;/td>' and E2E-2 with 'normal price 8.00'; non-agreed E2E-3 has no label. pages.ts:35. Screenshot review-e2e-1.png shows both labels."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "GET /invoices/1/print: '&lt;td>E2E-1 E2E widget&lt;br>Agreed price, normal price 12.50&lt;/td>' and E2E-2 with 'normal price 8.00'. render.py product_cell (lines 32-37). Screenshot review-e2e-2.png shows both labels."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Invoice 2 (customer with no list, plain line): page cell '&lt;td class=\"name\">E2E-1 E2E widget&lt;/td>' and print '&lt;td>E2E-1 E2E widget&lt;/td>' with no label. Golden tests passed: invoices.test.ts 'keeps the table of lines of an order with plain lines as it was' (test/fixtures/invoice-page.golden.html) and test_server.py 'test_plain_order_renders_as_before'."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Renderer golden invoice-service/golden/plain-order.html is compared byte for byte by test_server.py test_plain_order_renders_as_before (invoice-service pytest: 30 passed, test-output.txt). The app-level print carries a number and a date, so it is checked at renderer level, as the plan states; the app print of a plain line is unchanged (invoice 2)."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Invoice 1 totals: net 4050 (lines 3300 + shipping 750), tax 660, total 4710; invoice 2: net 3250, tax 500, total 3750. Both match the line arithmetic. Existing invoices.test.ts (18 tests) passed unchanged; the diff only adds tests."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "server.py read_invoice: flag() refuses non-bool agreed_price, whole() refuses bool and non-int normal_price_cents, negative refused, agreed with null normal refused, all 400 invalid_input. test_server.py test_refuses_bad_agreed_price_facts (8 cases) and test_plain_order_renders_as_before passed (invoice-service pytest: 30 passed). Not reachable from the app; checked by the tests."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Pre-010 rows get agreed_price false and normal NULL, so pages.ts:35 and render.py:35 add no label even for a list-priced line. Tests 'leaves an older line unmarked, so its table of lines is the golden copy' and 'prints the label of an agreed line, and no label for an older line' passed (invoices.test.ts, 18 tests). Not reachable through the app for the same reason as criterion 3."
+    }
+  ]
+}
