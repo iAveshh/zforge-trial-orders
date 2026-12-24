@@ -1,0 +1,77 @@
+{
+  "round": 1,
+  "codeSig": "9cda14cb29f09185dbfa3bc54b5cf62b7fd97267e2838d9483cf00adbcae3802",
+  "at": "2026-12-24T12:54:58.232Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-3",
+      "severity": "decision",
+      "file": "src/customers/routes.ts",
+      "title": "Personal data on an unauthenticated page, by sequential id",
+      "body": "The new GET /customers/:id page shows a customer's name, email, address and order list to anyone, with no login, and the id is a sequential number that can be tried in turn. The spec assumes no login, as the existing pages have none (spec line 71). The change adds no new data beyond what GET /customers and GET /api/customers already show, so it does not open new exposure; but it makes each person's record a single addressable page. Options: (a) accept that the app is public-read as it is today and keep the page; (b) require a login or a restricted view before this page ships. Name what is shown: customer name, email, address, and per order its number, status, creation day and delivery date. Stored: nothing new. Kept: as long as the data is. Readers: anyone who can reach the app. A person must decide.",
+      "status": "open",
+      "evidence": "src/customers/routes.ts line 108-115: path '/customers/:id', handle returns customerPage(customer, orders) with no authentication check. zforge-evidence/issue-7/spec.md line 71: \"The page is read-only and needs no login, as the existing pages have none.\"",
+      "line": 108,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Open question: show cancelled orders on the customer page?",
+      "body": "On zforge-evidence/issue-7/spec.md (not a file this change touches):\n\nSpec open question 1: should cancelled orders appear on the customer page, or only active ones? The spec shows all statuses (draft, placed, shipped, cancelled), as the orders list does. Options: (a) keep all statuses as the spec writes it; (b) filter out cancelled orders in listOrdersOfCustomer (store.ts) and say so in the page. The spec's own assumption is not an answer; a person must decide.",
+      "status": "open",
+      "outside": true,
+      "evidence": "zforge-evidence/issue-7/spec.md line 76: \"Should cancelled orders be shown on the customer page, or only active ones? This spec shows all statuses, as the orders list does. A reviewer may change it.\" Code: src/orders/store.ts line 50-53 has no status filter.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-2",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Open question: non-numeric customer id gets 404 or 400?",
+      "body": "On zforge-evidence/issue-7/spec.md (not a file this change touches):\n\nSpec open question 2: should a non-numeric id on /customers/:id show Not found (404) or a validation error (400)? The spec and the plan use 404 (the router already answers every non-numeric :id with Not found). Options: (a) keep 404 as the spec writes it; (b) return 400 for a malformed id on this route only. A person must decide.",
+      "status": "open",
+      "outside": true,
+      "evidence": "zforge-evidence/issue-7/spec.md line 77: \"Should a non-numeric id show \\\"Not found\\\" or a 400? This spec uses \\\"Not found\\\"...\" Code: src/http/router.ts line 37 returns no match for a non-numeric :id.",
+      "raisedRound": 1
+    },
+    {
+      "id": "e2e-app-start",
+      "severity": "high",
+      "file": "PR description",
+      "title": "the app did not start",
+      "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\nnode:internal/modules/cjs/loader:1580\n  throw err;\n  ^\n\nError: Cannot find module '/home/runner/work/_temp/home-zforge-code/review-app/dist/server.js'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1343:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.24.0\nInvoice service on http://127.0.0.1:3100",
+      "status": "open",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 0,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "9cda14cb29f09185dbfa3bc54b5cf62b7fd97267e2838d9483cf00adbcae3802",
+      "at": "2026-12-24T12:54:58.232Z",
+      "open": [
+        "PR description\u0000the app did not start"
+      ],
+      "serious": [
+        "PR description\u0000the app did not start"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
+    }
+  ]
+}
