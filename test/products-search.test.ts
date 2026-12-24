@@ -47,6 +47,11 @@ describe('product search store', () => {
     expect(await listProducts(db.pool, '640')).toEqual([]);
   });
 
+  it('does not match the stock', async () => {
+    // BOLT-M6 has stock 120 and no name or code contains 120.
+    expect(await listProducts(db.pool, '120')).toEqual([]);
+  });
+
   it('returns every product for no text or empty text, in the database order', async () => {
     const order = (await db.pool.query('SELECT code FROM products ORDER BY code')).rows.map((row) => row.code);
     expect(codes(await listProducts(db.pool))).toEqual(order);
