@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "9cda14cb29f09185dbfa3bc54b5cf62b7fd97267e2838d9483cf00adbcae3802",
-  "at": "2026-12-24T12:54:58.232Z",
+  "round": 2,
+  "codeSig": "7b479f1ac200316d9e4f34d6fb8bc52636cecc93254f101c5574012ceb4dea99",
+  "at": "2026-12-24T13:03:17.709Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -9,11 +9,11 @@
       "id": "d-3",
       "severity": "decision",
       "file": "src/customers/routes.ts",
-      "line": 108,
       "title": "Personal data on an unauthenticated page, by sequential id",
       "body": "The new GET /customers/:id page shows a customer's name, email, address and order list to anyone, with no login, and the id is a sequential number that can be tried in turn. The spec assumes no login, as the existing pages have none (spec line 71). The change adds no new data beyond what GET /customers and GET /api/customers already show, so it does not open new exposure; but it makes each person's record a single addressable page. Options: (a) accept that the app is public-read as it is today and keep the page; (b) require a login or a restricted view before this page ships. Name what is shown: customer name, email, address, and per order its number, status, creation day and delivery date. Stored: nothing new. Kept: as long as the data is. Readers: anyone who can reach the app. A person must decide.",
       "status": "open",
       "evidence": "src/customers/routes.ts line 108-115: path '/customers/:id', handle returns customerPage(customer, orders) with no authentication check. zforge-evidence/issue-7/spec.md line 71: \"The page is read-only and needs no login, as the existing pages have none.\"",
+      "line": 108,
       "raisedRound": 1
     }
   ],
@@ -25,8 +25,8 @@
       "title": "Open question: show cancelled orders on the customer page?",
       "body": "On zforge-evidence/issue-7/spec.md (not a file this change touches):\n\nSpec open question 1: should cancelled orders appear on the customer page, or only active ones? The spec shows all statuses (draft, placed, shipped, cancelled), as the orders list does. Options: (a) keep all statuses as the spec writes it; (b) filter out cancelled orders in listOrdersOfCustomer (store.ts) and say so in the page. The spec's own assumption is not an answer; a person must decide.",
       "status": "open",
-      "evidence": "zforge-evidence/issue-7/spec.md line 76: \"Should cancelled orders be shown on the customer page, or only active ones? This spec shows all statuses, as the orders list does. A reviewer may change it.\" Code: src/orders/store.ts line 50-53 has no status filter.",
       "outside": true,
+      "evidence": "zforge-evidence/issue-7/spec.md line 76: \"Should cancelled orders be shown on the customer page, or only active ones? This spec shows all statuses, as the orders list does. A reviewer may change it.\" Code: src/orders/store.ts line 50-53 has no status filter.",
       "raisedRound": 1
     },
     {
@@ -36,8 +36,8 @@
       "title": "Open question: non-numeric customer id gets 404 or 400?",
       "body": "On zforge-evidence/issue-7/spec.md (not a file this change touches):\n\nSpec open question 2: should a non-numeric id on /customers/:id show Not found (404) or a validation error (400)? The spec and the plan use 404 (the router already answers every non-numeric :id with Not found). Options: (a) keep 404 as the spec writes it; (b) return 400 for a malformed id on this route only. A person must decide.",
       "status": "open",
-      "evidence": "zforge-evidence/issue-7/spec.md line 77: \"Should a non-numeric id show \\\"Not found\\\" or a 400? This spec uses \\\"Not found\\\"...\" Code: src/http/router.ts line 37 returns no match for a non-numeric :id.",
       "outside": true,
+      "evidence": "zforge-evidence/issue-7/spec.md line 77: \"Should a non-numeric id show \\\"Not found\\\" or a 400? This spec uses \\\"Not found\\\"...\" Code: src/http/router.ts line 37 returns no match for a non-numeric :id.",
       "raisedRound": 1
     },
     {
@@ -46,15 +46,17 @@
       "file": "PR description",
       "title": "the app did not start",
       "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\nnode:internal/modules/cjs/loader:1580\n  throw err;\n  ^\n\nError: Cannot find module '/home/runner/work/_temp/home-zforge-code/review-app/dist/server.js'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1343:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.24.0\nInvoice service on http://127.0.0.1:3100",
-      "status": "open",
-      "raisedRound": 1
+      "status": "fixed",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "trusted"
     }
   ],
   "e2e": {
-    "passed": 0,
+    "passed": 11,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -72,10 +74,86 @@
         "low": 0,
         "decision": 3
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "7b479f1ac200316d9e4f34d6fb8bc52636cecc93254f101c5574012ceb4dea99",
+      "at": "2026-12-24T13:03:17.709Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
     }
   ],
-  "fixNoop": {
-    "codeSig": "9cda14cb29f09185dbfa3bc54b5cf62b7fd97267e2838d9483cf00adbcae3802",
-    "at": "2026-12-24T12:56:01.989Z"
-  }
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: GET /customers/:id for an existing customer returns HTML 200. Live: GET /customers/1 -> HTTP 200, text/html; GET /customers/2 -> 200. Test: test/customer-page.test.ts 'shows the name, the email and the address without a stray separator'."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: page shows name and email. Live: GET /customers/1 shows &lt;dd>Ann Alpha&lt;/dd> and &lt;dd>ann@​alpha.example.com&lt;/dd>; GET /customers/2 shows the escaped name and its email. Screenshot review-e2e-1.png."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: address with non-empty parts joined by ', '. Live: customer 1 shows '1 Quay Street, Portsmouth, PM1 2AB, United Kingdom'; customer 2 (addressLine2 'Flat 3') shows '2 High Road, Flat 3, Leeds, LS1 4AA, United Kingdom'. Code: src/customers/routes.ts lines 10-13 addressOf filters empty parts."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: every order of the customer, newest first. Live: GET /customers/1 lists /orders/3, /orders/2, /orders/1 in that order (customer 1 created orders 1, 2, 3 in turn). Code: src/orders/store.ts line 52 ORDER BY o.created_at DESC, o.id DESC. Test: 'lists the orders of the customer newest first, each linked to its order'."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: page does not list other customers' orders. Live: after order 4 was created for customer 2, GET /customers/1 still lists only /orders/1, /orders/2, /orders/3; GET /customers/2 lists only /orders/4. Test: 'shows only the orders of this customer'."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: each order links to /orders/&lt;id>. Live: GET /customers/1 contains &lt;a href=\"/orders/3\">#​3&lt;/a>, /orders/2 and /orders/1; GET /customers/2 contains &lt;a href=\"/orders/4\">#​4&lt;/a>. Code: src/customers/routes.ts line 79."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: on GET /customers each name links to /customers/&lt;id>. Live: GET /customers shows &lt;a href=\"/customers/1\">Ann Alpha&lt;/a> and &lt;a href=\"/customers/2\">&lt;b&gt;Ben&lt;/b&gt; Beta&lt;/a>. Code: src/customers/routes.ts line 30. Screenshot review-e2e-2.png."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: customer without orders gets the sentence and status 200. Live: GET /customers/2 before its order was created returned 200 with '&lt;p>This customer has no orders.&lt;/p>' (the later check of GET /customers/2 shows order 4, so the empty case was seen before the order was added). Test: 'says so when the customer has no orders'."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: unknown customer id gives 404 and the normal Not found page. Live: GET /customers/999999 -> HTTP 404, &lt;h1>Not found&lt;/h1>&lt;p>Customer not found&lt;/p>. Code: src/customers/routes.ts line 112 throws notFound('Customer')."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Spec: non-positive-whole-number or above MAX_ID segment gives 404 Not found, no 500. Live: GET /customers/abc, /customers/0, /customers/01 and /customers/2147483648 each -> HTTP 404 with the 'Page not found' page. MAX_ID is 2147483647 (src/http/input.ts line 6). Router check: src/http/router.ts line 37."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Spec: existing GET/POST /customers, /api/customers and /orders unchanged. Live: GET /api/customers -> 200 with the same customer fields as before; GET /orders -> 200 with its rows unchanged. The existing suite passed in zforge's run (test-output.txt: 12 files, 115 vitest tests, 20 pytest tests)."
+    },
+    {
+      "criterion": 12,
+      "verdict": "met",
+      "evidence": "Spec: bash scripts/test.sh passes. zforge's trusted run test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: '12 passed (12)' files, '115 passed (115)' tests, '20 passed in 0.54s' pytest."
+    },
+    {
+      "criterion": 13,
+      "verdict": "met",
+      "evidence": "Spec: npm run build passes. zforge's trusted run test-result.json exitCode 0 for the chained command; test-output.txt shows '> tsc -p tsconfig.build.json' with [exit 0]."
+    }
+  ]
 }
