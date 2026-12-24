@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppError } from '../src/http/errors.js';
+import { addCustomer, listCustomers, readPriceListId, setCustomerPriceList } from '../src/customers/store.js';
 import { addProduct } from '../src/products/store.js';
 import { addPriceList, listPriceLists, readPrice, readPriceListName, setPrice } from '../src/price-lists/store.js';
 import { createTestDatabase, type TestDatabase } from './helpers/database.js';
-import { WIDGET } from './helpers/fixtures.js';
+import { CUSTOMER, WIDGET } from './helpers/fixtures.js';
 
 let db: TestDatabase;
 beforeAll(async () => {
@@ -121,5 +122,59 @@ describe('price lists: prices', () => {
       status: 404,
       code: 'not_found',
     });
+  });
+});
+
+describe('customers and price lists', () => {
+  let listId: number;
+  let customerId: number;
+  beforeAll(async () => {
+    listId = (await addPriceList(db.pool, 'Contract')).id;
+    customerId = (await addCustomer(db.pool, CUSTOMER)).id;
+  });
+
+  it('a new customer has no price list', async () => {
+    const customer = (await listCustomers(db.pool)).find((item) => item.id === customerId);
+    expect(customer?.priceListId).toBeNull();
+  });
+
+  it('gives a customer a price list', async () => {
+    const customer = await setCustomerPriceList(db.pool, customerId, listId);
+    expect(customer.priceListId).toBe(listId);
+    expect((await listCustomers(db.pool)).find((item) => item.id === customerId)?.priceListId).toBe(listId);
+  });
+
+  it('removes the price list of a customer', async () => {
+    expect((await setCustomerPriceList(db.pool, customerId, null)).priceListId).toBeNull();
+  });
+
+  it('answers not_found for an unknown customer and changes nothing', async () => {
+    expect(await rejected(setCustomerPriceList(db.pool, 999_999, listId))).toMatchObject({
+      status: 404,
+      code: 'not_found',
+      message: 'Customer not found',
+    });
+  });
+
+  it('answers not_found for an unknown price list and changes nothing', async () => {
+    expect(await rejected(setCustomerPriceList(db.pool, customerId, 999_999))).toMatchObject({
+      status: 404,
+      code: 'not_found',
+      message: 'Price list not found',
+    });
+    expect((await listCustomers(db.pool)).find((item) => item.id === customerId)?.priceListId).toBeNull();
+  });
+
+  it('reads the price list id of a request', () => {
+    expect(readPriceListId({ priceListId: 1 })).toBe(1);
+    expect(readPriceListId({ priceListId: null })).toBeNull();
+  });
+
+  it.each([
+    ['text', { priceListId: '1' }],
+    ['a fraction', { priceListId: 1.5 }],
+    ['missing', {}],
+  ])('refuses a price list id that is %s', (_label, fields) => {
+    expect(thrown(() => readPriceListId(fields))).toMatchObject({ status: 400, code: 'invalid_input' });
   });
 });
