@@ -1,52 +1,39 @@
 # Review
 
-Scope: the diff of the branch against base commit 1403c2c (the commit the branch was cut from, because `main` is not a local ref in this run). The code review and the four-angle batch covered `cdaf366`. Commit `098819e` came after them and changes only `test/orders.test.ts`, turning the form test's loop into `it.each(['0', '-5'])`. It was checked by the test run (108 passed) and the build, not separately reviewed.
+Reviewed the change against `main` (`git diff main...HEAD`) for spec compliance, correctness and code quality. The change is one line in `src/orders/input.ts` (`min: 1` added to the quantity read in `readLine`) plus tests in `test/orders.test.ts`. The changed-file list (`zforge-work/changed-files.txt`) names only these two files.
 
 ## Spec compliance
 
-- AC1 (quantity 0 through the API is 400 `invalid_input`, no line saved): "refuses a quantity that is zero" in `test/orders.test.ts`.
-- AC2 (quantity -5 through the API): "refuses a quantity that is minus five".
-- AC3 (0 and -5 through the form show the quantity problem): "shows the reason when a quantity of 0 is typed into the form" and "shows the reason when a quantity of -5 is typed into the form" (status 400, text "Quantity must be at least 1").
-- AC4 (quantity 1 through the API is 201): "adds a line with quantity 1 through the API".
-- AC5 (quantity 1 through the form redirects to the order page): "adds a line with quantity 1 through the order form" (303, location `/orders/<id>`).
-- AC6 (existing refusals unchanged): the existing `it.each` rows (a fraction, text, far too large, missing) remain in the same table.
+- AC1 (quantity 0 through the API is refused with 400 `invalid_input`, no line saved): the `zero` case of the `refuses a quantity that is %s` test checks the status, the code and, through `expectNoProbeLine`, that the probe product is not on the order page.
+- AC2 (quantity -5 through the API): the `minus five` case, same checks.
+- AC3 (0 and -5 through the form show the reason): the `shows the reason when a quantity of %s is typed into the form` tests check status 400, the text "Quantity must be at least 1" and `expectNoProbeLine`.
+- AC4 (quantity 1 through the API returns 201): `adds a line with quantity 1 through the API`.
+- AC5 (quantity 1 through the form redirects to the order page): `adds a line with quantity 1 through the order form`, status 303 and the location.
+- AC6 (upper bound, fraction, text and missing value still refused): the existing cases `a fraction`, `text`, `far too large`, `missing` still run and pass.
 
 ## Correctness
 
-- `src/orders/input.ts`: `readWhole` enforces `min` (`src/http/input.ts:34`, message "Quantity must be at least 1"). The API path throws it through `invalid()` as `invalid_input`.
-- The form path: `src/orders/routes.ts:81-82` passes `formWhole(quantity)` to `add`, which calls `readLine` (`routes.ts:15-16`). So the form uses the same minimum. `src/app.ts` renders the thrown `AppError` as the 400 error page.
+- `readWhole` (`src/http/input.ts`) checks the integer, then `max`, then `min`, and throws `invalid(...)` with "Quantity must be at least 1" (400 `invalid_input`). The form path uses `formWhole`, which yields NaN for non-numeric text, so the form gets the same checks.
+- The "no line saved" assertion is not vacuous: the order page renders each line's name in `<td class="name">` (`src/orders/pages.ts:132`), and that name is the product's name, selected as `p.name` by the join in `listLines` (`src/orders/store.ts:52-54`). `GET /orders/:id` (`src/orders/routes.ts:65`) gets its lines from `getOrder`, which calls `listLines` (`src/orders/store.ts:72`). A saved probe line would therefore appear in that markup, and the negative assertion would fail.
+- Seed and test helpers use only positive quantities: `src/seed.ts` lines use BOLT-M6 5, NUT-M6 5, BRK-90 40, MAN-EN 2 and TAPE-50 24, and `test/helpers/orders.ts` defaults to 1. The suite passes with this.
 
-## Callers of the quantity read
+## Code quality: /simplify and /code-review
 
-Searched the repository for `readLine(`, `quantity` and `addLine(`:
-- `readLine` has one caller: `add` in `src/orders/routes.ts:16`, used by the API route and the form route. No other reader is affected.
-- `addLine` is also called by `src/seed.ts:57` with quantities 5, 5, 40, 2 and 24 (`seed.ts:62-66`). These bypass `readLine`, and all are positive.
-- `test/helpers/orders.ts:17-19` defaults to quantity 1. The quantities in `test/orders.test.ts` are 1, 2, 3, 4 and 2, plus the new refusal cases, which expect 400.
-- `test-data/pricing-cases.json` and `invoice-service/` hold their own line quantities and do not go through `readLine`. Their values are all positive except the boolean `true` that `invoice-service/test_server.py:66` sends on purpose to the invoice service's own validator, which rejects it. None of them reaches the order quantity read.
+`/simplify` was run with four parallel cleanup agents (reuse, simplification, efficiency, altitude) over the diff.
 
-## Code quality
+- Fixed: the `not.toContain('<td class="name">Quantity probe</td>')` assertion was copy-pasted into two tests. It is now the helper `expectNoProbeLine` in `test/orders.test.ts`. Behaviour is unchanged. Committed as `349c273` ("Share the probe-line assertion in the quantity refusal tests (issue-8)"); `bash scripts/test.sh` (108 passed) and `npm run build` ran after the change and both passed. Pushed to `zforge/issue-8`.
+- Skipped: the two refusal `it.each` blocks (API and form) share a shape. Merging them would hide the transport difference the spec asks to check, and the file's existing style keeps them separate.
+- Reuse, efficiency and altitude agents: no findings. The check sits in `readLine` next to `productId`'s bounds, which is where other input rules live; `readWhole` stays generic.
 
-- The production change is one line. No dead code, no unrelated edits in `src/` or `test/`.
-- The refusal probe is named "Quantity probe" so the absence check on the order page is meaningful.
+`/code-review` (default, no comment or fix) returned one finding, a nit:
 
-## /code-review (default level, local, no posting)
+- Open (nit): `src/orders/pages.ts:71`, the order form's quantity input has no `min="1"`, so a user only learns the rule after submitting. Not changed: `src/orders/pages.ts` is outside the change's file list (`zforge-work/changed-files.txt`), so this change does not touch it. The server-side refusal is what the ticket asks for, and the form already shows the reason after submit. A follow-up can add the attribute.
 
-One finding, a nit: `zforge-evidence/issue-8/pr.md` still read as a plan ("Planned:", "Not built yet"). Outcome: no code change; `pr.md` is rewritten at verify time with the built and tested state.
-
-## /simplify
-
-The skill's instructions were loaded and invoked twice; both times it returned its instructions without findings, so its own four-agent phase did not run. To complete the review I ran its four angles myself as one concurrent batch of read-only agents (reuse, simplification, efficiency, altitude) over the same scope.
-
-Results:
-- Applied: the form test looped over `['0', '-5']` inside one `it`, so a failure did not name the quantity. It is now `it.each(['0', '-5'])`. Commit `098819e` on `zforge/issue-8`. Tests pass (108 tests, 11 files) and the build runs clean after the change.
-- Skipped, with reasons:
-  - A database `CHECK (quantity > 0)` on `order_lines` (altitude). The spec rejected it as an alternative for this change; a constraint can come later as a separate migration.
-  - A shared helper or constant for the repeated probe name and absence assertion (reuse). It would add indirection for two uses.
-  - Merging the two "quantity 1" tests (reuse). They check different layers, the JSON API and the form.
-  - `Promise.all` in test setup (efficiency). It saves milliseconds, and the form-post loop must stay sequential.
-  - The `100_001` literal in the `it.each` table (reuse). It predates this change and is outside the diff.
-  - Exporting `MAX_QUANTITY` (altitude). A naming point with no depth problem.
+The `/code-review` skill made no edits and found no correctness bugs.
 
 ## Findings
 
-No open finding. The `/code-review` nit was resolved by rewriting `pr.md`. The `/simplify` item applied in `098819e`, and the skipped items are listed above with reasons.
+- Open (nit, `/code-review`): the order form's quantity input has no `min="1"` (`src/orders/pages.ts:71`). Outside `changed-files.txt`; the server-side refusal already covers it.
+- Open (nit, `/simplify`): the two refusal `it.each` blocks (API and form) share a shape and could be merged. Skipped: merging would hide the transport difference the spec asks to check.
+- Open (nit, spec and risk review): `docs/api.md` line 54 describes adding a line but does not state the quantity rule. Not changed: the spec does not require it, and the change does not touch `docs/`.
+- Resolved: the copy-pasted probe assertion (`/simplify`), fixed in commit `349c273`.
