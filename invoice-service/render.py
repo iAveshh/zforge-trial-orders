@@ -29,20 +29,28 @@ def cells(values, numbers_from):
     )
 
 
+def product_cell(line):
+    """The description, and for an agreed price a second line with the normal price of the product."""
+    text = escape(line["description"])
+    if line["agreed_price"]:
+        text += "<br>" + escape("Agreed price, normal price " + amount(line["normal_price_cents"]))
+    return f"<td>{text}</td>"
+
+
 def render_invoice(invoice, totals):
     title = f"Invoice {invoice['number']}".strip()
     rows = "".join(
         "<tr>"
+        + product_cell(line)
         + cells(
             [
-                line["description"],
                 str(line["quantity"]),
                 amount(line["unit_price_cents"]),
                 f"{amount(line['tax_rate'])}%",
                 amount(line_tax_cents(line)),
                 amount(line["quantity"] * line["unit_price_cents"]),
             ],
-            numbers_from=1,
+            numbers_from=0,
         )
         + "</tr>"
         for line in invoice["lines"]
