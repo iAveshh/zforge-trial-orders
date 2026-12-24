@@ -85,10 +85,10 @@ Every failing `/api/` call answers with its HTTP status and this body:
 
 | Code | Status | When it happens | Calls |
 |---|---|---|---|
-| `invalid_input` | 400 | The body is not JSON or not a JSON object, or a field is missing, not of the right type, too long or out of range. Customer email must look like an address. | every call with a body |
-| `too_large` | 413 | The body is over 100 kB. | every `POST` |
-| `foreign_origin` | 403 | The `Origin` header names another site, or is not a valid URL. | every `POST` |
-| `not_found` | 404 | The customer, product, order or invoice named does not exist. Also when the path does not exist, the method is wrong, or the `:id` is not a positive whole number (any call). | `POST /api/orders` (customer), `POST /api/orders/:id/lines` (order or product), `POST /api/orders/:id/place` (order), `POST /api/orders/:id/cancel` (order), `POST /api/orders/:id/ship` (order), `POST /api/orders/:id/invoice` (order), `POST /api/invoices/:id/pay` (invoice) |
+| `invalid_input` | 400 | A body that is not JSON or not a JSON object (an empty body counts as no fields), or a field that is missing, not of the right type, too long or out of range. Customer email must look like an address. | `POST /api/products`, `POST /api/customers`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay` |
+| `too_large` | 413 | The body is over 100 kB. | `POST /api/products`, `POST /api/customers`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay` |
+| `foreign_origin` | 403 | The `Origin` header names another site, or is not a valid URL. | `POST /api/products`, `POST /api/customers`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay` |
+| `not_found` | 404 | The customer, product, order or invoice named does not exist. Also when the path does not exist, the method is wrong, or the `:id` is not a positive whole number. For a `POST`, the origin and body checks run first, so the answer can be `foreign_origin`, `too_large` or `invalid_input` instead. | `POST /api/orders` (customer), `POST /api/orders/:id/lines` (order or product), `POST /api/orders/:id/place` (order), `POST /api/orders/:id/cancel` (order), `POST /api/orders/:id/ship` (order), `POST /api/orders/:id/invoice` (order), `POST /api/invoices/:id/pay` (invoice) |
 | `code_taken` | 409 | Another product already has the code. | `POST /api/products` |
 | `wrong_status` | 409 | The order cannot move to the new status, or the order is not placed or shipped when it is invoiced. | `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice` |
 | `no_lines` | 409 | The order has no lines. | `POST /api/orders/:id/place` |
@@ -101,4 +101,4 @@ Every failing `/api/` call answers with its HTTP status and this body:
 | `invoice_service_unavailable` | 502 | The invoice service did not answer within 5 seconds, answered with an error, or sent an answer that cannot be read. Nothing is saved. | `POST /api/orders/:id/invoice` |
 | `totals_differ` | 502 | The invoice service computed other totals. Nothing is saved. | `POST /api/orders/:id/invoice` |
 | `payment_failed` | 502 | The payment provider failed. Nothing is paid. The attempt is still recorded with status `error`. | `POST /api/invoices/:id/pay` |
-| `internal_error` | 500 | Any other failure. | every call |
+| `internal_error` | 500 | Any other failure. | `GET /api/products`, `POST /api/products`, `GET /api/customers`, `POST /api/customers`, `GET /api/orders`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay` |
