@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T16:22:52.780Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, no blockers. Changes made: atomicity test now forces the emails insert to fail and checks order, stock and shipment unchanged; file locations fixed (src/orders/emails.ts, src/emails/store.ts, src/emails/routes.ts); ordering by id DESC with the reason; same access as GET /api/orders stated; non-empty address explained via NOT NULL and create-time check; docs/api.md confirmed to exist.",
+    "at": "2026-12-24T16:23:19.908Z"
+  }
+]
