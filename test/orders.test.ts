@@ -11,6 +11,10 @@ beforeAll(async () => {
 });
 afterAll(() => app.stop());
 
+/** The order page must not show the probe product as a line: a refused quantity saves nothing. */
+const expectNoProbeLine = async (orderId: number) =>
+  expect((await app.get(`/orders/${orderId}`)).text).not.toContain('<td class="name">Quantity probe</td>');
+
 describe('orders', () => {
   it('starts as a draft and lists the newest first', async () => {
     const first = await newOrder(app, 'first');
@@ -119,7 +123,7 @@ describe('orders', () => {
     const response = await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity });
     expect(response.status).toBe(400);
     expect(response.json.error.code).toBe('invalid_input');
-    expect((await app.get(`/orders/${order.id}`)).text).not.toContain('<td class="name">Quantity probe</td>');
+    await expectNoProbeLine(order.id);
   });
 
   it('adds a line with quantity 1 through the API', async () => {
@@ -227,7 +231,7 @@ describe('order pages', () => {
     const response = await app.form(`/orders/${order.id}/lines`, { productId: String(probe.id), quantity });
     expect(response.status).toBe(400);
     expect(response.text).toContain('Quantity must be at least 1');
-    expect((await app.get(`/orders/${order.id}`)).text).not.toContain('<td class="name">Quantity probe</td>');
+    await expectNoProbeLine(order.id);
   });
 
   it('adds a line with quantity 1 through the order form', async () => {
