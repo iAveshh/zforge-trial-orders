@@ -14,22 +14,22 @@ A large price list has about 400 prices, and typing them one by one through the 
 
 ## How verified
 
-Command: `bash scripts/test.sh && npm run build`. The typecheck, the test run (25 files) and the build all passed.
+Command: `bash scripts/test.sh && npm run build`. The typecheck, the full test run and the build all passed.
 
-Review: a code review of the diff against the spec and a security review were recorded (review.md, security.md). The pre-done checkpoint was answered by the reviewer subagent with no blocking concern.
+Review: the diff was read against the spec (review.md) and security-reviewed (security.md). The pre-done checkpoint was answered by the reviewer subagent with no blocking concern (CONCERNS, see the checkpoint record).
 
 Acceptance criteria:
 
 - AC1: test/price-lists.test.ts "sets the price of a product from the file and answers the count" - passed
-- AC2: test/price-lists.test.ts "refuses an unknown code on line 3, names the line and saves nothing"; price range and bad price cases in test/price-lists-import.test.ts - passed
+- AC2: test/price-lists.test.ts "refuses an unknown code on line 3, names the line and saves nothing"; the price range and bad price cases in test/price-lists-import.test.ts - passed
 - AC3: test/price-lists.test.ts "keeps the price of a product that is not in the file" - passed
-- AC4: test/price-lists.test.ts it.each "refuses ... with its line number and saves nothing" (bad header, wrong field count, unclosed quote, empty line, duplicate code) - passed
+- AC4: test/price-lists.test.ts it.each "refuses ... with its line number and saves nothing" (bad header, wrong field count, unclosed quote, empty line, duplicate code); misplaced quote in test/price-lists-import.test.ts - passed
 - AC5: test/price-lists.test.ts "answers not_found for an unknown list before reading the file" and "refuses no csv / a csv that is not text with invalid_input" - passed
 - AC6: docs/api.md section and error table rows updated; the test suite passed with the new tests - passed
 - AC7: test/price-lists.test.ts "reads a quoted code with a comma in it" and "reads a doubled quote inside a quoted code as one quote" - passed
 - AC8: test/price-lists.test.ts "answers 200 and changes no price for a header only" - passed
 
-Not verified: no manual check against a running server outside the test suite, and no timing test on a 400-line file (the spec's lock time estimate is not measured).
+Not verified: no manual check against a running server outside the test suite; no timing test on a 400-line file (the lock time estimate is not measured); no test for the 100,000-character limit on the `csv` field (the code path exists, the test does not). Two small review nits are open: a line of spaces only is reported as "empty line" rather than "the code is empty" (same line number and 400), and the list is looked up twice per import.
 
 ## Risk and rollback
 

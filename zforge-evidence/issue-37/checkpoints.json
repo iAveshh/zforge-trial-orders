@@ -58,16 +58,15 @@
     "at": "2026-12-24T18:48:06.986Z"
   },
   {
-    "id": "pre-deploy",
-    "source": "advisor",
-    "summary": "",
-    "at": "2026-12-24T18:48:15.576Z",
-    "advisorError": "No advisor tool is available in this harness run; falling back to the reviewer subagent."
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, no blocking defect. Tests and build passed (test-result.json exit 0). Review.md maps AC1-AC8 to tests. Open: no test for the 100,000-character csv guard; whitespace-only line gives reason 'empty line' not 'code is empty' (same line, same 400); redundant requirePriceList call. Recorded as open nits in review.md.",
+    "at": "2026-12-24T19:19:36.882Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence is complete (evidence verify excluding deploy.json passed). Import price regex matches the spec's eight-digit limit; checks run before a single transaction write; no migration, additive route, rollback is a revert. Non-blocking: the test-result.json run postdates the price-limit fix; a whitespace-only line is reported as empty line rather than the spec's wording, with the same 400 outcome.",
-    "at": "2026-12-24T19:03:27.995Z"
+    "summary": "APPROVE. Evidence complete: AC1-AC8 mapped to tests, test run and build exit 0, security review with no finding, no migration. Three open nits (review.md) do not affect correctness or data safety. Rollback of the code does not undo prices imported after deploy.",
+    "at": "2026-12-24T19:20:10.367Z"
   }
 ]

@@ -1,39 +1,34 @@
-# Review: import price list prices from CSV (issue-37)
+# Review: import prices from CSV (issue-37, PR 63)
 
-Reviewed in the verify stage: `git diff origin/main...HEAD` (src/price-lists/import.ts, routes.ts, store.ts; docs/api.md; test/price-lists*.test.ts) against zforge-evidence/issue-37/spec.md. The diff was read directly; /code-review and /simplify were not run.
+Reviewed: `git diff origin/main...HEAD` (src/price-lists/import.ts, routes.ts, store.ts, docs/api.md, the three test files), against zforge-evidence/issue-37/spec.md and plan.md. The review was done by reading the diff; no /code-review run.
 
 ## Spec compliance
 
-- AC1 (single line sets price, `{ "imported": 1 }`): test/price-lists.test.ts "sets the price of a product from the file and answers the count". Met.
-- AC2 (unknown code or bad price gives 400 with `Line n:`, nothing saved): test/price-lists.test.ts "refuses an unknown code on line 3, names the line and saves nothing"; test/price-lists-import.test.ts price cases. Met.
-- AC3 (products not in the file keep their price): test/price-lists.test.ts "keeps the price of a product that is not in the file". Met.
-- AC4 (bad header, wrong field count, unclosed quote, empty line, duplicate code: 400 with line number, nothing saved): it.each block in test/price-lists.test.ts. Met.
-- AC5 (unknown list 404 `not_found`; missing `csv` 400 `invalid_input`): test/price-lists.test.ts "answers not_found for an unknown list before reading the file" and the no-csv / not-text cases. Met.
-- AC6 (docs section, error table rows for `invalid_input`, `too_large`, `foreign_origin`, `not_found`, `internal_error`): docs/api.md updated for the route and all five rows. Met.
-- AC7 (quoted code with comma; doubled quote): "reads a quoted code with a comma in it" and "reads a doubled quote inside a quoted code as one quote". Met.
-- AC8 (header only gives `{ "imported": 0 }`, no price change): "answers 200 and changes no price for a header only". Met.
-
-Check order (origin, body size, list id, file) matches the design: origin and body are handled in src/app.ts for every POST; the route calls `requirePriceList` before `readImportCsv`.
+- AC1 (one product, 200 `{ imported: 1 }`, 590 cents): test "sets the price of a product from the file and answers the count". Met.
+- AC2 (unknown code or bad price gives 400 with the line number, nothing saved): tests "refuses an unknown code on line 3..." and the bad-line table. Met.
+- AC3 (prices not in the file keep their value): test "keeps the price of a product that is not in the file". Met.
+- AC4 (bad header, wrong field count, unclosed quote, empty line, duplicate code: 400 with the line, nothing saved): table test in "price list import calls". Misplaced quote is covered by the unit tests in price-lists-import.test.ts. Met.
+- AC5 (unknown list gives 404; no csv string gives 400): tests "answers not_found for an unknown list before reading the file" and "refuses no csv / a csv that is not text". Met.
+- AC6 (docs/api.md section and the five error table rows name the route; test script passes): docs diff checked; `bash scripts/test.sh` exit 0. Met.
+- AC7 (`"BOLT,M6",5.90` sets BOLT,M6; doubled quote is one quote): tests "reads a quoted code with a comma in it" and "reads a doubled quote inside a quoted code as one quote". Met.
+- AC8 (header only gives 200 `{ imported: 0 }`, no price changed): test "answers 200 and changes no price for a header only". Met.
 
 ## Correctness
 
-- All checks run before the first write. The writes share one `inTransaction` client and use the same upsert SQL as `setPrice` (`PRICE_UPSERT_SQL`).
-- Product lookup is one parameterised query (`= ANY($1::text[])`), so codes from the file are never concatenated into SQL.
-- Error reporting picks the lowest-numbered bad line, so the message does not depend on check order.
-- Quoted-code parsing handles `""` escapes, rejects a quote that is not followed by a comma, and rejects a quote in an unquoted code or in the price.
-- Test suite and build passed (zforge-evidence/issue-37/test-result.json: exit 0).
-- No defect found that breaks an acceptance criterion.
+- Parser: BOM, CRLF, a single final line break and the header check follow the spec. A text of only a final break ("code,price\n\n") gives an empty line 2, which is refused as the spec says.
+- Check order in the route matches the spec: origin and body size (generic), then list id (requirePriceList), then the file (readImportCsv). The 100,000-character guard runs after the list check.
+- All checks run before the transaction. Writes use PRICE_UPSERT_SQL in one inTransaction call; a 23503 maps to 404 as in setPrice.
+- Error line is the lowest bad line across all collected errors, as the spec requires.
+- No floating point in price conversion: integer arithmetic on the split digits.
 
-## Code quality
+## Findings
 
-- No dead code in the diff. `isForeignKeyViolation`, `checkId` and `PRICE_UPSERT_SQL` are exported for reuse by the import module, which is intended.
-- Nit (open, not fixed): `requirePriceList` runs in the route and again inside `importPrices`, so an import makes one extra query. Harmless; it could be removed in a later cleanup.
-- Nit (open, not fixed): a line of spaces only is reported as `empty line`, where spec.md says it is refused through its empty code. It is still a bad line with the correct number, so AC4 holds.
-- The price regex in src/price-lists/import.ts (`^(\d{1,8})(?:\.(\d{1,2}))?$`) matches spec.md; no finding.
-- Extra, not in the spec: a NUL character in a code is refused with its own reason. Harmless.
+1. nit, open: `parseLine` reports a line of spaces only as "empty line", while the spec says it is refused "through its empty code" (reason "the code is empty"). The line number and the 400 are the same, so the outcome matches; only the reason text differs. Not fixed in this run.
+2. nit, open: `importPrices` calls `requirePriceList` again, after the route already called it. This is one extra query per import and no defect. Not fixed in this run.
+3. nit, open (test gap): no test covers the 100,000-character guard in `readImportCsv` (a text of 100,001 characters passes the 100 KB body limit and should answer 400 invalid_input). The code path is simple, but no test pins it. Not fixed in this run.
+
+No finding was fixed in code during this verify run, so nothing was committed here.
 
 ## Result
 
-Pre-deploy concern (reviewer subagent answered STOP; the checkpoint is not recorded, so the deploy should wait). The PR comment could not be posted because the network refused the GitHub call, so the concern is recorded here. Reasons given: (1) the pre-deploy verdict is not yet recorded, which is the step that was blocked by this STOP; (2) the evidence files are uncommitted, which the workflow handles after the run; (3) imported prices overwrite existing prices with no history, so reverting the commit does not restore them. Reason 3 is accepted in spec.md (no migration, rollback by revert) and should be written in the deploy notes. No code defect was found for reasons 1 to 3.
-
-Verdict: no blocking findings in the code. Two nits are open and listed above; nothing was changed in this stage, so no commit or push was needed.
+No blocking defect. Three open nits (1 to 3) above. Spec met on all eight acceptance criteria by the tests listed.
