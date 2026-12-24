@@ -51,9 +51,29 @@
     "at": "2026-12-24T20:44:07.836Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:22:25.001Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: acceptance criteria 1-11 are covered by code and tests; test-result exit 0 with 524 tests passed; docs match the code; SQL is parameterised and inputs are range-checked; review.md and security.md show no findings.",
+    "at": "2026-12-24T21:22:44.959Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:23:02.792Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Verified evidence complete (only deploy.json missing, expected). Change is additive: new POST /api/transfers route, input reader, and a transaction that locks stock rows in id order and rolls back on refusal. No schema migration. Deploy is a staging write to the PR branch and reversible by a second transfer.",
-    "at": "2026-12-24T21:14:17.458Z"
+    "summary": "APPROVE: evidence is complete for all 11 acceptance criteria; test command and build exited 0; the change is additive with no migration; rollback is removing the route, the module and the docs section; the sandbox deploy is low risk. The sandbox health check is not yet verified; it runs in the deploy stage.",
+    "at": "2026-12-24T21:23:18.774Z"
   }
 ]
