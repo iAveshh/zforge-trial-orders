@@ -37,5 +37,31 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS: add time-window refusal tests (criterion 3), make the stock branch red-first in its own task, state Task 2 expectations, remove the listReturns stub hedge, add a concrete docs check, and add a multi-piece refund case with shipping excluded. All six are applied in plan.md.",
     "at": "2026-12-24T18:25:41.241Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:38:16.578Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: code matches spec; store locks the order before the rules run and writes return, lines and unopened stock in one transaction; input bounds and parameterised SQL checked; list order and refund recomputation match POST; docs match. Accepted risk for the human: the new POST can raise stock without authentication (spec non-goal) and the 30-day window uses the server clock.",
+    "at": "2026-12-24T18:38:45.190Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:38:59.903Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: the change and evidence are complete (327 tests passed, build exit 0, evidence verifies). Accepted for the human: the new unopened-return POST raises stock without authentication (spec non-goal); rollback is a commit revert plus manual SQL for rows already written; no migration.",
+    "at": "2026-12-24T18:39:18.903Z"
   }
 ]
