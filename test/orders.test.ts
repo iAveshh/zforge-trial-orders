@@ -264,4 +264,12 @@ describe('order pages', () => {
       /Net, with shipping<\/dt>\s*<dd>7\.75<\/dd>\s*<dt>Tax<\/dt>\s*<dd>0\.03<\/dd>\s*<dt>Total<\/dt>\s*<dd>7\.78<\/dd>/,
     );
   });
+
+  it('shows the total column and a sort link for each column of the order list', async () => {
+    const list = (await app.get('/orders')).text;
+    for (const key of ['date', 'customer', 'total']) {
+      expect(list).toContain(`href="/orders?sort=${key}"`);
+    }
+    expect(list).toContain('<th class="number"><a href="/orders?sort=total">Total</a></th>');
+  });
 });
