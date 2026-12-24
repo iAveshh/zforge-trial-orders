@@ -36,5 +36,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS on the draft: (1) AC5 page tests for refund_declined and refund_failed need a seam or a spec amendment; kept as a flagged gap for a person, store tests cover the codes. (2) Store codes already covered at test/returns-refund.test.ts 170-187; no new test. (3) Task 5 is test-only with an explicit failure rule. (4) Web routes named in src/returns/routes.ts returnRoutes. (5) Quantity cell format fixed. (6) Stock check uses stockOf. (7) Added a POST without Origin test. Revised plan stored.",
     "at": "2026-12-24T21:01:41.822Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. AC5 page-level tests for refund_declined and refund_failed now exist (test/returns-web-refund-refusals.test.ts, commit ed8d62c). Tests pass (614) and the build passes. Review and security notes show no open defect; the only open point is the evidence test-output, which the workflow rewrites.",
+    "at": "2026-12-24T22:15:26.363Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence complete and consistent; each spec acceptance criterion maps to a named test. The change adds no migration, config or dependency, and the API is unchanged. Refunds go through the same refundReturn as the API, and the new POST routes sit behind the global Origin check. The deploy is a sandbox run with a temporary database and only checks /health. Open minor points: a typed 00 is not left out as 0 (review.md, finding 2), and the deploy check does not exercise the new routes.",
+    "at": "2026-12-24T22:15:53.119Z"
   }
 ]
