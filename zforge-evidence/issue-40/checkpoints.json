@@ -43,5 +43,31 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS: (1) spec still says 004; plan now uses 007 as the requester asked, spec wording says the number is chosen at build time; (2) runner refuses a late migration below the newest applied one, so 007 must not run before 005 and 006; header now says so; (3) PR number and the extra Errors-table rows in docs are not changes. Acceptance criteria coverage confirmed. Test-isolation of the seeded row and the readText limit were not verified by the reviewer; the build tasks check them through the test run.",
     "at": "2026-12-24T17:40:14.730Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T17:49:21.775Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Code, tests and docs match AC1 to AC9; typecheck, build and 215 tests pass. Open: migration is 007 where the next free number is 005; a later 005 or 006 would be refused on databases where 007 has run, so rename to 005 or accept the gap before merge. The unexplained '20 passed in 0.54s' line in test output is noted, not blocking.",
+    "at": "2026-12-24T17:49:47.391Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T17:50:03.511Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Evidence is complete and verify passes. Concerns for the human approver: (1) the migration is 007 where 005 is the next free number; once 007 is applied in the protected database, a later 005 or 006 is refused, so renaming before deploy is cheaper; (2) rollback is a manual drop of the warehouses table, which would lose any warehouses created through the new route; (3) confirm that the seeded row Main in Millbrook is intended in the protected environment. The unexplained '20 passed in 0.54s' line in test output is noted.",
+    "at": "2026-12-24T17:50:27.921Z"
   }
 ]
