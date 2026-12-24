@@ -1,0 +1,66 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor reviewed the spec. Checked the API claim: the order JSON responses (POST /api/orders, POST /api/orders/:id/lines, place, cancel, ship) return the store Order unchanged, so the additive invoiceNumber field reaches them; GET /orders/:id and GET /invoices/:id render HTML. Changed the spec to name these responses in Design and AC4, to list the other order-returning routes, and to document the API change in docs/api.md. Confirmed the html helper escapes values and invoices.number is NOT NULL. Repository type (back-end API) covered in Design and Risks. pr.md risk now matches the medium tier.",
+    "at": "2026-12-24T13:19:40.215Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor reviewed the plan. Changes: removed the formatting claim; no GET /api/orders/:id exists, so the JSON tests use the ship response and the newOrder response; the invoice number is read by a DB query; the no-invoice test checks for no href to /invoices/; the red step is stated precisely; serviceRequest was checked and builds named fields only, so the Python service payload is unchanged.",
+    "at": "2026-12-24T13:27:52.352Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T13:59:41.392Z",
+    "advisorError": "advisor tool rate-limited in this run; no answer returned"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change matches the spec; tests and build exit 0 (114 tests); the html helper escapes the number; the remaining gaps are non-blocking (AC4 asserted only for POST /api/orders and ship, the security-review skill was denied so the manual security.md is the review, and missing authentication predates this change).",
+    "at": "2026-12-24T13:59:54.064Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T14:18:15.071Z",
+    "advisorError": "advisor replies in this stage restated the checkpoint instructions and did not answer the pre-done question; the reviewer subagent was run instead"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: AC1 to AC6 hold in the code; the t-json-responses test (bda8713) covers the add-line, place and cancel responses; the SQL is parameterised and html escapes the number; the isForeign and no-login facts in security.md are accurate; the evidence states the denied /security-review and /code-review runs and the test counts (133 workflow record, 134 this stage).",
+    "at": "2026-12-24T14:18:17.332Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T15:26:52.261Z",
+    "advisorError": "advisor returned instructions for the next steps and no verdict on the pre-done question"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the five changed files complete the invoice-number change; the create, ship, add-line, place and cancel responses carry invoiceNumber; the link keeps its href and escapes the number; tests 152 vitest plus 20 pytest and build passed; no security findings in the diff.",
+    "at": "2026-12-24T15:26:53.917Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T15:28:25.860Z",
+    "advisorError": "advisor returned instructions for the remaining steps and no verdict on the pre-deploy question"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: the change is additive and reversible (revert the commit); no defect found in the five changed files; evidence complete (evidence verify: complete). Open points for the human: test-result.json has no commit id, so confirm the tested tree matches the deployed tree; evidence files are modified but not committed; cost.json lists two failed verify runs.",
+    "at": "2026-12-24T15:28:50.862Z"
+  }
+]
