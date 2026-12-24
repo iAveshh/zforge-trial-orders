@@ -1,0 +1,93 @@
+{
+  "round": 1,
+  "codeSig": "8fe2d201c35c8fdd26b6301eeb7e535319f96a84478dfa5f54b0620c1a23a788",
+  "at": "2026-12-24T18:38:23.873Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-zero-cent-list-price",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should a 0-cent list price be allowed to give a free order line?",
+      "body": "On zforge-evidence/issue-35/spec.md (not a file this change touches):\n\nThe spec's open question (Risks and rollback, and the Open questions note): a list price of 0 cents is accepted by the issue-34 list rules, so a line for that product on a customer's list costs nothing. The spec adds no guard and flags it for review. Options: (a) accept it: the list is the source of the price and a zero price is a deliberate choice by staff; (b) reject a 0-cent list price when it is set (issue-34 rules, a follow-up change), or refuse the line at add time; (c) allow it but show it on the order for review. This is a pricing judgement for a person, not a code f​ix.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md:56 \"A list price of 0 cents is allowed by the list rules of issue-34 (0 to 10000000). The line then costs nothing; this follows the list, and the spec does not add a guard. Flagged for review.\" and docs/api.md:61 \"The price is a whole number of cents from 0 to 10,000,000.\"",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "8fe2d201c35c8fdd26b6301eeb7e535319f96a84478dfa5f54b0620c1a23a788",
+      "at": "2026-12-24T18:38:23.873Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: a draft line for a product on the customer's list takes the list price. E2E: POST /api/orders/1/lines {productId 1, quantity 2} for customer 1 whose list has product 1 at 420 returned 201 with unitPriceCents 420. Code: src/orders/store.ts:148-157 COALESCE(lp.price_cents, p.price_cents). Tests passed: order-line-prices 'a customer whose list has the product gets the list price on a new line'; orders.test.ts API test."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: a product not on the customer's list takes the normal price. E2E: POST /api/orders/1/lines {productId 2, quantity 1} (product 2 not on the list) returned 201 with unitPriceCents 900, the product's price_cents. Test passed: 'a customer whose list does not contain the product gets the normal product price'."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: a customer with no list takes the normal price. E2E: customer 2 (priceListId null) POST /api/orders/2/lines {productId 1, quantity 2} returned 201 with unitPriceCents 500, the product's price_cents. Test passed: 'a customer with no list gets the normal product price on a new line'."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: changing the list entry or removing the list leaves an existing line and the order total unchanged. E2E: order 1 line had unitPriceCents 420; POST /api/price-lists/1/prices set product 1 to 470 (200); POST /api/customers/1/price-list {priceListId:null} (200); then POST /api/orders/1/place returned the line still at 420. GET /api/orders.csv total for order 1 was 28.38 before and after. Test passed: 'keeps the list price of a line when the list price changes or the list is removed'."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: changing the product's normal price leaves an existing line unchanged. No API route changes a product price (docs/api.md has POST /api/products only), so this was checked by the test, which updates products.price_cents directly after the line is added: test/order-line-prices.test.ts 'keeps the price of a line when the product price changes' expects 500 after the change to 700. Trusted test-output.txt: order-line-prices file, 9 tests, all passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: one statement after lockOrder, a second connection's uncommitted list change is not seen, and the next line after commit sees the new price. Code: src/orders/store.ts:143-158 is lockOrder then one INSERT...SELECT. Test test/order-line-prices.test.ts 'stores the committed list price and does not wait for the open change' (5000 ms timeout) holds an UPDATE to 480 open, expects 420, commits, expects [420, 480]. Trusted test-output.txt: passed."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: a missing product gives not_found with no row saved; a product on the list yields exactly one line. E2E: POST /api/orders/2/lines {productId 999999} returned 404 not_found 'Product not found'; a following valid line on order 2 showed exactly 2 lines (ids 3 and 4), so no row was saved for the missing product. Order 1 holds exactly one line for product 1 (id 1). Tests passed: 'refuses a missing product with not_found and saves no line', 'a product on the list gives exactly one line'."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: adding a line to a non-draft order gives not_draft and saves nothing. E2E: order 1 was placed (status placed); POST /api/orders/1/lines returned 409 not_draft 'Lines can be added to a draft order only'. Order 1 total stayed 28.38 in /api/orders.csv afterwards. Code: src/orders/store.ts:143-145 throws before the insert. Test passed: 'refuses a line on an order that is placed, with not_draft, and saves no line'."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: docs/api.md says which price a new line takes; README 'How it works' no longer says the line copies the price and states the rule. docs/api.md:96 states the rule and that later changes do not change existing lines. README.md:47 reads 'A line takes its price from the customer's price list when the product is on it, else from the product, at the time it is added; the tax rate still comes from the product.' Checked by reading the files; not served by the app."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Spec: bash scripts/test.sh and npm run build pass. zforge-evidence/issue-35/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 24 files, 306 tests passed; build exit 0."
+    }
+  ]
+}
