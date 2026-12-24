@@ -43,5 +43,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS on the draft. Changed: moved the summed product read and addProduct Main write into one task so the tree stays green; added test/seed.test.ts to that task; made the AC5 zero-Main-only test explicit; decided internal_error rows for the stock routes in the docs task.",
     "at": "2026-12-24T18:51:29.395Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:58:49.969Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer returned CONCERNS on the revised plan: deploy stop-then-start not described, AC14 two-Main narrowing not stated, AC6 previous-code start not tested, routes.ts not listed, single-statement upsert check weak, hedged test-folder step. Changed: deploy procedure written into Notes; AC14 narrowing recorded; AC6 start check added to task 1; routes.ts added to task 4 files; upsert test wraps the pool query; task 1 folder fixed to 001-007 copies.",
+    "at": "2026-12-24T18:58:52.053Z"
   }
 ]
