@@ -1,0 +1,71 @@
+{
+  "round": 1,
+  "codeSig": "667d9af50e848b42d770a256b11527c0f869452b1c0da3b51f07d356e8018d4c",
+  "at": "2026-12-24T19:47:11.340Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 10,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "667d9af50e848b42d770a256b11527c0f869452b1c0da3b51f07d356e8018d4c",
+      "at": "2026-12-24T19:47:11.340Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: POST /api/returns/:id/refund pays refundCents back and answers 200 with refundedAt set. Code: src/returns/routes.ts:23 and src/returns/store.ts:137-209. HTTP: POST /api/returns/1/refund on a paid order's return gave 200 with refundCents 400 and refundedAt set (e2e 1)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: no invoice or status open gives 409 not_paid, nothing saved. Code: src/returns/store.ts:153-154. HTTP: return 1 refund with no invoice gave 409 not_paid; with an open invoice gave 409 not_paid; return 2 on an order with no invoice gave 409 not_paid (e2e 2-4). Store test: test/returns-refund.test.ts 'refuses a return whose invoice is open or missing' passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: second refund gives 409 already_refunded and changes nothing. Code: src/returns/store.ts:151. HTTP: second POST /api/returns/1/refund gave 409 already_refunded; GET after it still shows the same refundCents and refundedAt (e2e 5, 8)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: refund goes through refund in src/payments/provider.ts with no network call, and a test double passed as refundFn is called once with refundCents. Code: src/payments/provider.ts:17-20 (no network call); src/returns/store.ts:140,186 (refundFn called once with amount). Test 'calls the provider once with the return's refundCents (AC4)' passed in test/returns-refund.test.ts (trusted run, 12 tests passed)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: unknown return id answers 404 not_found. HTTP: POST /api/returns/999999/refund gave 404 not_found 'Return not found'; malformed POST /api/returns/abc/refund gave 404 not_found (e2e 6-7). Code: src/returns/store.ts:149."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: provider error gives 502 refund_failed, declined gives 409 refund_declined, both save nothing. Code: src/returns/store.ts:188-191, throws before the UPDATE at 193. The stand-in never declines or fails over HTTP, so checked through the store tests 'answers 409 refund_declined and saves nothing (AC6)' and 'answers 502 refund_failed and saves nothing (AC6)', which passed in the trusted run."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: GET /api/orders/:id/returns shows refundedAt, refundCents unchanged. Code: src/returns/store.ts:216-258 selects r.refunded_at and keeps refundCents. HTTP: GET /api/orders/1/returns and /api/orders/2/returns show refundedAt set and refundCents 400, the same as the POST answers (e2e 8-9)."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: two simultaneous refunds of one return: one 200, one 409 already_refunded. Code: FOR UPDATE on the return row then lockOrder, src/returns/store.ts:143-150. Test 'refunds once when two calls for one return run at the same time (AC8)' passed in the trusted run. HTTP: two refund calls on return 2 gave 200 then 409 already_refunded (e2e 10); they were sent as separate calls and not verified as truly simultaneous over HTTP."
+    }
+  ]
+}
