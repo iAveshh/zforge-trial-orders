@@ -4,5 +4,11 @@
     "source": "advisor",
     "summary": "Advisor reviewed the spec twice. Applied: Repository type coverage (API unchanged, front-end links, no migration, monitoring, no flag); removed the unsupported no-scripts claim; added the collation caveat under Assumptions; flagged #10 as inferred from the change id; checked Context and ordersPage callers (Context is built only in src/app.ts; ordersPage has one caller); pr.md now cites AC1 to AC8 and no longer claims browser support. The advisor's last reply only repeated the requests and gave no new objection.",
     "at": "2026-12-24T13:21:07.811Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor reviewed the draft across several calls. Applied: API key list in Task 5 taken from listOrders columns (no invoiceId, lines, shipment, totals); Task 2 query parsed with new URL(...).searchParams so every parameter is kept, and Task 2 named as the exception to test-first; Task 3 test wording corrected to one map key; environment note on the pip step added and the run stops there if PyPI is refused, without working around it; test scope checked (vitest includes test/**/*.test.ts, tsconfig includes test); src/db/url.ts checked (reads DATABASE_URL or ZFORGE_DB_URL); Task 1 red step corrected to type-check or import failure. Last advisor reply asked for a further call and a task count of seven: the plan has seven tasks (Task 0 to Task 6), used in the PR comment.",
+    "at": "2026-12-24T13:31:57.909Z"
   }
 ]
