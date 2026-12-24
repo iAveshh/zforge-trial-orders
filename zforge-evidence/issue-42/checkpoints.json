@@ -1,0 +1,8 @@
+[
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: unknown warehouseId needs an explicit existence check (not_found, not a raw FK error); optional warehouseId parsing and null handling; GROUP BY product and warehouse in shipping; docs/api.md Stock and not_enough_stock text; rollback is forward-only, not a column drop; parent issue 39 conflict must block plan approval; tier not pre-decided. Spec revised for all of these; test fixture scope added.",
+    "at": "2026-12-24T20:03:20.456Z"
+  }
+]
