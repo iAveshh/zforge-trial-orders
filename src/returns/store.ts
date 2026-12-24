@@ -12,6 +12,8 @@ export interface ReturnAnswer {
   state: ReturnState;
   lines: ReturnLineInput[];
   refundCents: number;
+  /** When the refund was paid, as an ISO time; null until it is refunded. */
+  refundedAt: string | null;
 }
 
 /**
@@ -112,13 +114,14 @@ export function recordReturn(
       }
     }
 
-    return { id, orderId, state, lines, refundCents: returnRefundCents(refundLines) };
+    return { id, orderId, state, lines, refundCents: returnRefundCents(refundLines), refundedAt: null };
   });
 }
 
 interface ReturnRow {
   id: number;
   state: ReturnState;
+  refundedAt: Date | null;
   lineId: number;
   quantity: number;
   unitPriceCents: number;
@@ -133,7 +136,7 @@ interface ReturnRow {
 export async function listReturns(pool: pg.Pool, orderId: number): Promise<ReturnAnswer[]> {
   await getOrder(pool, orderId);
   const result = await pool.query(
-    `SELECT r.id, r.state, rl.order_line_id AS "lineId", rl.quantity,
+    `SELECT r.id, r.state, r.refunded_at AS "refundedAt", rl.order_line_id AS "lineId", rl.quantity,
        l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
      FROM returns r
      JOIN return_lines rl ON rl.return_id = r.id
@@ -165,6 +168,7 @@ export async function listReturns(pool: pg.Pool, orderId: number): Promise<Retur
       state: rows[0]!.state,
       lines: rows.map((row) => ({ lineId: row.lineId, quantity: row.quantity })),
       refundCents: returnRefundCents(refundLines),
+      refundedAt: rows[0]!.refundedAt?.toISOString() ?? null,
     });
     for (const row of rows) {
       returnedBefore.set(row.lineId, (returnedBefore.get(row.lineId) ?? 0) + row.quantity);
