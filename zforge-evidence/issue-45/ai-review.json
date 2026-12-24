@@ -1,0 +1,86 @@
+{
+  "round": 1,
+  "codeSig": "85a9d463f7384b610837f5f97991d0698d3433f97f235bd86036807cba303e2b",
+  "at": "2026-12-24T20:37:05.549Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "85a9d463f7384b610837f5f97991d0698d3433f97f235bd86036807cba303e2b",
+      "at": "2026-12-24T20:37:05.549Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: GET /reports/stock is 200 HTML, h1 'Stock report', one row per product. Running app: HTTP 200, &lt;h1>Stock report&lt;/h1>, 4 body rows for the 4 products (E2E-C, E2E-A, E2E-B, E2E-X). Also test/stock-report.test.ts 'answers 200 with the title and one body row per product' passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: headers Code, Name, one per warehouse in id order, then Total. Running app header: Code, Name, Main, North, Total (src/warehouses/store.ts listWarehouses ORDER BY id). Test 'has the headers ... (AC2)' passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: cell = quantity per warehouse, 0 when no row; Total = sum. Running app: E2E-C 4/6/10, E2E-A 3/0/3, E2E-B 6/6/12, E2E-X 0/0/0; matches product stock in GET /api/products (E2E-B stock 12). src/reports/store.ts buildStockRows places by warehouse id and sums."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: low (reorder>0, Total&lt;=reorder) marked 'Low stock' and first, then code order. Running app: E2E-C 'Cable Low stock' first, then E2E-A, E2E-B, E2E-X in code order. Screenshot review-e2e-1.png shows the same. Test 'puts low products first ... (AC4, AC5, AC6)' passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: reorder level 0 never marked, even at Total 0. Running app: E2E-A (reorder 0, Total 3) and E2E-X (reorder 0, Total 0) have no 'Low stock' mark. src/products/store.ts isLowStock requires reorderLevel > 0. Unit test 'does not mark a product with reorder level 0 and Total 0' passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: the Total alone decides. Running app: E2E-B Main 6 + North 6 = 12 > 10, not marked; E2E-C Main 4 + North 6 = 10 &lt;= 10, marked. The 'Total at or below, no single warehouse low' case is impossible under product_stock CHECK (quantity >= 0) (db/migrations/009_product_stock.sql). Test passed."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: nav link 'Stock report' after Products on every layout page. src/web/layout.ts line 44 adds it after Products. Running app: GET /, GET /products and GET /no-such-page (404 error page) each show &lt;a href=\"/reports/stock\">Stock report&lt;/a> after Products."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: GET changes no row. src/reports/store.ts and routes.ts use only SELECT (listWarehouses and one products LEFT JOIN product_stock query). Test 'changes no stock, product or warehouse rows (AC8)' passed. Not re-checked end to end: the stock values read before and after were not captured by the review."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: markup in names shown as text. Running app: product name '&lt;b>Bold&lt;/b>' shown as '&lt;b&gt;Bold&lt;/b&gt;' in /reports/stock and /products. Warehouse names go through the html template (src/web/html.ts escapes). Test 'shows product and warehouse text escaped ... (AC9)' passed."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Spec: no warehouses shows Code, Name, Total only; no products shows headers and no rows. routes.ts maps warehouses, so zero warehouses give no warehouse th. Tests 'has only Code, Name and Total as headers when there are no warehouses (AC10)' and 'has headers and no body rows when there are no products (AC10)' passed in test-output.txt. The running app was not emptied, so this is checked by the tests and by reading the code."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Spec: bash scripts/test.sh passes including new tests for AC1 to AC10. zforge test-result.json: 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 34 files, 513 tests passed; test/stock-report.test.ts 15 tests passed; build exit 0."
+    }
+  ]
+}
