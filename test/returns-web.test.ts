@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { listReturns } from '../src/returns/store.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { newOrder, newProduct, SHIPMENT } from './helpers/orders.js';
 
@@ -27,6 +28,127 @@ async function shipped(lines: [number, number][]) {
   expect(response.status).toBe(200);
   return response.json;
 }
+
+/** The return form of an order, posted as the browser sends it; the line fields are given by line id. */
+async function postReturn(orderId: number, fields: Record<string, string>, headers: Record<string, string> = {}) {
+  return app.form(`/orders/${orderId}/returns`, fields, headers);
+}
+
+describe('record a return from the order page', () => {
+  it('records the return, redirects to the order, and the page lists it (AC2)', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const lineId = order.lines[0].id;
+
+    const response = await postReturn(order.id, { state: 'unopened', [`line_${lineId}`]: '1' });
+    expect(response.status).toBe(303);
+    expect(response.location).toBe(`/orders/${order.id}`);
+
+    const returns = await listReturns(app.db.pool, order.id);
+    expect(returns).toHaveLength(1);
+    expect(returns[0]).toMatchObject({ condition: 'unopened', refundCents: 400, refundedAt: null });
+
+    const page = await app.get(`/orders/${order.id}`);
+    expect(page.text).toContain(`${product.code}: 1`);
+    expect(page.text).toContain('unopened');
+    expect(page.text).toContain('4.00');
+    expect(page.text).toMatch(/<td>\d{4}-\d{2}-\d{2}<\/td>/);
+  });
+
+  it('refuses text and fractions with 400 and saves nothing (AC4, AC9)', async () => {
+    const product = await newProduct(app, { stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const lineId = order.lines[0].id;
+
+    for (const value of ['1.5', 'abc']) {
+      const response = await postReturn(order.id, { state: 'damaged', [`line_${lineId}`]: value });
+      expect(response.status).toBe(400);
+      expect(response.text).toContain('Quantity must be a whole number');
+    }
+    expect(await listReturns(app.db.pool, order.id)).toEqual([]);
+  });
+
+  it('refuses a negative quantity with 409 and saves nothing (AC9)', async () => {
+    const product = await newProduct(app, { stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const lineId = order.lines[0].id;
+
+    const response = await postReturn(order.id, { state: 'unopened', [`line_${lineId}`]: '-1' });
+    expect(response.status).toBe(409);
+    expect(response.text).toContain('must be a whole number above zero');
+    expect(await listReturns(app.db.pool, order.id)).toEqual([]);
+  });
+
+  it('refuses more pieces than were shipped with 409 and saves nothing (AC4)', async () => {
+    const product = await newProduct(app, { stock: 10 });
+    const order = await shipped([[product.id, 1]]);
+    const lineId = order.lines[0].id;
+
+    const response = await postReturn(order.id, { state: 'unopened', [`line_${lineId}`]: '2' });
+    expect(response.status).toBe(409);
+    expect(response.text).toContain('more pieces than were shipped');
+    expect(await listReturns(app.db.pool, order.id)).toEqual([]);
+  });
+
+  it('leaves out a line with a typed 0 or an empty field (AC9)', async () => {
+    const first = await newProduct(app, { stock: 10 });
+    const second = await newProduct(app, { stock: 10 });
+    const order = await shipped([
+      [first.id, 2],
+      [second.id, 2],
+    ]);
+    const [firstLine, secondLine] = order.lines;
+
+    const typedZero = await postReturn(order.id, {
+      state: 'damaged',
+      [`line_${firstLine.id}`]: '1',
+      [`line_${secondLine.id}`]: '0',
+    });
+    expect(typedZero.status).toBe(303);
+    const emptyField = await postReturn(order.id, {
+      state: 'damaged',
+      [`line_${firstLine.id}`]: '1',
+      [`line_${secondLine.id}`]: '',
+    });
+    expect(emptyField.status).toBe(303);
+
+    const returns = await listReturns(app.db.pool, order.id);
+    expect(returns.map((ret) => ret.lines)).toEqual([
+      [{ lineId: firstLine.id, quantity: 1 }],
+      [{ lineId: firstLine.id, quantity: 1 }],
+    ]);
+  });
+
+  it('refuses a foreign Origin with 403 and saves nothing', async () => {
+    const product = await newProduct(app, { stock: 10 });
+    const order = await shipped([[product.id, 1]]);
+    const lineId = order.lines[0].id;
+
+    const response = await postReturn(
+      order.id,
+      { state: 'unopened', [`line_${lineId}`]: '1' },
+      { origin: 'https://evil.example' },
+    );
+    expect(response.status).toBe(403);
+    expect(response.text).toContain('The request came from another site');
+    expect(await listReturns(app.db.pool, order.id)).toEqual([]);
+  });
+
+  it('accepts a POST with no Origin header, like the other order forms', async () => {
+    const product = await newProduct(app, { stock: 10 });
+    const order = await shipped([[product.id, 1]]);
+    const lineId = order.lines[0].id;
+
+    const response = await fetch(`${app.base}/orders/${order.id}/returns`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ state: 'unopened', [`line_${lineId}`]: '1' }),
+      redirect: 'manual',
+    });
+    expect(response.status).toBe(303);
+    expect(await listReturns(app.db.pool, order.id)).toHaveLength(1);
+  });
+});
 
 describe('order page returns section', () => {
   it('shows the return form and the empty list on a shipped order (AC1, AC2)', async () => {
