@@ -1,18 +1,24 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startApp, type TestApp } from './helpers/app.js';
 import { CUSTOMER, WIDGET } from './helpers/fixtures.js';
+import { startInvoiceService, type Running } from './helpers/invoice-service.js';
 
 let app: TestApp;
+let invoice: Running;
 beforeAll(async () => {
-  app = await startApp();
+  invoice = await startInvoiceService();
+  app = await startApp({ invoiceServiceUrl: invoice.url });
 });
-afterAll(() => app.stop());
+afterAll(async () => {
+  await app.stop();
+  await invoice.stop();
+});
 
 describe('health', () => {
   it('answers ok', async () => {
     const response = await app.get('/health');
     expect(response.status).toBe(200);
-    expect(response.json).toEqual({ status: 'ok' });
+    expect(response.json).toEqual({ status: 'ok', database: 'ok', invoiceService: 'ok' });
   });
 });
 

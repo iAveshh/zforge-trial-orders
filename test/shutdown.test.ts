@@ -49,9 +49,10 @@ describe.skipIf(process.platform === 'win32')('shutdown', () => {
     ['body', 'POST /api/customers HTTP/1.1\r\nHost: localhost\r\nContent-Length: 100\r\n\r\n{'],
   ])('ends about 5 seconds after SIGTERM with half-sent %s', async (_part, half) => {
     const port = await freePort();
+    const invoicePort = await freePort();
     const child = spawn(process.execPath, ['dist/server.js'], {
       cwd: build,
-      env: { ...process.env, DATABASE_URL: db.url, PORT: String(port), HOST: '127.0.0.1' },
+      env: { ...process.env, DATABASE_URL: db.url, PORT: String(port), HOST: '127.0.0.1', INVOICE_PORT: String(invoicePort) },
       stdio: ['ignore', 'pipe', 'ignore'],
     });
     server = child;
@@ -65,7 +66,9 @@ describe.skipIf(process.platform === 'win32')('shutdown', () => {
     socket.on('error', () => {});
     await new Promise<void>((done) => socket!.write(half, () => done()));
     // A whole request on a second connection, so that the server has read the first.
-    expect((await fetch(`http://127.0.0.1:${port}/health`)).status).toBe(200);
+    const health = await fetch(`http://127.0.0.1:${port}/health`);
+    expect(health.status).toBe(503);
+    expect(await health.json()).toEqual({ status: 'down', database: 'ok', invoiceService: 'down' });
 
     const start = Date.now();
     child.kill('SIGTERM');
