@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startApp, type TestApp } from './helpers/app.js';
 import { startInvoiceService, type Running } from './helpers/invoice-service.js';
@@ -154,5 +155,20 @@ describe('invoice pages', () => {
     for (const path of ['/invoices/999999', '/invoices/x', '/invoices/999999/print']) {
       expect((await app.get(path)).status).toBe(404);
     }
+  });
+});
+
+describe('invoice page golden copy', () => {
+  // Made before agreed prices existed; the lines of this order are plain lines.
+  const GOLDEN = new URL('./fixtures/invoice-page.golden.html', import.meta.url);
+  it('keeps the table of lines of an order with plain lines as it was', async () => {
+    const gold = await newProduct(app, { code: 'GOLD-1', priceCents: 1250 });
+    const order = await newOrder(app);
+    await app.post(`/api/orders/${order.id}/lines`, { productId: gold.id, quantity: 2 });
+    await app.post(`/api/orders/${order.id}/lines`, { productId: gold.id, quantity: 1 });
+    await app.post(`/api/orders/${order.id}/place`);
+    const invoice = (await invoiceFor(order.id)).json;
+    const tbody = /<tbody>[\s\S]*?<\/tbody>/.exec((await app.get(`/invoices/${invoice.id}`)).text)![0];
+    expect(tbody).toBe(readFileSync(GOLDEN, 'utf8'));
   });
 });

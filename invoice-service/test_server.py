@@ -1,6 +1,7 @@
 import json
 import threading
 from http.client import HTTPConnection
+from pathlib import Path
 
 import pytest
 
@@ -76,3 +77,12 @@ def test_refuses_bad_input(port, body):
 def test_unknown_path(port):
     assert call(port, "GET", "/nothing")[0] == 404
     assert call(port, "POST", "/nothing", "{}")[0] == 404
+
+
+GOLDEN = Path(__file__).parent / "golden" / "plain-order.html"
+
+
+def test_plain_order_renders_as_before(port):
+    status, result = call(port, "POST", "/invoices", json.dumps(INVOICE))
+    assert status == 200
+    assert result["html"] == GOLDEN.read_text(encoding="utf-8")
