@@ -1,0 +1,76 @@
+{
+  "round": 1,
+  "codeSig": "b32d656e82af32142f7965d9e503d680fd7e9267b84a023b4b9a1e46df95406a",
+  "at": "2026-12-24T11:56:17.398Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "b32d656e82af32142f7965d9e503d680fd7e9267b84a023b4b9a1e46df95406a",
+      "at": "2026-12-24T11:56:17.398Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: three labelled amounts below the lines, in order Net, with shipping / Tax / Total, for every status, no other amount rows. Code: src/orders/pages.ts:140-147 renders one &lt;dl> with those three &lt;dt>s in that order after the lines table. E2E: GET /orders/1 (draft), /orders/2 (placed), /orders/3 (shipped), /orders/4 (cancelled) each show the three rows and no other amount rows. Test: test/orders.test.ts 'shows the net with shipping, the tax and the total on every status' (passed)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: net = line nets + flat 7.50 shipping. Code: src/pricing/price.ts:30-31 reduces from SHIPPING_CENTS (750) plus quantity*unitPrice. E2E: order with 2 x 10.00 shows Net 27.50 (2000 + 750) on all four pages. Test: 'shows the net with shipping...' expects 27.50 (passed)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: tax = sum of per-line taxes rounded half up to cents, via orderTotals. Code: src/pricing/price.ts:23-26 (BigInt, +5000 before /10000), summed at :32. E2E: 2 x 10.00 at 20% gives tax 4.00. Test: test/orders.test.ts 'rounds the tax half up, to the cent' expects 0.03 for 2.5 cents (passed)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: total = net + tax. Code: src/pricing/price.ts:33 totalCents = netCents + taxCents; page renders totals.totalCents (src/orders/pages.ts:146). E2E: 27.50 + 4.00 = 31.50 on the order pages and on invoice 1 (/invoices/1 shows 27.50 / 4.00 / 31.50)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: amounts shown for draft, placed, shipped and cancelled orders. E2E: GET /orders/1 draft, /orders/2 placed, /orders/3 shipped, /orders/4 cancelled all return 200 with the three amounts (27.50 / 4.00 / 31.50). Screenshots review-e2e-1.png (draft) and review-e2e-2.png (shipped) checked. Test 'shows the net with shipping...' covers the four statuses (passed)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: for an order with an invoice, page amounts equal the invoice to the cent. E2E: POST /api/orders/3/invoice returned INV-2026-00001 with net 2750, tax 400, total 3150; GET /orders/3 (shipped, invoiced) shows 27.50 / 4.00 / 31.50 and GET /invoices/1 shows 27.50 / 4.00 / 31.50. Test: test/orders.test.ts 'shows the amounts of the invoice for placed and shipped orders' compares page to the invoice JSON for placed and shipped orders (passed)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: the order page does not call the invoice service and renders while it is down. Code: src/orders/routes.ts:63-68 GET /orders/:id calls getOrder, listProducts and orderTotals only; no invoice-service call. Test: test/invoice-service-down.test.ts 'shows the amounts on the order page while the invoice service is down' expects 200 with the three labels, with the service stopped (passed in test-output.txt, 11 files, 102 tests). Not re-run end to end: the review tool cannot stop the invoice service in the running app."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: /orders list unchanged. Diff (zforge-work/review/diff.patch) touches only orderPage in src/orders/pages.ts and the GET /orders/:id handler in src/orders/routes.ts; ordersPage and the GET /orders route (routes.ts:55) are not in the diff. E2E: GET /orders returns 200 with the unchanged list layout."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: existing tests and new order-page test pass. zforge-evidence/issue-2/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 11 files, 102 tests passed, build exit 0, including test/orders.test.ts (20 tests) with the new order-page tests."
+    }
+  ]
+}

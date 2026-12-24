@@ -1,5 +1,6 @@
 import type { Customer } from '../customers/store.js';
 import type { Product } from '../products/store.js';
+import type { Totals } from '../pricing/price.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
@@ -92,7 +93,7 @@ function actions(order: Order): Html {
   </div>`;
 }
 
-export function orderPage(order: Order, products: Product[]): Html {
+export function orderPage(order: Order, products: Product[], totals: Totals): Html {
   return layout(
     `Order #${order.id}`,
     html`<dl>
@@ -136,6 +137,14 @@ export function orderPage(order: Order, products: Product[]): Html {
           </tbody>
         </table>
       </div>
+      <dl>
+        <dt>Net, with shipping</dt>
+        <dd>${formatCents(totals.netCents)}</dd>
+        <dt>Tax</dt>
+        <dd>${formatCents(totals.taxCents)}</dd>
+        <dt>Total</dt>
+        <dd>${formatCents(totals.totalCents)}</dd>
+      </dl>
       ${order.invoiceId !== null && html`<p><a href="/invoices/${order.invoiceId}">Invoice</a></p>`}
       ${actions(order)} ${order.status === 'draft' && addLineForm(order, products)}`,
   );

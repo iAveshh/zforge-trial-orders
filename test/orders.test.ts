@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deliveryDate } from '../src/orders/delivery.js';
+import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
+import { startInvoiceService, type Running } from './helpers/invoice-service.js';
 import { newOrder, newProduct, placedOrder, SHIPMENT, stockOf } from './helpers/orders.js';
 
 let app: TestApp;
@@ -134,6 +136,45 @@ describe('orders', () => {
   });
 });
 
+describe('order page and invoice', () => {
+  let stub: Running;
+  let invoiceApp: TestApp;
+  beforeAll(async () => {
+    stub = await startInvoiceService();
+    invoiceApp = await startApp({ invoiceServiceUrl: stub.url });
+  });
+  afterAll(async () => {
+    await invoiceApp.stop();
+    await stub.stop();
+  });
+
+  it('shows the amounts of the invoice for placed and shipped orders', async () => {
+    const wide = await newProduct(invoiceApp, { priceCents: 333, taxRate: 1500, stock: 10 });
+    const narrow = await newProduct(invoiceApp, { priceCents: 25, taxRate: 1000, stock: 10 });
+    for (const shipped of [false, true]) {
+      const order = await newOrder(invoiceApp);
+      for (const productId of [wide.id, narrow.id]) {
+        await invoiceApp.post(`/api/orders/${order.id}/lines`, { productId, quantity: 1 });
+      }
+      await invoiceApp.post(`/api/orders/${order.id}/place`);
+      if (shipped) expect((await invoiceApp.post(`/api/orders/${order.id}/ship`, SHIPMENT)).status).toBe(200);
+      const created = await invoiceApp.post(`/api/orders/${order.id}/invoice`);
+      expect(created.status).toBe(201);
+
+      const page = (await invoiceApp.get(`/orders/${order.id}`)).text;
+      const amounts: [string, number][] = [
+        ['Net, with shipping', created.json.netCents],
+        ['Tax', created.json.taxCents],
+        ['Total', created.json.totalCents],
+      ];
+      for (const [label, cents] of amounts) {
+        const amount = formatCents(cents).replace('.', '\\.');
+        expect(page).toMatch(new RegExp(`<dt>${label}</dt>\\s*<dd>${amount}</dd>`));
+      }
+    }
+  });
+});
+
 describe('order pages', () => {
   it('takes an order from new to shipped through the forms', async () => {
     const product = await newProduct(app, { name: 'Steel <bracket>', priceCents: 1999, stock: 8 });
@@ -166,5 +207,43 @@ describe('order pages', () => {
     const response = await app.form(`/orders/${order.id}/place`);
     expect(response.status).toBe(409);
     expect(response.text).toContain('no lines');
+  });
+
+  it('shows the net with shipping, the tax and the total on every status', async () => {
+    const product = await newProduct(app, { priceCents: 1000, taxRate: 2000, stock: 10 });
+    const withLine = async () => {
+      const order = await newOrder(app);
+      await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 2 });
+      return `/orders/${order.id}`;
+    };
+    const draft = await withLine();
+    const placed = await withLine();
+    await app.form(`${placed}/place`);
+    const shipped = await withLine();
+    await app.form(`${shipped}/place`);
+    await app.form(`${shipped}/ship`, SHIPMENT);
+    const cancelled = await withLine();
+    await app.form(`${cancelled}/cancel`);
+
+    for (const path of [draft, placed, shipped, cancelled]) {
+      const page = (await app.get(path)).text;
+      // net 2000 + 750 shipping, tax 400 (20% of 2000), total 2750 + 400
+      expect(page).toMatch(
+        /Net, with shipping<\/dt>\s*<dd>27\.50<\/dd>\s*<dt>Tax<\/dt>\s*<dd>4\.00<\/dd>\s*<dt>Total<\/dt>\s*<dd>31\.50<\/dd>/,
+      );
+      const summary = page.slice(page.indexOf('</table>'), page.indexOf('<div class="actions">'));
+      expect((summary.match(/<dt>/g) ?? []).length).toBe(3);
+    }
+  });
+
+  it('rounds the tax half up, to the cent', async () => {
+    const product = await newProduct(app, { priceCents: 25, taxRate: 1000, stock: 10 });
+    const order = await newOrder(app);
+    await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 1 });
+    // net 25 + 750 shipping = 775; tax 25 * 10% = 2.5 cents, rounded half up to 3; total 778
+    const page = (await app.get(`/orders/${order.id}`)).text;
+    expect(page).toMatch(
+      /Net, with shipping<\/dt>\s*<dd>7\.75<\/dd>\s*<dt>Tax<\/dt>\s*<dd>0\.03<\/dd>\s*<dt>Total<\/dt>\s*<dd>7\.78<\/dd>/,
+    );
   });
 });
