@@ -1,0 +1,8 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor review of the draft spec: dropped the unconfirmed issue number from the title; reworded the risk-tier note to say no risk:high label applies and the workflow classifier decides; corrected the invoice-equality bullet (createInvoice uses orderTotals, checkSameTotals is not used by the page); AC1 now names the Lines and Shipping rows. Spec stored again.",
+    "at": "2026-12-24T11:15:44.444Z"
+  }
+]
