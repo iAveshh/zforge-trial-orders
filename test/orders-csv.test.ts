@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { csvField, csvLine } from '../src/orders/csv.js';
+import { getOrder, listOrderExport } from '../src/orders/store.js';
+import { orderTotals } from '../src/pricing/price.js';
 import { formatCents } from '../src/shared/text.js';
+import { startApp, type TestApp } from './helpers/app.js';
+import { newOrder, newProduct, placedOrder, SHIPMENT } from './helpers/orders.js';
 
 /** Splits one CSV row (RFC 4180) back into its fields. */
 function parseRow(row: string): string[] {
@@ -60,5 +64,44 @@ describe('csv', () => {
 
   it('formats an order with no lines as 7.50', () => {
     expect(formatCents(750)).toBe('7.50');
+  });
+});
+
+describe('order export rows', () => {
+  let app: TestApp;
+  beforeAll(async () => {
+    app = await startApp();
+  });
+  afterAll(() => app.stop());
+
+  it('is empty for an empty database', async () => {
+    expect(await listOrderExport(app.db.pool)).toEqual([]);
+  });
+
+  it('has one row per order, newest first, with the totals', async () => {
+    const product = await newProduct(app, { priceCents: 1000, taxRate: 2000, stock: 10 });
+    const other = await newProduct(app, { priceCents: 250, taxRate: 1000, stock: 10 });
+    const draft = await newOrder(app);
+    const placed = await placedOrder(app, product.id);
+    const shipped = await newOrder(app);
+    await app.post(`/api/orders/${shipped.id}/lines`, { productId: product.id, quantity: 1 });
+    await app.post(`/api/orders/${shipped.id}/lines`, { productId: other.id, quantity: 3 });
+    await app.post(`/api/orders/${shipped.id}/place`);
+    await app.post(`/api/orders/${shipped.id}/ship`, SHIPMENT);
+
+    const rows = await listOrderExport(app.db.pool);
+    expect(rows.map((row) => row.id)).toEqual([shipped.id, placed.id, draft.id]);
+    for (const row of rows) {
+      expect(Object.keys(row).sort()).toEqual(
+        ['createdAt', 'customerId', 'customerName', 'deliveryDate', 'id', 'note', 'placedAt', 'status', 'totalCents'].sort(),
+      );
+    }
+
+    const [shippedRow, placedRow, draftRow] = rows;
+    expect(draftRow).toMatchObject({ status: 'draft', deliveryDate: null, totalCents: 750 });
+    // net 1000 + 750 shipping = 1750; tax 20% of 1000 = 200; total 1950
+    expect(placedRow).toMatchObject({ status: 'placed', totalCents: 1950 });
+    const lines = (await getOrder(app.db.pool, shipped.id)).lines;
+    expect(shippedRow).toMatchObject({ status: 'shipped', totalCents: orderTotals(lines).totalCents });
   });
 });
