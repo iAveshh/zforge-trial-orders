@@ -25,4 +25,14 @@ export async function stockOf(app: TestApp, productId: number): Promise<number> 
   return list.find((product: { id: number }) => product.id === productId).stock;
 }
 
-export const SHIPMENT = { carrier: 'Northern Freight', trackingCode: 'NF-000123' };
+/** The quantity of a product in Main, the warehouse that shipments take stock from. */
+export async function mainStockOf(app: TestApp, productId: number): Promise<number> {
+  const result = await app.db.pool.query(
+    `SELECT ps.quantity FROM product_stock ps JOIN warehouses w ON w.id = ps.warehouse_id
+     WHERE ps.product_id = $1 AND lower(w.name) = 'main'`,
+    [productId],
+  );
+  return result.rows[0].quantity;
+}
+
+export const SHIPMENT ={ carrier: 'Northern Freight', trackingCode: 'NF-000123' };

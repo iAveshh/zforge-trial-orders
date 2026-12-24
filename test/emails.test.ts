@@ -131,6 +131,11 @@ async function insertLinedOrder(pool: pg.Pool): Promise<{ orderId: number; produ
   );
   const productId = product.rows[0].id;
   await pool.query(
+    `INSERT INTO product_stock (product_id, warehouse_id, quantity)
+     SELECT $1, id, 5 FROM warehouses WHERE lower(name) = 'main'`,
+    [productId],
+  );
+  await pool.query(
     `INSERT INTO order_lines (order_id, product_id, quantity, unit_price_cents, tax_rate) VALUES ($1, $2, 1, 1000, 2000)`,
     [orderId, productId],
   );
@@ -146,7 +151,7 @@ async function failEveryEmail(pool: pg.Pool): Promise<void> {
 }
 
 async function stockOfProduct(pool: pg.Pool, productId: number): Promise<number> {
-  return (await pool.query('SELECT stock FROM products WHERE id = $1', [productId])).rows[0].stock;
+  return (await pool.query('SELECT coalesce(sum(quantity), 0)::int AS stock FROM product_stock WHERE product_id = $1', [productId])).rows[0].stock;
 }
 
 describe('GET /api/emails', () => {

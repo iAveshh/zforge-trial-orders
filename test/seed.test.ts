@@ -13,7 +13,7 @@ const contents = async () =>
     await db.pool.query(
       `SELECT (SELECT count(*) FROM products) AS products, (SELECT count(*) FROM customers) AS customers,
          (SELECT count(*) FROM orders) AS orders, (SELECT count(*) FROM order_lines) AS lines,
-         (SELECT sum(stock) FROM products) AS stock`,
+         (SELECT sum(quantity) FROM product_stock) AS stock`,
     )
   ).rows[0];
 
