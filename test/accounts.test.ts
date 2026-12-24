@@ -1,6 +1,8 @@
 import { createHash, randomBytes, scrypt as scryptCallback } from 'node:crypto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ensureFirstAccount, signIn } from '../src/accounts/service.js';
 import { dummyHash, hashPassword, verifyPassword } from '../src/accounts/passwords.js';
+import { AppError } from '../src/http/errors.js';
 import {
   createAccount,
   createSession,
@@ -95,6 +97,159 @@ describe('migration 014: accounts and sessions', () => {
     await db.pool.query('DELETE FROM accounts WHERE id = $1', [id]);
     const left = await db.pool.query('SELECT count(*)::int AS n FROM sessions');
     expect(left.rows[0].n).toBe(0);
+  });
+});
+
+describe('sign-in service', () => {
+  const WRONG = 'The email or password is wrong';
+  let logs: ReturnType<typeof vi.spyOn>;
+  let errors: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    logs = vi.spyOn(console, 'log').mockImplementation(() => {});
+    errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const account = async (email: string, password: string) =>
+    createAccount(db.pool, email, await hashPassword(password));
+
+  const wrongCredentials = (promise: Promise<unknown>) =>
+    expect(promise).rejects.toMatchObject({ status: 401, code: 'wrong_credentials', message: WRONG });
+
+  it('returns a token for the correct pair', async () => {
+    await account('ann@example.com', 'secret');
+    expect(await signIn(db.pool, 'ann@example.com', 'secret')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  });
+
+  it('gives the same 401 for every malformed or wrong input, without a database lookup', async () => {
+    await account('ann@example.com', 'secret');
+    const lookup = vi.spyOn(db.pool, 'query');
+    const bad: [unknown, unknown][] = [
+      ['ann@example.com', 'nope'],
+      ['bob@example.com', 'secret'],
+      ['', 'secret'],
+      [undefined, 'secret'],
+      [123, 'secret'],
+      [{}, 'secret'],
+      ['a\u0000@example.com', 'secret'],
+      ['a'.repeat(250) + '@example.com', 'secret'],
+      ['ann@example.com', ''],
+      ['ann@example.com', undefined],
+      ['ann@example.com', 123],
+      ['ann@example.com', 'p'.repeat(1025)],
+    ];
+    for (const [email, password] of bad) {
+      await wrongCredentials(signIn(db.pool, email, password));
+    }
+    const zeroByte = signIn(db.pool, 'a\u0000@example.com', 'secret');
+    await expect(zeroByte).rejects.toBeInstanceOf(AppError);
+    // Only the lookups of the unknown email reach the database; the malformed ones never do.
+    expect(lookup.mock.calls.filter(([sql]) => String(sql).includes('FROM accounts'))).toHaveLength(2);
+  });
+
+  it('matches the email ignoring letter case and surrounding spaces', async () => {
+    await account('ann@example.com', 'secret');
+    expect(await signIn(db.pool, '  ANN@Example.com ', 'secret')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  });
+
+  it('uses the password exactly as sent', async () => {
+    await account('ann@example.com', ' secret ');
+    expect(await signIn(db.pool, 'ann@example.com', ' secret ')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    await wrongCredentials(signIn(db.pool, 'ann@example.com', 'secret'));
+  });
+
+  it('logs no email, password or token', async () => {
+    await account('ann@example.com', 'secret');
+    const token = await signIn(db.pool, 'ann@example.com', 'secret');
+    await wrongCredentials(signIn(db.pool, 'ann@example.com', 'secret-wrong'));
+    const printed = JSON.stringify([logs.mock.calls, errors.mock.calls]);
+    expect(printed).not.toContain('ann@example.com');
+    expect(printed).not.toContain('secret');
+    expect(printed).not.toContain(token);
+  });
+});
+
+describe('first account bootstrap', () => {
+  let logs: ReturnType<typeof vi.spyOn>;
+  let errors: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    logs = vi.spyOn(console, 'log').mockImplementation(() => {});
+    errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const count = async () => (await db.pool.query('SELECT count(*)::int AS n FROM accounts')).rows[0].n as number;
+  const both = { ADMIN_EMAIL: '  Admin@Example.COM ', ADMIN_PASSWORD: 'admin-pass' };
+  const printed = () => JSON.stringify([logs.mock.calls, errors.mock.calls]);
+
+  it('creates one account from both settings, and a second call creates nothing more', async () => {
+    await ensureFirstAccount(db.pool, both);
+    await ensureFirstAccount(db.pool, both);
+    const { rows } = await db.pool.query('SELECT email, password_hash FROM accounts');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].email).toBe('admin@example.com');
+    expect(rows[0].password_hash.startsWith('scrypt$')).toBe(true);
+    expect(rows[0].password_hash).not.toContain('admin-pass');
+  });
+
+  it('creates exactly one account when two starts run at the same time', async () => {
+    await Promise.all([ensureFirstAccount(db.pool, both), ensureFirstAccount(db.pool, both)]);
+    expect(await count()).toBe(1);
+  });
+
+  it('changes nothing when an account already exists', async () => {
+    const before = await createAccount(db.pool, 'ann@example.com', await hashPassword('secret'));
+    const hashBefore = (await db.pool.query('SELECT password_hash FROM accounts')).rows[0].password_hash;
+    await ensureFirstAccount(db.pool, both);
+    const { rows } = await db.pool.query('SELECT id, email, password_hash FROM accounts');
+    expect(rows).toEqual([{ id: before, email: 'ann@example.com', password_hash: hashBefore }]);
+  });
+
+  it('does nothing and logs nothing when both settings are missing or blank', async () => {
+    await ensureFirstAccount(db.pool, {});
+    await ensureFirstAccount(db.pool, { ADMIN_EMAIL: '  ', ADMIN_PASSWORD: '' });
+    expect(await count()).toBe(0);
+    expect(logs).not.toHaveBeenCalled();
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it('logs the missing setting and creates nothing when exactly one is set', async () => {
+    await ensureFirstAccount(db.pool, { ADMIN_EMAIL: 'admin@example.com' });
+    expect(logs.mock.calls).toEqual([['ADMIN_PASSWORD is not set; no first account is created']]);
+    logs.mockClear();
+    await ensureFirstAccount(db.pool, { ADMIN_EMAIL: '  ', ADMIN_PASSWORD: 'admin-pass' });
+    expect(logs.mock.calls).toEqual([['ADMIN_EMAIL is not set; no first account is created']]);
+    expect(await count()).toBe(0);
+  });
+
+  it('refuses over-limit or zero-byte settings, logs the setting but never its value', async () => {
+    await ensureFirstAccount(db.pool, { ADMIN_EMAIL: 'a'.repeat(250) + '@example.com', ADMIN_PASSWORD: 'pw' });
+    expect(logs.mock.calls.at(-1)?.[0]).toContain('ADMIN_EMAIL');
+    expect(logs.mock.calls.at(-1)?.[0]).toContain('254');
+    await ensureFirstAccount(db.pool, { ADMIN_EMAIL: 'admin@example.com', ADMIN_PASSWORD: 'p'.repeat(1025) });
+    expect(logs.mock.calls.at(-1)?.[0]).toContain('ADMIN_PASSWORD');
+    expect(logs.mock.calls.at(-1)?.[0]).toContain('1024');
+    await ensureFirstAccount(db.pool, { ADMIN_EMAIL: 'a\u0000@example.com', ADMIN_PASSWORD: 'admin-pass' });
+    expect(logs.mock.calls.at(-1)?.[0]).toContain('ADMIN_EMAIL');
+    expect(logs.mock.calls.at(-1)?.[0]).toContain('zero byte');
+    expect(await count()).toBe(0);
+    expect(printed()).not.toContain('example.com');
+    expect(printed()).not.toContain('admin-pass');
+  });
+
+  it('logs no password or email when the account is created', async () => {
+    await ensureFirstAccount(db.pool, both);
+    expect(logs.mock.calls).toEqual([['first account created']]);
+    expect(printed()).not.toContain('admin-pass');
+    expect(printed()).not.toContain('admin@example.com');
   });
 });
 
