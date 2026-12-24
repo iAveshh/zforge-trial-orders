@@ -1,26 +1,43 @@
-# Review of issue-6 (orders CSV export)
+# Review: export orders as CSV (issue-6)
 
-Scope: the nine files in `zforge-work/changed-files.txt`, which are the files this change adds or edits against the default branch. Every other file is already on the default branch unchanged. A diff against the older commit `4bb30bc` (issue-7) shows deletions of issue-7 files, `test/customer-page.test.ts` and changes to `src/customers/routes.ts`; those files are not on the list, so they are branch history from before this change, not part of it. The change was reviewed against that list, not against the full branch history.
+Method: manual review of the branch diff against `main` (src/app.ts, src/http/router.ts, src/orders/csv.ts, src/orders/routes.ts, src/orders/store.ts, src/orders/pages.ts, docs/api.md, test/orders-csv.test.ts, test/orders.test.ts), read against `spec.md`.
 
-Spec compliance: each acceptance criterion AC1 to AC12 has a test or a check (`test/orders-csv.test.ts`, `test/orders.test.ts`, `docs/api.md`, `bash scripts/test.sh`, `npm run build`).
+Skill runs: `/code-review` was denied (the run is in "don't ask" permission mode; the forked review's Bash calls were refused), so no `/code-review` output exists. `/security-review` was denied by the same permission mode (Skill permission refused). `/simplify` was not denied: it launched and returned instructions for four parallel agents and fixes, but those agents were not run. The four angles below were checked inline by the reviewer, and no fix was applied. No denied skill was retried or worked around.
 
-Test evidence, with its exact source:
-- Workflow record (`test-result.json`): `bash scripts/test.sh && npm run build`, exit 0, 120 of 120 tests passed, recorded before the cleanup commit below.
-- Post-cleanup runs (my own, on the commit `985f0d1`): `bash scripts/test.sh` showed 12 of 12 test files and 120 of 120 tests passed, no error output; `npm run build` showed no error output. The exit codes of these two post-cleanup runs were not captured.
+## Spec compliance
 
-Review method: `/code-review` at medium level (3 findings, below), and `/simplify` (its four angles, run inline rather than as four parallel agents, because the diff is small). A pattern scan and a read of the new test file and `src/app.ts` were run for the security review.
+- AC1 (200, text/csv, attachment `orders.csv`): met. `src/app.ts` sends `text` replies with the content type and `content-disposition`; test "is sent as an attachment named orders.csv".
+- AC2 (header and CRLF on every row): met. `csvLine` ends every row with `\r\n`; test "has the header, CRLF line endings and six fields on every row".
+- AC3 (every order, newest first, no lines): met. `listOrderExport` uses `listOrders` (same SQL and order); tests "has one row per order, newest first, with the totals" and "has one row per order, in the order of the orders list".
+- AC4 (dates `YYYY-MM-DD`, null delivery empty): met. Test "writes the created date, the status and the delivery date".
+- AC5 (total from `orderTotals` / 100, two decimals): met. Test "writes each total with shipping, and the invoice total for an invoiced order".
+- AC6 (no invoice still filled; no lines gives 7.50): met. Tests "has one row per order, newest first, with the totals" (draft, 750) and "writes each total with shipping..." (7.50).
+- AC7 (invoiced order equals invoice total): met. Same test as AC5, against `invoice.json.totalCents`.
+- AC8 (RFC 4180 quoting, `=` unchanged): met. Tests in `csv` and "quotes a customer name with a comma, quotes and a line break, and reads it back"; "writes a customer name that starts with = unchanged".
+- AC9 (empty database gives header only): met. Test "answers only the header for an empty database".
+- AC10 (orders page link): met. Test "links the CSV export from the orders list" in test/orders.test.ts.
+- AC11 (docs): met. Test "documents the CSV export in the Orders section".
+- AC12 (tests and build): met. Test output and test-result.json (exit 0).
 
-## Simplify result
+## Simplification pass (manual, four angles)
 
-- Fixed: `listOrderExport` repeated the query of `listOrders`; it now calls `listOrders(pool)`. Fixed: `SUMMARY` was exported with no outside user; the export is removed. Committed as `985f0d1` ("Reuse listOrders in the CSV export"), pushed to `zforge/issue-6`.
-- Skipped: `csv.ts` has `toISOString().slice(0, 10)`, the same expression as `day` in `pages.ts`. Sharing it means changing `pages.ts` for a helper move that is outside this change's purpose; skipped.
-- Efficiency: the two queries stay sequential on purpose. Finding 3 below would be fixed by running both in one read-only transaction; until then they are two fixed-count queries, with no per-order query.
-- Altitude: no change needed. The export reuses the order summary query and the invoice's `orderTotals`, with no special case in shared code.
+- Reuse: `csv.ts` builds the date with `toISOString().slice(0, 10)`, the same expression as the `day` helper in `pages.ts` (a local const). Moving `day` to `src/shared/text.ts` would remove the duplication. Not changed: the duplicate is one line, and the spec names this form for both files. Finding left open as a nit.
+- Simplification: no redundant state, no dead code, no deep nesting in the diff. `csvLine` and `csvField` are each used. No change.
+- Efficiency: `listOrderExport` runs two queries (the order summaries and all lines) and groups lines in memory, as the spec requires. Not paged, which is recorded as a risk in the spec. No change.
+- Altitude: the text reply kind is added once in `send`, beside the existing kinds, and the existing `json` and `page` replies are untouched. No special-case patch. No change.
 
-## Code review findings (open, none fixed)
+No code was changed in this pass, so nothing was committed for it.
 
-1. Open (important). The `total` column includes cancelled orders at their full total, and draft orders with no lines at the flat shipping amount (7.50). The bookkeeper may read these as billable. The spec records this as a risk, and the spec states that "every order" includes draft and cancelled orders by design (AC3, and the assumption on "every order"). It is a decision for the human reviewer. Not fixed: skipping rows or adding a column changes the agreed behaviour or header. Location: `src/orders/store.ts` (`listOrderExport`).
-2. Open (nit, known limit). Text fields starting with `=`, `+`, `-` or `@` are written unchanged, so a spreadsheet can evaluate customer names as formulas. The spec accepts this by the requester's revision (no apostrophe prefix). Location: `src/orders/csv.ts` (`csvField`).
-3. Open (nit). `listOrderExport` reads the order summaries and the lines in two separate queries, not in one snapshot. A concurrent change between the two reads can mix two states of one order. Fix would be a single read-only transaction. Location: `src/orders/store.ts`.
+## Findings
 
-No correctness bug was found in the CSV escaping, the CRLF line endings, the header, the date format or the total computation. The `text` reply kind leaves `json` and `page` replies unchanged.
+1. Nit, open: the duplicated date expression between `src/orders/csv.ts` and the `day` helper in `src/orders/pages.ts` (see Reuse). Left as is.
+2. Nit, resolved as no change: the test "formats an order with no lines as 7.50" calls `formatCents(750)` directly; the export path is covered by the row and total tests, so coverage is adequate.
+3. Nit, resolved as no change: `x-content-type-options: nosniff` is added to text replies. It is not in the spec and is a safe default for a downloaded file.
+4. Known limit, open for the human reviewer: spreadsheet formula injection. Text such as a leading `=` is written unchanged, as AC8 and the revision require.
+5. Known limit, open for the human reviewer: the total for unbilled orders (draft, cancelled, or no lines at 7.50) can be read as billable. The spec records this under Risks.
+
+No correctness defects were found. Each requirement has a test. Error paths follow the existing handling (no new error code). No unrelated changes in the source diff.
+
+## Verdict
+
+Ready for human review. Findings 4 and 5 are left open for the reviewer.

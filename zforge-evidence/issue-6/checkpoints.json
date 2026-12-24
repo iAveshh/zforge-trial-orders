@@ -31,16 +31,29 @@
     "at": "2026-12-24T12:53:32.864Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T13:14:59.411Z",
+    "advisorError": "advisor returned procedural guidance and no verdict on the pre-done question; falling back to the reviewer subagent"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Every acceptance criterion AC1-AC12 maps to a code path and a test; diff matches spec; test output 120 vitest + 20 pytest passed and build exit 0. Review and security reviews are manual (/code-review and /security-review denied) and adequate for medium tier; auth absence verified in src/app.ts and src/http/router.ts. Open notes for the human: unauthenticated bulk export; unmitigated spreadsheet formula injection (AC8); unbilled-order totals look billable.",
+    "at": "2026-12-24T13:15:17.296Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T12:55:16.141Z",
-    "advisorError": "advisor gave no verdict for pre-deploy; it returned only instructions to call it again, in three calls"
+    "at": "2026-12-24T13:16:38.357Z",
+    "advisorError": "advisor returned procedural guidance and no verdict on the pre-deploy question; falling back to the reviewer subagent"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not a STOP. Evidence verify is complete. The sandbox deploy runs against a temporary database; the change adds no schema or migration; rollback is a revert. The concern: the recorded test run predates the last cleanup commit (985f0d1) and its exit code was not captured; the workflow reruns the tests after this run, which closes it. Open items for the human are accepted risks: unbilled rows in the total column, spreadsheet formula cells, no authentication (as elsewhere in the app).",
-    "at": "2026-12-24T12:55:30.938Z"
+    "summary": "CONCERNS, not blocking. Evidence covers AC1-AC12; last code commit precedes the recorded passing test run (vitest 120, pytest 20, build exit 0). Change is read-only with no schema or dependency change; revert undoes it. Concerns: evidence files uncommitted in the working tree (workflow-owned); unauthenticated bulk export of customer names and totals (known limit, human-accepted in the ai-review decisions); summaries and lines read in two queries, so a concurrent write can give a total matching no single snapshot (minor).",
+    "at": "2026-12-24T13:17:12.234Z"
   }
 ]
