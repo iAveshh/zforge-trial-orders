@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "fc591c7c6d8bc51e0ed5f54d8603c9c1b271f130731f16d6414ccdcb68679444",
-  "at": "2026-12-24T17:05:20.028Z",
+  "at": "2026-12-24T17:12:37.729Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -31,12 +31,25 @@
     "passed": 8,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "fc591c7c6d8bc51e0ed5f54d8603c9c1b271f130731f16d6414ccdcb68679444",
       "at": "2026-12-24T17:05:20.028Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "fc591c7c6d8bc51e0ed5f54d8603c9c1b271f130731f16d6414ccdcb68679444",
+      "at": "2026-12-24T17:12:37.729Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -51,42 +64,42 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Req: one row saved per placed order, to=customer email, subject and body non-empty, status waiting. POST /api/orders/1/place -> 200; GET /api/emails gave id 1, orderId 1, to review.customer@​example.com, subject 'Order 1 has been placed', status waiting. Code: src/orders/store.ts:172 insertEmail inside inTransaction. Test: emails.test.ts 'saves one waiting e-mail to the customer in the place transaction'."
+      "evidence": "Spec: one waiting e-mail per placed order, to = customer e-mail, non-empty subject and body. POST /api/orders/1/place -> 200; GET /api/emails -> id 1, orderId 1, to review.customer@​example.com, subject 'Order 1 has been placed', body non-empty, status waiting. Code: src/orders/store.ts:172 insertEmail inside inTransaction. Test: test/emails.test.ts 'saves one waiting e-mail to the customer in the place transaction' passed (test-output.txt)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Req: one further row on shipping, body with carrier and tracking code. POST /api/orders/1/ship -> 200; GET /api/emails gave id 2, orderId 1, status waiting, body 'Carrier: Northern Freight' and 'Tracking code: NF-REV-0001'. Code: src/orders/store.ts:217. Test: emails.test.ts 'saves one waiting e-mail with the carrier and tracking code when an order ships'."
+      "evidence": "Spec: one further row on shipping, body with carrier and tracking code. POST /api/orders/1/ship (Northern Freight, NF-REV-0002) -> 200; GET /api/emails -> id 2, orderId 1, status waiting, body 'Carrier: Northern Freight' and 'Tracking code: NF-REV-0002'. Code: src/orders/store.ts:217. Test 'saves one waiting e-mail with the carrier and tracking code when an order ships' passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Req: order change and e-mail in one transaction; a failed e-mail insert leaves order, stock, shipment unchanged. Code: src/orders/store.ts:172 and :217 call insertEmail inside the same inTransaction callback. Refusal path checked on the app: POST /api/orders/2/ship on a cancelled order -> 409 wrong_status, no e-mail added. Forced-failure rollback is not reachable over HTTP; covered by emails.test.ts 'rolls back the placing...' and 'rolls back the shipping, the stock and the shipment...', both in the passing run in test-output.txt."
+      "evidence": "Spec: order change and e-mail in one transaction. Code: src/orders/store.ts:172 and :217 call insertEmail inside the same inTransaction callback as the order update. Over HTTP: POST /api/orders/1/ship again -> 409 wrong_status and GET /api/emails unchanged (2 rows). Insert-failure rollback: test/emails.test.ts 'rolls back the placing...' and 'rolls back the shipping, the stock and the shipment...' passed in test-output.txt (not reachable over HTTP, so covered by test)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Req: cancel and add-line save no e-mail. POST /api/orders/2/cancel -> 200 (status cancelled); GET /api/emails still 3 rows, none for the cancel. POST /api/orders/1/lines on a draft -> 201 with GET /api/emails empty at that point. Code: src/orders/store.ts changes only placeOrder and shipOrder. Tests: emails.test.ts 'saves no e-mail when a placed order is cancelled', 'saves no e-mail when a line is added to a draft'."
+      "evidence": "Spec: cancel and add-line save no e-mail. POST /api/orders/2/cancel (draft) -> 200 cancelled, GET /api/emails still 2 rows. POST /api/orders/1/lines on a draft -> 201 with no e-mail added before placing. Code: store.ts changes only placeOrder and shipOrder. Tests 'saves no e-mail when a placed order is cancelled' and 'saves no e-mail when a line is added to a draft' passed."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Req: GET /api/emails -> 200 with {\"emails\": [...]}. GET /api/emails returned HTTP 200, content-type application/json, body {\"emails\":[...]}. Code: src/emails/routes.ts:5. Test: emails.test.ts 'returns the e-mails newest first, with exactly the documented keys'."
+      "evidence": "Spec: GET /api/emails -> 200 and {\"emails\": [...]}. GET /api/emails returned HTTP 200, content-type application/json, body {\"emails\":[...]}. Code: src/emails/routes.ts:5. Test 'returns the e-mails newest first, with exactly the documented keys' passed."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Req: items have keys id, orderId, to, subject, body, status. Observed item keys in GET /api/emails: id, orderId, to, subject, body, status (no extra keys). Code: src/emails/store.ts:27 SELECT list. Test: emails.test.ts key-set check."
+      "evidence": "Spec: items have keys id, orderId, to, subject, body, status. Observed item keys over HTTP: id, orderId, to, subject, body, status, and no others. Code: src/emails/store.ts:27 SELECT list. Test key-set check passed."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Req: newest first by id. GET /api/emails after three saves returned ids 3, 2, 1 in that order. Code: src/emails/store.ts:27 ORDER BY id DESC. Test: emails.test.ts order check."
+      "evidence": "Spec: newest first by id. GET /api/emails returned id 2 (order 1, shipped) before id 1 (order 1, placed). Code: src/emails/store.ts ORDER BY id DESC. Test order check passed."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Req: empty list when no e-mail is saved. Before any order was placed, GET /api/emails returned HTTP 200 with {\"emails\":[]}. Test: emails.test.ts 'returns an empty list before any order is placed'."
+      "evidence": "Spec: empty list when no e-mail is saved. Before any order existed, GET /api/emails returned HTTP 200 with {\"emails\":[]}. Test 'returns an empty list before any order is placed' passed."
     }
   ]
 }

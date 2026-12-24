@@ -1,20 +1,20 @@
-# End to end checks: issue-52 (PR 56)
+# End to end: issue-52 (PR 56)
 
-The app ran at http://127.0.0.1:3000 (ready check passed). Checks were sent with `review http` only. No browser screenshots were taken: no acceptance criterion depends on the page.
+The app was running at http://127.0.0.1:3000 (zforge started it; no start failure was recorded). Requests were sent with `node .zforge/zforge.mjs review http`. No browser screenshot was taken: the spec adds no web page, so the API was enough for every criterion.
 
-Test data created through the API: customer 1, product 1 (stock 10), orders 1 and 2 (the database was empty at the start).
+Setup on the running app: product 1 (stock 10), customer 1, draft order 1 with one line of 2, draft order 2.
 
-| Criterion | Check | Result |
-|---|---|---|
-| 1 | Placed order 1 (`POST /api/orders/1/place`, 200); `GET /api/emails` gave one waiting e-mail for order 1 to the customer's address | pass |
-| 2 | Shipped order 1 (`POST /api/orders/1/ship`, 200); one further e-mail with carrier and tracking code in the body | pass |
-| 3 | Refused ship of cancelled order 2 (`POST /api/orders/2/ship`, 409 `wrong_status`): no e-mail added. The forced e-mail-failure rollback cannot be triggered over HTTP; covered by the tests in `test/emails.test.ts` (passing in `test-output.txt`) and by the transaction code | pass (partly by tests) |
-| 4 | Cancelled order 2 (200): no e-mail added. Added a line to draft order 1 (201) before placing: no e-mail | pass |
-| 5 | `GET /api/emails` returns 200 with `{"emails": [...]}` | pass |
-| 6 | Item keys: `id`, `orderId`, `to`, `subject`, `body`, `status` | pass |
-| 7 | After three saves the ids came back 3, 2, 1 | pass |
-| 8 | `GET /api/emails` on the empty database returned `{"emails":[]}` | pass |
+| # | Check | Criterion | Result | Evidence |
+|---|---|---|---|---|
+| 1 | GET /api/emails before any order: 200, `{"emails":[]}` | 8 | pass | request output |
+| 2 | Add a line to draft order 1 (201), then GET /api/emails: still empty | 4 | pass | request output |
+| 3 | POST /api/orders/1/place (200), then GET /api/emails: one row for order 1, to review.customer@example.com, subject 'Order 1 has been placed', status waiting | 1 | pass | request output |
+| 4 | POST /api/orders/1/ship with carrier Northern Freight and code NF-REV-0002 (200), then GET /api/emails: one more row, body names carrier and tracking code, status waiting | 2 | pass | request output |
+| 5 | GET /api/emails: HTTP 200, JSON `{"emails":[...]}`, items have exactly id, orderId, to, subject, body, status | 5, 6 | pass | request output |
+| 6 | Ordering: id 2 (shipped) listed before id 1 (placed) | 7 | pass | request output |
+| 7 | POST /api/orders/2/cancel on a draft (200), then GET /api/emails: still 2 rows | 4 | pass | request output |
+| 8 | POST /api/orders/1/ship again: 409 wrong_status, GET /api/emails unchanged | 3 | pass | request output |
 
-Also observed: `GET /api/emails` needs no credentials and returns the stored addresses and message text. This is raised as a decision (`d-2`), not a failure.
+Totals: 8 passed, 0 failed.
 
-Evidence: the request responses above; no screenshot files.
+Not exercised over HTTP: the rollback when an e-mail insert itself fails (criterion 3, second half). It cannot be forced through the API. It is covered by the passing tests 'rolls back the placing...' and 'rolls back the shipping, the stock and the shipment...' in zforge-evidence/issue-52/test-output.txt.
