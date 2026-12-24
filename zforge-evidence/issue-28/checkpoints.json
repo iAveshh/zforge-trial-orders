@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:04:47.353Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, all applied to spec.md: GET checks the order exists (404); GET refundCents recomputed by replaying returns in order; SUM cast to int; stock updated per product in product-id order; line entries must be objects; order by created_at then id; docs error rows scoped; zero or negative quantity and lineId reach the rules (409).",
+    "at": "2026-12-24T18:05:49.706Z"
+  }
+]
