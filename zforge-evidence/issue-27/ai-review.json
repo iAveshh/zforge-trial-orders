@@ -1,18 +1,31 @@
 {
-  "round": 2,
-  "codeSig": "b877e98ac3c292b654aa05fee601d9bfa04e959c42e7c6f3a6faccb0fdaa11a2",
-  "at": "2026-12-24T17:48:20.116Z",
+  "round": 3,
+  "codeSig": "4286a7f8ea22fbc65ebefa3784d942b1c9116fbd3ac6a0804cc5868c1b2939a5",
+  "at": "2026-12-24T17:53:40.887Z",
   "depth": "balanced",
   "restarts": 1,
   "findings": [
     {
+      "id": "f-4",
+      "severity": "low",
+      "file": "src/returns/rules.ts",
+      "title": "An invalid date passes the 30-day window rule",
+      "body": "C​losed this round. src/returns/rules.ts now refuses an invalid requestedAt or shippedAt explicitly (lines 31-33, a NaN check before the window comparisons), and test/returns-rules.test.ts 'refuses a return whose request or shipping time is not a valid date' covers both values. Commit e1826a3 made the change.",
+      "status": "fixed",
+      "evidence": "src/returns/rules.ts:31-33: else if (Number.isNaN(requestedAt.getTime()) || Number.isNaN(shippedAt.getTime())) pushes a 'window' violation. test-output.txt: returns-rules 15 passed.",
+      "line": 31,
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
+    },
+    {
       "id": "f-1",
       "severity": "high",
       "file": "test/returns-rules.test.ts",
+      "criterion": 12,
       "title": "AC12 test has no return naming the line twice inside the series",
       "body": "F​ixed: the AC12 test now includes a return that names the line twice (before 1, two entries of 1 piece). The series 400 (one piece) + 799 (the two pieces named twice) adds up to 1199 = f(3), the net plus tax of the three pieces.",
       "status": "fixed",
-      "criterion": 12,
       "evidence": "test/returns-rules.test.ts:109-130: the test asserts returnRefundCents([{...piece, before: 1, requested: 1}, {...piece, before: 1, requested: 1}]) is 799 and that this plus the 400 of the first piece is 1199. test-output.txt: returns-rules 14 passed.",
       "line": 109,
       "raisedRound": 1,
@@ -23,10 +36,10 @@
       "id": "f-2",
       "severity": "low",
       "file": "test/returns-rules.test.ts",
+      "criterion": 13,
       "title": "AC13 test checks the function arity, not the state",
       "body": "F​ixed: the arity assertion is gone. The test now runs the same lines with and without a state property (cast) and asserts the same refund (799), which checks that the refund ignores state.",
       "status": "fixed",
-      "criterion": 13,
       "evidence": "test/returns-rules.test.ts:132-139 (grep 'gives the same refund whether the goods come back unopened or damaged (AC13)'): no returnRefundCents.length assertion; unopened and damaged both expected 799. src/returns/refund.ts RefundLine has no state field.",
       "line": 132,
       "raisedRound": 1,
@@ -45,18 +58,6 @@
       "raisedRound": 1,
       "closedRound": 2,
       "closedBy": "fix"
-    },
-    {
-      "id": "f-4",
-      "severity": "low",
-      "file": "src/returns/rules.ts",
-      "title": "An invalid date passes the 30-day window rule",
-      "body": "If requestedAt or shippedAt is an Invalid Date, getTime() is NaN. Every comparison with NaN is false, so the window check adds no violation and the return is accepted. Refuse a NaN time explicitly, for example with Number.isNaN(...) on both values, and add a test. The current callers do not pass invalid dates, so this is an edge case rather than a live defect.",
-      "status": "open",
-      "suggestion": "  if (shippedAt === null || Number.isNaN(shippedAt.getTime()) || Number.isNaN(requestedAt.getTime())) {\n    violations.push({ rule: 'window', message: 'The return time or the shipping time is missing or invalid.' });\n  } else if (requestedAt.getTime() < shippedAt.getTime()) {",
-      "evidence": "src/returns/rules.ts:31 'else if (requestedAt.getTime() &lt; shippedAt.getTime())' and :33 'else if (requestedAt.getTime() - shippedAt.getTime() > WINDOW_MS)': with NaN both are false, so no violation is pushed.",
-      "line": 31,
-      "raisedRound": 2
     }
   ],
   "bodyOnly": [],
@@ -64,7 +65,7 @@
     "passed": 3,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -100,83 +101,96 @@
         "low": 1,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "4286a7f8ea22fbc65ebefa3784d942b1c9116fbd3ac6a0804cc5868c1b2939a5",
+      "at": "2026-12-24T17:53:40.887Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: migration after 003 creates returns (state only unopened/damaged) and return_lines referencing returns and order_lines. db/migrations/005_returns.sql:1-15; test/returns-migration.test.ts 'creates the returns and return_lines tables', 'refuses a state other than unopened or damaged' (23514), FK tests (23503). test-output.txt: returns-migration 6 passed. App: GET /health 200, database ok."
+      "evidence": "Spec: migration after 003 creates returns (state unopened/damaged only) and return_lines referencing returns and order_lines. db/migrations/005_returns.sql:1-15 (004_outbox exists, so 005 is the next free number); test/returns-migration.test.ts 'creates the returns and return_lines tables', 'refuses a state other than unopened or damaged' (23514), FK tests (23503). test-output.txt: returns-migration 6 passed. App: GET /health 200, database ok."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: database refuses a return line with quantity zero or less. db/migrations/005_returns.sql:12 CHECK (quantity > 0); test/returns-migration.test.ts 'refuses a return line with a quantity of zero' expects 23514. test-output.txt: passed."
+      "evidence": "Spec: database refuses a return line with quantity zero or less. db/migrations/005_returns.sql:12 CHECK (quantity > 0); test/returns-migration.test.ts 'refuses a return line with a quantity of zero' expects SQLSTATE 23514. test-output.txt: passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: rules refuse non-shipped orders, accept shipped. src/returns/rules.ts:25 (order.status !== 'shipped'); test/returns-rules.test.ts:25 'refuses an order that is not shipped, and accepts a shipped one (AC3)'. test-output.txt: returns-rules 14 passed. No returns route exists (spec non-goal); checked by unit tests."
+      "evidence": "Spec: rules refuse a non-shipped order and accept a shipped one. src/returns/rules.ts:25-27 (order.status !== 'shipped'); test/returns-rules.test.ts 'refuses an order that is not shipped, and accepts a shipped one (AC3)'. test-output.txt: returns-rules 15 passed. No returns route exists yet (GET /api/returns 404, a spec non-goal)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: request exactly 30 days after shipped_at accepted, later refused. src/returns/rules.ts:3 WINDOW_MS, :33 '> WINDOW_MS' (inclusive); test 'accepts a request exactly 30 days after shipping and refuses 1 ms later (AC4)' expects no violation at +30 days and a violation at +30 days + 1 ms. test-output.txt: passed."
+      "evidence": "Spec: request exactly 30 days after shipped_at accepted, later refused. src/returns/rules.ts:3 WINDOW_MS, :36-37 '> WINDOW_MS' (inclusive); test 'accepts a request exactly 30 days after shipping and refuses 1 ms later (AC4)'. test-output.txt: passed."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: request before shipped_at refused, and no shipped_at refused. src/returns/rules.ts:29-31 (shippedAt === null; requestedAt &lt; shippedAt); test 'refuses a request before shipping, and an order with no shipment (AC5)'. test-output.txt: passed."
+      "evidence": "Spec: request before shipped_at refused, and no shipped_at refused. src/returns/rules.ts:29-30 (shippedAt === null), :34-35 (requestedAt before shippedAt); test 'refuses a request before shipping, and an order with no shipment (AC5)'. test-output.txt: passed."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: quantities zero, negative or not whole refused, 1 accepted. src/returns/rules.ts:42 (Number.isInteger(line.quantity) && > 0); test/returns-rules.test.ts:44 'refuses quantities that are not whole and above zero, and accepts 1 (AC6)' checks 0, -1, 1.5 refused and 1 accepted. test-output.txt: passed."
+      "evidence": "Spec: quantities zero, negative or not whole refused, 1 accepted. src/returns/rules.ts:44-47 (Number.isInteger && > 0); test 'refuses quantities that are not whole and above zero, and accepts 1 (AC6)' checks 0, -1, 1.5 refused and 1 accepted. test-output.txt: passed."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: returned plus requested above ordered refused, equal accepted. src/returns/rules.ts:59 (returnedQuantity + quantity > quantity); test/returns-rules.test.ts:51 'refuses more than the pieces left to return, and accepts exactly the pieces left (AC7)'. test-output.txt: passed."
+      "evidence": "Spec: returned plus requested above ordered refused, equal accepted. src/returns/rules.ts:62 (returnedQuantity + quantity > quantity); test 'refuses more than the pieces left to return, and accepts exactly the pieces left (AC7)'. test-output.txt: passed."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: same line named twice counted as one total. src/returns/rules.ts:50 sums per orderLineId before comparing (:59 compares); test/returns-rules.test.ts:68 'adds up the same order line named twice before comparing (AC8)' covers refused (1 returned) and accepted (equal). test-output.txt: passed."
+      "evidence": "Spec: the same order line named twice is counted as one total. src/returns/rules.ts:50-54 sums per orderLineId before the comparison at :62; test 'adds up the same order line named twice before comparing (AC8)' covers the refused and the equal case. test-output.txt: passed."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: line of another order refused. src/returns/rules.ts:55 (orderLine.orderId !== order.id); test/returns-rules.test.ts:89 'refuses a line that belongs to another order (AC9)' uses orderId 2 for order 1. test-output.txt: passed."
+      "evidence": "Spec: a line of another order is refused. src/returns/rules.ts:58 (orderLine.orderId !== order.id); test 'refuses a line that belongs to another order (AC9)' uses orderId 2 for order 1. test-output.txt: passed."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "Spec: refund per line is f(before+requested) - f(before), tax rounded as lineTaxCents. src/returns/refund.ts:15-18 paidCents = lineNetCents + lineTaxCents (src/pricing/price.ts:18-27); :25-30 lineRefundCents. test/returns-rules.test.ts:101 'gives the price and tax of each piece, rounded per line (AC10, AC11)' expects 400 and 399. test-output.txt: passed."
+      "evidence": "Spec: refund per line is f(before+requested) - f(before), tax rounded as lineTaxCents. src/returns/refund.ts:15-17 paidCents = lineNetCents + lineTaxCents (src/pricing/price.ts:18-27); :25-31 lineRefundCents; test 'gives the price and tax of each piece, rounded per line (AC10, AC11)' expects 400 and 399. test-output.txt: passed."
     },
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "Spec: 333 cents at rate 2000 gives 400 and 399, total 799. test/returns-rules.test.ts:101 'gives the price and tax of each piece, rounded per line (AC10, AC11)' asserts first 400, second 399, sum 799. By hand: tax(1)=67, tax(2)=133 (price.ts:23-27). test-output.txt: passed."
+      "evidence": "Spec: 333 cents at rate 2000 gives 400 and 399, total 799. test 'gives the price and tax of each piece, rounded per line (AC10, AC11)' asserts 400, 399 and 799. By hand: tax(1) = 67 and tax(2) = 133 by lineTaxCents rounding (price.ts:23-27). test-output.txt: passed."
     },
     {
       "criterion": 12,
       "verdict": "met",
-      "evidence": "Spec: refunds of all returns of a line add up to net plus tax of the pieces returned, with a series including a return that names the line twice. test/returns-rules.test.ts:109 'adds up exactly to the paid price and tax when a line comes back in parts (AC12)' (lines 109-130): 799 + 400 = 1199; the named return 1 piece + (2 named pieces) = 400 + 799 = 1199 = f(3). test-output.txt: passed."
+      "evidence": "Spec: refunds of all returns of a line add up to net plus tax of the pieces returned, with a series including a return naming the line twice. test 'adds up exactly to the paid price and tax when a line comes back in parts (AC12)': 400 + 799 = 1199 = f(3); the named-twice return gives 799 after one piece. test-output.txt: passed."
     },
     {
       "criterion": 13,
       "verdict": "met",
-      "evidence": "Spec: same refund for unopened and damaged. src/returns/refund.ts RefundLine and returnRefundCents take no state. test 'gives the same refund whether the goods come back unopened or damaged (AC13)' (lines 132-139) asserts 799 for both inputs; the damaged input carries an extra state property that the function ignores. test-output.txt: passed."
+      "evidence": "Spec: same refund for unopened and damaged. src/returns/refund.ts has no state input (RefundLine, lines 4-12); test 'gives the same refund whether the goods come back unopened or damaged (AC13)' asserts 799 for both inputs; the damaged input adds a state field that the function ignores. test-output.txt: passed. A structural check, as the plan intends."
     },
     {
       "criterion": 14,
       "verdict": "met",
-      "evidence": "Spec: refund never adds SHIPPING_CENTS, also when the return holds every piece. src/returns/refund.ts imports only lineNetCents and lineTaxCents; SHIPPING_CENTS is not referenced. test/returns-rules.test.ts:141 'refunds the lines only, with no shipping, for a return of every piece (AC14)' expects 909 (799 + 110), not 909 + 750. test-output.txt: passed."
+      "evidence": "Spec: the refund never adds SHIPPING_CENTS, also for a return of every piece. src/returns/refund.ts imports only lineNetCents and lineTaxCents and does not reference SHIPPING_CENTS; test 'refunds the lines only, with no shipping, for a return of every piece (AC14)' expects 909 (799 + 110). test-output.txt: passed."
     },
     {
       "criterion": 15,
       "verdict": "met",
-      "evidence": "Spec: bash scripts/test.sh and npm run build pass. zforge-evidence/issue-27/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 20 files, 227 tests passed; build exit 0."
+      "evidence": "Spec: bash scripts/test.sh and npm run build pass. zforge-evidence/issue-27/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 20 files, 228 tests passed; build exit 0."
     }
   ]
 }

@@ -1,20 +1,15 @@
-# End to end check: issue-27 (round 2)
+# End to end: issue-27 (PR 57)
 
-The app was running at http://127.0.0.1:3000 (`aiReview.e2e.ready` is `/health`, and the app log shows "Order desk on http://127.0.0.1:3000").
+App at http://127.0.0.1:3000 (started by zforge; the ready check passed).
 
-## Requests and screenshot sent to the app
+The change adds no route or page: the rules, the refund and the tables are reached only through the tests. So the end to end checks below cover the running app and the spec's non-goals. Acceptance criteria 1 to 14 are verified by the trusted test run (`zforge-evidence/issue-27/test-output.txt`, 228 tests passed), with the code read in `findings.json`.
 
-- PASS: `GET /health` returned 200 with `{"status":"ok","database":"ok","invoiceService":"ok"}`.
-- PASS: `GET /api/orders` returned 200 with `{"orders":[]}`.
-- PASS: screenshot of `/` saved as `review-e2e-1.png`; the Overview page renders with its links and counts.
+## Checks
 
-## Acceptance criteria 1 to 15
+1. Criterion 1 and the app's database: `GET /health` returned HTTP 200 with `{"status":"ok","database":"ok","invoiceService":"ok"}`. This shows the database answers; it does not by itself show that migration 005 was applied (the migration tests show that). **Pass.**
+2. Spec non-goal (no returns API yet): `GET /api/returns` returned HTTP 404 `not_found`. **Pass.**
+3. Home page renders: screenshot `review-e2e-1.png` shows the Overview page with its navigation and counts. **Pass.**
 
-The change adds no HTTP route, page or API (the spec's non-goals), so the app cannot show these criteria directly. Each one was checked against the trusted test output (`zforge-evidence/issue-27/test-output.txt`: 227 tests passed, build exit 0), the migration and the source files, as described in `findings.json` `criteria`. No criterion was left unverified.
+## Acceptance criteria
 
-- 1 to 2: migration `db/migrations/005_returns.sql` and the migration tests: pass.
-- 3 to 9: rules in `src/returns/rules.ts` and `test/returns-rules.test.ts`: pass.
-- 10 to 14: refund in `src/returns/refund.ts` and its tests: pass.
-- 15: `bash scripts/test.sh` and `npm run build` exit 0 (`test-result.json`): pass.
-
-Checks on the app counted above: 3 passed, 0 failed.
+- Criteria 1 to 15: verdicts and evidence are in `findings.json`. Only criterion 1 has an app check (check 1 above); the rest are checked from the code and the trusted test output, since the change has no route to call.
