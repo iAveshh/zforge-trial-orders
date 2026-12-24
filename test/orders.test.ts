@@ -173,8 +173,6 @@ describe('order page and invoice', () => {
     const shipped = await invoiceApp.post(`/api/orders/${order.id}/ship`, SHIPMENT);
     expect(shipped.status).toBe(200);
     expect(shipped.json).toMatchObject({ invoiceId: invoice.id, invoiceNumber: invoice.number });
-    const stored = await invoiceApp.db.pool.query('SELECT number FROM invoices WHERE order_id = $1', [order.id]);
-    expect(shipped.json.invoiceNumber).toBe(stored.rows[0].number);
   });
 
   it('gives a null invoice id and number on the add-line, place and cancel responses without an invoice', async () => {

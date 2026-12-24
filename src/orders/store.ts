@@ -95,11 +95,11 @@ export async function getOrder(db: Queryable, id: number): Promise<Order> {
     `SELECT carrier, tracking_code AS "trackingCode", shipped_at AS "shippedAt" FROM shipments WHERE order_id = $1`,
     [id],
   );
-  const invoice = await db.query('SELECT id, number FROM invoices WHERE order_id = $1', [id]);
+  const invoice = (await db.query('SELECT id, number FROM invoices WHERE order_id = $1', [id])).rows[0];
   return {
     ...summary,
-    invoiceId: invoice.rows[0]?.id ?? null,
-    invoiceNumber: invoice.rows[0]?.number ?? null,
+    invoiceId: invoice?.id ?? null,
+    invoiceNumber: invoice?.number ?? null,
     lines: await listLines(db, id),
     shipment: shipment.rows[0] ?? null,
   };
