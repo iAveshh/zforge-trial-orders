@@ -1,19 +1,23 @@
-# End to end check: issue-4 (PR 16), ai-review
+# End to end review, issue-4
 
-The app did not start this round (Review facts), so no request was sent with `review http` or `review screenshot`, and the app was not exercised. Each criterion was checked from the code and the trusted test run (`zforge-evidence/issue-4/test-output.txt`, exit 0, 123 tests passed including the 21 in `test/products-search.test.ts`). No new screenshot was taken this round.
+The app ran at http://127.0.0.1:3000 (the start succeeded; zforge-work/e2e/app.log shows "Order desk on http://127.0.0.1:3000").
 
-Criterion by criterion (no end to end request this round; verdicts rest on the code and the tests):
+The app's database was empty, so the review seeded test products through `POST /api/products` (BOLT-M6, NUT-M6, wsh-10, PCT-1 "Coating 100% solids", UND_1, ZZ-9, and TAG-1 named `<i>tag</i>`). Those rows exist only in the review sandbox database.
 
-1. Search lists only name or code matches: not exercised end to end; code and test "matches the name" pass. Not run this round.
-2. API search returns the same products in the `products` array: not exercised end to end; test "returns the matches with the same shape as the full list" passes. Not run this round.
-3. `BOLT` and `bolt` match the same: not exercised end to end; test "ignores case" passes. Not run this round.
-4. Search box shows `bolt`: not exercised end to end (no screenshot this round); test asserts `value="bolt"` in the page markup and passes. The screenshot from the previous round was on an earlier commit and is not used here.
-5. HTML is shown as text: not exercised end to end; tests "shows the search text as text" and "shows a product name as text" pass.
-6. No `q` or empty `q` returns all products: not exercised end to end; two tests pass.
-7. `%` and `_` match literally: not exercised end to end; test "matches % and _ literally" passes.
-8. Only name and code are matched: not exercised end to end; tests "does not match the price" and "does not match the stock" pass.
-9. Length over 200 or NUL refused on page and API: not exercised end to end; test "refuses a search text that is too long or has a zero byte" passes.
-10. Surrounding spaces trimmed; spaces-only shows all: not exercised end to end; test "trims the text" passes.
-11. GET search form without JavaScript: not exercised end to end; test checks the markup and the GET route. The browser click was not run.
+## Criteria
 
-Result: 0 passed and 0 failed end to end, because nothing was exercised this round.
+1. `/products?q=bolt` and `/api/products?q=bolt`: only BOLT-M6. Screenshot review-e2e-1.png. **Pass**
+2. `GET /api/products?q=bolt`: `products` array with BOLT-M6, same fields as the full list. **Pass**
+3. `q=BOLT` and `q=bolt` return identical responses. **Pass**
+4. `/products?q=bolt`: search box value="bolt"; screenshot review-e2e-1.png. **Pass**
+5. `q=<b>bold</b>` shown as escaped text in the box; product named `<i>tag</i>` shown escaped in the table. **Pass**
+6. No `q`, `q=` and `q=%20%20` return all products (API and page). **Pass**
+7. `q=%25` returns only PCT-1; `q=_` returns only UND_1. **Pass**. A raw `+` in the URL is read as a space (`q=Hex+bolt` matches; `q=Hex%2Bbolt` does not). That is an open decision (d-1), not a failure of the `%` and `_` requirement.
+8. `q=640` and `q=120` (price and stock of BOLT-M6) return no products. **Pass**
+9. A 201-character `q` and `q=a%00b` return 400 `invalid_input` on the API and a 400 error page on `/products`, with the messages from `readText`. **Pass**
+10. `q=%20bolt%20` returns the same as `q=bolt`; `q=%20%20` returns all products. **Pass**
+11. The page has a GET form to `/products` with `input type="search" name="q"` and a Search button; `/products?q=bolt` shows the filtered result. **Pass**
+
+## Counts
+
+Passed: 11. Failed: 0.

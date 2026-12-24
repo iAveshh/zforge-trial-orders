@@ -1,25 +1,59 @@
 {
-  "round": 2,
-  "codeSig": "03e85b6ea504e070bc4c9fc699d2fbcc3b2fd0d35f7fe0a92203145072f5ff22",
-  "at": "2026-12-24T13:30:18.622Z",
+  "round": 3,
+  "codeSig": "06991a6bac8d7a194655f9ad03b41bb9a2e74dd489722b1528ffe62ad6ec2bf1",
+  "at": "2026-12-24T13:54:44.370Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
     {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "docs/api.md",
+      "title": "Raw plus in q is read as a space: keep it, or match a literal plus?",
+      "body": "The spec's criterion 7 says each character of q is matched literally, and names % and _. The change reads q with URLSearchParams, so a raw + in the URL becomes a space: q=Hex+bolt finds BOLT-M6, while q=Hex%2Bbolt finds nothing. The docs and the PR description say a literal plus must be sent as %2B. Options: (a) keep form decoding, as now, so a typed space and a browser form's + work and a literal plus is sent as %2B (current behaviour, documented); (b) read a raw + as a literal plus on the API, which breaks the browser form's space encoding for multi-word searches unless the form and the API differ. The spec does not settle which; a person should decide before approval. The builder did not act on this.",
+      "status": "open",
+      "suggestion": "Decide: keep form decoding (no code change, docs stay as written) or change the API to read a raw + literally. Answer on the pull request.",
+      "evidence": "GET /api/products?q=Hex+bolt -> 200, products [BOLT-M6]; GET /api/products?q=Hex%2Bbolt -> 200, products []. src/app.ts:24 `new URLSearchParams(...)` decodes + as space. docs/api.md:10 documents the %2B rule.",
+      "line": 10,
+      "raisedRound": 3
+    },
+    {
       "id": "f-1",
       "severity": "low",
       "file": "src/products/routes.ts",
-      "line": 2,
       "title": "Two imports from the same module",
       "body": "The two imports from '../http/input.js' are now one line, as the previous round suggested.",
       "status": "fixed",
       "evidence": "src/products/routes.ts:2 `import { formWhole, readText, type Fields } from '../http/input.js';` (no second import from that module).",
+      "line": 2,
       "raisedRound": 1,
       "closedRound": 2,
       "closedBy": "fix"
     }
   ],
   "bodyOnly": [
+    {
+      "id": "f-3",
+      "severity": "medium",
+      "file": "PR description",
+      "title": "PR description says AC7 failed and cites a renamed test",
+      "body": "The 'How verified' section says AC7 failed, and names the test 'matches a plus sign only when it is sent as %2B'. The trusted run (zforge-evidence/issue-4/test-output.txt) passed all 22 tests in test/products-search.test.ts, including 'matches % and _ literally' (store and API), and the plus test is now named 'matches a plus sign sent as %2B'. The description also gives the test run as commit b36c0ae, which is older than the reviewed HEAD. Replace the AC7 line with the passing test names, and state that the raw plus behaviour is an open decision (d-1) rather than a failure of the % and _ requirement.",
+      "status": "open",
+      "suggestion": "Rewrite the AC7 line: 'AC7: test/products-search.test.ts \"matches % and _ literally\" (store and API) - passed'. Note the raw plus question as open for the approver.",
+      "evidence": "pr.md 'AC7: ... - failed'; test/products-search.test.ts 'matches a plus sign sent as %2B' (line 243); zforge-evidence/issue-4/test-output.txt: 'test/products-search.test.ts (22 tests) passed'.",
+      "raisedRound": 3
+    },
+    {
+      "id": "e2e-app-start",
+      "severity": "high",
+      "file": "PR description",
+      "title": "the app did not start",
+      "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\nnode:internal/modules/cjs/loader:1580\n  throw err;\n  ^\n\nError: Cannot find module '/home/runner/work/_temp/home-zforge-code/review-app/dist/server.js'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1343:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.24.0\nInvoice service on http://127.0.0.1:3100",
+      "status": "fixed",
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "trusted"
+    },
     {
       "id": "f-2",
       "severity": "low",
@@ -32,19 +66,10 @@
       "raisedRound": 1,
       "closedRound": 2,
       "closedBy": "fix"
-    },
-    {
-      "id": "e2e-app-start",
-      "severity": "high",
-      "file": "PR description",
-      "title": "the app did not start",
-      "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\nnode:internal/modules/cjs/loader:1580\n  throw err;\n  ^\n\nError: Cannot find module '/home/runner/work/_temp/home-zforge-code/review-app/dist/server.js'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1343:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.24.0\nInvoice service on http://127.0.0.1:3100",
-      "status": "open",
-      "raisedRound": 2
     }
   ],
   "e2e": {
-    "passed": 0,
+    "passed": 11,
     "failed": 0
   },
   "green": false,
@@ -81,10 +106,80 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "06991a6bac8d7a194655f9ad03b41bb9a2e74dd489722b1528ffe62ad6ec2bf1",
+      "at": "2026-12-24T13:54:44.370Z",
+      "open": [
+        "PR description\u0000PR description says AC7 failed and cites a renamed test"
+      ],
+      "serious": [
+        "PR description\u0000PR description says AC7 failed and cites a renamed test"
+      ],
+      "counts": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
-  "fixNoop": {
-    "codeSig": "03e85b6ea504e070bc4c9fc699d2fbcc3b2fd0d35f7fe0a92203145072f5ff22",
-    "at": "2026-12-24T13:31:29.676Z"
-  }
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /api/products?q=bolt returned only BOLT-M6; GET /products?q=bolt HTML table has only the BOLT-M6 row; screenshot zforge-work/e2e/review-e2e-1.png shows the same single row."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "GET /api/products?q=bolt returned {products:[BOLT-M6]} with the same fields and values as BOLT-M6 in GET /api/products (no q). Same products array shape."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "GET /api/products?q=BOLT and ?q=bolt returned identical bodies (BOLT-M6 only)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "GET /products?q=bolt HTML: &lt;input type=\"search\" name=\"q\" value=\"bolt\" />. Screenshot review-e2e-1.png shows the search box holding 'bolt' with the Search button and the filtered list."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "GET /products?q=%3Cb%3Ebold%3C%2Fb%3E: box shows value=\"&lt;b&gt;bold&lt;/b&gt;\". Product TAG-1 named &lt;i>tag&lt;/i> is shown as &lt;i&gt;tag&lt;/i&gt; in GET /products; no raw markup."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "GET /api/products with no q returned all 7 products; ?q= and ?q=%20%20 returned all products; GET /products with no q lists all rows with an empty search box."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "GET /api/products?q=%25 returned only PCT-1 (Coating 100% solids); ?q=_ returned only UND_1 (Under_score part). Neither returned all products. Raw + behaviour is a separate open decision (d-1)."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "GET /api/products?q=640 (BOLT-M6 price) and ?q=120 (BOLT-M6 stock) both returned {products:[]}; only name and code are searched in src/products/store.ts:41."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "API: 201 x's -> 400 invalid_input 'Search is too long (at most 200 characters)'; a%00b -> 400 invalid_input 'Search has a character that is not allowed'. Page: /products with 201 x's -> 400 'That did not work' with the same message, and a%00b -> 400 with the NUL message."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "GET /api/products?q=%20bolt%20 returned the same single product as ?q=bolt; ?q=%20%20 returned all products."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "GET /products markup: &lt;form method=\"get\" action=\"/products\"> with &lt;input type=\"search\" name=\"q\"> and &lt;button>Search&lt;/button> above the table; GET /products?q=bolt produces the filtered page (criterion 1)."
+    }
+  ]
 }
