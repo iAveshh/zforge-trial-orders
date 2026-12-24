@@ -1,0 +1,76 @@
+{
+  "round": 1,
+  "codeSig": "797364a8ee2e81d75d2e53f658a768f12c05631fa1bc996c3abf662a7a7c6a4b",
+  "at": "2026-12-24T17:52:28.594Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 11,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "797364a8ee2e81d75d2e53f658a768f12c05631fa1bc996c3abf662a7a7c6a4b",
+      "at": "2026-12-24T17:52:28.594Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: table with id, non-empty name and city, unique index on lower(name). db/migrations/007_warehouses.sql:2-16 creates warehouses (id serial, name/city text NOT NULL, CHECK name and city ~ '\\S') and CREATE UNIQUE INDEX warehouses_name_lower_key ON warehouses (lower(name)). Live: POST name 'main' and 'MAIN' answered 409 name_taken, so the index is enforced."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: exactly one row, Main in Millbrook, after migrations. Live GET /api/warehouses before any create returned only {id:1,name:'Main',city:'Millbrook'}. Trusted test 'has the Main warehouse in Millbrook from the start, and only that one' passed (zforge-evidence/issue-40/test-output.txt)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: GET answers 200 with { warehouses: [...] } of id, name, city ordered by id. Live GET returned HTTP 200 with {\"warehouses\":[{\"id\":1,...},{\"id\":2,...}]}, ids ascending. src/warehouses/store.ts:listWarehouses uses ORDER BY id."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: POST {name:'North',city:'Eastford'} answers 201 with the warehouse, and GET then lists it. Live POST answered HTTP 201 {\"id\":2,\"name\":\"North\",\"city\":\"Eastford\"}; the following GET listed North after Main (e2e.md checks 2 and 3)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: duplicate name in any case answers 409 name_taken, no row. Live POST 'Main', 'main' and 'MAIN' each answered HTTP 409 {\"error\":{\"code\":\"name_taken\",...}}. The list afterwards still had two rows (e2e.md check 11). store.ts:addWarehouse maps constraint warehouses_name_lower_key (23505) to conflict('name_taken')."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: missing, empty or whitespace-only name or city answers 400 invalid_input, no row. Live: no name -> 400 'Name is required'; name ' ' -> 400 'Name is required'; city '' -> 400 'City is required', all invalid_input. Row count stayed at two. Missing city and whitespace-only city are covered by the trusted test 'refuses a missing, empty or blank name or city with 400, and adds no row' (passed) and readText in src/http/input.ts."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: name or city longer than 100 characters answers 400 invalid_input. Live POST with an over-long name answered 400 {\"code\":\"invalid_input\",\"message\":\"Name is too long (at most 100 characters)\"}. The exact-100 accepted case is covered by the trusted test 'refuses a name or city of 101 characters with 400, and accepts one of 100' (passed). The city limit is readWarehouse max 100 in src/warehouses/store.ts."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: docs/api.md documents both calls under a Warehouses heading. docs/api.md:45 '## Warehouses' describes GET and POST /api/warehouses with an example body, and the error table (lines 50-63) lists name_taken and the new calls."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: existing tests, type check and build pass. zforge-evidence/issue-40/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: typecheck clean, 19 files and 215 tests passed, build exit 0."
+    }
+  ]
+}
