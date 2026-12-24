@@ -109,12 +109,12 @@ export function recordReturn(
         piecesByProduct.set(productId, (piecesByProduct.get(productId) ?? 0) + line.quantity);
       }
       for (const productId of [...piecesByProduct.keys()].sort((a, b) => a - b)) {
-        // The pieces go back into Main, the warehouse that shipments take from.
+        // The pieces go back into the warehouse the order shipped from. A shipped order always has one.
         await client.query(
           `INSERT INTO product_stock (product_id, warehouse_id, quantity)
-           SELECT $1::integer, id, $2::integer FROM warehouses WHERE lower(name) = 'main'
+           SELECT $1::integer, o.warehouse_id, $2::integer FROM orders o WHERE o.id = $3
            ON CONFLICT (product_id, warehouse_id) DO UPDATE SET quantity = product_stock.quantity + EXCLUDED.quantity`,
-          [productId, piecesByProduct.get(productId)],
+          [productId, piecesByProduct.get(productId), orderId],
         );
       }
     }

@@ -1,3 +1,4 @@
+import type pg from 'pg';
 import type { TestApp } from './app.js';
 import { CUSTOMER, WIDGET } from './fixtures.js';
 
@@ -33,6 +34,24 @@ export async function mainStockOf(app: TestApp, productId: number): Promise<numb
     [productId],
   );
   return result.rows[0].quantity;
+}
+
+/** Sets the quantity of a product in the warehouse with this name, creating its stock row when there is none. */
+export async function stockIn(pool: pg.Pool, productId: number, warehouseName: string, quantity: number): Promise<void> {
+  const result = await pool.query(
+    `INSERT INTO product_stock (product_id, warehouse_id, quantity)
+     SELECT $1::integer, id, $3::integer FROM warehouses WHERE name = $2
+     ON CONFLICT (product_id, warehouse_id) DO UPDATE SET quantity = EXCLUDED.quantity`,
+    [productId, warehouseName, quantity],
+  );
+  if (result.rowCount === 0) throw new Error(`No warehouse named ${warehouseName}`);
+}
+
+/** The id of the warehouse with this name. */
+export async function warehouseIdNamed(pool: pg.Pool, name: string): Promise<number> {
+  const result = await pool.query('SELECT id FROM warehouses WHERE name = $1', [name]);
+  if (!result.rows[0]) throw new Error(`No warehouse named ${name}`);
+  return result.rows[0].id;
 }
 
 export const SHIPMENT ={ carrier: 'Northern Freight', trackingCode: 'NF-000123' };
