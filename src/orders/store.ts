@@ -177,16 +177,39 @@ async function checkMove(client: pg.PoolClient, id: number, to: Status): Promise
   if (!canMove(from, to)) throw conflict('wrong_status', `An order that is ${from} cannot become ${to}`);
 }
 
+/**
+ * The warehouse an order ships from: the first by name, letter case ignored, that holds every product of
+ * the order in the quantity the order needs (the lines of one product added up). When none holds it, the
+ * first by name. Nothing is reserved here; shipOrder takes the stock.
+ */
+async function chooseWarehouse(client: pg.PoolClient, orderId: number): Promise<number> {
+  const result = await client.query(
+    `WITH needed AS (
+       SELECT product_id, sum(quantity)::integer AS quantity FROM order_lines WHERE order_id = $1 GROUP BY product_id
+     )
+     SELECT w.id, bool_and(coalesce(ps.quantity, 0) >= n.quantity) AS holds
+     FROM warehouses w
+     CROSS JOIN needed n
+     LEFT JOIN product_stock ps ON ps.warehouse_id = w.id AND ps.product_id = n.product_id
+     GROUP BY w.id, w.name
+     ORDER BY holds DESC, lower(w.name), w.id
+     LIMIT 1`,
+    [orderId],
+  );
+  if (!result.rows[0]) throw conflict('no_warehouse', 'There is no warehouse to ship from');
+  return result.rows[0].id;
+}
+
 export function placeOrder(pool: pg.Pool, id: number): Promise<Order> {
   return inTransaction(pool, async (client) => {
     await checkMove(client, id, 'placed');
     if ((await listLines(client, id)).length === 0) throw conflict('no_lines', 'The order has no lines');
+    const warehouseId = await chooseWarehouse(client, id);
     const now = new Date();
-    await client.query(`UPDATE orders SET status = 'placed', placed_at = $2, delivery_date = $3 WHERE id = $1`, [
-      id,
-      now,
-      deliveryDate(now),
-    ]);
+    await client.query(
+      `UPDATE orders SET status = 'placed', placed_at = $2, delivery_date = $3, warehouse_id = $4 WHERE id = $1`,
+      [id, now, deliveryDate(now), warehouseId],
+    );
     const order = await getOrder(client, id);
     await insertEmail(client, id, placedEmail(order));
     return order;
