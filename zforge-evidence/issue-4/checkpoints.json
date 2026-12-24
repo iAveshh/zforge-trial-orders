@@ -17,5 +17,11 @@
     "source": "advisor",
     "summary": "Advisor confirmed the revision is sound and asked for code anchors to be checked. Checked readText (trims, refuses NUL, max 200), app.ts split at line 53 and handle call at line 63, the single Context construction, startApp get(path), README no-sign-in claim, and that docs/api.md and src/web/html.ts exist. Changed: the Risks line now records that live search is not built and the author's agreement comes from the revision feedback; the revision-history bullet was removed; Design notes that productsPage takes the search text. Spec re-stored.",
     "at": "2026-12-24T12:24:05.805Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor asked for: green commit points (failing runs not committed; Task 1 test file committed with Task 2), identical form markup in template and page test, confirmed vitest include covers test/products-search.test.ts, afterAll drop in Task 1, split the 640 and 6 store checks. All applied in zforge-work/plan.md.",
+    "at": "2026-12-24T12:33:19.363Z"
   }
 ]
