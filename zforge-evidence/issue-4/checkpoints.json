@@ -55,5 +55,11 @@
     "summary": "",
     "at": "2026-12-24T13:20:58.527Z",
     "advisorError": "advisor returned process notes instead of a verdict on every call in this stage (the last reply: 'Your last turn had no tool call, so the run has stopped at the checkpoint'); no verdict was given"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Evidence verify passed for issue-4 with deploy.json excluded. Change is the six files in zforge-work/changed-files.txt. Nothing seen blocks the staging deploy of the PR branch. Reviewer approval is not a gate here; the protected environment approval is the human gate. Ordering of deployUpdatedAt before AI-review greenAt does not block on its own.",
+    "at": "2026-12-24T14:37:21.110Z"
   }
 ]
