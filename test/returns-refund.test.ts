@@ -35,8 +35,8 @@ async function payInvoice(orderId: number) {
   expect(paid.status).toBe(200);
 }
 
-async function recordReturn(orderId: number, lineId: number, quantity: number, state = 'damaged') {
-  const response = await app.post(`/api/orders/${orderId}/returns`, { state, lines: [{ lineId, quantity }] });
+async function recordReturn(orderId: number, lineId: number, quantity: number, condition = 'damaged') {
+  const response = await app.post(`/api/orders/${orderId}/returns`, { condition, lines: [{ lineId, quantity }] });
   expect(response.status).toBe(201);
   return response.json;
 }
@@ -71,7 +71,7 @@ describe('refund call', () => {
     expect(response.json).toEqual({
       id: ret.id,
       orderId: order.id,
-      state: 'damaged',
+      condition: 'damaged',
       lines: [{ lineId: order.lines[0].id, quantity: 1 }],
       refundCents: 400,
       refundedAt: expect.any(String),

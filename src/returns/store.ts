@@ -10,7 +10,7 @@ import { returnViolations } from './rules.js';
 export interface ReturnAnswer {
   id: number;
   orderId: number;
-  state: ReturnState;
+  condition: ReturnState;
   lines: ReturnLineInput[];
   refundCents: number;
   /** When the refund was paid, as an ISO time; null until it is refunded. */
@@ -24,7 +24,7 @@ export interface ReturnAnswer {
 export function recordReturn(
   pool: pg.Pool,
   orderId: number,
-  state: ReturnState,
+  condition: ReturnState,
   lines: ReturnLineInput[],
 ): Promise<ReturnAnswer> {
   return inTransaction(pool, async (client) => {
@@ -87,9 +87,9 @@ export function recordReturn(
       };
     });
 
-    const inserted = await client.query('INSERT INTO returns (order_id, state) VALUES ($1, $2) RETURNING id', [
+    const inserted = await client.query('INSERT INTO returns (order_id, condition) VALUES ($1, $2) RETURNING id', [
       orderId,
-      state,
+      condition,
     ]);
     const id: number = inserted.rows[0].id;
     for (const line of lines) {
@@ -101,7 +101,7 @@ export function recordReturn(
     }
 
     // Only unopened goods go back into stock. Products are updated in product order, as shipOrder does.
-    if (state === 'unopened') {
+    if (condition === 'unopened') {
       const piecesByProduct = new Map<number, number>();
       for (const line of lines) {
         const productId = byId.get(line.lineId)!.productId;
@@ -118,13 +118,13 @@ export function recordReturn(
       }
     }
 
-    return { id, orderId, state, lines, refundCents: returnRefundCents(refundLines), refundedAt: null };
+    return { id, orderId, condition, lines, refundCents: returnRefundCents(refundLines), refundedAt: null };
   });
 }
 
 interface ReturnRow {
   id: number;
-  state: ReturnState;
+  condition: ReturnState;
   refundedAt: Date | null;
   lineId: number;
   quantity: number;
@@ -144,7 +144,7 @@ export function refundReturn(
 ): Promise<ReturnAnswer> {
   return inTransaction(pool, async (client) => {
     const found = await client.query(
-      `SELECT id, order_id AS "orderId", state, refunded_at AS "refundedAt"
+      `SELECT id, order_id AS "orderId", condition, refunded_at AS "refundedAt"
        FROM returns WHERE id = $1 FOR UPDATE`,
       [returnId],
     );
@@ -159,7 +159,7 @@ export function refundReturn(
     // The lines of this return and of the earlier returns, as listReturns reads them.
     const rows = (
       await client.query(
-        `SELECT r.id, r.state, r.refunded_at AS "refundedAt", rl.order_line_id AS "lineId", rl.quantity,
+        `SELECT r.id, r.condition, r.refunded_at AS "refundedAt", rl.order_line_id AS "lineId", rl.quantity,
            l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
          FROM returns r
          JOIN return_lines rl ON rl.return_id = r.id
@@ -203,7 +203,7 @@ export function refundReturn(
     return {
       id: returnId,
       orderId: ret.orderId,
-      state: ret.state,
+      condition: ret.condition,
       lines,
       refundCents: amount,
       refundedAt: refundedAt.toISOString(),
@@ -219,7 +219,7 @@ export function refundReturn(
 export async function listReturns(pool: pg.Pool, orderId: number): Promise<ReturnAnswer[]> {
   await getOrder(pool, orderId);
   const result = await pool.query(
-    `SELECT r.id, r.state, r.refunded_at AS "refundedAt", rl.order_line_id AS "lineId", rl.quantity,
+    `SELECT r.id, r.condition, r.refunded_at AS "refundedAt", rl.order_line_id AS "lineId", rl.quantity,
        l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
      FROM returns r
      JOIN return_lines rl ON rl.return_id = r.id
@@ -248,7 +248,7 @@ export async function listReturns(pool: pg.Pool, orderId: number): Promise<Retur
     answers.push({
       id,
       orderId,
-      state: rows[0]!.state,
+      condition: rows[0]!.condition,
       lines: rows.map((row) => ({ lineId: row.lineId, quantity: row.quantity })),
       refundCents: returnRefundCents(refundLines),
       refundedAt: rows[0]!.refundedAt?.toISOString() ?? null,

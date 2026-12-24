@@ -135,10 +135,10 @@ describe('return refund', () => {
   });
 
   it('gives the same refund whether the goods come back unopened or damaged (AC13)', () => {
-    // The state is not an input of the refund: an entry that carries a state is priced the same,
+    // The condition is not an input of the refund: an entry that carries a condition is priced the same,
     // because the function reads only the line data.
     const unopened = [{ ...piece, before: 0, requested: 2 }];
-    const damaged = [{ ...piece, before: 0, requested: 2, state: 'damaged' } as (typeof unopened)[number]];
+    const damaged = [{ ...piece, before: 0, requested: 2, condition: 'damaged' } as (typeof unopened)[number]];
     expect(returnRefundCents(unopened)).toBe(799);
     expect(returnRefundCents(damaged)).toBe(799);
   });

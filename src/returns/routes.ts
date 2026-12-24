@@ -4,8 +4,8 @@ import { readReturn } from './input.js';
 import { listReturns, recordReturn, refundReturn } from './store.js';
 
 function record({ pool, id, fields }: Context, read: Fields = fields) {
-  const { state, lines } = readReturn(read);
-  return recordReturn(pool, id, state, lines);
+  const { condition, lines } = readReturn(read);
+  return recordReturn(pool, id, condition, lines);
 }
 
 export const returnRoutes: Route[] = [
