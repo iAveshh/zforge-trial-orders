@@ -19,6 +19,11 @@ export interface Product extends NewProduct {
 const COLUMNS = `id, code, name, price_cents AS "priceCents", tax_rate AS "taxRate", stock,
   reorder_level AS "reorderLevel", weight_grams AS "weightGrams"`;
 
+/** A product is low in stock when its stock is at or below a positive reorder level. */
+export function isLowStock(product: Pick<Product, 'stock' | 'reorderLevel'>): boolean {
+  return product.reorderLevel > 0 && product.stock <= product.reorderLevel;
+}
+
 export function readProduct(fields: Fields): NewProduct {
   return {
     code: readText(fields, 'code', 'Code', { max: 40 }),

@@ -4,7 +4,7 @@ import { invalid } from '../http/errors.js';
 import { formatCents, parseHundredths } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
-import { addProduct, listProducts, readProduct, type Product } from './store.js';
+import { addProduct, isLowStock, listProducts, readProduct, type Product } from './store.js';
 
 /** The form takes the price in units and the tax rate in percent. */
 function fromForm(fields: Fields): Fields {
@@ -48,7 +48,7 @@ function productsPage(products: Product[], search: string): Html {
             ${products.map(
               (product) => html`<tr>
                 <td>${product.code}</td>
-                <td class="name">${product.name}</td>
+                <td class="name">${product.name}${isLowStock(product) ? html` Low stock` : ''}</td>
                 <td class="number">${formatCents(product.priceCents)}</td>
                 <td class="number">${formatCents(product.taxRate)}%</td>
                 <td class="number">${product.stock}</td>
