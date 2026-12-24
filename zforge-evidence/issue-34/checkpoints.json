@@ -50,5 +50,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Fixed: productId, priceListId and path ids outside 1..MAX_ID now answer not_found (decided in the store, never by invalid_input); added the tests for 0, -1 and 2147483648; named the imports. Migration number 004, uniqueness, price limit, route order and existing customer tests were confirmed by the reviewer.",
     "at": "2026-12-24T17:19:33.685Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T17:41:48.519Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)."
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. (1) Migration number: 006 follows the requester's revision in feedback; kept. (2) Ordering risk if 005 lands after 006 is applied: added to build notes for the requester to sequence; not worked around. (3) setPrice return was underspecified: added loadPriceList helper with explicit queries to plan Task 2. Buildable; all criteria mapped; only listed project commands used.",
+    "at": "2026-12-24T17:42:33.682Z"
   }
 ]

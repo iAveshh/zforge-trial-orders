@@ -7,7 +7,7 @@ Project commands used by this plan: `bash scripts/test.sh` (type check, vitest, 
 Conventions taken from the code:
 - Store functions in `src/<area>/store.ts`, routes in `src/<area>/routes.ts`, registered in `src/app.ts` (`createApp`, the `routes` array).
 - Input via `readText` and `readWhole` in `src/http/input.ts`; errors via `invalid`, `notFound`, `conflict` in `src/http/errors.ts`.
-- Migrations are `db/migrations/NNN_name.sql`. The next free number is `004` (`001_catalogue.sql`, `002_orders.sql`, `003_invoicing.sql` exist). Check at build time that no `004_*` file exists; if one does, take the next free number.
+- Migrations are `db/migrations/NNN_name.sql`. The number for this change is `006` (the requester's revision): the file is `db/migrations/006_price_lists.sql`. `005` belongs to another change that lands first, so a gap in this branch is expected. Before building, check that no `006_*` file exists; if one does, stop and comment on the PR rather than picking a number silently.
 - Tests use `startApp` (`test/helpers/app.ts`) for API calls and `createTestDatabase` (`test/helpers/database.ts`) for the database layer. Fixtures: `test/helpers/fixtures.ts` (`WIDGET`, `CUSTOMER`).
 - Product price limit: `readWhole(fields, 'priceCents', ..., { min: 0, max: 10_000_000 })` in `src/products/store.ts`. The list price uses the same limit.
 - `MAX_ID` in `src/http/input.ts` is the largest id; ids outside `1..MAX_ID` in a path or body are answered `not_found` (same as the `:id` rule in `docs/api.md`).
@@ -16,20 +16,21 @@ Conventions taken from the code:
 
 Files:
 - Create `test/price-lists-store.test.ts`
-- Create `db/migrations/004_price_lists.sql`
+- Create `db/migrations/006_price_lists.sql`
 - Create `src/price-lists/store.ts`
 
 Step 1, failing test first. In `test/price-lists-store.test.ts` (uses `createTestDatabase`, `afterAll` drops the database):
 - `addPriceList(pool, 'Trade')` returns `{ id: expect.any(Number), name: 'Trade', prices: [] }`.
-- `addPriceList(pool, '  Trade  ')` (after the first) rejects with an `AppError` whose `status` is 409 and `code` is `name_taken`; `listPriceLists(pool)` still has one list.
+- `addPriceList(pool, '  Trade  ')` (after the first) rejects with an `AppError` whose `status` is 409 and `code` is `name_taken`; `listPriceLists(pool)` still has one list. `addPriceList` trims the name itself (see Step 2), so this test passes the untrimmed text straight to `addPriceList`, as the store is called by the route after `readPriceListName`, which also trims.
 - `addPriceList(pool, 'trade')` rejects with `name_taken` (case-insensitive).
 - `addPriceList(pool, 'Wholesale')` after `Trade` returns a list; `listPriceLists(pool)` returns `[Trade, Wholesale]` in that order (oldest first, by id), each with `prices: []`.
 - `readPriceListName({ name: '   ' })` throws `invalid` (`code` `invalid_input`); same for `{ name: 5 }`, `{ name: 'a\u0000b' }`, `{ name: 'x'.repeat(201) }`, `{}`.
+- `readPriceListName({ name: '  Trade  ' })` returns `'Trade'`.
 
 Command: `bash scripts/test.sh`. Expected before the change: the test file fails to import `src/price-lists/store.ts` (module not found). Expected after Task 1: the new file passes; the whole run passes.
 
 Step 2, implement:
-- `db/migrations/004_price_lists.sql`:
+- `db/migrations/006_price_lists.sql`:
   ```sql
   CREATE TABLE price_lists (
     id serial PRIMARY KEY,
@@ -49,9 +50,8 @@ Step 2, implement:
 - `src/price-lists/store.ts`:
   - `export interface PriceListPrice { productId: number; priceCents: number }`, `export interface PriceList { id: number; name: string; prices: PriceListPrice[] }`.
   - `readPriceListName(fields: Fields): string` = `readText(fields, 'name', 'Name')`.
-  - `addPriceList(pool, name)`: `INSERT INTO price_lists (name) VALUES ($1) ON CONFLICT (lower(name)) DO NOTHING RETURNING id, name`. If no row, throw `conflict('name_taken', 'Another price list already has the name.')`. Return `{ id, name, prices: [] }`. A concurrent duplicate gets no row from `ON CONFLICT DO NOTHING`, so it gets the same `name_taken` answer.
+  - `addPriceList(pool, name)`: the function trims `name` itself first (`name.trim()`), so it stores and compares the trimmed text whatever the caller passed. Then `INSERT INTO price_lists (name) VALUES ($1) ON CONFLICT (lower(name)) DO NOTHING RETURNING id, name`. If no row, throw `conflict('name_taken', 'Another price list already has the name.')`. Return `{ id, name, prices: [] }`. A concurrent duplicate gets no row from `ON CONFLICT DO NOTHING`, so it gets the same `name_taken` answer.
   - `listPriceLists(pool)`: one query for the lists `ORDER BY id`, one query for all prices `SELECT price_list_id, product_id, price_cents FROM price_list_prices ORDER BY price_list_id, product_id`, grouped in code into `prices` as `{ productId, priceCents }`.
-  - Stored name is the trimmed text that `readText` returns.
 
 Commit message: `Add price lists: table, unique name, create and list`
 
@@ -73,7 +73,7 @@ Command: `bash scripts/test.sh`. Expected before: `setPrice`/`readPrice` do not 
 Step 2, implement in `src/price-lists/store.ts`:
 - `readPrice(fields): { productId: number; priceCents: number }` (imports `readWhole` and `MAX_ID` from `src/http/input.ts`): `priceCents` by `readWhole(fields, 'priceCents', 'Price in cents', { min: 0, max: 10_000_000 })`; `productId` by `readWhole(fields, 'productId', 'Product', { max: Number.MAX_SAFE_INTEGER })`, so only a value that is not a whole number is `invalid_input`. Any whole number is passed on.
 - Id rule (used for `productId`, `priceListId` and the path `:id`): a whole number outside `1..MAX_ID` is `not_found`, decided in the store before any query, so the database never sees an out-of-range integer. Example: `productId: 0`, `-1` or `2147483648` → `notFound('Product')`.
-- `setPrice(pool, listId, price)`: if `listId` or `price.productId` is outside `1..MAX_ID`, throw `notFound` as above. Otherwise, in one statement `INSERT INTO price_list_prices (price_list_id, product_id, price_cents) VALUES ($1, $2, $3) ON CONFLICT (price_list_id, product_id) DO UPDATE SET price_cents = EXCLUDED.price_cents`. A foreign key violation (SQLSTATE `23503`) is mapped to `notFound('Price list or product')`. Then return the list via the same lookup as `listPriceLists` for that id; if the list does not exist, throw `notFound('Price list')`.
+- `setPrice(pool, listId, price)`: if `listId` or `price.productId` is outside `1..MAX_ID`, throw `notFound` as above. Otherwise, in one statement `INSERT INTO price_list_prices (price_list_id, product_id, price_cents) VALUES ($1, $2, $3) ON CONFLICT (price_list_id, product_id) DO UPDATE SET price_cents = EXCLUDED.price_cents`. A foreign key violation (SQLSTATE `23503`) is mapped to `notFound('Price list or product')`. Then return the list: `SELECT id, name FROM price_lists WHERE id = $1` plus `SELECT product_id, price_cents FROM price_list_prices WHERE price_list_id = $1 ORDER BY product_id`, mapped to `{ id, name, prices: [{ productId, priceCents }] }`. Add this as a private helper `loadPriceList(pool, id)` in `src/price-lists/store.ts`, used by `setPrice`. If the list does not exist, throw `notFound('Price list')`.
 
 Commit message: `Set the price of a product on a price list`
 
@@ -179,5 +179,11 @@ Commit message: none unless a fix is needed (`Fix the price list checks`).
 
 - No production code is written in the planning stage; the build follows this plan with tests first.
 - No formatting step: zforge formats the change's files.
+- The migration is `db/migrations/006_price_lists.sql` (requester's revision; `004_outbox.sql` already exists on the branch and `005` is reserved for another change).
+- Ordering risk: `src/db/migrate.ts` refuses a migration numbered before one that already ran. If the `005` change lands after this one has been applied to a database, the migrate step fails there. The build does not work around this; it is for the requester to sequence the two changes, and the build's final message must mention it.
 - The tests get the database address through the existing test helpers (`databaseUrl()` in `src/db/url.ts`), which read the environment; do not hard-code a value.
 - Do not edit `.claude/**`, `.zforge/**`, `zforge.yaml` or `.github/workflows/**`.
+
+## Revision log
+
+- 2026-12-24 (revise, requested by iAveshh): migration number changed from 004 to 006 (`db/migrations/006_price_lists.sql`); `addPriceList` trims the name itself and the test with `'  Trade  '` now passes through `addPriceList` directly, with `readPriceListName` checked separately.
