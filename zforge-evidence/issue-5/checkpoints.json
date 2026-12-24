@@ -1,0 +1,8 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor reviewed the spec. Changes made: the overview count is one added query in the existing counts query (no separate helper); the page and overview rule are stated to match and are tested on the same fixtures; Repository type covered (back-end: no migration, JSON API unchanged, backward compatible, no flag, logging unchanged; front-end: keyboard and screen-reader check and before/after screenshots or a reason in How verified); Risks reworded to say the two rules must match by construction. Spec and pr.md re-stored.",
+    "at": "2026-12-24T12:08:18.487Z"
+  }
+]
