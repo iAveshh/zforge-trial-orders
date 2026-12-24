@@ -43,5 +43,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict APPROVE: all acceptance criteria map to tasks; commands limited to bash scripts/test.sh and npm run build. Migration number taken at build time as NNN_returns.sql per revision. Noted that spec Design still says the number is chosen at plan time; left as a spec-revision follow-up, no plan change needed. No changes made.",
     "at": "2026-12-24T17:05:30.072Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Every acceptance criterion has a real test; refund is cumulative per line via lineNetCents and lineTaxCents with no shipping; migration only adds two tables and an index; test output exit 0. Open nit: the AC13 test checks arity, not state (property holds by construction).",
+    "at": "2026-12-24T17:36:00.004Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: deploy risk is low (sandbox database only, additive migration, no existing table touched). Test evidence green. Open: AC13 test checks arity only (nit, already in review.md); migration number 005 must be rechecked at merge; evidence files are written by the workflow and committed by it.",
+    "at": "2026-12-24T17:36:34.538Z"
   }
 ]
