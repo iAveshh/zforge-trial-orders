@@ -246,7 +246,7 @@ async function insertOrder(pool: pg.Pool): Promise<number> {
 }
 
 describe('the e-mail outbox table', () => {
-  it('stores a new e-mail as waiting and refuses any other status', async () => {
+  it('stores a new e-mail as waiting and accepts sent and failed, but refuses any other status', async () => {
     const db = await createTestDatabase();
     try {
       const orderId = await insertOrder(db.pool);
@@ -257,9 +257,16 @@ describe('the e-mail outbox table', () => {
       );
       expect(inserted.rows[0].status).toBe('waiting');
 
+      for (const status of ['sent', 'failed']) {
+        await db.pool.query(
+          `INSERT INTO emails (order_id, to_address, subject, body, status) VALUES ($1, 'x', 's', 'b', $2)`,
+          [orderId, status],
+        );
+      }
+
       await expect(
         db.pool.query(
-          `INSERT INTO emails (order_id, to_address, subject, body, status) VALUES ($1, 'x', 's', 'b', 'sent')`,
+          `INSERT INTO emails (order_id, to_address, subject, body, status) VALUES ($1, 'x', 's', 'b', 'bogus')`,
           [orderId],
         ),
       ).rejects.toThrow(/check constraint/);
