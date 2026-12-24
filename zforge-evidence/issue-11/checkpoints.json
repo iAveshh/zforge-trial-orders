@@ -22,5 +22,31 @@
     "source": "advisor",
     "summary": "Advisor checked the draft against the code: scripts/test.sh does not run npm run build, but shutdown test builds its own copy, so no stale dist risk. freePort is async, spawn env kept with INVOICE_PORT added, catalogue needs the startInvoiceService import, helper signatures match. Task 2 (docs) has no red test; the plan now names the concrete read-back check. Plan redrafted with the feedback: shutdown edit merged into Task 1, Task 2 is docs, 3 tasks, net server sockets destroyed in teardown.",
     "at": "2026-12-24T14:01:42.883Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T14:21:45.711Z",
+    "advisorError": "advisor tool call did not execute in this run; no verdict returned"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS. The change matches the spec: AC1 to AC8 each have a test or build check, tests and build exit 0. Open concern for a human decision before merge: when the database is hung or saturated, each unauthenticated /health call can leave a pg-pool waiter queued; the 2 s race bounds latency but does not remove the waiter. Disclosed in review.md and security.md. Not a blocker for human review. Deploy readiness not judged here. Also open: log volume nit; /simplify four-agent pass and /security-review not run (manual reads used).",
+    "at": "2026-12-24T14:22:01.720Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T14:22:21.905Z",
+    "advisorError": "advisor tool call did not execute in this run; no verdict returned"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS. Evidence is complete (evidence verify passed; tests and build exit 0). The deploy starts both parts on free ports with a temporary database, checks /health, then tears down, so nothing from the deploy persists. Rollback is a revert on the PR branch with no schema or data change, so the deploy is not irreversible. The open pool-waiter risk (unauthenticated /health can leave pg-pool waiters when the database is hung) is a runtime risk after merge, to be decided by a human before merge, not a deploy hazard. The e2e readiness probe was verified by reading code only.",
+    "at": "2026-12-24T14:22:39.381Z"
   }
 ]
