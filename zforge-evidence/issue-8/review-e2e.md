@@ -1,44 +1,18 @@
 # End to end review: issue-8 (PR 17)
 
-App checked at http://127.0.0.1:3000 (the `aiReview.e2e.ready` address). Channels used: `api` and `browser`.
+The app ran at http://127.0.0.1:3000 (zforge started it). The review created a customer (id 1), a product `REV-1` (id 1) and a draft order (id 1) through the API, then checked each criterion. All checks passed.
 
-Setup (not counted): created product 1 (P-AI-1), customer 1 and order 1 through `POST /api/products`, `POST /api/customers` and `POST /api/orders`. The app's database now holds this probe data.
+## Criterion by criterion
 
-## Criterion 1: quantity 0 through the API is refused, nothing saved
+1. **Quantity 0 through the API is refused (400, invalid_input, nothing saved).** Pass. `POST /api/orders/1/lines` `{"productId":1,"quantity":0}` returned 400 `{"error":{"code":"invalid_input","message":"Quantity must be at least 1"}}`. The order page afterwards showed no 0 line.
+2. **Quantity -5 through the API is refused (400, invalid_input, nothing saved).** Pass. Same response shape with quantity -5. No -5 line on the order page.
+3. **Quantity 0 or -5 through the order form is refused with a page that states the problem.** Pass. `POST /orders/1/lines` (urlencoded) with quantity 0 and with -5 each returned 400 and an HTML page titled "That did not work" with the paragraph "Quantity must be at least 1". No line was saved.
+4. **Quantity 1 through the API adds the line (201).** Pass. Returned 201 with one line, quantity 1, productId 1.
+5. **Quantity 1 through the order form adds the line and redirects to the order page.** Pass. `POST /orders/1/lines` returned 303 with location `/orders/1`. The order page lists the line. Evidence: `review-e2e-1.png`.
+6. **Quantities above 100,000, fractions, text and missing values are still refused.** Pass. API responses: 100001 gives 400 "Quantity is too large (at most 100000)"; 1.5, "2" and a missing quantity each give 400 "Quantity must be a whole number".
 
-- PASS: `POST /api/orders/1/lines` with quantity 0 returned 400 `invalid_input`, message "Quantity must be at least 1".
-- PASS: `GET /orders/1` afterwards showed no quantity-0 line.
+## Notes
 
-## Criterion 2: quantity -5 through the API is refused, nothing saved
-
-- PASS: `POST /api/orders/1/lines` with quantity -5 returned 400 `invalid_input`.
-- PASS: `GET /orders/1` showed no -5 line.
-
-## Criterion 3: quantity 0 or -5 through the form is refused with the reason
-
-- PASS: `POST /orders/1/lines` (urlencoded, quantity -5) returned 400 with an HTML page "That did not work", stating "Quantity must be at least 1".
-- PASS: the same for quantity 0.
-
-Note: the CLI's multipart `--form` body was not read as form fields by the app ("Product must be a whole number" for a valid product). The form checks therefore used a urlencoded body in `zforge-work/review/data/request.json`, with the `application/x-www-form-urlencoded` header. This is a limit of the test tool, not a defect in the change.
-
-## Criterion 4: quantity 1 through the API adds the line
-
-- PASS: `POST /api/orders/1/lines` with quantity 1 returned 201 with one line, productId 1, quantity 1.
-
-## Criterion 5: quantity 1 through the form redirects to the order page
-
-- PASS: `POST /orders/1/lines` (urlencoded, quantity 1) returned 303 with location `/orders/1`.
-- PASS: `review-e2e-1.png` (screenshot of `/orders/1`) shows the saved line.
-
-## Criterion 6: other refusals unchanged
-
-- PASS: quantity 100001 returned 400 "Quantity is too large (at most 100000)".
-- PASS: quantity 1.5 returned 400 "Quantity must be a whole number".
-- PASS: quantity "2" (text) returned 400 "Quantity must be a whole number".
-- PASS: a missing quantity returned 400 "Quantity must be a whole number".
-
-## Observation (not a finding)
-
-`GET /orders/1` shows exactly two lines, both quantity 1 (one from the API, one from the form). No refused line was saved. The "Add a line" quantity input has no `min="1"` (src/orders/pages.ts, not in this change); the server still refuses 0 and -5, so this is only a UX gap.
-
-Total: 12 checks passed, 0 failed.
+- The order page (after the API and form checks) lists exactly two lines, both quantity 1 (one from each path). No refused quantity was saved.
+- The error page for criterion 3 is a response to a POST, so it was checked from the response body, not a screenshot. The screenshot tool only captures GET pages.
+- The review wrote test data (customer 1, product REV-1, order 1) into the running app's database.

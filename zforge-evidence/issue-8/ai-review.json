@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "73e50d839a2e0cc8badaa7599936f98206db2767dc464a36b31fb38bfa648c9f",
-  "at": "2026-12-24T13:13:24.271Z",
+  "at": "2026-12-24T13:22:43.967Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -16,6 +16,17 @@
       "outside": true,
       "evidence": "zforge-evidence/issue-8/spec.md, Open questions: \"None for the requester. The ticket's 'Links and context' field is empty, so no external references were used.\"",
       "raisedRound": 1
+    },
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "PR description",
+      "title": "PR description misdates the workflow test run",
+      "body": "The 'How verified' section says the workflow's test-result.json and test-output.txt were written at 12:53, before commit 349c273, and record exit code 0 for the code before the test refactor. The files say otherwise: test-result.json is at 2026-12-24T13:11:34.905Z with exitCode 0, and test-output.txt shows the run starting at 13:11:22. That run is after the refactor, so the evidence covers the current code. Correct the timestamp and the claim about which code it ran on.",
+      "status": "open",
+      "suggestion": "Change the workflow test run line to: The workflow's test-result.json and test-output.txt (13:11, after commit 349c273) record exit code 0 with 11 files and 108 tests passing.",
+      "evidence": "zforge-evidence/issue-8/pr.md 'How verified': \"(12:53, before `349c273`)\"; zforge-evidence/issue-8/test-result.json: \"at\": \"2026-12-24T13:11:34.905Z\"; test-output.txt: \"Start at 13:11:22\"",
+      "raisedRound": 2
     }
   ],
   "e2e": {
@@ -36,38 +47,53 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "73e50d839a2e0cc8badaa7599936f98206db2767dc464a36b31fb38bfa648c9f",
+      "at": "2026-12-24T13:22:43.967Z",
+      "open": [
+        "PR description\u0000PR description misdates the workflow test run"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: quantity 0 via POST /api/orders/:id/lines gives 400 invalid_input, no line saved. Code: src/orders/input.ts:12 readWhole min 1. Live: POST /api/orders/1/lines {productId:1,quantity:0} -> 400 {error:{code:invalid_input,message:'Quantity must be at least 1'}}. GET /orders/1 later showed only the two quantity-1 lines."
+      "evidence": "Spec: quantity 0 via POST /api/orders/:id/lines gives 400 invalid_input, nothing saved. Live: POST /api/orders/1/lines {productId:1,quantity:0} -> 400 {error:{code:invalid_input,message:'Quantity must be at least 1'}} (13:21:43). Order page afterwards shows only the two quantity-1 lines. src/orders/input.ts:12 has min:1."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: quantity -5 via the API gives 400 invalid_input, no line saved. Live: POST /api/orders/1/lines {productId:1,quantity:-5} -> 400 invalid_input 'Quantity must be at least 1'. GET /orders/1 shows no -5 line. Test: test/orders.test.ts it.each 'minus five' asserts status 400, code invalid_input, no probe line."
+      "evidence": "Spec: quantity -5 via the API gives 400 invalid_input, nothing saved. Live: POST /api/orders/1/lines {productId:1,quantity:-5} -> 400 invalid_input 'Quantity must be at least 1' (13:21:44). Order page shows no -5 line."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: form quantity 0 or -5 refused with a page stating the quantity problem. Live: POST /orders/1/lines (urlencoded productId=1&quantity=-5 and quantity=0) -> 400 HTML page h1 'That did not work', p 'Quantity must be at least 1'. GET /orders/1 shows no 0 or -5 line. Tests: test/orders.test.ts it.each '0' and '-5' in order pages."
+      "evidence": "Spec: form quantity 0 or -5 refused with a page stating the quantity problem. Live: POST /orders/1/lines urlencoded productId=1&quantity=0 -> 400 HTML 'That did not work' with &lt;p>Quantity must be at least 1&lt;/p> (13:21:56); quantity=-5 -> same page (13:21:58). Order page shows no 0 or -5 line. Screenshot review-e2e-1.png shows the saved lines only."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: quantity 1 via the API gives 201 and adds the line. Live: POST /api/orders/1/lines {productId:1,quantity:1} -> 201, lines[0] quantity 1, productId 1. Test: test/orders.test.ts 'adds a line with quantity 1 through the API' expects 201."
+      "evidence": "Spec: quantity 1 via the API gives 201 and adds the line. Live: POST /api/orders/1/lines {productId:1,quantity:1} -> 201, lines[0] quantity 1, productId 1 (13:21:46). Test: test/orders.test.ts 'adds a line with quantity 1 through the API' (passed in zforge test-output.txt)."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: quantity 1 via the order form adds the line and redirects to the order page. Live: POST /orders/1/lines (productId=1&quantity=1) -> 303 location /orders/1. GET /orders/1 and screenshot zforge-work/e2e/review-e2e-1.png show the line. Test: test/orders.test.ts 'adds a line with quantity 1 through the order form' expects 303 and location."
+      "evidence": "Spec: quantity 1 via the order form adds the line and redirects to the order page. Live: POST /orders/1/lines productId=1&quantity=1 -> 303 location /orders/1 (13:22:00). The order page then lists the line; review-e2e-1.png shows it. Test: 'adds a line with quantity 1 through the order form' passed."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: above 100,000, fractions, text and missing values still refused. Live via API: 100001 -> 400 'Quantity is too large (at most 100000)'; 1.5 -> 400 'Quantity must be a whole number'; \"2\" (text) -> 400 'Quantity must be a whole number'; missing -> 400 'Quantity must be a whole number'. MAX_QUANTITY unchanged at src/orders/input.ts:3."
+      "evidence": "Spec: above 100,000, fractions, text and missing values still refused. Live via API: 100001 -> 400 'Quantity is too large (at most 100000)'; 1.5 -> 400 'Quantity must be a whole number'; \"2\" -> 400 'Quantity must be a whole number'; missing -> 400 'Quantity must be a whole number'. MAX_QUANTITY unchanged at src/orders/input.ts:3."
     }
   ]
 }
