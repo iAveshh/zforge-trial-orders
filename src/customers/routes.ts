@@ -3,7 +3,15 @@ import type { Route } from '../http/router.js';
 import { listOrdersOfCustomer, type OrderSummary } from '../orders/store.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
-import { addCustomer, findCustomer, listCustomers, readCustomer, type Customer } from './store.js';
+import {
+  addCustomer,
+  findCustomer,
+  listCustomers,
+  readCustomer,
+  readPriceListId,
+  setCustomerPriceList,
+  type Customer,
+} from './store.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -98,6 +106,11 @@ export const customerRoutes: Route[] = [
     method: 'POST',
     path: '/api/customers',
     handle: async ({ pool, fields }) => ({ status: 201, json: await addCustomer(pool, readCustomer(fields)) }),
+  },
+  {
+    method: 'POST',
+    path: '/api/customers/:id/price-list',
+    handle: async ({ pool, id, fields }) => ({ json: await setCustomerPriceList(pool, id, readPriceListId(fields)) }),
   },
   {
     method: 'GET',
