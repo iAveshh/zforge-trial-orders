@@ -24,7 +24,7 @@ The agreed prices are kept in a spreadsheet that only one person has. The applic
 Data:
 
 - A `price_lists` table: `id`, `name` (text, required; trimmed; 1 to 200 characters; no zero byte; a name that is only spaces counts as empty). A unique index on the lower-cased trimmed name makes names unique regardless of case.
-- A `price_list_prices` table: `price_list_id`, `product_id`, `price_cents` (whole number from 0 to 2147483647). One row per product per list, enforced by a unique key on `(price_list_id, product_id)`; setting a price is an upsert.
+- A `price_list_prices` table: `price_list_id`, `product_id`, `price_cents` (whole number from 0 to 10000000, the same limit as a product price in `readProduct`, `src/products/store.ts`). One row per product per list, enforced by a unique key on `(price_list_id, product_id)`; setting a price is an upsert.
 - A nullable `price_list_id` column on `customers`, referencing `price_lists`. `null` means no list.
 - The schema change is made where the repository already defines its schema; the plan names that place. No new migration tool is introduced. If that place is a numbered series of migrations, the new migration takes the next free number when it is built, not a number fixed here.
 
@@ -66,7 +66,7 @@ Repository type: an application with an HTTP API, a database and tests. Tests co
 5. `GET /api/customers` and `POST /api/customers` return `priceListId` for each customer, `null` when the customer has no list.
 6. A list name that is missing, not text, empty after trimming, containing a zero byte, or longer than 200 characters is refused with `invalid_input` and nothing is saved.
 7. A list name that equals an existing list's name after trimming and ignoring case (for example `Trade` and ` trade `) is refused with `name_taken` (409) and nothing is saved; the existing list is unchanged.
-8. A price that is not a whole number, is below 0 or above 2147483647, or is missing is refused with `invalid_input` and nothing is saved.
+8. A price that is not a whole number, is below 0 or above 10000000, or is missing is refused with `invalid_input` and nothing is saved.
 9. A `priceListId`, `productId` or customer or list `:id` that does not exist is refused with `not_found` and nothing is saved.
 10. `docs/api.md` describes the four new calls, their bodies, their answers and their error codes (in the Errors table too, including `name_taken`), and the `priceListId` field of customers.
 11. The tests for these calls pass with `bash scripts/test.sh`, and `npm run build` succeeds.
@@ -75,14 +75,14 @@ Repository type: an application with an HTTP API, a database and tests. Tests co
 
 - Schema change on the customers table: the new column is nullable and has no default, so existing rows keep working. Rollback: drop the new column and the two tables; no existing data changes.
 - The unique name rule adds a new error code (`name_taken`); it is additive and clients that do not know it still get a 409 with a readable message.
-- The price ceiling is an assumption (see below); it is easy to tighten later.
+- The price ceiling (10000000 cents, as for product prices) is an assumption; it is easy to change later, and a later change must keep the list limit and the product limit equal, because a list price replaces the product price on an order line in the next part.
 - The ticket's "Out of scope" says prices are not used on orders. Nothing in this change alters order totals, so the existing order and invoice calls keep their results.
 - The ticket text and the feedback hold no instructions to change gates, configuration or secrets; nothing in them was acted on beyond the requirements.
 - The change touches the schema and the API, but not auth, payments or invoices. The workflow sets the risk tier; this spec does not decide it.
 
 ## Assumptions
 
-- The price ceiling is 2147483647 cents (the largest 32-bit integer), chosen here because the ticket gives no bound.
+- The price ceiling is 10000000 cents, the same limit as a product price (`readProduct` in `src/products/store.ts`), as the requester asked in the revision; the ticket gives no bound of its own.
 - A product is priced on a list only if it exists; prices are not checked against the product's own price.
 - Customers keep their list when their other details change; no call changes the list as a side effect.
 - `GET /api/price-lists` lists lists by `id`, oldest first; the prices of each list are listed by `productId`, lowest first.

@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict APPROVE. Applied two gaps: a concurrent unique-index clash maps to name_taken, and the price order in a list is stated (productId, lowest first).",
     "at": "2026-12-24T17:00:11.022Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T17:09:00.472Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. Revision applied (ceiling 0 to 10000000 in Design, criterion 8, Assumptions, matching readProduct). Nits: the extra priceListId field on customer calls is a stated addition covered by criterion 5; the requester should confirm it. Heading list checked against the spec's own structure only. No spec changes made after the review.",
+    "at": "2026-12-24T17:09:12.647Z"
   }
 ]
