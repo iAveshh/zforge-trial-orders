@@ -4,5 +4,11 @@
     "source": "advisor",
     "summary": "Confirmed invoices.order_id is UNIQUE so the LEFT JOIN cannot duplicate rows; confirmed delivery_date is parsed to YYYY-MM-DD text and null becomes an empty field; total_cents is parsed to a number by the INT8 parser; pinned CRLF row endings in Design and AC2; moved the empty-total-for-uninvoiced choice from Open questions to Assumptions; removed the extra single-order exclusion from Non-goals.",
     "at": "2026-12-24T12:09:29.346Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor: fix pr.md title (no issue ref), verify pool.ts int8 and date parsers (done, both hold), record the orders-page conflict as an open question, record the unbilled-total risk (cancelled and line-less orders), then store again. Applied all four; spec and pr.md stored again.",
+    "at": "2026-12-24T12:21:47.633Z"
   }
 ]
