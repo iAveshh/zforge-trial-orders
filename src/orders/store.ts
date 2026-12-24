@@ -33,6 +33,7 @@ export interface Shipment {
 
 export interface Order extends OrderSummary {
   invoiceId: number | null;
+  invoiceNumber: string | null;
   lines: OrderLine[];
   shipment: Shipment | null;
 }
@@ -65,10 +66,11 @@ export async function getOrder(db: Queryable, id: number): Promise<Order> {
     `SELECT carrier, tracking_code AS "trackingCode", shipped_at AS "shippedAt" FROM shipments WHERE order_id = $1`,
     [id],
   );
-  const invoice = await db.query('SELECT id FROM invoices WHERE order_id = $1', [id]);
+  const invoice = await db.query('SELECT id, number FROM invoices WHERE order_id = $1', [id]);
   return {
     ...summary,
     invoiceId: invoice.rows[0]?.id ?? null,
+    invoiceNumber: invoice.rows[0]?.number ?? null,
     lines: await listLines(db, id),
     shipment: shipment.rows[0] ?? null,
   };
