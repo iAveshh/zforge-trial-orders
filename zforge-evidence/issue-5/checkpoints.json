@@ -10,5 +10,30 @@
     "source": "advisor",
     "summary": "Advisor reviewed the draft twice. Changes made: overview check now compares the value with a count from GET /api/products and with the rows on /products (not only an increment); no literal 0 baseline; criterion 5 covered by direct SQL updates of stock and reorder level, with the order path stated as untested here; the JSON check is labelled a contract guard, not red-green; the database address is taken from databaseUrl() (DATABASE_URL or ZFORGE_DB_URL), not the host and port variables; no test reads overview markup; overview pattern is whitespace-tolerant; each test file has its own database, so no delta approach.",
     "at": "2026-12-24T12:17:34.839Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Not blocked. The change is complete and safe for human review: the four changed files implement AC1 to AC7; test-output shows typecheck, 112 vitest tests and 20 pytest tests passing, and the build passing. Denied /security-review is a permission decision and is disclosed; the manual security review covers its checklist. Inline /simplify found nothing to change. Keyboard, screen-reader and screenshot checks are not verified and are listed as such in pr.md; no acceptance criterion requires them.",
+    "at": "2026-12-24T12:32:23.115Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Verdict: complete and safe for human review. The four changed files implement AC1 to AC7 as specified; typecheck, 112 vitest tests, 20 pytest tests (.venv/bin/python -m pytest invoice-service) and the build pass. The security review is manual because /security-review was denied by the permission mode; it covers the checklist and is disclosed in security.md. The inline /simplify changed nothing. Keyboard, screen-reader and screenshot checks are not verified and are listed as such in pr.md. AC5 is covered by direct database updates only; the order path is not covered by a test in this change.",
+    "at": "2026-12-24T12:33:45.333Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T12:35:08.028Z",
+    "advisorError": "Advisor returned no pre-deploy verdict on repeated calls; it replied only with instructions to call again."
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS. Code is correct and low-risk: the predicate and SQL count use the same rule, both columns are NOT NULL with stock >= 0, JSON contract unchanged, additive, no migration, rollback is a revert. Concerns: the evidence files (review.md, security.md, pr.md, checkpoints.json) are not yet committed, so the committed evidence is not the reviewed state; the test run predates the pr.md rewrite, which is documentation only; the security review is manual; keyboard, screen-reader and screenshot checks are not verified; AC5 is covered only by direct database updates. None of these blocks a low-risk additive deploy, but the approver should see them.",
+    "at": "2026-12-24T12:35:33.093Z"
   }
 ]
