@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { returnRefundCents } from '../src/returns/refund.js';
 import { returnViolations, type ReturnCheck } from '../src/returns/rules.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -86,5 +87,63 @@ describe('return rules', () => {
       orderLines: [{ id: 10, orderId: 2, quantity: 2, returnedQuantity: 0 }],
     });
     expect(returnViolations(other).length).toBeGreaterThan(0);
+  });
+});
+
+describe('return refund', () => {
+  // Unit price 333 at tax rate 2000 (20%): one piece is 333 + 67 = 400, two are 666 + 133 = 799, three are 999 + 200 = 1199.
+  const piece = { orderLineId: 1, unitPriceCents: 333, taxRate: 2000 };
+
+  it('gives the price and tax of each piece, rounded per line (AC10, AC11)', () => {
+    const first = returnRefundCents([{ ...piece, before: 0, requested: 1 }]);
+    const second = returnRefundCents([{ ...piece, before: 1, requested: 1 }]);
+    expect(first).toBe(400);
+    expect(second).toBe(399);
+    expect(first + second).toBe(799);
+  });
+
+  it('adds up exactly to the paid price and tax when a line comes back in parts (AC12)', () => {
+    // Two pieces in one return, one more in a later return; the line's total is 1199.
+    const firstReturn = returnRefundCents([{ ...piece, before: 0, requested: 2 }]);
+    const secondReturn = returnRefundCents([{ ...piece, before: 2, requested: 1 }]);
+    expect(firstReturn + secondReturn).toBe(1199);
+    // A return that names the line twice: its quantities are added before pricing.
+    const named = returnRefundCents([
+      { ...piece, before: 0, requested: 1 },
+      { ...piece, before: 0, requested: 2 },
+    ]);
+    expect(named).toBe(1199);
+  });
+
+  it('gives the same refund whether the goods come back unopened or damaged (AC13)', () => {
+    // The state is not an input of the refund: the function takes the line data only.
+    expect(returnRefundCents.length).toBe(1);
+    const lines = [{ ...piece, before: 0, requested: 2 }];
+    expect(returnRefundCents(lines)).toBe(799);
+    expect(returnRefundCents(lines)).toBe(799);
+  });
+
+  it('refunds the lines only, with no shipping, for a return of every piece (AC14)', () => {
+    const everything = [
+      { ...piece, before: 0, requested: 2 },
+      { orderLineId: 2, unitPriceCents: 100, taxRate: 1000, before: 0, requested: 1 },
+    ];
+    // 799 for the first line, 100 + 10 for the second; SHIPPING_CENTS (750) is not added.
+    expect(returnRefundCents(everything)).toBe(909);
+  });
+
+  it('refuses entries of one line that disagree on the line data', () => {
+    expect(() =>
+      returnRefundCents([
+        { ...piece, before: 0, requested: 1 },
+        { ...piece, before: 1, requested: 1 },
+      ]),
+    ).toThrow(/line 1/);
+    expect(() =>
+      returnRefundCents([
+        { ...piece, before: 0, requested: 1 },
+        { ...piece, unitPriceCents: 334, before: 0, requested: 1 },
+      ]),
+    ).toThrow(/line 1/);
   });
 });
