@@ -44,16 +44,29 @@
     "at": "2026-12-24T13:15:17.296Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T13:58:51.045Z",
+    "advisorError": "advisor returned procedural guidance and no APPROVE, CONCERNS or STOP verdict on the pre-done question; falling back to the reviewer subagent"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. All 12 acceptance criteria map to code and to a test that exists in the named file; every cited test name exists; the nine changed files match pr.md; 120 vitest and 20 pytest passed, build exit 0. Beyond the recorded human items (spreadsheet formula injection, unbilled totals, no authentication on the export) nothing is wrong. Non-blocking: the filename of the text reply is not escaped in Content-Disposition, but it is only the constant orders.csv today.",
+    "at": "2026-12-24T13:59:22.882Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T13:16:38.357Z",
-    "advisorError": "advisor returned procedural guidance and no verdict on the pre-deploy question; falling back to the reviewer subagent"
+    "at": "2026-12-24T14:00:43.182Z",
+    "advisorError": "advisor returned no pre-deploy verdict; its reply said no advisor call was visible in this run and asked for the call to be repeated; falling back to the reviewer subagent"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking. Evidence covers AC1-AC12; last code commit precedes the recorded passing test run (vitest 120, pytest 20, build exit 0). Change is read-only with no schema or dependency change; revert undoes it. Concerns: evidence files uncommitted in the working tree (workflow-owned); unauthenticated bulk export of customer names and totals (known limit, human-accepted in the ai-review decisions); summaries and lines read in two queries, so a concurrent write can give a total matching no single snapshot (minor).",
-    "at": "2026-12-24T13:17:12.234Z"
+    "summary": "CONCERNS, not blocking. The evidence is complete and consistent: test-result.json exit 0 falls in the recorded test run; 120 vitest and 20 pytest tests passed; build exit 0; every acceptance criterion maps to a named test. The deploy script creates and force-drops a randomly named database only, with signal cleanup, so it is low risk. The caveat is pre-existing: the script uses whichever server the DATABASE_URL variable names, so it is only safe when that points at the temporary test database. Open for the human: spreadsheet formula injection, totals of unbilled orders read as billable, and no authentication on the export endpoint.",
+    "at": "2026-12-24T14:01:03.127Z"
   }
 ]

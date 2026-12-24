@@ -14,18 +14,18 @@ The bookkeeper copies every month's order figures by hand from the system into a
 - Files: `src/orders/csv.ts` (new), `src/orders/store.ts`, `src/orders/routes.ts`, `src/orders/pages.ts`, `src/http/router.ts`, `src/app.ts`, `docs/api.md`, `test/orders-csv.test.ts` (new), `test/orders.test.ts`.
 
 ## How verified
-Automated tests: `bash scripts/test.sh` ran the type check, then vitest (120 tests in 12 files, all passed), then `pytest` on `invoice-service` (20 tests, all passed). `npm run build` succeeded (see the recorded test output).
+Automated tests: `bash scripts/test.sh` ran the type check, then vitest (120 tests in 12 files, all passed), then pytest on the invoice service (20 tests, all passed). `npm run build` succeeded (see the recorded test output).
 
 Acceptance criteria (test file and test name, in `test/orders-csv.test.ts` unless stated):
 - AC1: `GET /api/orders.csv` > with orders > "is sent as an attachment named orders.csv" - passed
-- AC2: "has the header, CRLF line endings and six fields on every row" - passed
-- AC3: "order export rows" > "has one row per order, newest first, with the totals" and "GET /api/orders.csv" > with orders > "has one row per order, in the order of the orders list" - passed
-- AC4: "writes the created date, the status and the delivery date" - passed
-- AC5: "writes each total with shipping, and the invoice total for an invoiced order" - passed
-- AC6: "order export rows" > "has one row per order, newest first, with the totals" (draft order with no lines is 750) and "writes each total with shipping, and the invoice total for an invoiced order" (no-invoice order gives 7.50) - passed
+- AC2: `GET /api/orders.csv` > with orders > "has the header, CRLF line endings and six fields on every row" - passed
+- AC3: "order export rows" > "has one row per order, newest first, with the totals" and `GET /api/orders.csv` > with orders > "has one row per order, in the order of the orders list" - passed
+- AC4: `GET /api/orders.csv` > with orders > "writes the created date, the status and the delivery date" - passed
+- AC5: `GET /api/orders.csv` > with orders > "writes each total with shipping, and the invoice total for an invoiced order" - passed
+- AC6: "order export rows" > "has one row per order, newest first, with the totals" (the draft order with no lines totals 750) and "writes each total with shipping, and the invoice total for an invoiced order" (a row totals 7.50) - passed
 - AC7: "writes each total with shipping, and the invoice total for an invoiced order" - passed
-- AC8: "csv" > "quotes a comma, a quote, a carriage return and a line feed", "quotes a customer name with a comma, quotes and a line break, and reads it back" and "writes a customer name that starts with = unchanged" - passed
-- AC9: "answers only the header for an empty database" - passed
+- AC8: "csv" > "quotes a comma, a quote, a carriage return and a line feed", `GET /api/orders.csv` > with orders > "quotes a customer name with a comma, quotes and a line break, and reads it back" and "writes a customer name that starts with = unchanged" - passed
+- AC9: `GET /api/orders.csv` > "answers only the header for an empty database" - passed
 - AC10: `test/orders.test.ts` > "order pages" > "links the CSV export from the orders list" - passed
 - AC11: "API documentation" > "documents the CSV export in the Orders section" - passed
 - AC12: the full test run and `npm run build` - passed
@@ -34,7 +34,7 @@ Not verified:
 - No spreadsheet program opened the file; the round trip uses the test's own RFC 4180 parser.
 - The download link was not clicked in a browser.
 - No load test: the export reads all orders and all lines in two queries, not paged.
-- The `/code-review` and `/security-review` skills were not run (permission denied in this run). The security review is a manual reading of the diff against main, recorded in `security.md`.
+- `/code-review`, `/simplify` and `/security-review` were not run in this verify run. In an earlier run `/code-review` and `/security-review` were denied by the permission mode, and `/simplify` launched but its agents did not run. The security review is a manual reading of the diff against main, recorded in `security.md`; the review is a manual reading too, recorded in `review.md`.
 
 ## Risk and rollback
 - Spreadsheet formula injection is not mitigated. Text such as a leading `=` is written unchanged, as the agreed revision requires. Open for the human reviewer.
