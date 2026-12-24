@@ -38,7 +38,7 @@ def product_cell(line):
 
 
 def render_invoice(invoice, totals):
-    title = f"Invoice {invoice['number']}".strip()
+    title = invoice["title"] or f"Invoice {invoice['number']}".strip()
     rows = "".join(
         "<tr>"
         + product_cell(line)
@@ -59,10 +59,11 @@ def render_invoice(invoice, totals):
         f'<th class="number">{name}</th>' if index else f"<th>{name}</th>"
         for index, name in enumerate(["Item", "Quantity", "Unit price", "Tax rate", "Tax", "Net"])
     )
+    shipping = [("Shipping", invoice["shipping_cents"])] if invoice["show_shipping"] else []
     summary = "".join(
         f'<tr><th>{name}</th><td class="number">{amount(cents)}</td></tr>'
-        for name, cents in [
-            ("Shipping", invoice["shipping_cents"]),
+        for name, cents in shipping
+        + [
             ("Net", totals["net_cents"]),
             ("Tax", totals["tax_cents"]),
             ("Total", totals["total_cents"]),

@@ -1,0 +1,78 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:40:11.076Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: rounding mismatch decides whether the page works; print-before-refund needs a decision; number-less request needs render care. Changed: spec now states exactly when the per-line tax can differ (line returned before or named twice) and that such pages are refused with totals_differ; print-before-refund flagged as an open question for the requester; the request omits number and render.py prints the heading from title only.",
+    "at": "2026-12-24T20:40:40.972Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS. Feedback points all covered; rounding agrees with refund.ts (tax difference on cumulative pieces). Changed: the rollback text now says the invoice service may only be reverted together with the app (an older service ignores title, show_shipping and before, so the credit note would print as Invoice with a Shipping row); the invoice service now refuses a non-text title and a non-boolean show_shipping; AC15 covers both.",
+    "at": "2026-12-24T20:49:30.076Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS. Fixed: lineTaxCents takes a priced-line object; full request-line fields; rollback and release-order notes; AC8 bad-answer test added. Coverage of all 16 acceptance criteria confirmed.",
+    "at": "2026-12-24T20:56:56.915Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:04:46.680Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer CONCERNS, applied: rollback now stops the new app first; the invoice service line dict names where before is added; test_totals.py and test_server.py exist (not new). Left for the requester and the spec owner: the spec's rollback text and its error wording (codes on the thrown error, HTTP 502 and a page on the wire) differ from the approved spec and need its approval.",
+    "at": "2026-12-24T21:05:41.567Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: tests (547 vitest, 43 pytest) and build exit 0; acceptance criteria checked against the code and tests; review.md and security.md show no defect introduced. Concerns noted, none blocking: migration 013 assumes 012 from another change is merged first; AC16 docs checked by reading only; the app has no authentication (pre-existing, reported in security.md).",
+    "at": "2026-12-24T21:21:06.201Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Spec's 16 acceptance criteria are covered by the diff, review.md and tests; review nits are cosmetic; security review finds no defect introduced (pre-existing gap: no authentication on GET routes, including the print route). HTML error pages for the print route are a recorded deviation from the JSON error shape in the spec, not blocking. Test result exit 0 for test and build.",
+    "at": "2026-12-24T21:28:43.870Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:53:12.866Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: tests (547 vitest, 43 pytest) and build exit 0; spec acceptance criteria checked against the diff and tests; review.md and security.md show no defect introduced. Non-blocking: the credit note's internal total check throws a plain error (500) if it ever fails; the return and its earlier pieces are read in separate queries (a concurrent return would be refused, not shown wrong). Known: HTML error pages, no authentication on GET routes (pre-existing), migration 013 depends on 012 of another change.",
+    "at": "2026-12-24T21:53:40.340Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:53:58.173Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete (tests 547 vitest and 43 pytest, build exit 0; spec acceptance criteria checked by reading the diff and tests). Migration 012 is on this branch, so 013 follows in order; the sandbox deploy uses a fresh temporary database and drops it afterwards, so the rename touches no real data. Not blocking: AC11 for the refund route's answer is checked by reading only; the rollback and release-order notes in pr.md apply to a real release.",
+    "at": "2026-12-24T21:54:28.813Z"
+  }
+]

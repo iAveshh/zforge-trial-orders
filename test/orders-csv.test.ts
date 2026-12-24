@@ -114,7 +114,19 @@ describe('order export rows', () => {
     expect(rows.map((row) => row.id)).toEqual([shipped.id, placed.id, draft.id]);
     for (const row of rows) {
       expect(Object.keys(row).sort()).toEqual(
-        ['createdAt', 'customerId', 'customerName', 'deliveryDate', 'id', 'note', 'placedAt', 'status', 'totalCents'].sort(),
+        [
+          'createdAt',
+          'customerId',
+          'customerName',
+          'deliveryDate',
+          'id',
+          'note',
+          'placedAt',
+          'status',
+          'totalCents',
+          'warehouseId',
+          'warehouseName',
+        ].sort(),
       );
     }
 

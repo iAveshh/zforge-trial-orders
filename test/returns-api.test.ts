@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { startApp, type TestApp } from './helpers/app.js';
 import { newOrder, newProduct, placedOrder, SHIPMENT, stockOf } from './helpers/orders.js';
 
@@ -42,19 +42,19 @@ describe('return route', () => {
     const order = await shipped([[product.id, 1]]);
     const lines = [{ lineId: order.lines[0].id, quantity: 1 }];
 
-    const unknown = await app.post('/api/orders/999999/returns', { state: 'damaged', lines });
+    const unknown = await app.post('/api/orders/999999/returns', { condition: 'damaged', lines });
     expect(unknown.status).toBe(404);
     expect(unknown.json.error.code).toBe('not_found');
 
     const foreign = await fetch(`${app.base}/api/orders/${order.id}/returns`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', origin: 'https://elsewhere.example' },
-      body: JSON.stringify({ state: 'damaged', lines }),
+      body: JSON.stringify({ condition: 'damaged', lines }),
     });
     expect(foreign.status).toBe(403);
     expect((await foreign.json()).error.code).toBe('foreign_origin');
 
-    const array = await app.post(`/api/orders/${order.id}/returns`, [{ state: 'damaged', lines }]);
+    const array = await app.post(`/api/orders/${order.id}/returns`, [{ condition: 'damaged', lines }]);
     expect(array.status).toBe(400);
     expect(array.json.error.code).toBe('invalid_input');
     expect(await returnCount(order.id)).toBe(0);
@@ -68,25 +68,44 @@ describe('return calls', () => {
     const lineId = order.lines[0].id;
 
     const response = await app.post(`/api/orders/${order.id}/returns`, {
-      state: 'damaged',
+      condition: 'damaged',
       lines: [{ lineId, quantity: 1 }],
     });
     expect(response.status).toBe(201);
     expect(response.json).toEqual({
       id: expect.any(Number),
       orderId: order.id,
-      state: 'damaged',
+      condition: 'damaged',
       lines: [{ lineId, quantity: 1 }],
       refundCents: 400, // 333 plus 20% tax of 333, rounded half up
       refundedAt: null,
     });
   });
 
+  it('takes condition only: the old state field is refused with 400, and the answer has no state (AC3)', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const lineId = order.lines[0].id;
+
+    const old = await app.post(`/api/orders/${order.id}/returns`, { state: 'damaged', lines: [{ lineId, quantity: 1 }] });
+    expect(old.status).toBe(400);
+    expect(old.json.error.code).toBe('invalid_input');
+    expect(await returnCount(order.id)).toBe(0);
+
+    const response = await app.post(`/api/orders/${order.id}/returns`, { condition: 'damaged', lines: [{ lineId, quantity: 1 }] });
+    expect(response.status).toBe(201);
+    expect(response.json).not.toHaveProperty('state');
+    expect(response.json.condition).toBe('damaged');
+    const list = (await app.get(`/api/orders/${order.id}/returns`)).json.returns;
+    expect(list[0]).not.toHaveProperty('state');
+    expect(list[0].condition).toBe('damaged');
+  });
+
   it('refunds the price and tax of two pieces, never the shipping (AC2)', async () => {
     const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
     const order = await shipped([[product.id, 3]]);
     const response = await app.post(`/api/orders/${order.id}/returns`, {
-      state: 'damaged',
+      condition: 'damaged',
       lines: [{ lineId: order.lines[0].id, quantity: 2 }],
     });
     expect(response.status).toBe(201);
@@ -98,21 +117,21 @@ describe('return calls', () => {
     const product = await newProduct(app, { stock: 10 });
     const order = await newOrder(app);
     const added = await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 1 });
-    await expectRefused(order.id, { state: 'damaged', lines: [{ lineId: added.json.lines[0].id, quantity: 1 }] });
+    await expectRefused(order.id, { condition: 'damaged', lines: [{ lineId: added.json.lines[0].id, quantity: 1 }] });
   });
 
   it('refuses a return of a shipped status that has no shipment', async () => {
     const product = await newProduct(app, { stock: 10 });
     const order = await placedOrder(app, product.id, 1);
     await app.db.pool.query(`UPDATE orders SET status = 'shipped' WHERE id = $1`, [order.id]);
-    await expectRefused(order.id, { state: 'damaged', lines: [{ lineId: order.lines[0].id, quantity: 1 }] });
+    await expectRefused(order.id, { condition: 'damaged', lines: [{ lineId: order.lines[0].id, quantity: 1 }] });
   });
 
   it('refuses a line of another order', async () => {
     const product = await newProduct(app, { stock: 10 });
     const mine = await shipped([[product.id, 2]]);
     const theirs = await shipped([[product.id, 2]]);
-    await expectRefused(mine.id, { state: 'damaged', lines: [{ lineId: theirs.lines[0].id, quantity: 1 }] });
+    await expectRefused(mine.id, { condition: 'damaged', lines: [{ lineId: theirs.lines[0].id, quantity: 1 }] });
   });
 
   it('refuses more pieces than shipped in a second return, and keeps the first', async () => {
@@ -120,29 +139,29 @@ describe('return calls', () => {
     const order = await shipped([[product.id, 3]]);
     const lineId = order.lines[0].id;
     expect(
-      (await app.post(`/api/orders/${order.id}/returns`, { state: 'damaged', lines: [{ lineId, quantity: 2 }] })).status,
+      (await app.post(`/api/orders/${order.id}/returns`, { condition: 'damaged', lines: [{ lineId, quantity: 2 }] })).status,
     ).toBe(201);
-    await expectRefused(order.id, { state: 'damaged', lines: [{ lineId, quantity: 2 }] });
+    await expectRefused(order.id, { condition: 'damaged', lines: [{ lineId, quantity: 2 }] });
     expect(await returnCount(order.id)).toBe(1);
   });
 
   it('refuses an empty list of lines', async () => {
     const product = await newProduct(app, { stock: 10 });
     const order = await shipped([[product.id, 1]]);
-    await expectRefused(order.id, { state: 'damaged', lines: [] });
+    await expectRefused(order.id, { condition: 'damaged', lines: [] });
   });
 
   it('refuses a zero quantity', async () => {
     const product = await newProduct(app, { stock: 10 });
     const order = await shipped([[product.id, 1]]);
-    await expectRefused(order.id, { state: 'damaged', lines: [{ lineId: order.lines[0].id, quantity: 0 }] });
+    await expectRefused(order.id, { condition: 'damaged', lines: [{ lineId: order.lines[0].id, quantity: 0 }] });
   });
 
   it('refuses a request made before the order shipped', async () => {
     const product = await newProduct(app, { stock: 10 });
     const order = await shipped([[product.id, 1]]);
     await app.db.pool.query(`UPDATE shipments SET shipped_at = now() + interval '1 day' WHERE order_id = $1`, [order.id]);
-    await expectRefused(order.id, { state: 'damaged', lines: [{ lineId: order.lines[0].id, quantity: 1 }] });
+    await expectRefused(order.id, { condition: 'damaged', lines: [{ lineId: order.lines[0].id, quantity: 1 }] });
   });
 
   it('refuses a request more than 30 days after shipping', async () => {
@@ -151,11 +170,11 @@ describe('return calls', () => {
     await app.db.pool.query(`UPDATE shipments SET shipped_at = now() - interval '31 days' WHERE order_id = $1`, [
       order.id,
     ]);
-    await expectRefused(order.id, { state: 'damaged', lines: [{ lineId: order.lines[0].id, quantity: 1 }] });
+    await expectRefused(order.id, { condition: 'damaged', lines: [{ lineId: order.lines[0].id, quantity: 1 }] });
   });
 
   it('answers 404 for a return of an unknown order (AC5)', async () => {
-    const response = await app.post('/api/orders/999999/returns', { state: 'damaged', lines: [{ lineId: 1, quantity: 1 }] });
+    const response = await app.post('/api/orders/999999/returns', { condition: 'damaged', lines: [{ lineId: 1, quantity: 1 }] });
     expect(response.status).toBe(404);
     expect(response.json.error.code).toBe('not_found');
   });
@@ -165,7 +184,7 @@ describe('return calls', () => {
     const order = await shipped([[product.id, 3]]);
     const before = await stockOf(app, product.id);
     const response = await app.post(`/api/orders/${order.id}/returns`, {
-      state: 'damaged',
+      condition: 'damaged',
       lines: [{ lineId: order.lines[0].id, quantity: 1 }],
     });
     expect(response.status).toBe(201);
@@ -181,7 +200,7 @@ describe('return stock', () => {
     expect(before).toBe(7);
 
     const unopened = await app.post(`/api/orders/${order.id}/returns`, {
-      state: 'unopened',
+      condition: 'unopened',
       lines: [{ lineId: order.lines[0].id, quantity: 2 }],
     });
     expect(unopened.status).toBe(201);
@@ -189,21 +208,21 @@ describe('return stock', () => {
 
     const other = await shipped([[product.id, 1]]);
     const damaged = await app.post(`/api/orders/${other.id}/returns`, {
-      state: 'damaged',
+      condition: 'damaged',
       lines: [{ lineId: other.lines[0].id, quantity: 1 }],
     });
     expect(damaged.status).toBe(201);
     expect(await stockOf(app, product.id)).toBe(before + 2 - 1);
   });
 
-  it('puts unopened pieces back into Main only, and leaves another warehouse as it was', async () => {
+  it('puts unopened pieces of an order placed from Main back into Main, and leaves another warehouse as it was', async () => {
     const product = await newProduct(app, { stock: 10 });
     const north = (await app.post('/api/warehouses', { name: 'North', city: 'Eastford' })).json;
     expect((await app.post(`/api/products/${product.id}/stock`, { warehouseId: north.id, quantity: 4 })).status).toBe(200);
     const order = await shipped([[product.id, 3]]);
 
     const unopened = await app.post(`/api/orders/${order.id}/returns`, {
-      state: 'unopened',
+      condition: 'unopened',
       lines: [{ lineId: order.lines[0].id, quantity: 2 }],
     });
     expect(unopened.status).toBe(201);
@@ -229,7 +248,7 @@ describe('return stock', () => {
     ]);
     const [firstBefore, secondBefore] = [await stockOf(app, first.id), await stockOf(app, second.id)];
     const response = await app.post(`/api/orders/${order.id}/returns`, {
-      state: 'unopened',
+      condition: 'unopened',
       lines: [
         { lineId: order.lines[0].id, quantity: 1 },
         { lineId: order.lines[1].id, quantity: 2 },
@@ -247,7 +266,7 @@ describe('return stock', () => {
     const lineId = order.lines[0].id;
     const responses = await Promise.all(
       [1, 2].map(() =>
-        app.post(`/api/orders/${order.id}/returns`, { state: 'unopened', lines: [{ lineId, quantity: 2 }] }),
+        app.post(`/api/orders/${order.id}/returns`, { condition: 'unopened', lines: [{ lineId, quantity: 2 }] }),
       ),
     );
     expect(responses.map((response) => response.status).sort()).toEqual([201, 409]);
@@ -258,6 +277,43 @@ describe('return stock', () => {
     );
     expect(returned.rows[0].n).toBe(2);
     expect(await stockOf(app, product.id)).toBe(before + 2);
+  });
+});
+
+describe('return stock of an order from another warehouse', () => {
+  let own: TestApp | undefined;
+  afterEach(async () => {
+    await own?.stop();
+    own = undefined;
+  });
+
+  it('puts unopened pieces back into the warehouse the order shipped from, and leaves Main as it was', async () => {
+    own = await startApp();
+    const east = (await own.post('/api/warehouses', { name: 'East', city: 'Harwick' })).json;
+    const product = await newProduct(own, { stock: 10 });
+    await own.post(`/api/products/${product.id}/stock`, { warehouseId: east.id, quantity: 10 });
+    const order = await newOrder(own);
+    const line = (await own.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 3 })).json.lines[0];
+    expect((await own.post(`/api/orders/${order.id}/place`)).json).toMatchObject({ warehouseName: 'East' });
+    expect((await own.post(`/api/orders/${order.id}/ship`, SHIPMENT)).status).toBe(200);
+
+    const returned = await own.post(`/api/orders/${order.id}/returns`, {
+      condition: 'unopened',
+      lines: [{ lineId: line.id, quantity: 2 }],
+    });
+    expect(returned.status).toBe(201);
+    const rows = (
+      await own.db.pool.query(
+        `SELECT w.name, ps.quantity FROM product_stock ps JOIN warehouses w ON w.id = ps.warehouse_id
+         WHERE ps.product_id = $1`,
+        [product.id],
+      )
+    ).rows;
+    // East held 10, shipped 3, and takes back 2; Main was never touched.
+    expect(Object.fromEntries(rows.map((row: { name: string; quantity: number }) => [row.name, row.quantity]))).toEqual({
+      Main: 10,
+      East: 9,
+    });
   });
 });
 
@@ -279,7 +335,7 @@ describe('return list', () => {
     const posted = [];
     for (const quantity of [1, 2]) {
       const response = await app.post(`/api/orders/${order.id}/returns`, {
-        state: 'damaged',
+        condition: 'damaged',
         lines: [{ lineId, quantity }],
       });
       expect(response.status).toBe(201);
@@ -299,7 +355,7 @@ describe('return list', () => {
     const lineId = order.lines[0].id;
     for (const quantity of [1, 1]) {
       expect(
-        (await app.post(`/api/orders/${order.id}/returns`, { state: 'damaged', lines: [{ lineId, quantity }] })).status,
+        (await app.post(`/api/orders/${order.id}/returns`, { condition: 'damaged', lines: [{ lineId, quantity }] })).status,
       ).toBe(201);
     }
     const list = (await app.get(`/api/orders/${order.id}/returns`)).json.returns;
@@ -313,7 +369,7 @@ describe('return list', () => {
     const lineId = order.lines[0].id;
     const posted = [];
     for (const quantity of [1, 2]) {
-      posted.push((await app.post(`/api/orders/${order.id}/returns`, { state: 'damaged', lines: [{ lineId, quantity }] })).json);
+      posted.push((await app.post(`/api/orders/${order.id}/returns`, { condition: 'damaged', lines: [{ lineId, quantity }] })).json);
     }
     // The return with the higher id gets the earlier created_at, so a list by created_at would swap them.
     await app.db.pool.query(

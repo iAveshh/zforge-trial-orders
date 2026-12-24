@@ -1,0 +1,79 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:01:52.063Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: insert order could deadlock when neither product_stock row exists; shipment lock order unstated; destination count uncapped; open question 2 unclear. Changed: rows inserted and locked in warehouse id order; destination count capped at 1,000,000 with 400 invalid_input; shipment lock order and multi-line shipment race test added; open question removed; FK and id assumptions stated.",
+    "at": "2026-12-24T20:02:33.415Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:12:27.324Z",
+    "advisorError": "No advisor tool is available in this harness; advisor is disabled in zforge.yaml"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed: exact messages for the 409 and 400 errors; exact docs text; a check that a short source wins over the destination cap; Task 3 labelled as characterization tests with a reversed-lock check; helper paths confirmed by reading the source.",
+    "at": "2026-12-24T20:13:00.963Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:21:30.828Z",
+    "advisorError": "advisor tool not available in this harness (advisor disabled in zforge.yaml)"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (APPROVE with concerns) on the revised plan. Concerns: the deadlock check was probabilistic and under-specified; the lock-order mutation had no SQL; the insert order was not mutated. Changed: Task 3 step 2 now gives the split-lock SQL for the source-first mutation, adds a descending-insert mutation, fixes 20 rounds with a 100-round repeat when inconclusive, and states the expected 500s. Not changed (feedback said change nothing else): Task 2 seed SQL and the exact conflict message stay as written.",
+    "at": "2026-12-24T20:22:10.660Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all acceptance criteria 1-11 map to tests or docs; lock and insert order ascending by warehouse id; source check before destination cap; failures roll back before any update; scope limited to the transfers module, app.ts registration, docs and tests. Test run 524 passed, build exit 0.",
+    "at": "2026-12-24T20:37:14.370Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: transfer code matches the spec (ordered inserts and locks, source check before destination cap, rollback on failure, 404 mapping, input bounds, docs). Test output: typecheck, 524 tests passed including test/transfers.test.ts (26), build exit 0. review.md and security.md recorded with no open findings.",
+    "at": "2026-12-24T20:44:07.836Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:22:25.001Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: acceptance criteria 1-11 are covered by code and tests; test-result exit 0 with 524 tests passed; docs match the code; SQL is parameterised and inputs are range-checked; review.md and security.md show no findings.",
+    "at": "2026-12-24T21:22:44.959Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:23:02.792Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete for all 11 acceptance criteria; test command and build exited 0; the change is additive with no migration; rollback is removing the route, the module and the docs section; the sandbox deploy is low risk. The sandbox health check is not yet verified; it runs in the deploy stage.",
+    "at": "2026-12-24T21:23:18.774Z"
+  }
+]

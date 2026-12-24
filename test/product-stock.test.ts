@@ -216,30 +216,35 @@ describe('stock of new products, sums and shipments', () => {
     expect(await overviewLowCount(app)).toBe(before);
   });
 
-  it('ships from Main only, and leaves another warehouse as it was', async () => {
+  it('ships from the warehouse the order was placed from, and leaves another warehouse as it was', async () => {
     app = await startApp();
     const created = await app.post('/api/products', product('SHIP-1', 10));
-    const north = await app.post('/api/warehouses', { name: 'North', city: 'Eastford' });
-    await app.post(`/api/products/${created.json.id}/stock`, { warehouseId: north.json.id, quantity: 5 });
+    const east = await app.post('/api/warehouses', { name: 'East', city: 'Harwick' });
+    await app.post(`/api/products/${created.json.id}/stock`, { warehouseId: east.json.id, quantity: 5 });
+    // East sorts before Main and holds 3, so the order is placed from East.
     const order = await placedOrder(app, created.json.id, 3);
+    expect(order.warehouseName).toBe('East');
 
     const shipped = await app.post(`/api/orders/${order.id}/ship`, SHIPMENT);
     expect(shipped.status).toBe(200);
-    expect(await quantities(app, created.json.id)).toEqual({ Main: 7, North: 5 });
+    expect(await quantities(app, created.json.id)).toEqual({ Main: 10, East: 2 });
   });
 
-  it('refuses a shipment that needs more than Main holds, even when another warehouse has enough', async () => {
+  it('refuses a shipment the order warehouse cannot fill, even when Main has enough', async () => {
     app = await startApp();
-    const created = await app.post('/api/products', product('SHORT-1', 1));
-    const north = await app.post('/api/warehouses', { name: 'North', city: 'Eastford' });
-    await app.post(`/api/products/${created.json.id}/stock`, { warehouseId: north.json.id, quantity: 50 });
+    const created = await app.post('/api/products', product('SHORT-1', 10));
+    const east = await app.post('/api/warehouses', { name: 'East', city: 'Harwick' });
+    await app.post(`/api/products/${created.json.id}/stock`, { warehouseId: east.json.id, quantity: 5 });
     const order = await placedOrder(app, created.json.id, 5);
+    expect(order.warehouseName).toBe('East');
+    // The count in East falls after the order is placed; placing reserved nothing.
+    await app.post(`/api/products/${created.json.id}/stock`, { warehouseId: east.json.id, quantity: 1 });
 
     const refused = await app.post(`/api/orders/${order.id}/ship`, SHIPMENT);
     expect(refused.status).toBe(409);
     expect(refused.json.error.code).toBe('not_enough_stock');
-    expect(refused.json.error.message).toContain('in Main');
-    expect(await quantities(app, created.json.id)).toEqual({ Main: 1, North: 50 });
+    expect(refused.json.error.message).toBe(`Not enough stock of ${created.json.code} in East: 1 left, 5 needed`);
+    expect(await quantities(app, created.json.id)).toEqual({ Main: 10, East: 1 });
     const status = await app.db.pool.query('SELECT status FROM orders WHERE id = $1', [order.id]);
     expect(status.rows[0].status).toBe('placed');
   });
