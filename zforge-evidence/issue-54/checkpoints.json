@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS on three points, all applied: added a risk line for the rollback restore path (duplicate sends once a sender exists, lost sent/failed history); the docs/api.md note is now in the Documentation paragraph of Design; decisions on sender and saved address are attributed to the requester's revision request, not an unnamed product owner. Checked and fine: headings, numbered acceptance criteria, migration atomicity and the missing-migration check in src/db/migrate.ts, constraint name.",
     "at": "2026-12-24T17:38:39.521Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T17:45:18.734Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS. Changed: added an end-to-end test (resend, then order page shows waiting); named the 409 helper conflict('wrong_status'); quoted the docs sentence instead of a line number. The id 0 point is already the documented not_found rule in docs/api.md, so it stays.",
+    "at": "2026-12-24T17:45:44.113Z"
   }
 ]
