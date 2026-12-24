@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T16:22:42.826Z",
+    "advisorError": "advisor tool not available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: placeholder city for Main, underspecified duplicate-name mapping, btrim vs readText trimming, rollback order. Changed: Main keeps an explicit placeholder city, the 23505 mapping on the name constraint uses conflict('name_taken'), the CHECK uses a non-space regex, rollback order stated.",
+    "at": "2026-12-24T16:23:14.531Z"
+  }
+]
