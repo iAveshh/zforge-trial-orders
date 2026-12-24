@@ -9,11 +9,11 @@
       "id": "f-1",
       "severity": "low",
       "file": "src/price-lists/import.ts",
+      "line": 75,
       "title": "Price digits not limited to 8 as the spec's regex says",
       "body": "The spec gives the price pattern as ^\\d{1,8}(\\.\\d{1,2})?$. Round 1 found the code used \\d+. The current code at src/price-lists/import.ts:75 uses /^(\\d{1,8})(?:\\.(\\d{1,2}))?$/, which matches the spec. C​losed as f​ixed.",
       "status": "fixed",
       "evidence": "src/price-lists/import.ts:75: const match = /^(\\d{1,8})(?:\\.(\\d{1,2}))?$/.exec(rest);",
-      "line": 75,
       "raisedRound": 1,
       "closedRound": 2,
       "closedBy": "fix"
@@ -26,17 +26,20 @@
       "file": "PR description",
       "title": "PR says no test covers the 100,000-character csv limit; one exists",
       "body": "The 'How verified' section of the PR description says there is no test for the 100,000-character limit on the csv field. A test exists: test/price-lists-store.test.ts:320 'accepts 100,000 characters and refuses one more', which checks readImportCsv at exactly 100,000 characters and refuses 100,001 with 'CSV is too long (at most 100000 characters)'. Remove or correct that sentence so the description matches the tests.",
-      "status": "open",
       "suggestion": "Replace the clause with: the 100,000-character limit on the csv field is covered by a store test (test/price-lists-store.test.ts), not by an API test.",
+      "status": "accepted",
       "evidence": "zforge-evidence/issue-37/pr.md line 32: \"no test for the 100,000-character limit on the `csv` field (the code path exists, the test does not)\". test/price-lists-store.test.ts:320: it('accepts 100,000 characters and refuses one more', () => { ... }).",
-      "raisedRound": 3
+      "raisedRound": 3,
+      "closedRound": 3,
+      "closedBy": "reply",
+      "closedAt": "2026-12-24T19:23:55.540Z"
     }
   ],
   "e2e": {
     "passed": 7,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
