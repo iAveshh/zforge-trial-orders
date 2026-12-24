@@ -17,5 +17,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS on the plan. Changed: sort kept in SQL order with a stable low-first sort (collation as the products page); quantities matched by warehouse id; error page for AC7 named; Route import and tsconfig.build.json coverage to be checked in the build task.",
     "at": "2026-12-24T20:09:55.666Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:20:21.738Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Applied: AC4 code-order test input stated as SQL code order; AC1 counts tbody rows; AC6 vacuous clause cited against CHECK (quantity >= 0) in migration 009. PR number in header is 67 per run prompt, kept. Task 3 has no git diff command, kept as is per feedback 'change nothing else'.",
+    "at": "2026-12-24T20:20:50.674Z"
   }
 ]

@@ -16,7 +16,7 @@ Steps:
 1. Write a failing test in `test/stock-report.test.ts`: a `describe('stock report rows')` block that imports `buildStockRows` from `../src/reports/store.js` and checks, with fixed in-memory input, that:
    - a product with no stock row for a warehouse gets quantity 0 in that column;
    - Total is the sum over warehouses;
-   - a product whose Total is at or below a positive reorder level sorts before every unmarked product, and within each group the order is by `code`;
+   - a product whose Total is at or below a positive reorder level sorts before every unmarked product. The fixed input is given in `code` order, as the SQL `ORDER BY p.code` returns it; the test checks that each group keeps that order;
    - a product with reorder level 0 and Total 0 is not low.
    Expected result before implementation: the test file fails (module `src/reports/store.ts` missing). Command: `bash scripts/test.sh`.
 2. Implement in `src/reports/store.ts`:
@@ -37,14 +37,17 @@ Files:
 
 Steps:
 1. Write failing HTTP tests using `startApp()` from `test/helpers/app.ts`, seeding through `POST /api/warehouses` (body `{name, city}`), `POST /api/products` (product fields as in `test/low-stock.test.ts`) and `POST /api/products/:id/stock` (body `{warehouseId, quantity}`):
-   - AC1: `GET /reports/stock` answers 200, the `<h1>` is "Stock report", and there is one `<tr>` in the body per product.
+   - AC1: `GET /reports/stock` answers 200, the `<h1>` is "Stock report", and the rows of the table's `<tbody>` (not the header row) number one per product.
    - AC2: header cells are Code, Name, one per warehouse in id order, then Total.
    - AC3: quantity per warehouse cell; 0 where no row; Total is the sum.
-   - AC4/AC5/AC6: low products (reorder level > 0, Total at or below it) carry " Low stock" in their Name cell and come first, ordered by code within each group; reorder level 0 never marked; a product low in one warehouse but with Total above its reorder level is not marked; a product with Total at or below reorder level but no single warehouse low is marked.
+   - AC4/AC5/AC6: low products (reorder level > 0, Total at or below it) carry " Low stock" in their Name cell and come first, ordered by code within each group; reorder level 0 never marked. For AC6 use two products, both with reorder level 10, in warehouses Main and North:
+     - Main 6 and North 6, Total 12: not marked, although each warehouse alone is below the level.
+     - Main 4 and North 6, Total 10: marked, because the Total is at the level.
+     The case "Total at or below reorder level but no single warehouse low" cannot occur, because `product_stock.quantity` is `CHECK (quantity >= 0)` (`db/migrations/009_product_stock.sql`): if the Total is at or below the level, every warehouse quantity is too. The spec's clause on it is vacuous under that constraint, so it is not tested.
    - AC7: the nav has `<a href="/reports/stock">Stock report</a>` after the Products link on `/`, `/products` and an error page (for example `GET /no-such-page`).
    - AC8: `GET /reports/stock` leaves `products`, `warehouses` and `product_stock` rows unchanged (compare `SELECT` results before and after via `app.db.pool.query`).
    - AC9: a product name `<b>Bold</b>` and warehouse name `<i>W</i>` appear escaped (`&lt;b&gt;`) and not as markup.
-   - AC10: with no warehouses the header has Code, Name, Total only; with no products the table has headers and no `<tr>` in tbody.
+   - AC10: with no warehouses the header has Code, Name, Total only; with no products the table has headers and no `<tr>` in tbody. Getting to zero warehouses: a fresh app (`startApp()` on a new database) starts with the warehouse Main, and adding a product through the API needs Main. So the no-warehouses test uses a fresh app, adds no products, and deletes Main with SQL through `app.db.pool.query` (`DELETE FROM warehouses`). The no-products case uses a fresh app with Main and no products.
    Expected before implementation: these tests fail (404 for `/reports/stock`, no nav link). Command: `bash scripts/test.sh`.
 2. Implement `src/reports/routes.ts`:
    - `import type { Route } from '../http/router.js'` (as `src/products/routes.ts` does), and `reportRoutes: Route[]` with one `GET` route for `/reports/stock`: `handle: async ({ pool }) => ({ page: stockReportPage(await stockReport(pool)) })`.
@@ -71,11 +74,11 @@ Commit: none needed if Tasks 1 and 2 are committed; otherwise commit `Stock repo
 | AC3 | Task 1 (buildStockRows) and Task 2 (cells) |
 | AC4 | Task 1 (sort) and Task 2 (HTTP order) |
 | AC5 | Task 1 (reorder level 0) and Task 2 |
-| AC6 | Task 1 (Total decides) and Task 2 |
+| AC6 | Task 1 (Total decides) and Task 2 (Main 6 + North 6 not marked; Main 4 + North 6 marked). The case "Total at or below the reorder level but no single warehouse low" cannot occur, since quantities are never negative; it is not tested. |
 | AC7 | Task 2 (layout link on three pages) |
 | AC8 | Task 2 (read-only check) |
 | AC9 | Task 2 (escaping) |
-| AC10 | Task 2 (empty cases) |
+| AC10 | Task 2 (empty cases: fresh app with Main deleted by SQL for no warehouses; fresh app with no products for no products) |
 | AC11 | Task 3 (test and build pass) |
 
 ## Notes
