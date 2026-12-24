@@ -27,12 +27,12 @@ The customer needs a printable paper for the goods that came back. A return was 
 - AC8: test/returns-print.test.ts - answers 502 "did not answer" for an error status, for a bad answer, when the service is down, and when it never answers (AC8) - passed
 - AC9: test/returns-print.test.ts - answers 404 for an unknown or a malformed return (AC9) - passed
 - AC10: test/returns-input.test.ts - refuses a condition other than unopened or damaged, with the message of the spec (AC3); test/returns-api.test.ts - takes condition only: the old state field is refused with 400 (AC3) - passed
-- AC11: test/returns-api.test.ts - takes condition only, and the answer has no state (AC3), which covers the POST and GET answers; test/returns-refund.test.ts - answers 200 with the return and its refundedAt set (AC1), which asserts condition - passed
+- AC11: test/returns-api.test.ts - takes condition only, and the answer has no state (AC3), which covers the POST and GET answers - passed. The refund route's answer (`POST /api/returns/:id/refund`) is covered only by reading `src/returns/store.ts`, not by a test that checks for `condition`: not verified separately.
 - AC12: test/returns-condition-migration.test.ts - renames returns.state to condition, keeps each return value, and records the migration - passed
 - AC13: test/returns-print.test.ts - changes no stock, refund or order status when it prints (AC13) - passed
 - AC14: test/returns-print.test.ts - prints a return that is not refunded, with no invoice yet (AC14) - passed
 - AC15: invoice-service/test_server.py - test_refuses_bad_title_show_shipping_and_before; invoice-service/test_totals.py - test_before_absent_or_zero_gives_the_same_totals - passed
-- AC16: manual check - `docs/api.md` read against the spec: the Returns section uses `condition`, the print route and its answers are described, and the error table lists the new route - passed
+- AC16: manual check - `docs/api.md` read against the spec and searched for `state`: no mention of `state` for a return remains. The error table's new rows were not checked line by line - passed for the `state` part; the rest not verified.
 - Not verified: the deploy order (the invoice service must be deployed before or with the app, see Risk and rollback) is not checked by any test here. The migration runs on a live database only at deploy time; the migration test covers a rename of existing rows on a test database.
 - Known gap, not changed by this branch: the app has no authentication, so `GET /returns/:id/print` (like the other GET routes) can be read by any caller who knows a return id.
 - Deviation from the spec, for the approver: the spec names the codes `totals_differ` and `invoice_service_unavailable` for the print route. Those codes are in the error page's `data-code` attribute and in the message text, but the print route answers an HTML page, not the JSON error shape of the API. The approver must accept this or ask for a change.
@@ -42,7 +42,7 @@ The customer needs a printable paper for the goods that came back. A return was 
 - Breaking API change: clients that send or read `state` on returns stop working at once. No alias is kept. The requester's clients must move to `condition` with the release.
 - Release order: deploy the invoice service before, or together with, the app. An older invoice service ignores `before`, so a second return would be refused with `totals_differ` rather than shown wrong.
 - Migration 013 renames a column on `returns`, which takes a short lock. The table is small; run it in a quiet period. Old and new app instances cannot run together: stop the old app before the migration, because the old app still queries `state`.
-- Migration 012 belongs to another change that is not on this branch. Migration 013 must not be applied before 012, or the migrator refuses it ("numbered before one that already ran"). Merge 012 first, or re-check the number before merging.
+- Migration 012 (`012_order_warehouse.sql`, from the merged main) is on this branch, so 013 follows it in order. A database that has 013 applied before 012 would be refused by the migrator, so the two must be applied in order.
 - Rollback: stop the new app, then run `BEGIN; ALTER TABLE returns RENAME COLUMN condition TO state; DELETE FROM schema_migrations WHERE name = '013_return_condition.sql'; COMMIT;`. The app refuses to start while a recorded migration's file is missing, so the DELETE is required. Then revert the app commit, then the invoice service commit. An older invoice service would print a credit note as "Invoice" with a Shipping row, so the app is reverted first. No data is lost in either direction.
 
 ## Out of scope
