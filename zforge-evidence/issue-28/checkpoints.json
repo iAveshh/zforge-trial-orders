@@ -65,16 +65,15 @@
     "at": "2026-12-24T18:54:07.324Z"
   },
   {
-    "id": "pre-deploy",
-    "source": "advisor",
-    "summary": "",
-    "at": "2026-12-24T18:54:11.548Z",
-    "advisorError": "No advisor tool is available in this harness run"
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Source matches spec ACs 1-10 (order lock before rules, unopened stock in the same transaction, damaged leaves stock, list by id with per-line refund replay). Tests pass per test-output.txt (346 tests, build exit 0); not re-run. Concerns are evidence hygiene: checkpoints.json and network.json show uncommitted workflow changes, and review.md was rewritten in this run. Known risk: the new POST has no authentication, which the spec accepts as a non-goal and security.md records.",
+    "at": "2026-12-24T19:04:29.035Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking. Evidence complete: tests exit 0, criteria mapped to tests, pre-done approved, review.md and security.md match the diff. Concerns: no live smoke run against the app and database (automated tests only; stated as not verified); rollback is revert plus manual SQL, so stock raised by an unopened return stays raised until reconciled by hand (accepted in spec risks); a written stock-reconciliation query before deploy would help. Not a STOP, so the deploy may proceed.",
-    "at": "2026-12-24T18:54:30.317Z"
+    "summary": "CONCERNS, not STOP. The sandbox deploy script is reversible: temporary database dropped, children killed, env name validated. Concerns to settle by the human: deploy.json names commit b2882dd while the branch is at 58744c5 (reviewer could not run git to confirm the trees match); the script passes the full process environment to the PR code; the deploy is a health-check smoke test, not a live deployment; network.json records refused egress calls from agent stages and deploy installs.",
+    "at": "2026-12-24T19:05:24.530Z"
   }
 ]
