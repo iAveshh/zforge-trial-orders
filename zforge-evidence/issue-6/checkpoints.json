@@ -16,5 +16,31 @@
     "source": "advisor",
     "summary": "Advisor reviewed the draft plan twice. Changes made: merged the router change into the route task so each task starts with a failing test; the docs task now asserts docs/api.md content in a test; removed the formatting claim; checked src/db/url.ts (DATABASE_URL first, then ZFORGE_DB_URL) and the customer name rules (trimmed, line breaks allowed inside, max 200) so the CRLF round-trip test uses a customer name through POST /api/customers; added the Co-Authored-By trailer to each planned commit; named the SUMMARY export and the tricky test values; narrowed send() with 'page' in reply to keep the typecheck; noted that the orders page shows no totals and no-line orders export 7.50, the spec's defaults.",
     "at": "2026-12-24T12:32:49.504Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T12:53:05.337Z",
+    "advisorError": "advisor returned no verdict on the pre-done question across three calls; it only repeated instructions to call it again"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. No blocking defect in the change; no claim in review.md or security.md is contradicted by the code. Open for the human: the total column includes cancelled orders and line-less drafts at 7.50 (spec assumption and AC3, marker-column decision left to the human); customer names starting with = + - @ are written unchanged (accepted limit in spec). Minor: two queries, not one transaction. Post-cleanup exit code not captured; the workflow reruns tests.",
+    "at": "2026-12-24T12:53:32.864Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T12:55:16.141Z",
+    "advisorError": "advisor gave no verdict for pre-deploy; it returned only instructions to call it again, in three calls"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not a STOP. Evidence verify is complete. The sandbox deploy runs against a temporary database; the change adds no schema or migration; rollback is a revert. The concern: the recorded test run predates the last cleanup commit (985f0d1) and its exit code was not captured; the workflow reruns the tests after this run, which closes it. Open items for the human are accepted risks: unbilled rows in the total column, spreadsheet formula cells, no authentication (as elsewhere in the app).",
+    "at": "2026-12-24T12:55:30.938Z"
   }
 ]
