@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS on the draft spec. Changed: Set-Cookie needs a Reply headers field in src/http/router.ts and send() in src/app.ts; bodies come from ctx.fields with readText, password untrimmed with 1024 cap and empty fields give 401 wrong_credentials; rollback is a forward migration 015 because 014 must stay; the first-account bootstrap is one INSERT ... WHERE NOT EXISTS; isForeign only checks Origin so SameSite=Lax is the real guard; sign-out cookie gets Path=/; expired session cleanup listed as follow-up.",
     "at": "2026-12-24T22:45:10.565Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T22:54:10.579Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer returned CONCERNS on the revised spec. Changed: startup limits for ADMIN_EMAIL (254) and ADMIN_PASSWORD (1024) with a logged refusal naming the setting; sign-out Max-Age=0 cookie sent in every case, criterion 6 updated; lock stated as pg_advisory_xact_lock and why it differs from migrate.ts; characters counted as code points; exact cookie-name parse rule; headers on all Reply variants; startup failure stops the server from listening.",
+    "at": "2026-12-24T22:55:15.154Z"
   }
 ]
