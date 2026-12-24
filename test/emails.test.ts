@@ -1,8 +1,11 @@
 import type pg from 'pg';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { placedEmail, shippedEmail } from '../src/orders/emails.js';
 import type { Order } from '../src/orders/store.js';
+import { startApp, type TestApp } from './helpers/app.js';
 import { createTestDatabase } from './helpers/database.js';
+import { CUSTOMER } from './helpers/fixtures.js';
+import { newProduct, placedOrder } from './helpers/orders.js';
 
 const ORDER: Order = {
   id: 42,
@@ -34,6 +37,31 @@ describe('the text of the order e-mails', () => {
     expect(subject).toContain('42');
     expect(body).toContain('Northern Freight');
     expect(body).toContain('NF-000123');
+  });
+});
+
+describe('the e-mail saved when an order is placed', () => {
+  let app: TestApp;
+
+  beforeAll(async () => {
+    app = await startApp();
+  });
+
+  afterAll(() => app.stop());
+
+  it('saves one waiting e-mail to the customer in the place transaction', async () => {
+    const product = await newProduct(app);
+    const order = await placedOrder(app, product.id);
+    const rows = (
+      await app.db.pool.query(`SELECT order_id, to_address, subject, body, status FROM emails WHERE order_id = $1`, [
+        order.id,
+      ])
+    ).rows;
+    expect(rows).toHaveLength(1);
+    expect(rows[0].to_address).toBe(CUSTOMER.email);
+    expect(rows[0].subject).not.toBe('');
+    expect(rows[0].body).not.toBe('');
+    expect(rows[0].status).toBe('waiting');
   });
 });
 

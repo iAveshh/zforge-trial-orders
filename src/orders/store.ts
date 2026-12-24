@@ -1,8 +1,10 @@
 import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
+import { insertEmail } from '../emails/store.js';
 import { conflict, notFound } from '../http/errors.js';
 import { orderTotals, type PricedLine } from '../pricing/price.js';
 import { deliveryDate } from './delivery.js';
+import { placedEmail } from './emails.js';
 import { canMove, type Status } from './status.js';
 
 export interface OrderSummary {
@@ -166,7 +168,9 @@ export function placeOrder(pool: pg.Pool, id: number): Promise<Order> {
       now,
       deliveryDate(now),
     ]);
-    return getOrder(client, id);
+    const order = await getOrder(client, id);
+    await insertEmail(client, id, placedEmail(order));
+    return order;
   });
 }
 
