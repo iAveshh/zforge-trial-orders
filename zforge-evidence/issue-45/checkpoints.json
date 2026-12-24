@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:00:10.400Z",
+    "advisorError": "advisor tool not available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE, with five non-blocking tightenings, all applied: report reuses isLowStock with the Total; products in ascending code order within the low and not-low groups; nav link position pinned after Products and tested on three pages; warehouse names are unique via the lower(name) index, so headers need no id.",
+    "at": "2026-12-24T20:00:40.509Z"
+  }
+]
