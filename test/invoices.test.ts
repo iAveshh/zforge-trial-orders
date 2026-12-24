@@ -249,4 +249,34 @@ describe('agreed prices on the invoice page', () => {
     expect(tableOfLines(page)).toBe(readFileSync(GOLDEN, 'utf8'));
     expect(page).not.toContain('Agreed price');
   });
+
+  it('prints the label of an agreed line, and no label for an older line', async () => {
+    const agreed = await newProduct(app, { code: 'PRN-1', priceCents: 1250 });
+    const list = (await app.post('/api/price-lists', { name: 'Printed' })).json;
+    await app.post(`/api/price-lists/${list.id}/prices`, { productId: agreed.id, priceCents: 1000 });
+    const order = await newOrder(app);
+    await app.post(`/api/customers/${order.customerId}/price-list`, { priceListId: list.id });
+    await app.post(`/api/orders/${order.id}/lines`, { productId: agreed.id, quantity: 2 });
+    await app.post(`/api/orders/${order.id}/place`);
+    const invoice = (await invoiceFor(order.id)).json;
+    const print = await app.get(`/invoices/${invoice.id}/print`);
+    expect(print.status).toBe(200);
+    expect(print.text).toContain('<td>PRN-1 Blue widget<br>Agreed price, normal price 12.50</td>');
+
+    // An older line, as in the test above: no agreed-price facts, so no label on the printable invoice either.
+    const gold = await goldProduct();
+    const older = await newOrder(app);
+    for (const quantity of [2, 1]) {
+      await app.db.pool.query(
+        `INSERT INTO order_lines (order_id, product_id, quantity, unit_price_cents, tax_rate)
+         VALUES ($1, $2, $3, 1250, 2000)`,
+        [older.id, gold.id, quantity],
+      );
+    }
+    await app.post(`/api/orders/${older.id}/place`);
+    const olderInvoice = (await invoiceFor(older.id)).json;
+    const olderPrint = (await app.get(`/invoices/${olderInvoice.id}/print`)).text;
+    expect(olderPrint).not.toContain('Agreed price');
+    expect(olderPrint).toContain('<td>GOLD-1 Blue widget</td><td class="number">2</td><td class="number">12.50</td>');
+  });
 });
