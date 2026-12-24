@@ -50,6 +50,6 @@ Set them as environment variables.
 - Money is whole cents. Tax is rounded half up on each line, then added. Shipping is 7.50 for each order, without tax.
 - A placed or shipped order can be invoiced. Invoice numbers run without gaps within a year, such as `INV-2026-00001`.
 - An invoice marks the lines priced from a customer's price list, with the product's normal price on each such line.
-- One payment pays one whole invoice. The payment provider is a stand-in: the card token `tok_ok` succeeds, `tok_declined` is declined and `tok_error` fails.
+- One payment pays one whole invoice. The payment provider is a stand-in: the card token `tok_ok` succeeds, `tok_declined` is declined and `tok_error` fails. A refund of a return always succeeds at the stand-in: it takes no card token.
 
 The API is described in [docs/api.md](docs/api.md).

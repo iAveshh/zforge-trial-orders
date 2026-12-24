@@ -78,6 +78,7 @@ describe('return calls', () => {
       state: 'damaged',
       lines: [{ lineId, quantity: 1 }],
       refundCents: 400, // 333 plus 20% tax of 333, rounded half up
+      refundedAt: null,
     });
   });
 
@@ -290,6 +291,20 @@ describe('return list', () => {
     expect(list.json.returns).toEqual(posted);
     // The second return is priced after the first piece came back: 1199 - 400 = 799.
     expect(list.json.returns.map((item: { refundCents: number }) => item.refundCents)).toEqual([400, 799]);
+  });
+
+  it('lists refundedAt as null for each return', async () => {
+    const product = await newProduct(app, { stock: 10 });
+    const order = await shipped([[product.id, 2]]);
+    const lineId = order.lines[0].id;
+    for (const quantity of [1, 1]) {
+      expect(
+        (await app.post(`/api/orders/${order.id}/returns`, { state: 'damaged', lines: [{ lineId, quantity }] })).status,
+      ).toBe(201);
+    }
+    const list = (await app.get(`/api/orders/${order.id}/returns`)).json.returns;
+    expect(list).toHaveLength(2);
+    expect(list.map((item: { refundedAt: unknown }) => item.refundedAt)).toEqual([null, null]);
   });
 
   it('keeps each refund when a later return has the earlier created_at (AC9)', async () => {

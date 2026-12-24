@@ -1,0 +1,84 @@
+{
+  "round": 2,
+  "codeSig": "4ae6c0264bcffc6a200eec409ad1c14dcd399f6c0534a930b100f4bad7b91b4d",
+  "at": "2026-12-24T20:30:52.798Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 10,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "667d9af50e848b42d770a256b11527c0f869452b1c0da3b51f07d356e8018d4c",
+      "at": "2026-12-24T19:47:11.340Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "4ae6c0264bcffc6a200eec409ad1c14dcd399f6c0534a930b100f4bad7b91b4d",
+      "at": "2026-12-24T20:30:52.798Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: POST /api/returns/:id/refund pays refundCents and answers 200 with refundedAt set. Code: refundReturn in src/returns/store.ts:140-212 saves refunded_at and returns it. HTTP: POST /api/returns/1/refund after the invoice was paid gave 200, refundCents 400, refundedAt set (e2e 1)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: no invoice or status open gives 409 not_paid and saves nothing. Code: src/returns/store.ts:156-157 refuses unless invoice status is 'paid', before the UPDATE. HTTP: refund with no invoice gave 409 not_paid (e2e 2); with the invoice open gave 409 not_paid (e2e 3); refundedAt stayed null until the paid refund."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: second refund gives 409 already_refunded and changes nothing. Code: src/returns/store.ts:154 checks refundedAt after the row lock. HTTP: second POST /api/returns/1/refund gave 409 already_refunded; GET afterwards shows the same refundedAt and refundCents 400 (e2e 4, 5)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: refund goes through refund() in src/payments/provider.ts, with no network call; a double passed as refundFn is called once with refundCents. Code: provider.ts:17-20 makes no I/O; store.ts:189 calls refundFn(amount) once. Test 'calls the provider once with the return's refundCents (AC4)' is in test/returns-refund.test.ts, which passed in the trusted run (test-output.txt). Not checked over HTTP: the stand-in cannot be made to decline."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: unknown return id answers 404 not_found. HTTP: POST /api/returns/999999/refund gave 404 not_found 'Return not found' (e2e 6); malformed POST /api/returns/abc/refund gave 404 not_found (e2e 7). Code: store.ts:152 notFound('Return')."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: provider error gives 502 refund_failed, declined gives 409 refund_declined, both save nothing and leave refundedAt null. Code: store.ts:191-194 throws before the UPDATE at store.ts:196. Over HTTP the stand-in never declines or fails, so this rests on the trusted tests 'answers 409 refund_declined and saves nothing (AC6)' and 'answers 502 refund_failed and saves nothing (AC6)' in test/returns-refund.test.ts (12 passed in test-output.txt)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: GET /api/orders/:id/returns shows refundedAt for each return; refundCents unchanged by the refund. Code: listReturns in store.ts selects r.refunded_at and keeps the refundCents computation. HTTP: after both refunds, GET /api/orders/1/returns shows refundedAt on return 1 (refundCents 400) and return 2 (refundCents 799), the same as the POST answers (e2e 5, 10)."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: two refund calls for one return sent at the same time: one 200, one 409 already_refunded. Code: store.ts:146-154 locks the return row FOR UPDATE, then the order, and checks refunded_at after the lock. HTTP: two refund calls for return 2 sent in parallel gave 200 then 409 already_refunded (e2e 9). Test 'refunds once when two calls for one return run at the same time (AC8)' passed in the trusted run."
+    }
+  ]
+}

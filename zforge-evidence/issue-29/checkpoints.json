@@ -1,0 +1,66 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T19:13:53.604Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS. Changed the spec: explicit lock order (return row, then order); declined and error refund outcomes (409 refund_declined, 502 refund_failed); a refund function seam for tests; the amount reuses returnRefundCents under the lock; a concurrency acceptance criterion (AC8); a forward-migration rollback; the cancelled-order question closed (invoiced orders cannot be cancelled); and a note that the provider call sits inside the lock as a follow-up.",
+    "at": "2026-12-24T19:14:54.421Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T19:21:58.017Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed: spec now names the ReturnAnswer, recordReturn and listReturns changes for refundedAt; AC4 uses the refundFn seam only; README line stated as future; pr.md named as carrying refund_declined; POST answer no longer lists refundCents as added.",
+    "at": "2026-12-24T19:22:50.934Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed the plan: AC8 concurrency test added (Task 4c); AC7 GET check added to the HTTP task; test helper named (shipped copied into the new test file); Task 4 split into 4a, 4b, 4c; AppError and notFound imports named; install command removed from the plan header; migration gap 009/010 stated with the test that confirms it.",
+    "at": "2026-12-24T19:30:17.046Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Code, tests and AC1-AC8 coverage are sound; the concurrency lock order and server-side amount hold. The only concern is that pr.md was stale (still said planned, not built); it is rewritten in this run to describe the built change and its verification. Merge-order note: migrations 009 and 010 must merge first.",
+    "at": "2026-12-24T19:44:08.546Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:26:26.029Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Lock order and double-refund guard hold; refund amount equals the GET refundCents; every error path saves nothing; each AC has a test; review.md and security.md match the code. Open nits, not blocking: a stale comment in listReturns (src/returns/store.ts) says the refund is not stored; spec.md still says 009 and 010 must merge first.",
+    "at": "2026-12-24T20:27:20.381Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:27:37.972Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Migration 011 adds three nullable columns only, metadata-only, no backfill; the refund stand-in makes no network call; evidence verify is complete and tests and build exit 0. Notes: the provider call sits inside the row-lock transaction, a documented follow-up before a real provider; checkpoint and evidence files are workflow-managed and uncommitted in the working tree; network.json shows refused calls during the deps and agent stages, which nothing in the diff depends on.",
+    "at": "2026-12-24T20:28:11.486Z"
+  }
+]

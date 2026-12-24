@@ -10,6 +10,7 @@ import { invoiceRoutes } from './invoices/routes.js';
 import { orderRoutes } from './orders/routes.js';
 import { priceListRoutes } from './price-lists/routes.js';
 import { productRoutes } from './products/routes.js';
+import { reportRoutes } from './reports/routes.js';
 import { returnRoutes } from './returns/routes.js';
 import { transferRoutes } from './transfers/routes.js';
 import { warehouseRoutes } from './warehouses/routes.js';
@@ -116,6 +117,7 @@ export function createApp(options: AppOptions): Server {
     ...customerRoutes,
     ...warehouseRoutes,
     ...transferRoutes,
+    ...reportRoutes,
     ...priceListRoutes,
     ...orderRoutes,
     ...returnRoutes,
