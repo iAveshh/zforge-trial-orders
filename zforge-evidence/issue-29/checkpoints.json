@@ -24,5 +24,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Changed: spec now names the ReturnAnswer, recordReturn and listReturns changes for refundedAt; AC4 uses the refundFn seam only; README line stated as future; pr.md named as carrying refund_declined; POST answer no longer lists refundCents as added.",
     "at": "2026-12-24T19:22:50.934Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed the plan: AC8 concurrency test added (Task 4c); AC7 GET check added to the HTTP task; test helper named (shipped copied into the new test file); Task 4 split into 4a, 4b, 4c; AppError and notFound imports named; install command removed from the plan header; migration gap 009/010 stated with the test that confirms it.",
+    "at": "2026-12-24T19:30:17.046Z"
   }
 ]
