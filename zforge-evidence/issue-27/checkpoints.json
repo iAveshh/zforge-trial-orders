@@ -24,5 +24,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer APPROVE: refund formula checked (f(1)=400, f(2)=799 for 333 cents at 2000 bp), feedback points covered, criteria numbered. Changed: migration-number risk now says re-check at merge time; the 30-day window is stated as inclusive with no damaged exception; AC1 now tests the state constraint.",
     "at": "2026-12-24T16:34:43.636Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS) on the draft plan: the Task 1 test did not check the foreign keys, and rejection tests could pass for the wrong reason; the migration-number check at merge was missing; the refund input allowed two different before values for one line. Changed: FK inserts added with SQLSTATE 23503 and 23514 asserted; merge-time check of 004 added; returnRefundCents throws when entries of one line disagree, with a test.",
+    "at": "2026-12-24T16:56:51.077Z"
   }
 ]
