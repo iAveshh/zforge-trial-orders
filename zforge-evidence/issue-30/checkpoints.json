@@ -36,5 +36,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer CONCERNS, applied: rollback now stops the new app first; the invoice service line dict names where before is added; test_totals.py and test_server.py exist (not new). Left for the requester and the spec owner: the spec's rollback text and its error wording (codes on the thrown error, HTTP 502 and a page on the wire) differ from the approved spec and need its approval.",
     "at": "2026-12-24T21:05:41.567Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: tests (547 vitest, 43 pytest) and build exit 0; acceptance criteria checked against the code and tests; review.md and security.md show no defect introduced. Concerns noted, none blocking: migration 013 assumes 012 from another change is merged first; AC16 docs checked by reading only; the app has no authentication (pre-existing, reported in security.md).",
+    "at": "2026-12-24T21:21:06.201Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Evidence is complete (evidence verify passes; tests and build exit 0). Concerns: (1) rollback text in pr.md lacked the schema_migrations DELETE and stop-first step; corrected in pr.md. (2) the print route answers an HTML error page with the message only, not the spec's totals_differ and invoice_service_unavailable codes; plan.md flags this as a deviation the spec owner has not approved; disclosed in pr.md for the approver. (3) migration 012 is not on this branch and old and new app must not run together during the rename; disclosed in pr.md. Deploy needs the approver's decision on (2) and the 012 merge order.",
+    "at": "2026-12-24T21:22:18.187Z"
   }
 ]
