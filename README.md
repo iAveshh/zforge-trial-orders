@@ -1,0 +1,54 @@
+# Order desk
+
+Orders, invoices and shipping for a small wholesaler. A TypeScript application serves the web pages and a JSON API, keeps its data in Postgres and asks a small Python service to check invoice totals and to print invoices.
+
+There is no sign-in yet: anyone who can reach the application can use it. It runs on an internal network for now.
+
+## What you need
+
+- Node 22
+- Python 3.12 or later
+- Postgres 16, with a user that may create databases (the tests and the sandbox deploy make their own)
+
+## Run it
+
+```
+export DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres
+bash scripts/install.sh
+npm run build
+node scripts/seed.mjs
+bash scripts/start.sh
+```
+
+Then open http://127.0.0.1:3000. The seed adds made-up products, customers and orders, and can be run again. Database migrations run when the application starts.
+
+## Test and deploy
+
+| Command | What it does |
+|---|---|
+| `bash scripts/test.sh` | type check, TypeScript tests, Python tests |
+| `npm run build` | compiles `src/` to `dist/` |
+| `node scripts/deploy-sandbox.mjs` | builds, starts both parts with a temporary database, checks their health and removes it all |
+
+## Settings
+
+Set them as environment variables.
+
+| Name | Default | Meaning |
+|---|---|---|
+| `DATABASE_URL` | none | address of the database; `ZFORGE_DB_URL` is used when it is not set |
+| `PORT` | `3000` | port of the application |
+| `HOST` | `127.0.0.1` | address the application listens on |
+| `INVOICE_PORT` | `3100` | port of the invoice service, which listens on 127.0.0.1 only |
+
+## How it works
+
+- An order is a draft, then placed, then shipped. A draft or a placed order can be cancelled, unless it has an invoice. Lines can be added to drafts only.
+- A line copies the price and tax rate of its product at the time it is added.
+- Delivery is on the third working day (Monday to Friday) after the order is placed.
+- Stock goes down when an order ships.
+- Money is whole cents. Tax is rounded half up on each line, then added. Shipping is 7.50 for each order, without tax.
+- A placed or shipped order can be invoiced. Invoice numbers run without gaps within a year, such as `INV-2026-00001`.
+- One payment pays one whole invoice. The payment provider is a stand-in: the card token `tok_ok` succeeds, `tok_declined` is declined and `tok_error` fails.
+
+The API is described in [docs/api.md](docs/api.md).

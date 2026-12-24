@@ -1,0 +1,76 @@
+# API
+
+Requests and answers are JSON. Amounts are whole cents and tax rates are basis points (2000 is 20%). Send `Content-Type: application/json` with a body.
+
+## Health
+
+`GET /health` returns `{ "status": "ok" }`.
+
+## Products
+
+`GET /api/products` returns `{ "products": [ ... ] }`.
+
+`POST /api/products` adds a product and returns it.
+
+```json
+{
+  "code": "BOLT-M6",
+  "name": "Hex bolt M6, box of 100",
+  "priceCents": 640,
+  "taxRate": 2000,
+  "stock": 120,
+  "reorderLevel": 10,
+  "weightGrams": 900
+}
+```
+
+## Customers
+
+`GET /api/customers` returns `{ "customers": [ ... ] }`.
+
+`POST /api/customers` adds a customer and returns it. `addressLine2` is optional.
+
+```json
+{
+  "name": "Harbour Hardware",
+  "email": "orders@harbour.example.com",
+  "addressLine1": "1 Quay Street",
+  "addressLine2": "",
+  "city": "Portmouth",
+  "postcode": "PM1 2AB",
+  "country": "United Kingdom"
+}
+```
+
+## Orders
+
+`GET /api/orders` returns `{ "orders": [ ... ] }`, newest first, without their lines.
+
+The calls below return the order with its `lines`, its `shipment` and its `invoiceId`.
+
+| Call | Body | What it does |
+|---|---|---|
+| `POST /api/orders` | `{ "customerId": 1, "note": "" }` | starts a draft; `note` is optional |
+| `POST /api/orders/:id/lines` | `{ "productId": 1, "quantity": 5 }` | adds a line to a draft |
+| `POST /api/orders/:id/place` | none | places a draft and sets the delivery date |
+| `POST /api/orders/:id/cancel` | none | cancels a draft or placed order |
+| `POST /api/orders/:id/ship` | `{ "carrier": "Northern Freight", "trackingCode": "NF-000123" }` | ships a placed order and takes the stock |
+
+## Invoices
+
+`POST /api/orders/:id/invoice` makes the invoice of a placed or shipped order and returns it:
+
+```json
+{
+  "id": 1,
+  "number": "INV-2026-00001",
+  "orderId": 1,
+  "netCents": 3250,
+  "taxCents": 500,
+  "totalCents": 3750,
+  "status": "open",
+  "issuedAt": "2026-03-02T10:00:00.000Z"
+}
+```
+
+`POST /api/invoices/:id/pay` with `{ "cardToken": "tok_ok" }` pays the invoice and returns `{ "invoice": { ... }, "payment": { ... } }`.
