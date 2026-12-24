@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { listReturns } from '../src/returns/store.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { startInvoiceService, type Running } from './helpers/invoice-service.js';
-import { newOrder, newProduct, SHIPMENT } from './helpers/orders.js';
+import { newOrder, newProduct, SHIPMENT, stockOf } from './helpers/orders.js';
 
 let service: Running;
 let app: TestApp;
@@ -235,6 +235,63 @@ describe('pay back a return from the order page', () => {
     expect(response.text).toContain('The request came from another site');
     const [stored] = await listReturns(app.db.pool, order.id);
     expect(stored!.refundedAt).toBeNull();
+  });
+});
+
+describe('a return from the page matches the API', () => {
+  it('changes stock by the same amounts and refunds the same as the same return through the API', async () => {
+    const first = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const second = await newProduct(app, { priceCents: 150, taxRate: 1000, stock: 10 });
+    const pageOrder = await shipped([
+      [first.id, 3],
+      [second.id, 2],
+    ]);
+    const apiOrder = await shipped([
+      [first.id, 3],
+      [second.id, 2],
+    ]);
+    const [firstLine, secondLine] = pageOrder.lines;
+    const [apiFirstLine, apiSecondLine] = apiOrder.lines;
+
+    const firstBefore = await stockOf(app, first.id);
+    const secondBefore = await stockOf(app, second.id);
+    const page = await postReturn(pageOrder.id, {
+      state: 'unopened',
+      [`line_${firstLine.id}`]: '1',
+      [`line_${secondLine.id}`]: '2',
+    });
+    expect(page.status).toBe(303);
+    const firstAfterPage = await stockOf(app, first.id);
+    const secondAfterPage = await stockOf(app, second.id);
+
+    const api = await app.post(`/api/orders/${apiOrder.id}/returns`, {
+      condition: 'unopened',
+      lines: [
+        { lineId: apiFirstLine.id, quantity: 1 },
+        { lineId: apiSecondLine.id, quantity: 2 },
+      ],
+    });
+    expect(api.status).toBe(201);
+    const firstAfterApi = await stockOf(app, first.id);
+    const secondAfterApi = await stockOf(app, second.id);
+
+    expect(firstAfterPage - firstBefore).toBe(1);
+    expect(secondAfterPage - secondBefore).toBe(2);
+    expect(firstAfterApi - firstAfterPage).toBe(1);
+    expect(secondAfterApi - secondAfterPage).toBe(2);
+
+    const [pageReturn] = await listReturns(app.db.pool, pageOrder.id);
+    expect(pageReturn!.refundCents).toBe(api.json.refundCents);
+  });
+
+  it('changes no stock for a damaged return from the page', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 2]]);
+    const before = await stockOf(app, product.id);
+
+    const response = await postReturn(order.id, { state: 'damaged', [`line_${order.lines[0].id}`]: '1' });
+    expect(response.status).toBe(303);
+    expect(await stockOf(app, product.id)).toBe(before);
   });
 });
 
