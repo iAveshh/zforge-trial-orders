@@ -145,7 +145,8 @@ export function orderPage(order: Order, products: Product[], totals: Totals): Ht
         <dt>Total</dt>
         <dd>${formatCents(totals.totalCents)}</dd>
       </dl>
-      ${order.invoiceId !== null && html`<p><a href="/invoices/${order.invoiceId}">Invoice</a></p>`}
+      ${order.invoiceId !== null &&
+      html`<p><a href="/invoices/${order.invoiceId}">Invoice ${order.invoiceNumber}</a></p>`}
       ${actions(order)} ${order.status === 'draft' && addLineForm(order, products)}`,
   );
 }
