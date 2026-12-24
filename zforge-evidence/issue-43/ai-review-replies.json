@@ -1,0 +1,6 @@
+{
+  "f-1": {
+    "text": "Mutation check run on the Task 2 code, one change at a time, then restored (the tests and store are unchanged from the commit). Lock order: locking the source row first and then the destination row in separate statements made the opposite-transfers test fail in its first run: one transfer answered 500 (deadlock detected) and the test failed, so the concurrency test does catch the lock-order regression. Insert order (higher warehouse id inserted first, no-row case): the no-row test passed in 20 rounds and again in 100 rounds, so that regression is not caught. The insert order only matters for a deadlock between two concurrent inserts of new rows, and the test cannot reproduce that reliably, so I have left the test as it is. The insert order stays ascending in the code, as the Task 2 plan has it.",
+    "at": "2026-12-24T21:01:13.059Z"
+  }
+}

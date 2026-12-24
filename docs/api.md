@@ -103,6 +103,27 @@ Any bad line refuses the whole file: a bad header, a bad price, an unknown code,
 }
 ```
 
+## Transfers
+
+`POST /api/transfers` moves stock of one product from one warehouse to another in one step. The JSON body is `{ "productId", "fromWarehouseId", "toWarehouseId", "quantity" }`. `quantity` is a whole number from 1 to 1,000,000, and `fromWarehouseId` and `toWarehouseId` must differ.
+
+```json
+{
+  "productId": 1,
+  "fromWarehouseId": 1,
+  "toWarehouseId": 2,
+  "quantity": 10
+}
+```
+
+The answer is 201 with `{ "productId", "fromWarehouseId", "toWarehouseId", "quantity", "from": { "warehouseId", "quantity" }, "to": { "warehouseId", "quantity" } }`. The two quantities are the counts after the move, read in the same transaction.
+
+Failures, and nothing changes on any of them:
+
+- 409 `not_enough_stock` when the source warehouse holds fewer pieces than `quantity`. A warehouse with no count holds 0.
+- 400 `invalid_input` for a bad field, for equal warehouses, or when the destination would hold more than 1,000,000 pieces. The source check comes first, so a short source answers 409 even when the destination is also full.
+- 404 `not_found` for an unknown product or an unknown warehouse.
+
 ## Orders
 
 `GET /api/orders` returns `{ "orders": [ ... ] }`, newest first, without their lines.
@@ -189,10 +210,10 @@ Every failing `/api/` call answers with its HTTP status and this body:
 
 | Code | Status | When it happens | Calls |
 |---|---|---|---|
-| `invalid_input` | 400 | A body that is not JSON or not a JSON object (an empty body counts as no fields), or a field that is missing, not of the right type, too long or out of range. Customer email must look like an address. | `GET /api/products` (the `q` query parameter), `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund` |
+| `invalid_input` | 400 | A body that is not JSON or not a JSON object (an empty body counts as no fields), or a field that is missing, not of the right type, too long or out of range. Customer email must look like an address. | `GET /api/products` (the `q` query parameter), `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund`, `POST /api/transfers` |
 | `too_large` | 413 | The body is over 102,400 bytes (100 × 1024). | `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund` |
 | `foreign_origin` | 403 | The `Origin` header names another site, or is not a valid URL. | `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund` |
-| `not_found` | 404 | The customer, product, price list, order, invoice, return or e-mail named does not exist. Also when the path does not exist, the method is wrong, or the `:id` is not a positive whole number without a leading zero, at most 10 digits, and at most 2147483647. For a `POST`, the origin and body checks run first, so the answer can be `foreign_origin`, `too_large` or `invalid_input` instead. | `POST /api/orders` (customer), `POST /api/orders/:id/lines` (order or product), `POST /api/orders/:id/place` (order), `POST /api/orders/:id/cancel` (order), `POST /api/orders/:id/ship` (order), `POST /api/orders/:id/invoice` (order), `POST /api/invoices/:id/pay` (invoice), `POST /api/price-lists/:id/prices` (price list or product), `POST /api/customers/:id/price-list` (customer or price list), `POST /api/emails/:id/resend` (e-mail), `POST /api/orders/:id/returns` (order), `GET /api/orders/:id/returns` (order), `POST /api/price-lists/:id/import` (price list), `GET /api/products/:id/stock` (product), `POST /api/products/:id/stock` (product, or the warehouse named by `warehouseId`), `POST /api/returns/:id/refund` (return) |
+| `not_found` | 404 | The customer, product, price list, order, invoice, return or e-mail named does not exist. Also when the path does not exist, the method is wrong, or the `:id` is not a positive whole number without a leading zero, at most 10 digits, and at most 2147483647. For a `POST`, the origin and body checks run first, so the answer can be `foreign_origin`, `too_large` or `invalid_input` instead. | `POST /api/orders` (customer), `POST /api/orders/:id/lines` (order or product), `POST /api/orders/:id/place` (order), `POST /api/orders/:id/cancel` (order), `POST /api/orders/:id/ship` (order), `POST /api/orders/:id/invoice` (order), `POST /api/invoices/:id/pay` (invoice), `POST /api/price-lists/:id/prices` (price list or product), `POST /api/customers/:id/price-list` (customer or price list), `POST /api/emails/:id/resend` (e-mail), `POST /api/orders/:id/returns` (order), `GET /api/orders/:id/returns` (order), `POST /api/price-lists/:id/import` (price list), `GET /api/products/:id/stock` (product), `POST /api/products/:id/stock` (product, or the warehouse named by `warehouseId`), `POST /api/returns/:id/refund` (return), `POST /api/transfers` (product, or the warehouse named by `fromWarehouseId` or `toWarehouseId`) |
 | `code_taken` | 409 | Another product already has the code. | `POST /api/products` |
 | `name_taken` | 409 | Another warehouse or price list already has the name, in any letter case. | `POST /api/warehouses`, `POST /api/price-lists` |
 | `wrong_status` | 409 | The order cannot move to the new status, or the order is not placed or shipped when it is invoiced. An e-mail that is waiting cannot be resent. | `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/emails/:id/resend` |
@@ -200,7 +221,7 @@ Every failing `/api/` call answers with its HTTP status and this body:
 | `no_warehouse` | 409 | There is no warehouse to ship the order from. Nothing is saved, and the order stays a draft. | `POST /api/orders/:id/place` |
 | `not_draft` | 409 | Lines are added to an order that is not a draft. | `POST /api/orders/:id/lines` |
 | `invoiced` | 409 | The order has an invoice, so it cannot be cancelled. | `POST /api/orders/:id/cancel` |
-| `not_enough_stock` | 409 | Stock of a product in the order's warehouse is less than the order needs. The message names the product, the warehouse, the stock left and the amount needed. Nothing is shipped. | `POST /api/orders/:id/ship` |
+| `not_enough_stock` | 409 | Stock of a product in the order's warehouse is less than the order needs, or stock in the source warehouse is less than a transfer moves. The message names the product, the warehouse, the stock left and the amount needed. Nothing is shipped or moved. | `POST /api/orders/:id/ship`, `POST /api/transfers` |
 | `return_not_allowed` | 409 | A return that the return rules forbid: the order is not shipped, the return is outside the 30 days after shipping (or before it), it lists no line or a line of another order, a quantity is not above zero, or more pieces than were shipped and not yet returned. Nothing is saved. | `POST /api/orders/:id/returns` |
 | `not_paid` | 409 | The invoice of the return's order is missing or not paid, so the return cannot be refunded. Nothing is saved. | `POST /api/returns/:id/refund` |
 | `already_refunded` | 409 | The return was already refunded. Nothing changes. | `POST /api/returns/:id/refund` |
