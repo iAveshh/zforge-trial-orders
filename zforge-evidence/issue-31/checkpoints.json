@@ -1,0 +1,58 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:37:37.960Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed: one store helper named (listReturnRows) with the same amount rule; empty quantity means 0, other bad values give invalid_input; notice carried as a code in the query string, HTML-escaped; foreign Origin refused; tests and ACs 8-9 added for stock effect and quantity checks; double submit of the return form recorded as accepted risk and an open question.",
+    "at": "2026-12-24T20:38:21.213Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:46:05.382Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: empty/0 must be dropped before formWhole; route placeholder is :id only; per-line returned count source named; error wording corrected to store status and message; listReturns sharing wording. All applied; spec re-stored. Feedback points 1-6 checked against code.",
+    "at": "2026-12-24T20:47:00.363Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS on the draft plan. Settled: refund_declined and refund_failed are covered at store level (no injection seam in the app); the Origin check is inherited from src/app.ts and only tested; the field-to-body mapping is written out in Task 3. Plan changed to match.",
+    "at": "2026-12-24T20:53:26.700Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS on the draft: (1) AC5 page tests for refund_declined and refund_failed need a seam or a spec amendment; kept as a flagged gap for a person, store tests cover the codes. (2) Store codes already covered at test/returns-refund.test.ts 170-187; no new test. (3) Task 5 is test-only with an explicit failure rule. (4) Web routes named in src/returns/routes.ts returnRoutes. (5) Quantity cell format fixed. (6) Stock check uses stockOf. (7) Added a POST without Origin test. Revised plan stored.",
+    "at": "2026-12-24T21:01:41.822Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. AC5 page-level tests for refund_declined and refund_failed now exist (test/returns-web-refund-refusals.test.ts, commit ed8d62c). Tests pass (614) and the build passes. Review and security notes show no open defect; the only open point is the evidence test-output, which the workflow rewrites.",
+    "at": "2026-12-24T22:15:26.363Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: diff limited to listed files; typed zero of any spelling left out (AC9, tested); Origin check covers new POST routes; API answers unchanged; tests 614 passed and build passed; review.md and security.md show no open finding.",
+    "at": "2026-12-24T22:22:35.022Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS (not STOP): evidence complete (AC1-AC9 mapped, verify complete, tests and build exit 0 at the workflow run). Concerns for the deploy stage: confirm the protected environment uses the stand-in refund provider; the rollback is a code revert and does not undo returns, stock or refunds written by the page; the test run predates the last fix commit, so the workflow must rerun the tests on HEAD.",
+    "at": "2026-12-24T22:23:14.078Z"
+  }
+]
