@@ -1,0 +1,174 @@
+import type pg from 'pg';
+import { inTransaction } from '../db/pool.js';
+import { conflict } from '../http/errors.js';
+import { getOrder, lockOrder } from '../orders/store.js';
+import type { ReturnLineInput, ReturnState } from './input.js';
+import { returnRefundCents, type RefundLine } from './refund.js';
+import { returnViolations } from './rules.js';
+
+export interface ReturnAnswer {
+  id: number;
+  orderId: number;
+  state: ReturnState;
+  lines: ReturnLineInput[];
+  refundCents: number;
+}
+
+/**
+ * Records a return of a shipped order. The order is locked first, so the rules see the pieces
+ * returned by every earlier return; a refused return saves nothing.
+ */
+export function recordReturn(
+  pool: pg.Pool,
+  orderId: number,
+  state: ReturnState,
+  lines: ReturnLineInput[],
+): Promise<ReturnAnswer> {
+  return inTransaction(pool, async (client) => {
+    const status = await lockOrder(client, orderId);
+    const shipment = (
+      await client.query('SELECT shipped_at AS "shippedAt" FROM shipments WHERE order_id = $1', [orderId])
+    ).rows[0];
+
+    const requestedIds = [...new Set(lines.map((line) => line.lineId))];
+    const lineRows: {
+      id: number;
+      orderId: number;
+      productId: number;
+      quantity: number;
+      unitPriceCents: number;
+      taxRate: number;
+    }[] = (
+      await client.query(
+        `SELECT id, order_id AS "orderId", product_id AS "productId", quantity,
+           unit_price_cents AS "unitPriceCents", tax_rate AS "taxRate"
+         FROM order_lines WHERE id = ANY($1::int[])`,
+        [requestedIds],
+      )
+    ).rows;
+    const returned = new Map<number, number>(
+      (
+        await client.query(
+          `SELECT rl.order_line_id AS "orderLineId", sum(rl.quantity)::int AS "returnedQuantity"
+           FROM return_lines rl JOIN returns r ON r.id = rl.return_id
+           WHERE r.order_id = $1 GROUP BY rl.order_line_id`,
+          [orderId],
+        )
+      ).rows.map((row: { orderLineId: number; returnedQuantity: number }): [number, number] => [
+        row.orderLineId,
+        row.returnedQuantity,
+      ]),
+    );
+    const orderLines = lineRows.map((line) => ({ ...line, returnedQuantity: returned.get(line.id) ?? 0 }));
+
+    const violations = returnViolations({
+      order: { id: orderId, status },
+      shippedAt: shipment?.shippedAt ?? null,
+      requestedAt: new Date(),
+      lines: lines.map((line) => ({ orderLineId: line.lineId, quantity: line.quantity })),
+      orderLines,
+    });
+    if (violations.length > 0) {
+      throw conflict('return_not_allowed', violations.map((violation) => violation.message).join(' '));
+    }
+
+    const byId = new Map(orderLines.map((line) => [line.id, line]));
+    const refundLines: RefundLine[] = lines.map((line) => {
+      const orderLine = byId.get(line.lineId)!;
+      return {
+        orderLineId: line.lineId,
+        unitPriceCents: orderLine.unitPriceCents,
+        taxRate: orderLine.taxRate,
+        before: returned.get(line.lineId) ?? 0,
+        requested: line.quantity,
+      };
+    });
+
+    const inserted = await client.query('INSERT INTO returns (order_id, state) VALUES ($1, $2) RETURNING id', [
+      orderId,
+      state,
+    ]);
+    const id: number = inserted.rows[0].id;
+    for (const line of lines) {
+      await client.query('INSERT INTO return_lines (return_id, order_line_id, quantity) VALUES ($1, $2, $3)', [
+        id,
+        line.lineId,
+        line.quantity,
+      ]);
+    }
+
+    // Only unopened goods go back into stock. Products are updated in product order, as shipOrder does.
+    if (state === 'unopened') {
+      const piecesByProduct = new Map<number, number>();
+      for (const line of lines) {
+        const productId = byId.get(line.lineId)!.productId;
+        piecesByProduct.set(productId, (piecesByProduct.get(productId) ?? 0) + line.quantity);
+      }
+      for (const productId of [...piecesByProduct.keys()].sort((a, b) => a - b)) {
+        await client.query('UPDATE products SET stock = stock + $2 WHERE id = $1', [
+          productId,
+          piecesByProduct.get(productId),
+        ]);
+      }
+    }
+
+    return { id, orderId, state, lines, refundCents: returnRefundCents(refundLines) };
+  });
+}
+
+interface ReturnRow {
+  id: number;
+  state: ReturnState;
+  lineId: number;
+  quantity: number;
+  unitPriceCents: number;
+  taxRate: number;
+}
+
+/**
+ * The returns of an order, oldest first by id. The refund is not stored, so it is worked out again:
+ * each return is priced after the pieces of the earlier returns, as it was when it was recorded.
+ * The order is by id, not created_at, because ids are given while the order is locked.
+ */
+export async function listReturns(pool: pg.Pool, orderId: number): Promise<ReturnAnswer[]> {
+  await getOrder(pool, orderId);
+  const result = await pool.query(
+    `SELECT r.id, r.state, rl.order_line_id AS "lineId", rl.quantity,
+       l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
+     FROM returns r
+     JOIN return_lines rl ON rl.return_id = r.id
+     JOIN order_lines l ON l.id = rl.order_line_id
+     WHERE r.order_id = $1
+     ORDER BY r.id, rl.id`,
+    [orderId],
+  );
+
+  // Map keeps insertion order, so the returns stay in id order.
+  const groups = new Map<number, ReturnRow[]>();
+  for (const row of result.rows as ReturnRow[]) {
+    groups.set(row.id, [...(groups.get(row.id) ?? []), row]);
+  }
+
+  const returnedBefore = new Map<number, number>();
+  const answers: ReturnAnswer[] = [];
+  for (const [id, rows] of groups) {
+    const refundLines: RefundLine[] = rows.map((row) => ({
+      orderLineId: row.lineId,
+      unitPriceCents: row.unitPriceCents,
+      taxRate: row.taxRate,
+      before: returnedBefore.get(row.lineId) ?? 0,
+      requested: row.quantity,
+    }));
+    answers.push({
+      id,
+      orderId,
+      state: rows[0]!.state,
+      lines: rows.map((row) => ({ lineId: row.lineId, quantity: row.quantity })),
+      refundCents: returnRefundCents(refundLines),
+    });
+    for (const row of rows) {
+      returnedBefore.set(row.lineId, (returnedBefore.get(row.lineId) ?? 0) + row.quantity);
+    }
+  }
+  return answers;
+}
