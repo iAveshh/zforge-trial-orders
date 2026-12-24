@@ -92,6 +92,11 @@ describe('return rules', () => {
     });
     expect(returnViolations(other).length).toBeGreaterThan(0);
   });
+
+  it('refuses a return whose request or shipping time is not a valid date', () => {
+    expect(returnViolations(validReturn({ requestedAt: new Date('not a date') })).length).toBeGreaterThan(0);
+    expect(returnViolations(validReturn({ shippedAt: new Date('not a date') })).length).toBeGreaterThan(0);
+  });
 });
 
 describe('return refund', () => {

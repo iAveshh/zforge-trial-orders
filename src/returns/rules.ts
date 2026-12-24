@@ -28,6 +28,9 @@ export function returnViolations(check: ReturnCheck): Violation[] {
 
   if (shippedAt === null) {
     violations.push({ rule: 'window', message: 'The order has no shipment.' });
+  } else if (Number.isNaN(requestedAt.getTime()) || Number.isNaN(shippedAt.getTime())) {
+    // NaN makes every comparison false, so an invalid date would pass the window silently.
+    violations.push({ rule: 'window', message: 'The return time or the shipping time is not a valid date.' });
   } else if (requestedAt.getTime() < shippedAt.getTime()) {
     violations.push({ rule: 'window', message: 'The return is requested before the order shipped.' });
   } else if (requestedAt.getTime() - shippedAt.getTime() > WINDOW_MS) {
