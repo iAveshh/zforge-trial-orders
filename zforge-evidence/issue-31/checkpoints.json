@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:37:37.960Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed: one store helper named (listReturnRows) with the same amount rule; empty quantity means 0, other bad values give invalid_input; notice carried as a code in the query string, HTML-escaped; foreign Origin refused; tests and ACs 8-9 added for stock effect and quantity checks; double submit of the return form recorded as accepted risk and an open question.",
+    "at": "2026-12-24T20:38:21.213Z"
+  }
+]
