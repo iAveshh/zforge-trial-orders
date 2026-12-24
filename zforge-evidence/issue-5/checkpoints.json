@@ -28,5 +28,18 @@
     "source": "advisor",
     "summary": "Ready for human review, not ready to deploy. The four code files (routes.ts, store.ts, overview.ts, low-stock.test.ts) meet AC1-AC7; bash scripts/test.sh and npm run build exit 0 (112 vitest, 20 pytest passed). Open: high AI-review e2e finding (round 2: app did not start, Cannot find dist/server.js; cause open, not reproduced here, nothing claims the app starts). AI review is not green, so next-stage does not reach deploy until a person resolves it. Open nit: test ordering (code-review inference, not run). /simplify ran inline; /security-review denied by permission mode; manual security review in security.md.",
     "at": "2026-12-24T13:09:09.871Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T13:26:04.445Z",
+    "advisorError": "advisor returned procedural guidance twice and gave no answer to the pre-deploy question; falling back to reviewer subagent"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, non-blocking. Change is small and additive (one read-only count, isLowStock helper, marker, tests); no migration, schema, route, auth or JSON contract change; staging is reversible by redeploying the prior commit. Notes: advisor gave no answer (recorded as advisor error); AC5 covered by passing test, not exercised live; round-2 start failure root cause not written down though round 3 shows app starts; unrelated stderr noise in test output with exit codes 0.",
+    "at": "2026-12-24T13:26:23.868Z"
   }
 ]
