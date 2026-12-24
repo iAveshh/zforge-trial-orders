@@ -8,7 +8,7 @@ Requests and answers are JSON. Amounts are whole cents and tax rates are basis p
 
 ## Products
 
-`GET /api/products` returns `{ "products": [ ... ] }`. The optional `q` query parameter returns only the products whose name or code contains the text, ignoring case; `%` and `_` are matched literally; an empty `q` returns all products. Text longer than 200 characters or containing a zero byte is refused with `invalid_input`.
+`GET /api/products` returns `{ "products": [ ... ] }`. The optional `q` query parameter returns only the products whose name or code contains the text, ignoring case; `%` and `_` are matched literally; a `+` in the URL is read as a space (form encoding), so send a literal plus as `%2B`; an empty `q` returns all products. Text longer than 200 characters or containing a zero byte is refused with `invalid_input`.
 
 `POST /api/products` adds a product and returns it.
 
