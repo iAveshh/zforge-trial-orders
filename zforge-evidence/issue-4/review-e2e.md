@@ -1,23 +1,21 @@
-# End to end review, issue-4
+# End to end review, issue-4 (round 4)
 
-The app ran at http://127.0.0.1:3000 (the start succeeded; zforge-work/e2e/app.log shows "Order desk on http://127.0.0.1:3000").
+The app ran at http://127.0.0.1:3000 (`aiReview.e2e.use`: api, browser). The database was empty at the start, so I added seven products through the app's own `POST /api/products` (BOLT-M6, NUT-M6, wsh-10, PCT-1 "Coating 100% solids", UND_1, ZZ-9 and TAG-1 "<i>tag</i>"). These match the test data in `test/products-search.test.ts`. All requests went through `review http` or `review screenshot`.
 
-The app's database was empty, so the review seeded test products through `POST /api/products` (BOLT-M6, NUT-M6, wsh-10, PCT-1 "Coating 100% solids", UND_1, ZZ-9, and TAG-1 named `<i>tag</i>`). Those rows exist only in the review sandbox database.
+| # | Check | Result | Evidence |
+|---|-------|--------|----------|
+| 1 | GET /api/products?q=bolt and GET /products?q=bolt | pass | API: only BOLT-M6. Page: one row. review-e2e-1.png |
+| 2 | Same products, same array shape as the full list | pass | API body equals BOLT-M6 in GET /api/products |
+| 3 | q=BOLT and q=bolt | pass | identical bodies |
+| 4 | Search box filled with bolt, shown in browser | pass | markup value="bolt"; review-e2e-1.png |
+| 5 | HTML in q and in a product name shown as text | pass | value="&lt;b&gt;bold&lt;/b&gt;"; TAG-1 shown escaped |
+| 6 | No q / empty q / spaces-only: all products | pass | API and page with all 7 rows |
+| 7 | q=% and q=_ match literally | pass | PCT-1 only; UND_1 only |
+| 8 | Price 640 and stock 120 do not match | pass | both return [] |
+| 9 | 201 characters and NUL refused, API and page | pass | 400 invalid_input on API; 400 error page on page |
+| 10 | Trimming; spaces-only shows all | pass | ?q=%20bolt%20 = ?q=bolt; ?q=%20%20 = all |
+| 11 | GET form to /products with q input and Search button | pass | form markup; GET /products?q=bolt filtered |
 
-## Criteria
+Not exercised in a browser: a click on the Search button. The form's markup and the URL it produces were checked instead.
 
-1. `/products?q=bolt` and `/api/products?q=bolt`: only BOLT-M6. Screenshot review-e2e-1.png. **Pass**
-2. `GET /api/products?q=bolt`: `products` array with BOLT-M6, same fields as the full list. **Pass**
-3. `q=BOLT` and `q=bolt` return identical responses. **Pass**
-4. `/products?q=bolt`: search box value="bolt"; screenshot review-e2e-1.png. **Pass**
-5. `q=<b>bold</b>` shown as escaped text in the box; product named `<i>tag</i>` shown escaped in the table. **Pass**
-6. No `q`, `q=` and `q=%20%20` return all products (API and page). **Pass**
-7. `q=%25` returns only PCT-1; `q=_` returns only UND_1. **Pass**. A raw `+` in the URL is read as a space (`q=Hex+bolt` matches; `q=Hex%2Bbolt` does not). That is an open decision (d-1), not a failure of the `%` and `_` requirement.
-8. `q=640` and `q=120` (price and stock of BOLT-M6) return no products. **Pass**
-9. A 201-character `q` and `q=a%00b` return 400 `invalid_input` on the API and a 400 error page on `/products`, with the messages from `readText`. **Pass**
-10. `q=%20bolt%20` returns the same as `q=bolt`; `q=%20%20` returns all products. **Pass**
-11. The page has a GET form to `/products` with `input type="search" name="q"` and a Search button; `/products?q=bolt` shows the filtered result. **Pass**
-
-## Counts
-
-Passed: 11. Failed: 0.
+Counts: 11 criteria passed, 0 failed.
