@@ -13,8 +13,8 @@
       "title": "Confirm the spec has no open question",
       "body": "On zforge-evidence/issue-8/spec.md (not a file this change touches):\n\nThe spec's Open questions section lists one entry, 'None for the requester. The ticket's Links and context field is empty, so no external references were used.' It states no question. Under the review rules every open-questions entry is a decision, so a person should confirm the answer. Options: (a) confirm there is no open question and c​lose this decision; (b) name a question the spec should answer before merge, for example whether a quantity of 0 sent by existing API clients (the spec's first risk) needs a notice. No code change is requested by this decision.",
       "status": "open",
-      "outside": true,
       "evidence": "zforge-evidence/issue-8/spec.md, Open questions: \"None for the requester. The ticket's 'Links and context' field is empty, so no external references were used.\"",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -23,10 +23,13 @@
       "file": "PR description",
       "title": "PR description misdates the workflow test run",
       "body": "The 'How verified' section says the workflow's test-result.json and test-output.txt were written at 12:53, before commit 349c273, and record exit code 0 for the code before the test refactor. The files say otherwise: test-result.json is at 2026-12-24T13:11:34.905Z with exitCode 0, and test-output.txt shows the run starting at 13:11:22. That run is after the refactor, so the evidence covers the current code. Correct the timestamp and the claim about which code it ran on.",
-      "status": "open",
       "suggestion": "Change the workflow test run line to: The workflow's test-result.json and test-output.txt (13:11, after commit 349c273) record exit code 0 with 11 files and 108 tests passing.",
+      "status": "accepted",
       "evidence": "zforge-evidence/issue-8/pr.md 'How verified': \"(12:53, before `349c273`)\"; zforge-evidence/issue-8/test-result.json: \"at\": \"2026-12-24T13:11:34.905Z\"; test-output.txt: \"Start at 13:11:22\"",
-      "raisedRound": 2
+      "raisedRound": 2,
+      "closedRound": 2,
+      "closedBy": "reply",
+      "closedAt": "2026-12-24T13:23:37.556Z"
     }
   ],
   "e2e": {
