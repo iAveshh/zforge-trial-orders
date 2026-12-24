@@ -1,0 +1,96 @@
+{
+  "round": 1,
+  "codeSig": "e404ffa4f93a629abf1a961ecdda9876c5deb32e278120b16736b7ad2ce8ad61",
+  "at": "2026-12-24T22:04:19.130Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 13,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "e404ffa4f93a629abf1a961ecdda9876c5deb32e278120b16736b7ad2ce8ad61",
+      "at": "2026-12-24T22:04:19.130Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: GET /warehouses 200, h1 Warehouses, one row per warehouse by id. Checked: GET /warehouses returned 200 with &lt;h1>Warehouses&lt;/h1> and a row for Main (src/warehouses/pages.ts warehousesPage; routes.ts GET /warehouses). Later list showed North after the add."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: add form Name/City adds row, 303 to /warehouses, new row listed. Checked: POST /warehouses name=North&city=Eastford returned 303 location /warehouses; /api/warehouses then lists North (id 2). Form fields name and city present in the page (pages.ts)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: name in any case shows name_taken error page, no row. Checked: POST name=main returned 409 with page text 'A warehouse with this name already exists'; warehouses list still has two rows. Code: store.ts addWarehouse maps 23505 on warehouses_name_lower_key to conflict name_taken."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: blank name or city shows invalid_input error page, no row. Checked: POST name=%20%20%20 returned 400 'Name is required' with the error page. City blank checked by test/warehouses-page.test.ts 'refuses a blank name or city' (passed in test-output.txt); readText in src/http/input.ts enforces it."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: GET /warehouses/:id h1 is the name; lists every product with a row there, qty 0 shown as 0, no others. Checked: GET /warehouses/1 h1 Main, row E2E-A qty 30; GET /warehouses/2 North row qty 5. listWarehouseProducts in store.ts joins product_stock by warehouse_id; test 'lists exactly the products with a row' passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: unknown or non-positive-whole id answers 404. Checked: /warehouses/999999 404 'Warehouse not found'; /warehouses/0, /warehouses/abc, /warehouses/01 and /warehouses/99999999999 all 404 (router.ts line 40 regex and MAX_ID)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: move form lists products above 0 and other warehouses, posts to /warehouses/:id/transfers with productId, toWarehouseId, quantity; else note. Checked: /warehouses/1 form action /warehouses/1/transfers, select productId (qty>0 only), toWarehouseId (North only), quantity input; /warehouses/1 with no movable product in an earlier state showed the 'No product can be moved' note. Screenshot review-e2e-2.png."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: valid move redirects to /warehouses/:id and changes counts as the API. Checked: POST /warehouses/1/transfers productId=1 toWarehouseId=2 quantity=10 returned 303 location /warehouses/1; GET /api/products/1/stock showed Main 20, North 15 (30/5 before). transfers/store.ts transferStock is unchanged and used."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: refused moves show error page with store message, no count change. Checked: quantity 31 returned 409 'Not enough stock of E2E-A in Main: 20 left, 31 needed'; same warehouse 400 'From and to must be different warehouses'; destination over cap 400 'Destination warehouse would hold more than 1000000 pieces' (North at 999996); unknown destination 999999 404 'Warehouse not found'. Counts unchanged after each."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Spec: layout nav has Warehouses link after Products on every page. Checked: nav in responses of /warehouses, /warehouses/1, /warehouses/999999 (404 page) and the 409/400 error pages contain &lt;a href=\"/warehouses\">Warehouses&lt;/a> between Products and Stock report. Layout change is in src/web/layout.ts line 44, shared by all pages; test nav regex covers products and stock report."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Spec: GET of /warehouses or /warehouses/:id writes no row. Checked: stock counts 19/16 and warehouses list unchanged across the GETs made during the run. Code: getWarehouse, listWarehouses and listWarehouseProducts are SELECT-only (src/warehouses/store.ts). Test 'changes no product, warehouse or stock row' passed."
+    },
+    {
+      "criterion": 12,
+      "verdict": "met",
+      "evidence": "Spec: names with HTML shown as text. Checked: product name &lt;b>Apple&lt;/b> rendered as &lt;b&gt;Apple&lt;/b&gt; on /warehouses/1 and in the select option; screenshot review-e2e-2.png shows literal &lt;b>Apple&lt;/b>. Title escaping via html template in web/layout.ts. Tests for &lt;i>W&lt;/i> passed."
+    },
+    {
+      "criterion": 13,
+      "verdict": "met",
+      "evidence": "Spec: /api/warehouses and /api/transfers unchanged; test, typecheck and build pass. Checked: GET /api/warehouses returns {warehouses:[...]} as before; POST /api/transfers returned 201 with productId, from, to counts. zforge-evidence test-result.json exitCode 0 for 'bash scripts/test.sh && npm run build' (603 tests passed, 41 files)."
+    }
+  ]
+}
