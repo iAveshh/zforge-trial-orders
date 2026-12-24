@@ -53,3 +53,50 @@ describe('low stock on the products page', () => {
     expect(rowOf(page, 'LOW-C')).not.toContain('Low stock');
   });
 });
+
+/** The count of low-stock products on the overview page. */
+async function overviewLowCount(): Promise<number> {
+  const page = (await app.get('/')).text;
+  const match = page.match(/<dt><a href="\/products">Low stock<\/a><\/dt>\s*<dd>(\d+)<\/dd>/);
+  expect(match).not.toBeNull();
+  return Number(match![1]);
+}
+
+/** The count of low-stock products as the API data says, with the same rule. */
+async function apiLowCount(): Promise<number> {
+  const { products } = (await app.get('/api/products')).json;
+  return products.filter((p: { stock: number; reorderLevel: number }) => p.reorderLevel > 0 && p.stock <= p.reorderLevel)
+    .length;
+}
+
+/** The number of low-stock rows on the products page. */
+async function pageLowCount(): Promise<number> {
+  const page = (await app.get('/products')).text;
+  return page.match(/<td class="name">[^<]*Low stock<\/td>/g)?.length ?? 0;
+}
+
+describe('low stock on the overview', () => {
+  it('shows the count that the API data gives', async () => {
+    expect(await overviewLowCount()).toBe(await apiLowCount());
+  });
+
+  it('agrees with the number of marked rows on the products page', async () => {
+    expect((await app.post('/api/products', product('LOW-D', 'Low item D', 1, 3))).status).toBe(201);
+    expect((await app.post('/api/products', product('LOW-E', 'Zero item', 0, 0))).status).toBe(201);
+    const count = await overviewLowCount();
+    expect(count).toBe(await apiLowCount());
+    expect(count).toBe(await pageLowCount());
+  });
+
+  it('follows changes in stock and reorder level without other steps', async () => {
+    const before = await overviewLowCount();
+
+    await app.db.pool.query('UPDATE products SET stock = 9 WHERE code = $1', ['LOW-D']);
+    expect(await overviewLowCount()).toBe(before - 1);
+    expect(rowOf((await app.get('/products')).text, 'LOW-D')).not.toContain('Low stock');
+
+    await app.db.pool.query('UPDATE products SET reorder_level = 9 WHERE code = $1', ['LOW-D']);
+    expect(await overviewLowCount()).toBe(before);
+    expect(rowOf((await app.get('/products')).text, 'LOW-D')).toContain('Low stock');
+  });
+});

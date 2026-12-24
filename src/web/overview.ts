@@ -10,6 +10,7 @@ export const overviewRoutes: Route[] = [
       const counts = (
         await pool.query(
           `SELECT (SELECT count(*) FROM products) AS products,
+             (SELECT count(*) FROM products WHERE reorder_level > 0 AND stock <= reorder_level) AS low_stock,
              (SELECT count(*) FROM customers) AS customers,
              (SELECT count(*) FROM orders WHERE status = 'draft') AS draft,
              (SELECT count(*) FROM orders WHERE status = 'placed') AS placed,
@@ -28,6 +29,8 @@ export const overviewRoutes: Route[] = [
             <dd>${counts.unpaid}</dd>
             <dt><a href="/products">Products</a></dt>
             <dd>${counts.products}</dd>
+            <dt><a href="/products">Low stock</a></dt>
+            <dd>${counts.low_stock}</dd>
             <dt><a href="/customers">Customers</a></dt>
             <dd>${counts.customers}</dd>
           </dl>`,
