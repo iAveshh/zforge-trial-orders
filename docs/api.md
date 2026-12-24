@@ -4,7 +4,7 @@ Requests and answers are JSON. Amounts are whole cents and tax rates are basis p
 
 ## Health
 
-`GET /health` returns `{ "status": "ok" }`.
+`GET /health` checks the database and the invoice service and returns `{ "status", "database", "invoiceService" }`. Each of `database` and `invoiceService` is `"ok"` or `"down"`; `status` is `"ok"` only when both are `"ok"`, otherwise `"down"`. The answer is HTTP 200 when both are `"ok"` and 503 otherwise. It carries no error details.
 
 ## Products
 
