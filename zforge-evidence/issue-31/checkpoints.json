@@ -24,5 +24,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS: empty/0 must be dropped before formWhole; route placeholder is :id only; per-line returned count source named; error wording corrected to store status and message; listReturns sharing wording. All applied; spec re-stored. Feedback points 1-6 checked against code.",
     "at": "2026-12-24T20:47:00.363Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS on the draft plan. Settled: refund_declined and refund_failed are covered at store level (no injection seam in the app); the Origin check is inherited from src/app.ts and only tested; the field-to-body mapping is written out in Task 3. Plan changed to match.",
+    "at": "2026-12-24T20:53:26.700Z"
   }
 ]
