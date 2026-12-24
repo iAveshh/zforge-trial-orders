@@ -37,5 +37,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer: APPROVE. Revision applied (ceiling 0 to 10000000 in Design, criterion 8, Assumptions, matching readProduct). Nits: the extra priceListId field on customer calls is a stated addition covered by criterion 5; the requester should confirm it. Heading list checked against the spec's own structure only. No spec changes made after the review.",
     "at": "2026-12-24T17:09:12.647Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T17:18:34.517Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Fixed: productId, priceListId and path ids outside 1..MAX_ID now answer not_found (decided in the store, never by invalid_input); added the tests for 0, -1 and 2147483648; named the imports. Migration number 004, uniqueness, price limit, route order and existing customer tests were confirmed by the reviewer.",
+    "at": "2026-12-24T17:19:33.685Z"
   }
 ]
