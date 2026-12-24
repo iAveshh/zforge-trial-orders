@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type pg from 'pg';
 import type { QueryConfig } from 'pg';
+import { accountRoutes } from './accounts/routes.js';
 import { readSessionCookie } from './accounts/cookie.js';
 import { customerRoutes } from './customers/routes.js';
 import { emailRoutes } from './emails/routes.js';
@@ -135,6 +136,7 @@ export function createApp(options: AppOptions): Server {
     ...returnRoutes,
     ...invoiceRoutes,
     ...emailRoutes,
+    ...accountRoutes,
   ];
 
   const invoiceServiceUrl = options.invoiceServiceUrl ?? 'http://127.0.0.1:3100';

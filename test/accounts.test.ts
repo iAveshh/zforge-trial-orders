@@ -1,6 +1,8 @@
 import { createHash, randomBytes, scrypt as scryptCallback } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readSessionCookie } from '../src/accounts/cookie.js';
+import type { TestApp } from './helpers/app.js';
+import { startApp } from './helpers/app.js';
 import { ensureFirstAccount, signIn } from '../src/accounts/service.js';
 import { dummyHash, hashPassword, verifyPassword } from '../src/accounts/passwords.js';
 import { AppError } from '../src/http/errors.js';
@@ -334,6 +336,118 @@ describe('account and session store', () => {
     await deleteSession(db.pool, token);
     expect(await findSessionAccount(db.pool, token)).toBeUndefined();
     expect((await db.pool.query('SELECT count(*)::int AS n FROM sessions')).rows[0].n).toBe(0);
+  });
+});
+
+describe('sign-in routes', () => {
+  let app: TestApp;
+
+  beforeEach(async () => {
+    app = await startApp();
+    await createAccount(app.db.pool, 'ann@example.com', await hashPassword('secret'));
+  });
+
+  afterEach(async () => {
+    await app.stop();
+  });
+
+  const postJson = (path: string, body: string, headers: Record<string, string> = {}) =>
+    fetch(app.base + path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body,
+    });
+
+  it('signs in through the API: 200, the body is exactly { ok: true }, and the token is only in the cookie', async () => {
+    const response = await postJson('/api/sign-in', JSON.stringify({ email: 'ann@example.com', password: 'secret' }));
+    expect(response.status).toBe(200);
+    const cookie = response.headers.get('set-cookie') ?? '';
+    expect(cookie).toMatch(/^session=/);
+    for (const part of ['HttpOnly', 'SameSite=Lax', 'Path=/', 'Max-Age=2592000']) expect(cookie).toContain(part);
+    const text = await response.text();
+    expect(JSON.parse(text)).toEqual({ ok: true });
+    const token = /^session=([^;]+)/.exec(cookie)![1]!;
+    expect(text).not.toContain(token);
+    const { rows } = await app.db.pool.query('SELECT token_hash FROM sessions');
+    expect(rows).toEqual([{ token_hash: createHash('sha256').update(token).digest('hex') }]);
+  });
+
+  it('answers the same 401 wrong_credentials for every malformed or wrong input', async () => {
+    const bodies = [
+      { email: 'ann@example.com', password: 'nope' },
+      { email: 'bob@example.com', password: 'secret' },
+      { email: '', password: 'secret' },
+      { password: 'secret' },
+      { email: 'a\u0000@example.com', password: 'secret' },
+      { email: 'ann@example.com', password: '' },
+      { email: 'ann@example.com', password: 123 },
+      { email: 'ann@example.com', password: 'p'.repeat(1025) },
+      { email: 'a'.repeat(250) + '@example.com', password: 'secret' },
+    ];
+    const texts = new Set<string>();
+    for (const body of bodies) {
+      const response = await postJson('/api/sign-in', JSON.stringify(body));
+      expect(response.status).toBe(401);
+      const text = await response.text();
+      expect(JSON.parse(text).error.code).toBe('wrong_credentials');
+      texts.add(text);
+    }
+    expect(texts.size).toBe(1);
+  });
+
+  it('shows the sign-in page with the form', async () => {
+    const page = await app.get('/sign-in');
+    expect(page.status).toBe(200);
+    expect(page.text).toContain('<h1>Sign in</h1>');
+    expect(page.text).toContain('method="post"');
+    expect(page.text).toContain('action="/sign-in"');
+    expect(page.text).toMatch(/<input[^>]*name="email"/);
+    expect(page.text).toMatch(/<input[^>]*name="password"[^>]*type="password"|<input[^>]*type="password"[^>]*name="password"/);
+  });
+
+  it('signs in from the form: 303 to /, with the cookie; a wrong pair is a 401 page with no cookie', async () => {
+    const good = await fetch(app.base + '/sign-in', {
+      method: 'POST',
+      headers: { origin: app.base, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ email: 'ann@example.com', password: 'secret' }),
+      redirect: 'manual',
+    });
+    expect(good.status).toBe(303);
+    expect(good.headers.get('location')).toBe('/');
+    expect(good.headers.get('set-cookie')).toMatch(/^session=/);
+
+    const bad = await fetch(app.base + '/sign-in', {
+      method: 'POST',
+      headers: { origin: app.base, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ email: 'ann@example.com', password: 'nope' }),
+      redirect: 'manual',
+    });
+    expect(bad.status).toBe(401);
+    expect(await bad.text()).toContain('data-code="wrong_credentials"');
+    expect(bad.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('signs out: 204 deletes the session and clears the cookie; with no or an unknown cookie it is still 204', async () => {
+    const signIn = await postJson('/api/sign-in', JSON.stringify({ email: 'ann@example.com', password: 'secret' }));
+    const token = /^session=([^;]+)/.exec(signIn.headers.get('set-cookie') ?? '')![1]!;
+
+    const out = await postJson('/api/sign-out', '', { cookie: `session=${token}` });
+    expect(out.status).toBe(204);
+    expect(out.headers.get('set-cookie')).toContain('Max-Age=0');
+    expect((await app.db.pool.query('SELECT count(*)::int AS n FROM sessions')).rows[0].n).toBe(0);
+
+    const none = await postJson('/api/sign-out', '');
+    expect(none.status).toBe(204);
+    expect(none.headers.get('set-cookie')).toContain('Max-Age=0');
+
+    const unknown = await postJson('/api/sign-out', '', { cookie: 'session=not-a-token' });
+    expect(unknown.status).toBe(204);
+    expect(unknown.headers.get('set-cookie')).toContain('Max-Age=0');
+  });
+
+  it('leaves the existing pages answering 200 with no cookie', async () => {
+    expect((await app.get('/')).status).toBe(200);
+    expect((await app.get('/api/products')).status).toBe(200);
   });
 });
 
