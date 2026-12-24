@@ -29,5 +29,37 @@
     "source": "advisor",
     "summary": "Advisor reviewed the revised plan. Confirmed the URL constructor fix and the feedback. Checked the test app helper, readText in input.ts and the database helper. Changes: route tests get their own database, store tests use a separate empty database, the Task 1 order check uses the database ORDER BY, a trimmed 200-character boundary case was added, exact readText messages were recorded, and commit trailer and environment-limit notes were added.",
     "at": "2026-12-24T12:40:56.247Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T12:57:09.157Z",
+    "advisorError": "Advisor returned process notes three times and no verdict on the pre-done question; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, none blocking. Complete against AC1-AC11 with tests for each, except: AC4 browser screenshot not taken (markup test only); query parsed by index split rather than new URL as the plan says (code comment gives the reason, // test passes; acceptable); security review is a manual read because /security-review was denied (acceptable for medium tier; no injection path found: SQL bound parameter, HTML escaped, NUL refused); four code-review nits open in review.md (literal + decodes to space, POST redirect drops search, duplicate import, no index). Test output: 122 passed, build and typecheck exit 0.",
+    "at": "2026-12-24T12:57:42.050Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking, per the reviewer's own wording. Each acceptance criterion has a matching test, with these exceptions: AC4 browser screenshot not taken (markup test only, so AC4 is not fully verified); query parsed by index split instead of new URL as the plan says (code comment gives the reason; the // test passes; reviewer finds this acceptable); security review is a manual read because /security-review was denied (reviewer finds it acceptable for medium tier; no injection path found). Four code-review nits open in review.md. Test output: 122 passed; build and typecheck exit 0. This record supersedes the earlier pre-done summary, which overstated completeness.",
+    "at": "2026-12-24T12:59:32.723Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T13:00:48.036Z",
+    "advisorError": "Advisor tool call returned no verdict on the pre-deploy question: it replied that no advisor call was in the transcript and asked for the call again. Falling back to the reviewer subagent on the same question and artefacts."
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking, per the reviewer. The deploy is read-only and reversible: no schema change, no migration, no writes, rollback by revert and redeploy; no new data exposure. Open items on the record: AC4 browser screenshot not taken (markup test only; form submission untested); security review is a manual read because /security-review was denied, not the prescribed scan; query string parsed by index split instead of new URL as the plan says (code comment gives the reason; the // test passes); four code-review nits open in review.md. Test output: 122 passed; build and typecheck exit 0.",
+    "at": "2026-12-24T13:01:15.418Z"
   }
 ]
