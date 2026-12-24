@@ -60,7 +60,8 @@ export function createApp(options: AppOptions): Server {
         fields = await readFields(request, api ? 'json' : 'form');
       }
       if (!found) throw notFound();
-      send(response, await found.route.handle({ pool: options.pool, invoiceServiceUrl, id: found.id, fields }));
+      const query = new URL(request.url ?? '/', 'http://localhost').searchParams;
+      send(response, await found.route.handle({ pool: options.pool, invoiceServiceUrl, id: found.id, fields, query }));
     } catch (error) {
       send(response, failure(error, api));
     } finally {

@@ -9,6 +9,8 @@ export interface Context {
   id: number;
   /** The posted fields; empty for GET. */
   fields: Fields;
+  /** The query string of the request; empty when there is none. */
+  query: URLSearchParams;
 }
 
 export type Reply =
