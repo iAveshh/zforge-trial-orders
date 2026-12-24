@@ -1,0 +1,73 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:10:17.285Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: form values are strings (readWhole refuses them), the empty select value needed mapping to null, the customers table had no source for list names, GET /price-lists/:id needed an exported getter, and the tests were weak. Changed the spec: form routes convert with formWhole and map the empty value to null, listPriceListNames feeds the customers page, getPriceList is exported, the new form route is listed, and the tests now cover the case and whitespace duplicate, non-numeric and out-of-range prices, escaping, and form-string clear. Also clarified that choosing in the customers table is out of scope.",
+    "at": "2026-12-24T18:11:04.394Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:20:57.603Z",
+    "advisorError": "advisor tool not available in this harness (advisor disabled in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: price form strings not converted (productId via formWhole and readWhole), cents messages on price form replaced by money messages, customer form NaN check added, unknown product 404 stated, tests for selected options, dash, unknown product, non-numeric productId and unknown customer added, tier wording corrected. All applied; spec stored again.",
+    "at": "2026-12-24T18:21:42.976Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:35:56.418Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS. Applied: exact test file for task 6; explicit money-range check instead of a readWhole message; all-products test in task 5; navigation check on /customers as well; task 7 marked verification-only with no test-first or commit. No other changes.",
+    "at": "2026-12-24T18:36:41.700Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: spec AC 1-9 met, 349 tests and build pass, review.md and security.md show no blocking finding. One open non-blocking item: a customer price-list post with no field clears the list.",
+    "at": "2026-12-24T18:50:50.258Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:56:35.833Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the diff matches the spec; every new value is escaped by the html template; price and id inputs are validated before any store call; routes use parameterised queries; tests cover each acceptance criterion; test-result.json shows exit 0 for scripts/test.sh and npm run build (349 passed). Non-blocking: unlisted 20-passed line in test-output.txt; listProducts is unbounded on the price-list page; no login, as the spec accepts.",
+    "at": "2026-12-24T18:56:55.901Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:57:12.049Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP: the change is additive, has no schema change and reverts cleanly. Concerns for the human approver: (1) the recorded test output predates fix commit 3596949; the verifier re-ran scripts/test.sh on HEAD (350 passed) and npm run build (clean), and the workflow re-runs tests after this stage; (2) the end-to-end run predates the fix, and the no-field case is covered by a unit test; (3) the e2e run wrote test rows (product REV-1, price lists 1 and 2, customer Review customer) to the app database, which has no delete route for price lists, so confirm the sandbox deploy does not reuse that data; (4) the price-list and customer price-list forms have no login, as the spec accepts.",
+    "at": "2026-12-24T18:58:41.231Z"
+  }
+]
