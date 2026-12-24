@@ -1,7 +1,7 @@
 import type { Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
 import { readReturn } from './input.js';
-import { listReturns, recordReturn } from './store.js';
+import { listReturns, recordReturn, refundReturn } from './store.js';
 
 function record({ pool, id, fields }: Context, read: Fields = fields) {
   const { state, lines } = readReturn(read);
@@ -18,5 +18,10 @@ export const returnRoutes: Route[] = [
     method: 'GET',
     path: '/api/orders/:id/returns',
     handle: async ({ pool, id }) => ({ status: 200, json: { returns: await listReturns(pool, id) } }),
+  },
+  {
+    method: 'POST',
+    path: '/api/returns/:id/refund',
+    handle: async ({ pool, id }) => ({ status: 200, json: await refundReturn(pool, id) }),
   },
 ];

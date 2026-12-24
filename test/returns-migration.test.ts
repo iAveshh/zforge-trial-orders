@@ -82,6 +82,30 @@ describe('returns migration', () => {
     ).toBe('23503');
   });
 
+  it('adds nullable refunded_at, refund_cents and refund_reference to returns', async () => {
+    const columns = (
+      await db.pool.query(
+        `SELECT column_name, is_nullable FROM information_schema.columns
+         WHERE table_schema = 'public' AND table_name = 'returns'
+           AND column_name IN ('refunded_at', 'refund_cents', 'refund_reference')
+         ORDER BY column_name`,
+      )
+    ).rows;
+    expect(columns).toEqual([
+      { column_name: 'refund_cents', is_nullable: 'YES' },
+      { column_name: 'refund_reference', is_nullable: 'YES' },
+      { column_name: 'refunded_at', is_nullable: 'YES' },
+    ]);
+    const ret = await db.pool.query(`INSERT INTO returns (order_id, state) VALUES ($1, 'damaged') RETURNING id`, [
+      orderId,
+    ]);
+    const stored = await db.pool.query(
+      'SELECT refunded_at, refund_cents, refund_reference FROM returns WHERE id = $1',
+      [ret.rows[0].id],
+    );
+    expect(stored.rows[0]).toEqual({ refunded_at: null, refund_cents: null, refund_reference: null });
+  });
+
   it('refuses a return line whose order line does not exist', async () => {
     const ret = await db.pool.query(`INSERT INTO returns (order_id, state) VALUES ($1, 'damaged') RETURNING id`, [
       orderId,

@@ -13,3 +13,8 @@ export async function charge(cardToken: string, _amountCents: number): Promise<C
   const status = cardToken === 'tok_ok' ? 'succeeded' : cardToken === 'tok_error' ? 'error' : 'declined';
   return { status, reference: `pay_${randomUUID()}` };
 }
+
+/** Pays an amount back. The stand-in always succeeds, whatever the amount, and makes no network call. */
+export async function refund(_amountCents: number): Promise<Charge> {
+  return { status: 'succeeded', reference: `ref_${randomUUID()}` };
+}
