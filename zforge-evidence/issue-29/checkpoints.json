@@ -38,9 +38,29 @@
     "at": "2026-12-24T19:44:08.546Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:26:26.029Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Lock order and double-refund guard hold; refund amount equals the GET refundCents; every error path saves nothing; each AC has a test; review.md and security.md match the code. Open nits, not blocking: a stale comment in listReturns (src/returns/store.ts) says the refund is not stored; spec.md still says 009 and 010 must merge first.",
+    "at": "2026-12-24T20:27:20.381Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:27:37.972Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence is complete (evidence verify passes; pr.md rewritten to the built change). The deploy is a sandbox run on a temporary database with a /health check; no real hosting. Migration 011 is additive nullable columns only, so nothing irreversible. Caveat for the approver: the sandbox deploy creates and drops a database on whatever server the database URL names, so it must be a throwaway server.",
-    "at": "2026-12-24T19:44:43.036Z"
+    "summary": "CONCERNS, not blocking. Migration 011 adds three nullable columns only, metadata-only, no backfill; the refund stand-in makes no network call; evidence verify is complete and tests and build exit 0. Notes: the provider call sits inside the row-lock transaction, a documented follow-up before a real provider; checkpoint and evidence files are workflow-managed and uncommitted in the working tree; network.json shows refused calls during the deps and agent stages, which nothing in the diff depends on.",
+    "at": "2026-12-24T20:28:11.486Z"
   }
 ]
