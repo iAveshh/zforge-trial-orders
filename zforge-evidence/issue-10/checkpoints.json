@@ -1,0 +1,8 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor reviewed the spec twice. Applied: Repository type coverage (API unchanged, front-end links, no migration, monitoring, no flag); removed the unsupported no-scripts claim; added the collation caveat under Assumptions; flagged #10 as inferred from the change id; checked Context and ordersPage callers (Context is built only in src/app.ts; ordersPage has one caller); pr.md now cites AC1 to AC8 and no longer claims browser support. The advisor's last reply only repeated the requests and gave no new objection.",
+    "at": "2026-12-24T13:21:07.811Z"
+  }
+]
