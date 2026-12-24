@@ -1,0 +1,101 @@
+{
+  "round": 1,
+  "codeSig": "a2c02af3a31d2d75651b1a83e903f10a9faba9335b77431947797f0cb57322b5",
+  "at": "2026-12-24T19:28:04.117Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "a2c02af3a31d2d75651b1a83e903f10a9faba9335b77431947797f0cb57322b5",
+      "at": "2026-12-24T19:28:04.117Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires one entry per warehouse in id order with quantity 0 where no count. GET /api/products/1/stock returned 200 [{warehouseId:1,name:Main,quantity:12},{warehouseId:2,name:North,quantity:0}]. src/products/store.ts listStock: LEFT JOIN warehouses ORDER BY w.id."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires POST {warehouseId:2,quantity:40} to set the absolute count and create the row. POST answered 200 {warehouseId:2,name:North,quantity:40}; a later POST of 6 replaced it. store.ts setStock is one INSERT ... ON CONFLICT DO UPDATE. test/product-stock.test.ts 'sets the counted quantity...' passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires 404 not_found for unknown product (GET, POST) and unknown warehouseId naming warehouseId, with no stock change. GET /api/products/999999/stock and POST /api/products/999999/stock both 404 'Product not found'. POST warehouseId 999 gave 404 'warehouseId names no warehouse'. Stock unchanged afterwards."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires 400 invalid_input naming quantity for missing, fractional, negative or >1,000,000. Live POSTs: missing -> 400 'quantity must be a whole number'; 1.5 -> same; -1 -> 'quantity must be at least 0'; 1000001 -> 'quantity is too large (at most 1000000)'. All 400 invalid_input."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Migration db/migrations/009_product_stock.sql lines 10-16 raise unless exactly one Main; backfill and totals checks at lines 25-37. test-output.txt: test/product-stock-migration.test.ts 3 passed, including 'refuses to run, and creates nothing, when no warehouse is named Main'. Two-Main case checked by reading the = 1 check only (unique index forbids it)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires the spec's rollback SQL to restore products.stock, drop the default, remove product_stock and the schema_migrations row, and let the previous code start. test/product-stock-migration.test.ts 'rollback SQL restores products.stock from Main...' passed in test-output.txt; the test runs the spec SQL verbatim."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Requires a new product's stock in the Main row and no row when the insert conflicts. POST /api/products stock 12 answered 201 stock 12 (number). src/products/store.ts addProduct: one transaction, product insert first, Main row only after a returned id. Tests 'stores the stock of a new product in Main' and 'writes no stock row when the product code is taken' passed."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Requires the stock in GET /api/products and on /products to be the sum. After Main 12 + North 40, GET /api/products showed stock 52 and the products page showed 52 (zforge-work/e2e/review-e2e-1.png). src/products/store.ts COLUMNS uses coalesce(sum(ps.quantity)). Test 'shows the sum over all warehouses' passed."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Requires the overview low-stock count to use the sum. With Main 6 + North 6 = 12 above reorder level 10, the overview showed Low stock 0 (zforge-work/e2e/review-e2e-3.png). Main alone (6) would count as low, so the sum is what is tested. src/web/overview.ts uses the summed subquery."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Requires shipment from Main only, with not_enough_stock 'in Main' and no change on refusal. Order 1 (3 pieces) shipped: Main 6->3, North stays 6. Order 2 (5 pieces) refused 409 not_enough_stock 'Not enough stock of REV-1 in Main: 3 left, 5 needed' though North held 6; stock then Main 3, North 6. src/orders/store.ts shipOrder UPDATE is restricted to the Main row."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Requires a consistent row in both orders of a POST racing a shipment, forced by a row lock. test/product-stock.test.ts 'ends at the count minus the shipped pieces when the shipment commits last' and 'ends at the count when the count commits last, and never goes negative' passed in test-output.txt. holdRow takes FOR UPDATE in a second transaction."
+    },
+    {
+      "criterion": 12,
+      "verdict": "met",
+      "evidence": "Requires no code reading or writing products.stock except the migration and rollback. test/no-product-stock-writers.test.ts 'finds no code that reads or writes products.stock...' passed in test-output.txt (2 tests). The diff's src/ and db/ hits are only the migration, the moved Returns writer (src/returns/store.ts now writes product_stock) and the reads in COLUMNS and overview."
+    },
+    {
+      "criterion": 13,
+      "verdict": "met",
+      "evidence": "Requires docs/api.md to document both endpoints and error cases. The diff adds a '## Stock' section (docs/api.md lines 57-71) covering both endpoints, the absolute count, the race behaviour, and the not_found, invalid_input, too_large, foreign_origin and internal_error rows for the stock routes; the not_enough_stock row now says 'in Main'."
+    },
+    {
+      "criterion": 14,
+      "verdict": "met",
+      "evidence": "Requires bash scripts/test.sh to pass with new tests for AC1-AC11. zforge-evidence/issue-41/test-result.json exitCode 0 for 'bash scripts/test.sh && npm run build'; test-output.txt shows 30 files and 378 tests passed, including product-stock, product-stock-migration, no-product-stock-writers, and returns/emails/orders/low-stock/seed updates."
+    }
+  ]
+}
