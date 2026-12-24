@@ -1,22 +1,20 @@
-# End to end: orders CSV export (issue-6, PR 14)
+# End to end review, issue-6 (PR 14)
 
-The app ran at http://127.0.0.1:3000 (`aiReview.e2e.use`: api, browser). The database was empty at first, so the review created test data through the API: customer 1 ("Smith, "Ltd"<newline>Dept"), product 1 (REV-1, 1000 cents, 20% tax), orders 1 (draft, no lines), 2 (placed, 2 x REV-1) and 3 (placed, invoiced as INV-2026-00001). The data stays in the review app's database.
+The app was running at http://127.0.0.1:3000 (the app log shows it listening). Its database was empty when I started, so I created review data through the API: product REV-1 (price 1000, tax 2000), customer 1 (name `Smith, "Ltd"` plus a line break and `Dept`), order 1 (draft, no lines), order 2 (placed, 2 x REV-1), order 3 (placed, 2 x REV-1, invoiced as INV-2026-00001, total 3150). This review data was written to the review app's own database only.
 
-| Criterion | Check | Result | Evidence |
-|---|---|---|---|
-| 1 | `GET /api/orders.csv` | pass | HTTP 200, `text/csv; charset=utf-8`, `attachment; filename="orders.csv"` |
-| 2 | Header line and CRLF endings | pass | Header is exact; CRLF from `csvLine`; test "has the header, CRLF line endings and six fields on every row" passed (CR not visible in the API output) |
-| 3 | One row per order, newest first, no lines | pass | Rows 3, 2, 1 match `GET /api/orders` order |
-| 4 | Dates `YYYY-MM-DD`, empty delivery is empty | pass | `2026-12-24`, `2026-12-29`; draft row `,,7.50` |
-| 5 | Total with two decimals, equal to `orderTotals` / 100 | pass | Order 2 and 3: `31.50` (2750 net + 400 tax = 3150) |
-| 6 | Unbilled order has a filled total; no lines gives 7.50 | pass | Order 2 (not invoiced) `31.50`; draft order 1 `7.50` |
-| 7 | Invoiced order total equals invoice total | pass | INV-2026-00001 `totalCents` 3150; order 3 exports `31.50` |
-| 8 | Quoting of commas, quotes, line breaks | pass | Name exported as `"Smith, ""Ltd""` + line break + `Dept"`; the leading `=` case is covered by the test, not by the live app |
-| 9 | Empty database returns the header only | pass | First live request, before any order existed: header line only |
-| 10 | Orders page links `/api/orders.csv` | pass | `GET /orders` contains `<a href="/api/orders.csv">Download CSV</a>`; screenshot `review-e2e-1.png` |
-| 11 | `docs/api.md` lists the endpoint under Orders | not exercised in the app | Checked by the test "documents the CSV export in the Orders section" (passed) and the diff |
-| 12 | Tests pass and build succeeds | not exercised in the app | `test-result.json` exit 0 for `bash scripts/test.sh && npm run build` |
+Criterion by criterion (all app checks):
 
-Screenshots: `zforge-work/e2e/review-e2e-1.png` (the orders page, with the "Download CSV" link and the three orders).
+- AC1 pass: `GET /api/orders.csv` returned HTTP 200, `text/csv; charset=utf-8`, `attachment; filename="orders.csv"`.
+- AC2 pass: header line `order,customer,status,created,delivery,total`. CRLF on every row is confirmed by the passing test, because the tool output does not show carriage returns.
+- AC3 pass: rows for orders 3, 2, 1, newest first, one row per order, no line rows; `GET /api/orders` gives the same order.
+- AC4 pass: dates `2026-12-24` and `2026-12-29`; draft order 1 has an empty delivery field.
+- AC5 pass: orders 2 and 3 export `31.50` (net 2000 + shipping 750 + tax 400 = 3150 cents).
+- AC6 pass: placed order 2 without an invoice has a filled total (`31.50`); draft order 1 with no lines exports `7.50`.
+- AC7 pass: invoiced order 3 has invoice total 3150 cents and exports `31.50`.
+- AC8 pass: the customer name with a comma, quotes and a line break is one quoted field with doubled quotes.
+- AC9 pass: on the empty database the export was only the header line.
+- AC10 pass: `GET /orders` contains `<a href="/api/orders.csv">Download CSV</a>`; screenshot `review-e2e-1.png` shows the link beside "New order".
 
-Criteria 11 and 12 are checked from the trusted test results and the diff, not from the running app.
+Not an app check: AC11 (docs/api.md, read in the file) and AC12 (trusted test-result.json, exit code 0, and test-output.txt) were checked from the files, as recorded in findings.json.
+
+Result: 10 passed, 0 failed.

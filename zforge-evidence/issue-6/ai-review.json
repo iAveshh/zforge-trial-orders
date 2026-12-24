@@ -1,7 +1,7 @@
 {
-  "round": 3,
-  "codeSig": "9ef946ccda4977a54c3577f02e2fc7ea11747d44ef668ec8473f1c2d2ea4e17b",
-  "at": "2026-12-24T13:19:36.257Z",
+  "round": 4,
+  "codeSig": "a905c3e873ebcbab0c45ea08018d0298b8eb65298d89b0b698f75086b1c29eef",
+  "at": "2026-12-24T14:03:49.589Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -122,68 +122,81 @@
         "low": 0,
         "decision": 5
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "a905c3e873ebcbab0c45ea08018d0298b8eb65298d89b0b698f75086b1c29eef",
+      "at": "2026-12-24T14:03:49.589Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 5
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "GET /api/orders.csv -> HTTP 200, content-type text/csv; charset=utf-8, content-disposition attachment; filename=\"orders.csv\" (review http). Test 'is sent as an attachment named orders.csv' passed."
+      "evidence": "Live GET /api/orders.csv: HTTP 200, content-type text/csv; charset=utf-8, content-disposition attachment; filename=\"orders.csv\". Route src/orders/routes.ts; send() text branch src/app.ts:22-28. Test 'is sent as an attachment named orders.csv' passed."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Header line from ordersCsv (src/orders/csv.ts:67) via csvLine, which ends CRLF (csv.ts:61). Live body starts with the exact header. Test 'has the header, CRLF line endings and six fields on every row' passed in test-output.txt."
+      "evidence": "Live body starts with 'order,customer,status,created,delivery,total'. Header and rows built by csvLine (src/orders/csv.ts:60-61), which ends each row with \\r\\n. The tool output does not show CR characters, so CRLF is confirmed by test 'has the header, CRLF line endings and six fields on every row' (passed in test-output.txt)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Live export has 3 rows for orders 3,2,1 (newest first), no line rows. GET /api/orders returns ids 3,2,1 in the same order. listOrderExport uses listOrders' SUMMARY and ORDER BY created_at DESC, id DESC (src/orders/store.ts:48,56)."
+      "evidence": "Live export after setup: rows for orders 3, 2, 1 (one each, no line rows). GET /api/orders returned the same order of ids. listOrderExport uses the same SUMMARY and ORDER BY created_at DESC, id DESC (src/orders/store.ts:48-56, 151-172)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Live rows show created 2026-12-24 and delivery 2026-12-29 (YYYY-MM-DD); draft order 1 delivery is an empty field (row ends ',,7.50'), not 'null'. csv.ts:74 uses deliveryDate ?? ''."
+      "evidence": "Live rows: created 2026-12-24 and delivery 2026-12-29 (YYYY-MM-DD). Draft order 1 row ends ',,7.50': empty delivery field, not 'null'. csv.ts uses deliveryDate ?? '' and createdAt.toISOString().slice(0, 10)."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Live totals 31.50 for orders 2 and 3: net 2000 + shipping 750, tax 400, total 3150 cents = orderTotals / 100, two decimals, no currency sign. Calculation in store.ts:68-71, formatting csv.ts:75."
+      "evidence": "Order 2 (2 lines, 1000 each, tax 2000): net 2000 + shipping 750, tax 400, total 3150. Live row total 31.50 = 3150/100, two decimals, no sign. Order 3 same. Formatting formatCents via csv.ts:75. Test 'writes each total with shipping...' passed."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Order 2 is placed and not invoiced and has total 31.50 (filled). Draft order 1 with no lines exports 7.50 (flat shipping). Test 'has one row per order, newest first, with the totals' (draft 750) passed."
+      "evidence": "Order 2 is placed with no invoice and exports 31.50 (filled). Draft order 1 with no lines exports 7.50 (flat shipping). Test 'has one row per order, newest first, with the totals' passed (draft 750)."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Order 3 invoiced via POST /api/orders/3/invoice: INV-2026-00001 totalCents 3150. Exported total for order 3 is 31.50 = 3150 / 100. Test 'writes each total with shipping, and the invoice total for an invoiced order' passed."
+      "evidence": "Invoiced order 3: POST /api/orders/3/invoice returned totalCents 3150 (INV-2026-00001). Live export row for order 3 total is 31.50 = 3150/100. Test 'writes each total with shipping, and the invoice total for an invoiced order' passed."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Customer name 'Smith, \"Ltd\"&lt;LF>Dept' exported as \"Smith, \"\"Ltd\"\"&lt;LF>Dept\" (quoted, quotes doubled). csvField (csv.ts:55-56). Unit test for '=SUM(A1)' unchanged and the live-app row are the evidence; the '=' unchanged case is in test 'writes a customer name that starts with = unchanged' (passed)."
+      "evidence": "Customer name 'Smith, \"Ltd\"' + LF + 'Dept' exported as one quoted field with doubled quotes (live rows 1-3). csvField src/orders/csv.ts:55-57. Test 'quotes a customer name with a comma, quotes and a line break, and reads it back' passed; '=' unchanged test passed."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "First live request on the empty database returned only 'order,customer,status,created,delivery,total' with no rows. Test 'answers only the header for an empty database' passed."
+      "evidence": "Live request on the empty database (before setup): body was only 'order,customer,status,created,delivery,total' with no rows; GET /api/orders returned {\"orders\":[]}. Test 'answers only the header for an empty database' passed."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "GET /orders HTML contains &lt;a href=\"/api/orders.csv\">Download CSV&lt;/a> (pages.ts:14). Screenshot zforge-work/e2e/review-e2e-1.png shows the link beside 'New order'."
+      "evidence": "Live GET /orders HTML contains &lt;a href=\"/api/orders.csv\">Download CSV&lt;/a> (src/orders/pages.ts:14). Screenshot zforge-work/e2e/review-e2e-1.png shows the link beside 'New order'. Test 'links the CSV export from the orders list' passed."
     },
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "docs/api.md adds the GET /api/orders.csv paragraph in the Orders section, after the GET /api/orders sentence and before the order calls (diff hunk at line 46). Test 'documents the CSV export in the Orders section' passed (checks text between '## Orders' and '## Invoices')."
+      "evidence": "docs/api.md lines 49: the GET /api/orders.csv paragraph is in the Orders section (between '## Orders' and the invoice calls). Read in the file; test 'documents the CSV export in the Orders section' passed."
     },
     {
       "criterion": 12,
       "verdict": "met",
-      "evidence": "zforge test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 120 vitest tests in 12 files passed, pytest 20 passed, build exit 0."
+      "evidence": "zforge-evidence/issue-6/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: typecheck clean, vitest 149 tests in 14 files passed, pytest 20 passed, build exit 0."
     }
   ]
 }
