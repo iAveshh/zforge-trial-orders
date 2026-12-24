@@ -17,7 +17,7 @@ export interface Product extends NewProduct {
   id: number;
 }
 
-// The stock of a product is its count summed over all warehouses; products.stock is no longer read.
+// The stock of a product is its count summed over all warehouses. The old per-product column is not read.
 const COLUMNS = `id, code, name, price_cents AS "priceCents", tax_rate AS "taxRate",
   coalesce((SELECT sum(ps.quantity) FROM product_stock ps WHERE ps.product_id = products.id), 0) AS stock,
   reorder_level AS "reorderLevel", weight_grams AS "weightGrams"`;
