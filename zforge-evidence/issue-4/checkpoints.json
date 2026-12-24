@@ -1,0 +1,65 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T12:14:16.690Z",
+    "advisorError": "advisor tool returned replies that say no advisor call returned an answer; repeated calls gave no advice on the spec"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Advisor tool returned no usable advice (its replies said no call had returned), so the reviewer subagent reviewed the spec. Verdict CONCERNS. Code claims checked and accurate (app.ts line 53 and 63, readText, html escaping, test helper passes query strings, no CSP). Changes made: criterion 4 test asserts value=bolt; criterion 5 test uses a product with markup in its name; criterion 9 counts trimmed length; with JavaScript a refused text leaves the last list shown with no message; out-of-scope wording fixed (reorder level and weight are not asked for); dropping criterion 12 needs the ticket author's agreement as well as the approver's. Open for the approver: criterion 12 (live search) has no automated check and stays unverified until a person decides; criterion 4 has only the review screenshot and criterion 11 has no check beyond markup tests; the 200-character cap and trimming are assumptions.",
+    "at": "2026-12-24T12:15:22.110Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor confirmed the revision is sound and asked for code anchors to be checked. Checked readText (trims, refuses NUL, max 200), app.ts split at line 53 and handle call at line 63, the single Context construction, startApp get(path), README no-sign-in claim, and that docs/api.md and src/web/html.ts exist. Changed: the Risks line now records that live search is not built and the author's agreement comes from the revision feedback; the revision-history bullet was removed; Design notes that productsPage takes the search text. Spec re-stored.",
+    "at": "2026-12-24T12:24:05.805Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor asked for: green commit points (failing runs not committed; Task 1 test file committed with Task 2), identical form markup in template and page test, confirmed vitest include covers test/products-search.test.ts, afterAll drop in Task 1, split the 640 and 6 store checks. All applied in zforge-work/plan.md.",
+    "at": "2026-12-24T12:33:19.363Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor reviewed the revised plan. Confirmed the URL constructor fix and the feedback. Checked the test app helper, readText in input.ts and the database helper. Changes: route tests get their own database, store tests use a separate empty database, the Task 1 order check uses the database ORDER BY, a trimmed 200-character boundary case was added, exact readText messages were recorded, and commit trailer and environment-limit notes were added.",
+    "at": "2026-12-24T12:40:56.247Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T12:57:09.157Z",
+    "advisorError": "Advisor returned process notes three times and no verdict on the pre-done question; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, none blocking. Complete against AC1-AC11 with tests for each, except: AC4 browser screenshot not taken (markup test only); query parsed by index split rather than new URL as the plan says (code comment gives the reason, // test passes; acceptable); security review is a manual read because /security-review was denied (acceptable for medium tier; no injection path found: SQL bound parameter, HTML escaped, NUL refused); four code-review nits open in review.md (literal + decodes to space, POST redirect drops search, duplicate import, no index). Test output: 122 passed, build and typecheck exit 0.",
+    "at": "2026-12-24T12:57:42.050Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking, per the reviewer's own wording. Each acceptance criterion has a matching test, with these exceptions: AC4 browser screenshot not taken (markup test only, so AC4 is not fully verified); query parsed by index split instead of new URL as the plan says (code comment gives the reason; the // test passes; reviewer finds this acceptable); security review is a manual read because /security-review was denied (reviewer finds it acceptable for medium tier; no injection path found). Four code-review nits open in review.md. Test output: 122 passed; build and typecheck exit 0. This record supersedes the earlier pre-done summary, which overstated completeness.",
+    "at": "2026-12-24T12:59:32.723Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T13:20:58.527Z",
+    "advisorError": "advisor returned process notes instead of a verdict on every call in this stage (the last reply: 'Your last turn had no tool call, so the run has stopped at the checkpoint'); no verdict was given"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Evidence verify passed for issue-4 with deploy.json excluded. Change is the six files in zforge-work/changed-files.txt. Nothing seen blocks the staging deploy of the PR branch. Reviewer approval is not a gate here; the protected environment approval is the human gate. Ordering of deployUpdatedAt before AI-review greenAt does not block on its own.",
+    "at": "2026-12-24T14:37:21.110Z"
+  }
+]

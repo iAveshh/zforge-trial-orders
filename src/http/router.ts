@@ -9,11 +9,14 @@ export interface Context {
   id: number;
   /** The posted fields; empty for GET. */
   fields: Fields;
+  /** The query string of the request; empty when there is none. */
+  query: URLSearchParams;
 }
 
 export type Reply =
   | { status?: number; json: unknown }
   | { status?: number; page: Html }
+  | { status?: number; text: string; contentType: string; filename?: string }
   | { redirect: string };
 
 export interface Route {

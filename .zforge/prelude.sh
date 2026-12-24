@@ -432,17 +432,27 @@ ci_commits() {
 ci_rounds() {
   CI_ROUNDS="$(fgit log --format=%B refs/remotes/tip --not "$BASE_SHA" 2> /dev/null | grep -Ec '^Zforge-Ci-Fix: [0-9a-f]{64}$' || true)"
   [[ "$CI_ROUNDS" =~ ^[0-9]{1,6}$ ]] || CI_ROUNDS=2
+  # A claim whose run stopped at a usage limit does not count (limit_free names it).
+  local freed c
+  freed="$(fgit log --format=%B refs/remotes/tip --not "$BASE_SHA" 2> /dev/null | sed -n -E 's/^Zforge-Usage-Limit: ci-fix ([0-9a-f]{40})$/\1/p' | sort -u | tr '\n' ' ' || true)"
+  for c in $freed; do
+    if [ "$CI_ROUNDS" -gt 0 ] && fgit log -1 --format=%B "$c" 2> /dev/null | grep -Eq '^Zforge-Ci-Fix: [0-9a-f]{64}$'; then CI_ROUNDS=$((CI_ROUNDS - 1)); fi
+  done
   if [ "$CI_ROUNDS" -gt 99 ]; then CI_ROUNDS=99; fi
   # A round that ran on this very code and left it unchanged is not repeated by the next event. Its proof is the builder's
   # evidence commit after the claim (the first "ai-fix" one; later ones belong to later runs) with the same code. A claim
   # without one never got its builder run or its evidence, also when other commits came after it: that round is retried.
-  local hit c
+  # With another claim between them, that evidence is the later claim's, which is judged by its own pass. With the claim
+  # of a /zforge fix between them (its trusted Command-Handled line), it is that command's run, not this claim's.
+  local hit
   if [[ "$TIP_CODE" =~ ^[0-9a-f]{64}$ ]]; then
     while IFS= read -r hit; do
       [ -n "$hit" ] || continue
+      [[ " $freed " != *" $hit "* ]] || continue
       c=""
       IFS= read -r c < <(fgit log --topo-order --reverse --format=%H --grep="^zforge: evidence for $ID (ai-fix)\$" "$hit..refs/remotes/tip" --not "$BASE_SHA" 2> /dev/null || true) || true
-      if [ -n "$c" ] && [ "$(code_sig "$c")" = "$TIP_CODE" ]; then CI_ROUNDS=2; break; fi
+      [ -n "$c" ] && [ -z "$(fgit log -E --format=%H --grep='^Zforge-Ci-Fix: [0-9a-f]{64}$' --grep='^Zforge-Command-Handled: fix [1-9][0-9]*$' "$hit..$c" --not "$BASE_SHA" 2> /dev/null || true)" ] || continue
+      if [ "$(code_sig "$c")" = "$TIP_CODE" ]; then CI_ROUNDS=2; break; fi
     done < <(fgit log --format=%H --grep="^Zforge-Ci-Fix: $TIP_CODE\$" refs/remotes/tip --not "$BASE_SHA" 2> /dev/null || true)
   fi
   if [ -n "${LOCAL_MODE:-}" ]; then CI_ROUNDS=2; fi
@@ -562,10 +572,10 @@ persist_evidence() {
       PERSIST_FORGED=1
       vcode=none
     fi
-    # I2: a commit pushed during an agent run that carries a Zforge-Command-Handled or Zforge-Ticket-Sig line (only
+    # I2: a commit pushed during an agent run that carries a Zforge-Command-Handled, -Ticket-Sig or -Usage-Limit line (only
     # zforge writes them; zforge run refuses them too) fails the persist, and the run is rewound.
-    if [ -z "${LOCAL_MODE:-}" ] && grep -Eq '^Zforge-(Command-Handled|Ticket-Sig):' <<< "${n:-}"; then
-      echo "::error::a commit pushed during the run carries a Zforge-Command-Handled or Zforge-Ticket-Sig line"
+    if [ -z "${LOCAL_MODE:-}" ] && grep -Eq '^Zforge-(Command-Handled|Ticket-Sig|Usage-Limit):' <<< "${n:-}"; then
+      echo "::error::a commit pushed during the run carries a Zforge-Command-Handled, Zforge-Ticket-Sig or Zforge-Usage-Limit line"
       PERSIST_HANDLED=1
       return 1
     fi

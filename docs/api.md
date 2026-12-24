@@ -4,11 +4,11 @@ Requests and answers are JSON. Amounts are whole cents and tax rates are basis p
 
 ## Health
 
-`GET /health` returns `{ "status": "ok" }`.
+`GET /health` checks the database and the invoice service and returns `{ "status", "database", "invoiceService" }`. Each of `database` and `invoiceService` is `"ok"` or `"down"`; `status` is `"ok"` only when both are `"ok"`, otherwise `"down"`. The answer is HTTP 200 when both are `"ok"` and 503 otherwise. It carries no error details.
 
 ## Products
 
-`GET /api/products` returns `{ "products": [ ... ] }`.
+`GET /api/products` returns `{ "products": [ ... ] }`. The optional `q` query parameter returns only the products whose name or code contains the text, ignoring case; `%` and `_` are matched literally; a `+` in the URL is read as a space (form encoding), so send a literal plus as `%2B`; an empty `q` returns all products. Text longer than 200 characters or containing a zero byte is refused with `invalid_input`.
 
 `POST /api/products` adds a product and returns it.
 
@@ -45,6 +45,8 @@ Requests and answers are JSON. Amounts are whole cents and tax rates are basis p
 ## Orders
 
 `GET /api/orders` returns `{ "orders": [ ... ] }`, newest first, without their lines.
+
+`GET /api/orders.csv` answers with a CSV file named `orders.csv` (not JSON; the `filename` is set in the `content-disposition` header), one row per order, newest first, with the columns `order,customer,status,created,delivery,total`. Dates are `YYYY-MM-DD`, amounts are `NNN.NN`, and `total` is the order total with shipping, the same as its invoice total when the order is invoiced.
 
 The calls below return the order with its `lines`, its `shipment` and its `invoiceId`.
 
