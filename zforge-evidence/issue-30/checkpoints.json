@@ -23,5 +23,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer: CONCERNS. Fixed: lineTaxCents takes a priced-line object; full request-line fields; rollback and release-order notes; AC8 bad-answer test added. Coverage of all 16 acceptance criteria confirmed.",
     "at": "2026-12-24T20:56:56.915Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:04:46.680Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer CONCERNS, applied: rollback now stops the new app first; the invoice service line dict names where before is added; test_totals.py and test_server.py exist (not new). Left for the requester and the spec owner: the spec's rollback text and its error wording (codes on the thrown error, HTTP 502 and a page on the wire) differ from the approved spec and need its approval.",
+    "at": "2026-12-24T21:05:41.567Z"
   }
 ]
