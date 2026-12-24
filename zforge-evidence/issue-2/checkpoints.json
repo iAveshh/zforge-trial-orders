@@ -10,5 +10,11 @@
     "source": "advisor",
     "summary": "Advisor reviewed the spec. Checked orderTotals, createInvoice, the order and invoice pages, and the order status rules in src/orders/store.ts: addLine accepts drafts only and cancelOrder refuses invoiced orders, so the invoice equality in AC6 holds. Changes made: the summary shows on all four statuses (draft, placed, shipped, cancelled); the test plan covers all four; the invoice comparison covers placed and shipped orders; the outage check is a separate it block in test/invoice-service-down.test.ts; process wording removed; title matches the stored title; test/orders.test.ts is the existing test file.",
     "at": "2026-12-24T11:26:18.136Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor review of the draft plan. Changes made: each task is now test-first (failing test, implement, pass) so no task ends red; the rounding test uses a 25-cent line at 1000 basis points (2.5 cents rounds half up to 3) and literal expected amounts, not values read back through orderTotals; the no-extra-rows check counts exactly three dt elements between the lines table and the actions block; stock is explicit and the shipped orders are checked (stock 20 by default); the invoice route returns 201; orderPage has one caller (routes.ts:63); the invoice-match test re-reads the page after the invoice exists and has its own app and invoice service stub; the down-service test is a separate it block.",
+    "at": "2026-12-24T11:36:55.511Z"
   }
 ]
