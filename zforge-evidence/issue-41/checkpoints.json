@@ -37,5 +37,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Applied: POST /api/products answer re-read after Main insert; existing tests (low-stock, emails, seed) listed for change; product existence check and warehouse FK mapped by constraint name; warehouseId validation; forward migration steps written out; overview SQL given; AC11 race forced by row lock; AC12 grep check and AC5/AC6 migration tests added; errors.ts name fixed; deploy stop-before-start stated as external requirement. Not changed: none.",
     "at": "2026-12-24T18:39:59.781Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS on the draft. Changed: moved the summed product read and addProduct Main write into one task so the tree stays green; added test/seed.test.ts to that task; made the AC5 zero-Main-only test explicit; decided internal_error rows for the stock routes in the docs task.",
+    "at": "2026-12-24T18:51:29.395Z"
   }
 ]
