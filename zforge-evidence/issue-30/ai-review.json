@@ -1,0 +1,170 @@
+{
+  "round": 1,
+  "codeSig": "d65c85c6d8e02e45b56d9dbb88afd5dd35e64beb0b84a764815ddf4a709087ab",
+  "at": "2026-12-24T21:25:54.086Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "high",
+      "file": "src/returns/routes.ts",
+      "title": "AC7: a totals mismatch answers 502 without the totals_differ code",
+      "body": "Spec AC7 says a mismatch is answered with 502 `totals_differ`, and no page is shown. The print route answers 502 with an HTML error page that gives only the message ('The invoice service computed other totals, so nothing was saved'). The code totals_differ is thrown by checkSameTotals but is not part of the answer. pr.md and docs/api.md state this deviation; the spec owner has not approved it. The 'no page is shown' part holds; the code part does not.",
+      "status": "open",
+      "criterion": 7,
+      "suggestion": "Keep the 502 status and the message, and add the code to the error page the route answers (for example a data-code attribute on the page's main element). Alternatively the owner amends AC7 and AC8 in the spec to accept the message as the answer; that is a decision for a person.",
+      "evidence": "test/returns-print.test.ts 'answers 502 with the message and no credit note when its totals differ (AC7)' asserts only the message text on the response; totals_differ is asserted only on the direct creditNote() call. Spec AC7: 'the answer is 502 totals_differ'. pr.md: 'The error codes are not in the answer'.",
+      "line": 33,
+      "raisedRound": 1
+    },
+    {
+      "id": "f-2",
+      "severity": "high",
+      "file": "src/returns/routes.ts",
+      "title": "AC8: an unavailable invoice service answers 502 without invoice_service_unavailable",
+      "body": "Spec AC8 says a down, slow or bad invoice service is answered with 502 `invoice_service_unavailable`. The print route answers 502 with an HTML page that gives only the message 'The invoice service did not answer'. The code is thrown by askInvoiceService but is not part of the answer. The same deviation as f-1, for AC8.",
+      "status": "open",
+      "criterion": 8,
+      "suggestion": "As f-1: add the code to the error page the route answers, keeping the status 502 and the message, or have the owner amend AC8 in the spec.",
+      "evidence": "test/returns-print.test.ts expectUnavailable() asserts the message 'The invoice service did not answer' on the response and the code invoice_service_unavailable only on the direct creditNote() call; the four AC8 tests passed in test-output.txt. Spec AC8: 'the answer is 502 invoice_service_unavailable'. pr.md: 'The error codes are not in the answer'.",
+      "line": 33,
+      "raisedRound": 1
+    },
+    {
+      "id": "f-3",
+      "severity": "high",
+      "file": "src/returns/routes.ts",
+      "title": "AC9: an unknown or malformed return id answers 404 without not_found",
+      "body": "Spec AC9 says an unknown or malformed return id on the print route is 404 `not_found`. The route answers 404 with an HTML page whose text is 'Return not found', with no code. The status is right; the code is missing from the answer, as in f-1 and f-2.",
+      "status": "open",
+      "criterion": 9,
+      "suggestion": "As f-1: add the code to the error page for the print route, keeping the status 404 and the message.",
+      "evidence": "Live: node .zforge/zforge.mjs review http GET /returns/abc/print and GET /returns/999999/print each answered HTTP 404 text/html with '&lt;p>Return not found&lt;/p>' and no code. Spec AC9: 'is 404 not_found'.",
+      "line": 31,
+      "raisedRound": 1
+    },
+    {
+      "id": "f-4",
+      "severity": "decision",
+      "file": "src/returns/routes.ts",
+      "title": "Should the credit note page need a login, as the other print routes do?",
+      "body": "GET /returns/:id/print shows the customer's name and address, each returned line and the totals to anyone who can reach the app and knows a return id. Return ids are sequential (1, 2, 3 in the e2e run). Nothing is stored and the route writes no row; this change adds no retention or logging of this data. Options: (a) keep the route as it is, as GET /invoices/:id/print and the other GET routes already are, with the known gap recorded in pr.md (the app has no authentication on GET routes); (b) require authentication on the print route before merge. Answer on the pull request.",
+      "status": "open",
+      "evidence": "Live: GET /returns/1/print answered HTTP 200 text/html with the customer name and address, with no credentials sent. pr.md 'Known gap, not changed by this branch: the app has no authentication'.",
+      "line": 31,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 8,
+    "failed": 1
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "d65c85c6d8e02e45b56d9dbb88afd5dd35e64beb0b84a764815ddf4a709087ab",
+      "at": "2026-12-24T21:25:54.086Z",
+      "open": [
+        "src/returns/routes.ts\u0000AC7: a totals mismatch answers 502 without the totals_differ code",
+        "src/returns/routes.ts\u0000AC8: an unavailable invoice service answers 502 without invoice_service_unavailable",
+        "src/returns/routes.ts\u0000AC9: an unknown or malformed return id answers 404 without not_found"
+      ],
+      "serious": [
+        "src/returns/routes.ts\u0000AC7: a totals mismatch answers 502 without the totals_differ code",
+        "src/returns/routes.ts\u0000AC8: an unavailable invoice service answers 502 without invoice_service_unavailable",
+        "src/returns/routes.ts\u0000AC9: an unknown or malformed return id answers 404 without not_found"
+      ],
+      "counts": {
+        "high": 3,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: GET /returns/:id/print answers 200 HTML titled and headed Credit note. Live: GET /returns/1/print gave 200 text/html with title and h1 Credit note (review-e2e-1.png). routes.ts:31-36."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: customer, each line's quantity, unit price, rate, tax, net, total = refundCents. Live: return 1 page shows Harbour Hardware and 1 Quay Street, row REV-1 Bolt 1 | 6.43 | 20.00% | 1.29 | 6.43, Total 7.72; POST answer refundCents 772."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: app sends before, shipping_cents 0, show_shipping false, title, no number; shows page only when totals equal. print.ts builds that request and checkSameTotals runs before the page is returned. The request is not visible from here; checked by reading print.ts and by test 'sends the service a credit note' (returns-print.test.ts)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: credit note has no Shipping row; printable invoice keeps it. Live: /returns/1/print has no Shipping row; GET /invoices/1/print shows Shipping 7.50, Net 20.36, Total 22.93, title Invoice INV-2026-00001. render.py show_shipping; golden test test_plain_order_renders_as_before in test_server.py."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: 2 pieces at 643 with 20%, returned one at a time: 772 then 771. Live: return 1 refundCents 772, page total 7.72; return 2 refundCents 771, page total 7.71 with row tax 1.28 (see e2e.md)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: a line named twice prints one row with pieces added; total = refundCents. Live: return 3 names line 2 as 1 and 2 pieces; one row quantity 3, tax 3.86, net 19.29, total 23.15 = refundCents 2315."
+    },
+    {
+      "criterion": 7,
+      "verdict": "not-met",
+      "evidence": "Spec: mismatch answers 502 totals_differ and no page. Page gives 502 with message only, no code (test 'answers 502 with the message...' and routes.ts:33). The no-page part holds; the code is missing from the answer. See f-1."
+    },
+    {
+      "criterion": 8,
+      "verdict": "not-met",
+      "evidence": "Spec: unavailable service answers 502 invoice_service_unavailable. Page gives 502 'The invoice service did not answer' with no code; the four AC8 tests passed. The code is missing from the answer. See f-2."
+    },
+    {
+      "criterion": 9,
+      "verdict": "not-met",
+      "evidence": "Spec: unknown or malformed id is 404 not_found. Live: GET /returns/abc/print and /returns/999999/print gave 404 text/html 'Return not found', no code. Status right; code missing. See f-3."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Spec: POST takes condition and answers condition; state-only or wrong value is 400 invalid_input with 'Condition must be unopened or damaged'. Live: body with state → 400 with that message; condition lost → same 400; condition damaged → 201 with condition."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Spec: GET list and refund answers carry condition, no state. Live: GET /api/orders/1/returns shows condition, no state. POST /api/returns/1/refund gave 409 not_paid (invoice unpaid), so the refund answer was not seen live; refundReturn returns condition (store.ts) and test returns-refund asserts it."
+    },
+    {
+      "criterion": 12,
+      "verdict": "met",
+      "evidence": "Spec: column is condition after migration 013; old values kept. Live: the API reads returns.condition and returns its values. db/migrations/013_return_condition.sql renames the column; test returns-condition-migration.test.ts passed in test-output.txt."
+    },
+    {
+      "criterion": 13,
+      "verdict": "met",
+      "evidence": "Spec: printing changes no stock, refund or order status. Live: product 1 stock 18 before and after the prints; orders 1 and 2 stayed shipped. Test 'changes no stock, refund or order status when it prints (AC13)' passed."
+    },
+    {
+      "criterion": 14,
+      "verdict": "met",
+      "evidence": "Spec: a credit note can be printed before its refund exists. Live: return 1 has refundedAt null and GET /returns/1/print answered 200."
+    },
+    {
+      "criterion": 15,
+      "verdict": "met",
+      "evidence": "Spec: service refuses non-whole or negative before and wrong-typed title or show_shipping; totals unchanged without before. server.py whole() rejects bool and non-int, flag() rejects non-bool, before &lt; 0 refused. Tests in test_server.py and test_totals.py exist; the trusted run reports 43 passed (names not printed)."
+    },
+    {
+      "criterion": 16,
+      "verdict": "met",
+      "evidence": "Spec: docs/api.md describes condition and the print route; no state for returns. docs/api.md diff: Returns section uses condition, GET print described with its answers, error table lists the route; grep for state in docs/api.md finds no match."
+    }
+  ]
+}
