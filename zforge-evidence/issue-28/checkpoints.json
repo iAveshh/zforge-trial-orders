@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer approved the revised spec. Changes made: the Non-goals entry on damaged goods now matches the decision, and criterion 9 says how the test forces the created_at inversion (direct SQL UPDATE after the two POSTs).",
     "at": "2026-12-24T18:17:26.611Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:25:10.143Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: add time-window refusal tests (criterion 3), make the stock branch red-first in its own task, state Task 2 expectations, remove the listReturns stub hedge, add a concrete docs check, and add a multi-piece refund case with shipping excluded. All six are applied in plan.md.",
+    "at": "2026-12-24T18:25:41.241Z"
   }
 ]
