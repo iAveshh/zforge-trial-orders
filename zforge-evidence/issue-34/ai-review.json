@@ -1,0 +1,86 @@
+{
+  "round": 1,
+  "codeSig": "a43e286ae66ddb3d64842680b1189db25a7c721bb5cb451ec09a0beecf602546",
+  "at": "2026-12-24T17:57:08.083Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 9,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "a43e286ae66ddb3d64842680b1189db25a7c721bb5cb451ec09a0beecf602546",
+      "at": "2026-12-24T17:57:08.083Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: POST /api/price-lists with name Trade returns list with id, name, prices []. Code: src/price-lists/routes.ts:15-18 and store.ts addPriceList. Live: POST /api/price-lists {name:Trade} -> 201 {\"id\":1,\"name\":\"Trade\",\"prices\":[]}. Test: test/price-lists.test.ts 'creates a list with no prices'."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: GET /api/price-lists returns {priceLists:[...]} with id, name, prices. Live: GET on empty app -> {\"priceLists\":[]}; after the price was set -> {\"priceLists\":[{\"id\":1,\"name\":\"Trade\",\"prices\":[{\"productId\":1,\"priceCents\":640}]}]}. Code: store.ts listPriceLists."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: POST /api/price-lists/:id/prices sets price, a second call changes it, one price per product. Live: POST /api/price-lists/1/prices {productId:1,priceCents:590} -> 200 prices [{1,590}]; then {productId:1,priceCents:640} -> 200 prices [{1,640}] (one entry). Schema PK (price_list_id, product_id) in db/migrations/006_price_lists.sql:13-18; upsert in store.ts setPrice."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: POST /api/customers/:id/price-list gives list, null removes it. Live: POST /api/customers/1/price-list {priceListId:1} -> 200 priceListId 1; {priceListId:null} -> 200 priceListId null. Code: src/customers/store.ts setCustomerPriceList, src/customers/routes.ts POST route."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: GET and POST /api/customers return priceListId, null when none. Live: POST /api/customers -> 201 with priceListId null; GET /api/customers -> customers[0].priceListId null. Code: COLUMNS in src/customers/store.ts includes price_list_id AS priceListId."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: missing, non-text, blank, zero byte or over 200 chars name -> invalid_input, nothing saved. Live POST /api/price-lists: {name:5} -> 400 invalid_input 'Name must be text'; {name:'a\\u0000b'} -> 400 invalid_input; {name:' '} -> 400 invalid_input 'Name is required'; 201+ x name -> 400 invalid_input 'at most 200 characters'. Nothing new saved (list still has only Trade). Tests: price-lists.test.ts it.each 'refuses %s'."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: name equal after trim and case-fold -> 409 name_taken, existing list unchanged. Live: POST {name:' trade '} after Trade -> 409 {\"error\":{\"code\":\"name_taken\",\"message\":\"Another price list already has the name.\"}}; GET still shows one list 'Trade'. Code: store.ts addPriceList ON CONFLICT (lower(name)) DO NOTHING -> conflict('name_taken')."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: price not whole, below 0, above 10000000 or missing -> invalid_input, nothing saved. Live POST /api/price-lists/1/prices: 10000001 -> 400 'too large (at most 10000000)'; 1.5 -> 400 'must be a whole number'; -1 -> 400 'must be at least 0'. Store unchanged (640 remains). Code: readPrice in store.ts, readWhole limits min 0 max 10_000_000; DB CHECK in migration."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: unknown list, product, customer or priceListId -> not_found, nothing saved. Live: POST /api/price-lists/1/prices productId 999999 -> 404 not_found; POST /api/price-lists/999999/prices -> 404 not_found; POST /api/customers/999999/price-list -> 404 'Customer not found'; POST /api/customers/1/price-list priceListId 999999 -> 404 'Price list not found'. Customer 1 stayed priceListId null."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Spec: docs/api.md describes the four calls, bodies, answers, error codes incl. name_taken in the Errors table, and priceListId. docs/api.md lines 29-31 (customers priceListId), 40-61 (four calls with bodies and answers), 73-78 (Errors rows incl. name_taken at line 121 and the new calls in invalid_input/too_large/foreign_origin/not_found), 87 (internal_error calls)."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Trusted run zforge-evidence/issue-34/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 20 test files, 267 tests passed, includes test/price-lists.test.ts (26) and test/price-lists-store.test.ts (34); npm run build exit 0."
+    }
+  ]
+}
