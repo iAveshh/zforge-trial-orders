@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T19:02:41.515Z",
+    "advisorError": "No advisor tool is available in this run (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS on the first draft: migration number clashed with 007/008, invoice-service read_invoice dropped the new keys, rollback claimed a down step (runner is up only), label text was not fixed, criteria were not testable. Changed: migration 009 (forward only, NOT VALID CHECK), read_invoice passes and checks the two keys, label text fixed to 'Agreed price, normal price <amount>', golden-copy criteria, named store and API doc sections.",
+    "at": "2026-12-24T19:03:36.048Z"
+  }
+]
