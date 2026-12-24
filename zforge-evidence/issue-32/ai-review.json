@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "ca885304eafd8fb66907753fb53c3774980907f054beae2116fce1df3bafc281",
-  "at": "2026-12-24T23:16:22.772Z",
+  "round": 2,
+  "codeSig": "3fe5058e18e20b13b16d2ff30c848d0d0f72c8be4216e4dfad21a49473cb8446",
+  "at": "2026-12-24T23:21:38.168Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -10,12 +10,13 @@
       "severity": "low",
       "file": "test/returns-report.test.ts",
       "title": "Navigation test is labelled AC3, but the spec's AC3 is the sums",
-      "body": "The navigation test title ends with \"(AC3)\". In the spec the navigation link is criterion 7, and criterion 3 is the pieces sums. The PR description already maps AC7 to this test, so the label only misleads a reader of the test output. Rename the label to (AC7).",
-      "status": "open",
-      "suggestion": "Change the title suffix from (AC3) to (AC7).",
-      "evidence": "test/returns-report.test.ts (diff line 440): it('links to the report from the navigation after the Stock report link on every page (AC3)'); pr.md line 27: \"AC7: ... links to the report from the navigation ... (AC3)\".",
+      "body": "The navigation test title now ends with (AC7), which matches criterion 7 of the spec (the navigation link). F​ixed in the current code.",
+      "status": "fixed",
+      "evidence": "test/returns-report.test.ts (diff line 440): it('links to the report from the navigation after the Stock report link on every page (AC7)', ...)",
       "line": 245,
-      "raisedRound": 1
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [
@@ -42,10 +43,10 @@
     }
   ],
   "e2e": {
-    "passed": 2,
+    "passed": 3,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -61,48 +62,61 @@
         "low": 1,
         "decision": 2
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "3fe5058e18e20b13b16d2ff30c848d0d0f72c8be4216e4dfad21a49473cb8446",
+      "at": "2026-12-24T23:21:38.168Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: GET /reports/returns answers 200 with heading Returns report. e2e: GET /reports/returns returned HTTP 200 with &lt;h1>Returns report&lt;/h1> (routes.ts returnsReportPage); test 'answers 200 with the title (AC1)' passed."
+      "evidence": "Spec: GET /reports/returns answers 200 with an HTML page headed Returns report. e2e: GET /reports/returns gave HTTP 200 and &lt;h1>Returns report&lt;/h1> (src/reports/routes.ts returnsReportPage). Trusted test 'answers 200 with the title (AC1)' passed."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: one row per product with code, name, unopened, damaged, refund formatted by the order page's formatter. routes.ts:30-38 renders code, name, unopened, damaged and formatCents(refundCents); buildReturnsRows gives one row per product. Trusted test 'lists the products with returns...' passed. Not seen with data in the running app (no data there)."
+      "evidence": "Spec: one row per product with a return line; code, name, unopened, damaged, refund formatted by the order page's money formatter. src/reports/routes.ts:30-36 renders code, name, unopened, damaged and formatCents(refundCents), and formatCents is the shared formatter used by src/orders/pages.ts. Trusted test 'lists the products with returns...' passed. The running app has no returns, so no data row was seen live."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: unopened and damaged are sums of returned quantities by condition. store.ts buildReturnsRows adds quantity to unopened when condition is 'unopened', else to damaged. Trusted test 'counts unopened and damaged pieces of a product separately, across returns' passed."
+      "evidence": "Spec: unopened = sum of quantities of returns with condition unopened; damaged = same for damaged. src/reports/store.ts:127-128 adds quantity to unopened when condition is 'unopened', else to damaged. Trusted test 'counts unopened and damaged pieces of a product separately, across returns' passed."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: refund priced as GET /api/orders/:id/returns, whether or not refunded. store.ts buildReturnsRows calls lineRefundCents (refund.ts) with the same before/requested rule as priceReturns in returns/store.ts; the query does not filter on refunded_at. Trusted test 'gives the refunds of a product as the order returns answer them, before and after a refund (AC4)' passed (1199 before and after refund)."
+      "evidence": "Spec: refund = sum of refunds of its return lines, priced as GET /api/orders/:id/returns (src/returns/store.ts priceReturns, lines 257-268). src/reports/store.ts:114-126 prices each line with lineRefundCents from src/returns/refund.ts, with the same before-count per order line and per-return grouping; the query does not filter on refunded_at. Trusted test 'gives the refunds ... (AC4)' passed with 1199 before and after the refund."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: sort by unopened+damaged descending, then code. store.ts buildReturnsRows final sort compares pieces, then code with &lt; and >. Trusted test 'puts a larger total first, then equal totals in code order' passed."
+      "evidence": "Spec: order by unopened+damaged, most first; equal totals by product code. src/reports/store.ts:137-142 sorts by pieces descending, then by code ascending. Trusted test 'puts a larger total first, then equal totals in code order' passed."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: products without returns are absent; no returns gives 200 with headers and no rows. e2e: GET /reports/returns on the running app (no returns recorded) gave 200, the five headers and an empty tbody (review-e2e-1.png). Test 'has the headers and no body rows' and 'leaves out a product that has no returned lines' passed."
+      "evidence": "Spec: products without returns do not appear; no returns gives 200 with headings and no rows. src/reports/store.ts builds rows only from return lines. e2e: with no returns in the running app, GET /reports/returns gave 200 with the five headers and an empty tbody (review-e2e-1.png). Trusted tests 'leaves out a product that has no returned lines' and 'has the headers and no body rows' passed."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: Returns report link after Stock report on every page. src/web/layout.ts:46 adds the link after the Stock report link. e2e: GET /reports/stock nav shows Stock report then Returns report. Test 'links to the report ... on every page' passed for /, /products and /no-such-page."
+      "evidence": "Spec: a Returns report link to /reports/returns after Stock report on every page. src/web/layout.ts:46 adds it after the Stock report link. e2e: GET /reports/stock and GET /reports/returns both show Stock report followed by Returns report in the nav. Trusted test covers /, /products and /no-such-page and passed."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: loading the report writes nothing. store.ts returnsReport runs one SELECT and no write; test 'changes no return, product, stock or invoice rows when it is loaded (AC8)' compares snapshots and passed."
+      "evidence": "Spec: loading the report writes nothing. src/reports/store.ts returnsReport runs one SELECT through pool.query and no write. Trusted test 'changes no return, product, stock or invoice rows when it is loaded (AC8)' compares table snapshots before and after and passed."
     }
   ]
 }

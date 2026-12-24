@@ -1,17 +1,15 @@
-# End to end: issue-32 (PR 73)
+# End to end review, issue-32 (PR 73)
 
-App checked at http://127.0.0.1:3000 with the `api` and `browser` uses. No returns are recorded in the running app, so only the empty state was exercised end to end. Rows with data were checked by the trusted test run (see below).
+The app ran at http://127.0.0.1:3000. Only the `api` and `browser` uses were exercised.
 
-## Checks sent to the app
+| # | Check | Result | Evidence |
+|---|-------|--------|----------|
+| 1 | GET /reports/returns answers 200 with the heading `Returns report` (criterion 1) | pass | HTTP 200, `<h1>Returns report</h1>`, five headers in the table |
+| 2 | The returns report page renders with no returns (criteria 6) | pass | review-e2e-1.png: headings Code, Name, Unopened, Damaged, Refunds; no rows |
+| 3 | GET /reports/stock shows the nav with Stock report followed by Returns report (criterion 7) | pass | nav markup in the response of /reports/stock and /reports/returns |
 
-1. `GET /reports/returns`: HTTP 200, `<h1>Returns report</h1>`, headers Code, Name, Unopened, Damaged, Refunds, empty tbody. Pass. Criteria 1, 6.
-   - Screenshot: `review-e2e-1.png` (page renders the headers and no rows; the nav shows Returns report after Stock report).
-2. `GET /reports/stock`: HTTP 200; its nav contains `Stock report` followed by `Returns report`. Pass. Criterion 7.
+Not exercised live:
+- Criteria 2 to 5 and 8 with data. The running app has no returns, and I did not write data to it. These criteria rest on the trusted test run (`test/returns-report.test.ts`, passed) and on reading the code (`src/reports/store.ts`, `src/reports/routes.ts`).
+- Criterion 7 on every page: checked on /reports/stock and /reports/returns live, and on /, /products and /no-such-page by the trusted test.
 
-## Checked without the running app (trusted test run)
-
-`zforge-evidence/issue-32/test-output.txt` (exit 0): all 15 tests in `test/returns-report.test.ts` passed, including the rows with data, the pricing (1199 and 799 cents), the ordering, the navigation link on `/`, `/products` and an unknown page, and the no-write guard. These cover criteria 2, 3, 4, 5 and 8 with data, which the running app does not hold.
-
-## Counts
-
-Passed: 2. Failed: 0.
+Counts: 3 passed, 0 failed.
