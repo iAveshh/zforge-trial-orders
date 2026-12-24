@@ -176,6 +176,12 @@ describe('order page and invoice', () => {
 });
 
 describe('order pages', () => {
+  it('links the CSV export from the orders list', async () => {
+    const page = (await app.get('/orders')).text;
+    expect(page).toContain('href="/api/orders.csv"');
+    expect(page).toContain('Download CSV');
+  });
+
   it('takes an order from new to shipped through the forms', async () => {
     const product = await newProduct(app, { name: 'Steel <bracket>', priceCents: 1999, stock: 8 });
     await newOrder(app);
