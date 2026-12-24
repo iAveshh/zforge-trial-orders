@@ -111,3 +111,68 @@ describe('customers list links', () => {
     expect(response.text).toContain(`href="/customers/${customer.id}"`);
   });
 });
+
+describe('choosing the price list of a customer', () => {
+  async function createList(name: string): Promise<{ id: number; name: string }> {
+    return (await app.post('/api/price-lists', { name })).json;
+  }
+
+  async function priceListOf(customerId: number): Promise<number | null> {
+    const customers = (await app.get('/api/customers')).json.customers as { id: number; priceListId: number | null }[];
+    return customers.find((customer) => customer.id === customerId)!.priceListId;
+  }
+
+  it('offers no price list and every list in a select on the customer page', async () => {
+    const list = await createList('Choice Offered');
+    const customer = await newCustomer({ name: 'Offered Ltd', email: 'offered@example.com' });
+    const response = await app.get(`/customers/${customer.id}`);
+    expect(response.text).toContain(`<form class="fields" method="post" action="/customers/${customer.id}/price-list">`);
+    expect(response.text).toContain('<select name="priceListId">');
+    expect(response.text).toContain('<option value="" selected>No price list</option>');
+    expect(response.text).toContain(`<option value="${list.id}">Choice Offered</option>`);
+  });
+
+  it('selects the current list of the customer, or no price list', async () => {
+    const list = await createList('Current Choice');
+    const customer = await newCustomer({ name: 'Selected Ltd', email: 'selected@example.com' });
+    expect((await app.get(`/customers/${customer.id}`)).text).toContain('<option value="" selected>No price list</option>');
+    await app.form(`/customers/${customer.id}/price-list`, { priceListId: String(list.id) });
+    const response = await app.get(`/customers/${customer.id}`);
+    expect(response.text).toContain(`<option value="${list.id}" selected>Current Choice</option>`);
+    expect(response.text).not.toContain('<option value="" selected>No price list</option>');
+  });
+
+  it('gives the customer the chosen list, and clears it with an empty choice', async () => {
+    const list = await createList('Given Choice');
+    const customer = await newCustomer({ name: 'Given Ltd', email: 'given@example.com' });
+    const given = await app.form(`/customers/${customer.id}/price-list`, { priceListId: String(list.id) });
+    expect(given.status).toBe(303);
+    expect(given.location).toBe(`/customers/${customer.id}`);
+    expect(await priceListOf(customer.id)).toBe(list.id);
+    const cleared = await app.form(`/customers/${customer.id}/price-list`, { priceListId: '' });
+    expect(cleared.status).toBe(303);
+    expect(await priceListOf(customer.id)).toBeNull();
+  });
+
+  it('answers 404 for a customer that does not exist', async () => {
+    const list = await createList('Unknown Customer Choice');
+    const response = await app.form('/customers/999999/price-list', { priceListId: String(list.id) });
+    expect(response.status).toBe(404);
+  });
+
+  it('shows an error page for a choice that is not a whole number, and changes nothing', async () => {
+    const list = await createList('Text Choice');
+    const customer = await newCustomer({ name: 'Text Choice Ltd', email: 'textchoice@example.com' });
+    await app.form(`/customers/${customer.id}/price-list`, { priceListId: String(list.id) });
+    const response = await app.form(`/customers/${customer.id}/price-list`, { priceListId: 'abc' });
+    expect(response.status).toBe(400);
+    expect(response.text).toContain('Price list must be a whole number');
+    expect(await priceListOf(customer.id)).toBe(list.id);
+  });
+
+  it('keeps the customers list without a price list column', async () => {
+    const response = await app.get('/customers');
+    expect(response.status).toBe(200);
+    expect(response.text).not.toContain('<th>Price list</th>');
+  });
+});
