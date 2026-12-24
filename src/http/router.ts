@@ -1,0 +1,43 @@
+import type pg from 'pg';
+import type { Html } from '../web/html.js';
+import { MAX_ID, type Fields } from './input.js';
+
+export interface Context {
+  pool: pg.Pool;
+  /** The :id of the path, or 0 when the route has none. */
+  id: number;
+  /** The posted fields; empty for GET. */
+  fields: Fields;
+}
+
+export type Reply =
+  | { status?: number; json: unknown }
+  | { status?: number; page: Html }
+  | { redirect: string };
+
+export interface Route {
+  method: 'GET' | 'POST';
+  /** A path such as /orders/:id/lines. */
+  path: string;
+  handle(context: Context): Promise<Reply>;
+}
+
+/** The route for a request, or undefined. An :id must be a positive whole number. */
+export function findRoute(routes: Route[], method: string, path: string): { route: Route; id: number } | undefined {
+  const parts = path.split('/');
+  for (const route of routes) {
+    if (route.method !== method) continue;
+    const pattern = route.path.split('/');
+    if (pattern.length !== parts.length) continue;
+    let id = 0;
+    const matches = pattern.every((expected, index) => {
+      const part = parts[index]!;
+      if (expected !== ':id') return expected === part;
+      if (!/^[1-9]\d{0,9}$/.test(part) || Number(part) > MAX_ID) return false;
+      id = Number(part);
+      return true;
+    });
+    if (matches) return { route, id };
+  }
+  return undefined;
+}

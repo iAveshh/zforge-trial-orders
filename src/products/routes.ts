@@ -1,0 +1,94 @@
+import type { Route } from '../http/router.js';
+import { formWhole, type Fields } from '../http/input.js';
+import { invalid } from '../http/errors.js';
+import { formatCents, parseHundredths } from '../shared/text.js';
+import { html, type Html } from '../web/html.js';
+import { layout } from '../web/layout.js';
+import { addProduct, listProducts, readProduct, type Product } from './store.js';
+
+/** The form takes the price in units and the tax rate in percent. */
+function fromForm(fields: Fields): Fields {
+  const priceCents = parseHundredths(String(fields.price ?? ''));
+  const taxRate = parseHundredths(String(fields.taxRate ?? ''));
+  if (Number.isNaN(priceCents)) throw invalid('Price must be an amount such as 12.50');
+  if (Number.isNaN(taxRate)) throw invalid('Tax rate must be a percentage such as 20 or 5.5');
+  return {
+    ...fields,
+    priceCents,
+    taxRate,
+    stock: formWhole(fields.stock),
+    reorderLevel: formWhole(fields.reorderLevel),
+    weightGrams: formWhole(fields.weightGrams),
+  };
+}
+
+function productsPage(products: Product[]): Html {
+  return layout(
+    'Products',
+    html`<div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Name</th>
+              <th class="number">Price</th>
+              <th class="number">Tax</th>
+              <th class="number">Stock</th>
+              <th class="number">Reorder level</th>
+              <th class="number">Weight (g)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${products.map(
+              (product) => html`<tr>
+                <td>${product.code}</td>
+                <td class="name">${product.name}</td>
+                <td class="number">${formatCents(product.priceCents)}</td>
+                <td class="number">${formatCents(product.taxRate)}%</td>
+                <td class="number">${product.stock}</td>
+                <td class="number">${product.reorderLevel}</td>
+                <td class="number">${product.weightGrams}</td>
+              </tr>`,
+            )}
+          </tbody>
+        </table>
+      </div>
+      <h2>Add a product</h2>
+      <form class="fields" method="post" action="/products">
+        <label>Code <input name="code" required maxlength="40" /></label>
+        <label>Name <input name="name" required maxlength="200" /></label>
+        <label>Price <input name="price" required inputmode="decimal" /></label>
+        <label>Tax rate (%) <input name="taxRate" required inputmode="decimal" value="20" /></label>
+        <label>Stock <input name="stock" type="number" min="0" required /></label>
+        <label>Reorder level <input name="reorderLevel" type="number" min="0" required value="0" /></label>
+        <label>Weight (g) <input name="weightGrams" type="number" min="0" required value="0" /></label>
+        <button>Add product</button>
+      </form>`,
+  );
+}
+
+export const productRoutes: Route[] = [
+  {
+    method: 'GET',
+    path: '/api/products',
+    handle: async ({ pool }) => ({ json: { products: await listProducts(pool) } }),
+  },
+  {
+    method: 'POST',
+    path: '/api/products',
+    handle: async ({ pool, fields }) => ({ status: 201, json: await addProduct(pool, readProduct(fields)) }),
+  },
+  {
+    method: 'GET',
+    path: '/products',
+    handle: async ({ pool }) => ({ page: productsPage(await listProducts(pool)) }),
+  },
+  {
+    method: 'POST',
+    path: '/products',
+    handle: async ({ pool, fields }) => {
+      await addProduct(pool, readProduct(fromForm(fields)));
+      return { redirect: '/products' };
+    },
+  },
+];
