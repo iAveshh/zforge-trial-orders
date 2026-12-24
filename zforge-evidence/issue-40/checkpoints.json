@@ -24,5 +24,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict APPROVE. Minor gap fixed: the test list now names whitespace-only name or city and over-long city (AC6, AC7). Revision applied: Main is in Millbrook, names are unique regardless of case via a unique index on lower(name), and the migration takes the next free number (004 today).",
     "at": "2026-12-24T16:35:25.397Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS. Applied: Task 1 now tests the lower(name) unique index (23505) and the CHECK (23514); Task 2 checks id as a number; Task 3 says only the 409 test is red, validation tests are regression guards; the name_taken message matches between code and docs; the conflict import is listed. The reviewer's note that docs/api.md lacks a Customers section was checked by reading the file: the section and Errors table exist, so no change.",
+    "at": "2026-12-24T16:55:58.975Z"
   }
 ]
