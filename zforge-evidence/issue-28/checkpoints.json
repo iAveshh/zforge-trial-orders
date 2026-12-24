@@ -1,0 +1,79 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:04:47.353Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, all applied to spec.md: GET checks the order exists (404); GET refundCents recomputed by replaying returns in order; SUM cast to int; stock updated per product in product-id order; line entries must be objects; order by created_at then id; docs error rows scoped; zero or negative quantity and lineId reach the rules (409).",
+    "at": "2026-12-24T18:05:49.706Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:17:02.452Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved the revised spec. Changes made: the Non-goals entry on damaged goods now matches the decision, and criterion 9 says how the test forces the created_at inversion (direct SQL UPDATE after the two POSTs).",
+    "at": "2026-12-24T18:17:26.611Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:25:10.143Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: add time-window refusal tests (criterion 3), make the stock branch red-first in its own task, state Task 2 expectations, remove the listReturns stub hedge, add a concrete docs check, and add a multi-piece refund case with shipping excluded. All six are applied in plan.md.",
+    "at": "2026-12-24T18:25:41.241Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:38:16.578Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: code matches spec; store locks the order before the rules run and writes return, lines and unopened stock in one transaction; input bounds and parameterised SQL checked; list order and refund recomputation match POST; docs match. Accepted risk for the human: the new POST can raise stock without authentication (spec non-goal) and the 30-day window uses the server clock.",
+    "at": "2026-12-24T18:38:45.190Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:53:38.783Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Order lock precedes the rule check and the insert; stock rises only for unopened returns, in the same transaction; refund uses price and tax only; each acceptance criterion has a test; review.md and security.md match the diff; test exit 0 (327 passed). Minor, not blocking: dependency-change claim not re-checked against package.json.",
+    "at": "2026-12-24T18:54:07.324Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Source matches spec ACs 1-10 (order lock before rules, unopened stock in the same transaction, damaged leaves stock, list by id with per-line refund replay). Tests pass per test-output.txt (346 tests, build exit 0); not re-run. Concerns are evidence hygiene: checkpoints.json and network.json show uncommitted workflow changes, and review.md was rewritten in this run. Known risk: the new POST has no authentication, which the spec accepts as a non-goal and security.md records.",
+    "at": "2026-12-24T19:04:29.035Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. The sandbox deploy script is reversible: temporary database dropped, children killed, env name validated. Concerns to settle by the human: deploy.json names commit b2882dd while the branch is at 58744c5 (reviewer could not run git to confirm the trees match); the script passes the full process environment to the PR code; the deploy is a health-check smoke test, not a live deployment; network.json records refused egress calls from agent stages and deploy installs.",
+    "at": "2026-12-24T19:05:24.530Z"
+  }
+]
