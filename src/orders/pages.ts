@@ -2,6 +2,7 @@ import type { Customer } from '../customers/store.js';
 import type { EmailRow } from '../emails/store.js';
 import type { Product } from '../products/store.js';
 import type { Totals } from '../pricing/price.js';
+import type { ReturnRecord } from '../returns/store.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
@@ -129,7 +130,96 @@ function emailsSection(emails: EmailRow[]): Html {
     </div>`;
 }
 
-export function orderPage(order: Order, products: Product[], totals: Totals, emails: EmailRow[]): Html {
+/**
+ * The returns of a shipped order: the list, and the form to record one. Other orders have no section.
+ * Each return's pieces are listed per order line, and each line's pieces already returned are shown.
+ */
+function returnsSection(order: Order, returns: ReturnRecord[]): Html {
+  const returnedBefore = new Map<number, number>();
+  for (const ret of returns) {
+    for (const line of ret.lines) {
+      returnedBefore.set(line.lineId, (returnedBefore.get(line.lineId) ?? 0) + line.quantity);
+    }
+  }
+  const piecesIn = (ret: ReturnRecord, lineId: number) =>
+    ret.lines.filter((line) => line.lineId === lineId).reduce((sum, line) => sum + line.quantity, 0);
+
+  return html`<h2>Returns</h2>
+    ${returns.length === 0
+      ? html`<p>No returns</p>`
+      : html`<div class="table">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Condition</th>
+                ${order.lines.map(() => html`<th class="number">Pieces</th>`)}
+                <th class="number">Refund</th>
+                <th>Paid back</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${returns.map(
+                (ret) => html`<tr>
+                  <td>${day(ret.createdAt)}</td>
+                  <td>${ret.condition}</td>
+                  ${order.lines.map(
+                    (line) => html`<td class="number">${line.code}: ${piecesIn(ret, line.id)}</td>`,
+                  )}
+                  <td class="number">${formatCents(ret.refundCents)}</td>
+                  <td>
+                    ${ret.refundedAt ??
+                    html`<form method="post" action="/returns/${ret.id}/refund"><button>Pay back</button></form>`}
+                  </td>
+                </tr>`,
+              )}
+            </tbody>
+          </table>
+        </div>`}
+    <h3>Record a return</h3>
+    <form method="post" action="/orders/${order.id}/returns">
+      <label>
+        Condition
+        <select name="state">
+          <option value="unopened">Unopened</option>
+          <option value="damaged">Damaged</option>
+        </select>
+      </label>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Product</th>
+              <th class="number">Shipped</th>
+              <th class="number">Already returned</th>
+              <th class="number">Pieces returned</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${order.lines.map(
+              (line) => html`<tr>
+                <td>${line.code}</td>
+                <td class="name">${line.name}</td>
+                <td class="number">${line.quantity}</td>
+                <td class="number">${returnedBefore.get(line.id) ?? 0}</td>
+                <td><input name="line_${line.id}" type="number" min="0" /></td>
+              </tr>`,
+            )}
+          </tbody>
+        </table>
+      </div>
+      <button>Record return</button>
+    </form>`;
+}
+
+export function orderPage(
+  order: Order,
+  products: Product[],
+  totals: Totals,
+  emails: EmailRow[],
+  returns: ReturnRecord[],
+): Html {
   return layout(
     `Order #${order.id}`,
     html`<dl>
@@ -189,6 +279,7 @@ export function orderPage(order: Order, products: Product[], totals: Totals, ema
       ${order.invoiceId !== null &&
       html`<p><a href="/invoices/${order.invoiceId}">Invoice ${order.invoiceNumber}</a></p>`}
       ${emailsSection(emails)}
+      ${order.status === 'shipped' && returnsSection(order, returns)}
       ${actions(order)} ${order.status === 'draft' && addLineForm(order, products)}`,
   );
 }
