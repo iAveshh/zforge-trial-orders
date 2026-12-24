@@ -36,6 +36,17 @@ describe('orders', () => {
     ]);
   });
 
+  it('gives a new line the list price of the order customer when the product is on the list', async () => {
+    const product = await newProduct(app, { priceCents: 500 });
+    const list = (await app.post('/api/price-lists', { name: 'API line prices' })).json;
+    await app.post(`/api/price-lists/${list.id}/prices`, { productId: product.id, priceCents: 420 });
+    const order = await newOrder(app);
+    await app.post(`/api/customers/${order.customerId}/price-list`, { priceListId: list.id });
+    const response = await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 1 });
+    expect(response.status).toBe(201);
+    expect(response.json.lines).toEqual([expect.objectContaining({ productId: product.id, unitPriceCents: 420 })]);
+  });
+
   it('sets the delivery date when the order is placed', async () => {
     const product = await newProduct(app);
     const order = await placedOrder(app, product.id);

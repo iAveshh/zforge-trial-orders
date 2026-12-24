@@ -1,0 +1,112 @@
+{
+  "round": 3,
+  "codeSig": "51cf71a15fdd215b3dc66b44361a637b7a24bfadde2f58be7f3ffcf153b2e4a7",
+  "at": "2026-12-24T19:08:02.685Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 12,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "85d430483a1446ea80209f9d0c2b1665187e469f015511645afd9ae66eeac307",
+      "at": "2026-12-24T18:41:38.250Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "fcec8a96b6e423790884575c8cca8666b87dc6ac2ebb8fed866b85c8c6f94446",
+      "at": "2026-12-24T18:57:07.553Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "51cf71a15fdd215b3dc66b44361a637b7a24bfadde2f58be7f3ffcf153b2e4a7",
+      "at": "2026-12-24T19:08:02.685Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: POST records a shipped order's return and answers 201 with id, orderId, state, lines, refundCents. Live: POST /api/orders/1/returns unopened, line 1 qty 2 -> 201 {id:1,orderId:1,state:unopened,lines:[{lineId:1,quantity:2}],refundCents:799}. Code: src/returns/routes.ts:153, src/returns/store.ts:281."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: refundCents = price plus tax of returned pieces via returnRefundCents, never shipping. Live: 2 pieces at 333 with 20% tax -> 799 (666+133); 1 damaged piece -> 400 (1199-799). Code: src/returns/refund.ts:38-68 uses only line price and tax; src/returns/store.ts:242-251. No shipping term exists in the path."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: forbidden returns -> 409 return_not_allowed, nothing saved. Live: 2 more pieces on line 1 after 2 already returned (3 shipped) -> 409 'Order line 1: more pieces than were shipped and not yet returned.'; return on unshipped draft order 2 -> 409 'Only a shipped order can be returned. The order has no shipment. Order line 1 is not a line of this order.' Code: src/returns/rules.ts:25-68; src/returns/store.ts:237-239 throws before any insert. Tests in test/returns-api.test.ts passed (test-output.txt)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: bad body -> 400 invalid_input. Live: state 'refund' -> 400 'State must be unopened or damaged'; lineId 1.5 -> 400 'Line must be a whole number'. Code: src/returns/input.ts:117-132. test/returns-input.test.ts (12 tests) passed (test-output.txt)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: unknown order -> 404 not_found for POST and GET. Live: POST /api/orders/999999/returns -> 404 not_found 'Order not found'; GET /api/orders/999999/returns -> 404 not_found 'Order not found'. Code: src/orders/store.ts:137 (lockOrder throws notFound), src/returns/store.ts:300 (getOrder)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: unopened return raises each returned product's stock in the same transaction. Live: product 1 stock 7 after shipping 3; GET /api/products shows 9 after the unopened 2-piece return (7+2). Code: src/returns/store.ts:266-279, the UPDATE runs inside inTransaction with the return insert. Test 'puts back each product of an unopened return by its pieces' passed (test-output.txt)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: damaged return leaves every product's stock unchanged. Live: GET /api/products stock 9 before and 9 after the damaged 1-piece return (id 2). Code: src/returns/store.ts:267 updates stock only when state is unopened. Test 'keeps the stock of a damaged return as it was' passed (test-output.txt)."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: two simultaneous returns of one order cannot together return more pieces than shipped. Not exercised live: the review command sends one request at a time. Code: src/returns/store.ts:194 lockOrder (SELECT ... FOR UPDATE) runs before the rule check and the inserts, in one transaction. Test 'lets only one of two simultaneous returns take the last pieces, and stocks it once' passed (test-output.txt)."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: GET answers {returns:[...]} oldest by id, refundCents equal to POST answers, empty list when none. Live: GET /api/orders/1/returns -> 200 {returns:[{id:1,...,refundCents:799},{id:2,...,refundCents:400}]}, identical to the two POST answers. Code: src/returns/store.ts:299-340 (ORDER BY r.id, rl.id). Created_at-swap test 'keeps each refund when a later return has the earlier created_at' passed (test-output.txt)."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Spec: docs/api.md describes both calls with body and answers, and lists return_not_allowed (409) with its calls. Checked by reading docs/api.md: Returns section lines 98-124 (POST body, 201 answer, refusal rules, GET answer); error row line 172 names POST /api/orders/:id/returns; the GET appears in the not_found and internal_error rows."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Spec: tests cover criteria 1-9 and bash scripts/test.sh passes. zforge-evidence/issue-28/test-result.json: exitCode 0 for 'bash scripts/test.sh && npm run build'. test-output.txt: 27 test files and 356 tests passed, including test/returns-api.test.ts (19) and test/returns-input.test.ts (12); npm run build exit 0."
+    }
+  ]
+}
