@@ -1,3 +1,4 @@
+import { formWhole, type Fields } from '../http/input.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import type { Warehouse, WarehouseProduct } from './store.js';
@@ -22,6 +23,20 @@ export function warehousesPage(warehouses: Warehouse[]): Html {
         <button>Add a warehouse</button>
       </form>`,
   );
+}
+
+/**
+ * The fields of a move from the warehouse page, with the source taken from the path. fromWarehouseId comes
+ * last, so a posted value cannot override the path's id.
+ */
+export function fromTransferForm(warehouseId: number, fields: Fields): Fields {
+  return {
+    ...fields,
+    productId: formWhole(fields.productId),
+    toWarehouseId: formWhole(fields.toWarehouseId),
+    quantity: formWhole(fields.quantity),
+    fromWarehouseId: warehouseId,
+  };
 }
 
 export function warehousePage(warehouse: Warehouse, products: WarehouseProduct[], others: Warehouse[]): Html {

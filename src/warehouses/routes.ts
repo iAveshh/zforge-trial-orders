@@ -1,5 +1,7 @@
 import type { Route } from '../http/router.js';
-import { warehousePage, warehousesPage } from './pages.js';
+import { readTransfer } from '../transfers/input.js';
+import { transferStock } from '../transfers/store.js';
+import { fromTransferForm, warehousePage, warehousesPage } from './pages.js';
 import {
   addWarehouse,
   getWarehouse,
@@ -22,6 +24,17 @@ export const warehouseRoutes: Route[] = [
       const products = await listWarehouseProducts(pool, id);
       const others = (await listWarehouses(pool)).filter((w) => w.id !== id);
       return { page: warehousePage(warehouse, products, others) };
+    },
+  },
+  {
+    method: 'POST',
+    path: '/warehouses/:id/transfers',
+    handle: async ({ pool, id, fields }) => {
+      const transfer = readTransfer(fromTransferForm(id, fields));
+      await getWarehouse(pool, transfer.fromWarehouseId);
+      await getWarehouse(pool, transfer.toWarehouseId);
+      await transferStock(pool, transfer);
+      return { redirect: `/warehouses/${id}` };
     },
   },
   {

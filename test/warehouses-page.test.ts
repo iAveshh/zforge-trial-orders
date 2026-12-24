@@ -318,3 +318,136 @@ describe('warehouse page escaping', () => {
     expect(page).not.toContain('<i>W</i>');
   });
 });
+
+describe('warehouse transfer form', () => {
+  let app: TestApp;
+  let main: number;
+  let north: number;
+  let product: number;
+
+  async function count(warehouseId: number): Promise<number> {
+    const { rows } = await app.db.pool.query(
+      'SELECT quantity FROM product_stock WHERE product_id = $1 AND warehouse_id = $2',
+      [product, warehouseId],
+    );
+    return rows[0]?.quantity ?? 0;
+  }
+
+  /** Main holds 30 and North 5, as at the start of each test. */
+  async function reset(northQuantity = 5): Promise<void> {
+    await setStock(app, product, main, 30);
+    await setStock(app, product, north, northQuantity);
+  }
+
+  beforeAll(async () => {
+    app = await startApp();
+    main = await mainId(app);
+    north = (await app.post('/api/warehouses', { name: 'North', city: 'Eastford' })).json.id;
+    product = await addProduct(app, 'TF-A', 'Transfer');
+  });
+  afterAll(() => app.stop());
+
+  it('moves the pieces, redirects to the warehouse page and changes both counts (AC8)', async () => {
+    await reset();
+    const response = await app.form(`/warehouses/${main}/transfers`, {
+      productId: String(product),
+      toWarehouseId: String(north),
+      quantity: '10',
+    });
+    expect(response.status).toBe(303);
+    expect(response.location).toBe(`/warehouses/${main}`);
+    expect(await count(main)).toBe(20);
+    expect(await count(north)).toBe(15);
+  });
+
+  it('ignores a posted fromWarehouseId and still takes from the warehouse of the path (AC9)', async () => {
+    await reset();
+    const response = await app.form(`/warehouses/${main}/transfers`, {
+      productId: String(product),
+      fromWarehouseId: String(north),
+      toWarehouseId: String(north),
+      quantity: '10',
+    });
+    expect(response.status).toBe(303);
+    expect(await count(main)).toBe(20);
+    expect(await count(north)).toBe(15);
+  });
+
+  it('refuses more than the source holds with 409 and changes nothing (AC9)', async () => {
+    await reset();
+    const response = await app.form(`/warehouses/${main}/transfers`, {
+      productId: String(product),
+      toWarehouseId: String(north),
+      quantity: '31',
+    });
+    expect(response.status).toBe(409);
+    expect(response.text).toContain('Not enough stock of');
+    expect(await count(main)).toBe(30);
+    expect(await count(north)).toBe(5);
+  });
+
+  it('refuses the same warehouse with 400 and changes nothing (AC9)', async () => {
+    await reset();
+    const response = await app.form(`/warehouses/${main}/transfers`, {
+      productId: String(product),
+      toWarehouseId: String(main),
+      quantity: '10',
+    });
+    expect(response.status).toBe(400);
+    expect(response.text).toContain('From and to must be different warehouses');
+    expect(await count(main)).toBe(30);
+    expect(await count(north)).toBe(5);
+  });
+
+  it('refuses a destination that would hold more than 1000000 with 400 and changes nothing (AC9)', async () => {
+    await reset(999995);
+    const response = await app.form(`/warehouses/${main}/transfers`, {
+      productId: String(product),
+      toWarehouseId: String(north),
+      quantity: '10',
+    });
+    expect(response.status).toBe(400);
+    expect(response.text).toContain('Destination warehouse would hold more than 1000000 pieces');
+    expect(await count(main)).toBe(30);
+    expect(await count(north)).toBe(999995);
+  });
+
+  it('answers 404 Warehouse not found for an unknown destination and changes nothing (AC9)', async () => {
+    await reset();
+    const response = await app.form(`/warehouses/${main}/transfers`, {
+      productId: String(product),
+      toWarehouseId: '999999',
+      quantity: '10',
+    });
+    expect(response.status).toBe(404);
+    expect(response.text).toContain('Warehouse not found');
+    expect(await count(main)).toBe(30);
+    expect(await count(north)).toBe(5);
+  });
+
+  it('refuses a quantity that is not a whole number with 400 and changes nothing (AC9)', async () => {
+    await reset();
+    const response = await app.form(`/warehouses/${main}/transfers`, {
+      productId: String(product),
+      toWarehouseId: String(north),
+      quantity: 'abc',
+    });
+    expect(response.status).toBe(400);
+    expect(response.text).toContain('quantity must be a whole number');
+    expect(await count(main)).toBe(30);
+    expect(await count(north)).toBe(5);
+  });
+
+  it('answers 404 Warehouse not found for an unknown source in the path and changes nothing (AC7, AC9)', async () => {
+    await reset();
+    const response = await app.form('/warehouses/999999/transfers', {
+      productId: String(product),
+      toWarehouseId: String(north),
+      quantity: '1',
+    });
+    expect(response.status).toBe(404);
+    expect(response.text).toContain('Warehouse not found');
+    expect(await count(main)).toBe(30);
+    expect(await count(north)).toBe(5);
+  });
+});
