@@ -40,7 +40,7 @@ export interface Order extends OrderSummary {
 
 type Queryable = pg.Pool | pg.PoolClient;
 
-export const SUMMARY = `SELECT o.id, o.customer_id AS "customerId", c.name AS "customerName", o.status,
+const SUMMARY = `SELECT o.id, o.customer_id AS "customerId", c.name AS "customerName", o.status,
     o.delivery_date AS "deliveryDate", o.note, o.created_at AS "createdAt", o.placed_at AS "placedAt"
   FROM orders o JOIN customers c ON c.id = o.customer_id`;
 
@@ -54,7 +54,7 @@ export interface OrderExportRow extends OrderSummary {
 
 /** Every order with its total, newest first. The total is computed from the stored lines, not read from invoices. */
 export async function listOrderExport(pool: pg.Pool): Promise<OrderExportRow[]> {
-  const summaries: OrderSummary[] = (await pool.query(`${SUMMARY} ORDER BY o.created_at DESC, o.id DESC`)).rows;
+  const summaries = await listOrders(pool);
   const lineRows: (PricedLine & { orderId: number })[] = (
     await pool.query(`SELECT order_id AS "orderId", quantity, unit_price_cents AS "unitPriceCents", tax_rate AS "taxRate"
       FROM order_lines`)
