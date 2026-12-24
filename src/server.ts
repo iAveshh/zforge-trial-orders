@@ -18,5 +18,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => {
     server.close(() => void pool.end());
     server.closeIdleConnections();
+    // A request that is only partly sent would keep the server open for ever.
+    setTimeout(() => server.closeAllConnections(), 5000).unref();
   });
 }
