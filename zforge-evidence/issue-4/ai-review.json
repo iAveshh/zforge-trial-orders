@@ -1,0 +1,115 @@
+{
+  "round": 1,
+  "codeSig": "c4b2874b5868a8bcfe662becb1851834fe24b36d1f9157d97bba1d8c764281a6",
+  "at": "2026-12-24T13:03:38.487Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "src/products/routes.ts",
+      "title": "Two imports from the same module",
+      "body": "The change adds a second import from '../http/input.js' next to the existing one. Both imports can be merged into one line. Behaviour is unaffected.",
+      "status": "open",
+      "suggestion": "import { formWhole, readText, type Fields } from '../http/input.js';",
+      "evidence": "src/products/routes.ts:2 `import { formWhole, type Fields } from '../http/input.js';` and src/products/routes.ts:4 `import { readText } from '../http/input.js';`",
+      "line": 4,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "f-2",
+      "severity": "low",
+      "file": "test/products-search.test.ts",
+      "title": "Criterion 8 stock case has no test",
+      "body": "Criterion 8 says a search for a price or a stock number does not match. The store test covers only the price (640). The stock case is checked only by hand in the app, not by a test. The app itself behaves correctly: q=120 (BOLT-M6 stock) returns no products.",
+      "status": "open",
+      "criterion": 8,
+      "suggestion": "Add to the same test: expect(await listProducts(db.pool, '120')).toEqual([]); (BOLT-M6 has stock 120 and no name or code contains 120).",
+      "evidence": "test/products-search.test.ts:179-181 `it('does not match the price', ...)` calls only `listProducts(db.pool, '640')`; the pr.md says \"price only; stock not tested\".",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 11,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "c4b2874b5868a8bcfe662becb1851834fe24b36d1f9157d97bba1d8c764281a6",
+      "at": "2026-12-24T13:03:38.487Z",
+      "open": [
+        "src/products/routes.ts\u0000Two imports from the same module",
+        "test/products-search.test.ts\u0000Criterion 8 stock case has no test"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 2,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: /products?q=bolt lists only name/code matches. API q=bolt returns only BOLT-M6, and /products?q=bolt table shows only BOLT-M6 (review http GET /products?q=bolt; review-e2e-1.png). Test: products-search.test.ts 'matches the name'."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: GET /api/products?q=bolt returns the same products in the products array. Response {\"products\":[{\"id\":1,\"code\":\"BOLT-M6\",...}]} has the same object shape as the unfiltered list (review http GET /api/products?q=bolt; routes.ts:81)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: q=BOLT and q=bolt return the same. Both API calls returned the identical BOLT-M6 JSON (review http GET /api/products?q=BOLT and ?q=bolt); store.ts uses lower() on both sides."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: /products?q=bolt shows the search box filled with bolt. Page markup has &lt;input type=\"search\" name=\"q\" value=\"bolt\" /> (routes.ts:34); screenshot zforge-work/e2e/review-e2e-1.png shows 'bolt' in the box and the BOLT-M6 row."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: HTML in q or in names shown as text. /products?q=&lt;b>bold&lt;/b> renders value=\"&lt;b&gt;bold&lt;/b&gt;\"; product 'TAG-1' named '&lt;i>tag&lt;/i> part' renders as &lt;i&gt;tag&lt;/i&gt; part in the table (review http GET /products?q=TAG, td.name)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: no q or empty q returns all products. GET /api/products and GET /api/products?q= return all six seeded products; q=%20%20 also returns all six (review http calls). Store test 'returns every product for no text or empty text'."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: % and _ match literally. q=%25 returns only PCT-1 ('Coating 100% solids'); q=_ returns only UND_1 ('Under_score part'); neither returns all products (review http GET /api/products?q=%25 and ?q=_)."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: only name and code are matched, not price or stock. q=640 (BOLT-M6 price) returned []; q=120 (BOLT-M6 stock) returned []; SQL in store.ts matches only lower(name) and lower(code). Test 'does not match the price' covers price only (see f-2)."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: q over 200 chars after trim or with NUL is refused on page and API. API 201 x's -> 400 invalid_input 'Search is too long (at most 200 characters)'; API a%00b -> 400 invalid_input; page a%00b -> 400 'Search has a character that is not allowed' with no table. Page 201-char refusal is covered by the named test 'refuses ... on the page' (passed in test-output.txt)."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Spec: surrounding spaces are trimmed; spaces-only shows all. q=%20bolt%20 returned the BOLT-M6 result; q=%20%20 returned all six products (review http calls); readText trims (input.ts:17)."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Spec: GET form to /products with q text input and Search button; submission shows matches. Markup: &lt;form method=\"get\" action=\"/products\"> with input name=\"q\" and &lt;button>Search&lt;/button> (routes.ts:34). Submitting it is a GET to /products?q=..., which returns the matches (checked for bolt, %, and the HTML case). Browser submit itself not clicked."
+    }
+  ]
+}
