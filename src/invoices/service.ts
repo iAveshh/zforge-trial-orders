@@ -5,8 +5,12 @@ const TIMEOUT_MS = 5_000;
 
 /** What the invoice service is sent; the names are those of its JSON. */
 export interface InvoiceRequest {
+  /** The heading of the page; the service prints "Invoice <number>" when it is empty or left out. */
+  title?: string;
   number?: string;
   issued_on?: string;
+  /** False leaves the Shipping row off the page (a credit note). Left out, the row is shown. */
+  show_shipping?: boolean;
   customer: string[];
   lines: {
     description: string;
@@ -15,6 +19,8 @@ export interface InvoiceRequest {
     tax_rate: number;
     agreed_price: boolean;
     normal_price_cents: number | null;
+    /** Pieces of this line returned earlier, for the tax of a credit note; zero or left out for none. */
+    before?: number;
   }[];
   shipping_cents: number;
 }

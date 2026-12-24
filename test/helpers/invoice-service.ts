@@ -63,6 +63,21 @@ export async function startRecordingService(): Promise<Running & { requests: any
   };
 }
 
+/** A stand-in that takes every request and never answers, so only the caller's timeout ends the call. */
+export async function startSilentService(): Promise<Running> {
+  const server = createServer((request) => {
+    request.resume();
+  });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  return {
+    url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+    async stop() {
+      server.closeAllConnections();
+      await new Promise((done) => server.close(done));
+    },
+  };
+}
+
 /** A stand-in that gives the same answer to every request. */
 export async function startFixedService(status: number, body: string): Promise<Running> {
   const server = createServer((request, response) => {

@@ -40,18 +40,30 @@ export async function listPayments(pool: pg.Pool, invoiceId: number): Promise<Pa
   return (await pool.query(sql, [invoiceId])).rows;
 }
 
+/** The address lines of a customer as the invoice service prints them. */
+export function customerLines(customer: {
+  name: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  postcode: string;
+  country: string;
+}): string[] {
+  return [
+    customer.name,
+    customer.addressLine1,
+    customer.addressLine2,
+    `${customer.city} ${customer.postcode}`,
+    customer.country,
+  ].filter(Boolean);
+}
+
 async function serviceRequest(pool: pg.Pool, order: Order, invoice?: Invoice): Promise<InvoiceRequest> {
   const customer = (await findCustomer(pool, order.customerId))!;
   return {
     number: invoice?.number,
     issued_on: invoice?.issuedAt.toISOString().slice(0, 10),
-    customer: [
-      customer.name,
-      customer.addressLine1,
-      customer.addressLine2,
-      `${customer.city} ${customer.postcode}`,
-      customer.country,
-    ].filter(Boolean),
+    customer: customerLines(customer),
     lines: order.lines.map((line) => ({
       description: `${line.code} ${line.name}`,
       quantity: line.quantity,
@@ -64,7 +76,8 @@ async function serviceRequest(pool: pg.Pool, order: Order, invoice?: Invoice): P
   };
 }
 
-function checkSameTotals(own: Totals, answer: InvoiceAnswer): void {
+/** Refuses the answer of the invoice service when its totals are not ours; nothing is then shown or saved. */
+export function checkSameTotals(own: Totals, answer: InvoiceAnswer): void {
   if (
     own.netCents !== answer.netCents ||
     own.taxCents !== answer.taxCents ||
