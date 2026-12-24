@@ -2,20 +2,18 @@
 
 ## Why
 
-Goods that come back have no place in the database, and no rules say which returns are allowed or what they refund. The later parts of the returns feature (the HTTP API and pages, and paying money back) need both first.
+Goods that come back have no place in the database, and no rules say which returns are allowed or what they refund. The other parts of the returns feature (HTTP API, pages, paying money back) need both to exist first.
 
 ## What changed
 
-- A migration, `db/migrations/005_returns.sql`, adds the table `returns` (order, state `unopened` or `damaged`, creation time) and the table `return_lines` (return, order line, positive quantity), with an index on `return_lines.order_line_id`. It touches no existing table or data.
-- `src/returns/rules.ts` holds the pure rules for a return: the order is shipped, the request is no earlier than shipping and at most 30 days after it (inclusive, UTC), every line belongs to the order, and each line's requested pieces (duplicate lines added together) plus the pieces already returned do not exceed the ordered quantity. It returns the list of violations; an empty list means the return is allowed.
-- `src/returns/refund.ts` computes the refund of a return cumulatively per order line, using the existing `lineNetCents` and `lineTaxCents`, so the refunds of all returns of a line add up to its net amount plus tax. Shipping is never refunded, and the state does not change the amount. It throws when entries of one line disagree on price, tax rate or pieces returned before.
-- New tests cover the migration, the rules and the refund.
+- Migration `db/migrations/005_returns.sql` adds two new tables, `returns` (order, state `unopened` or `damaged`, creation time) and `return_lines` (return, order line, quantity above zero), with an index on `return_lines.order_line_id`. It touches no existing table or data.
+- `src/returns/rules.ts`: pure rules, with no database access and no clock. A return is refused when the order is not `shipped`, when there is no shipment or the request is outside the 30-day window (inclusive, UTC), when a requested quantity is not a whole number above zero, when a line belongs to another order, or when requested plus already returned pieces exceed the ordered quantity. A line named twice in one return is added up first. Invalid dates are refused.
+- `src/returns/refund.ts`: pure refund. For each order line the refund is the net price plus tax of all pieces returned so far minus the same for the earlier pieces, so the refunds of all returns of a line add up exactly to what was paid for it. Shipping is never refunded. The state does not change the amount.
+
+Nothing calls these functions yet: the HTTP API and the pages are other parts of the feature.
 
 ## How verified
 
-Tests run: `bash scripts/test.sh` (type check and the full test suite) and `npm run build`. Both passed in the workflow's run, with exit code 0. Manual checks: none. The review and the security review are in `review.md` and `security.md`.
-
-Acceptance criteria:
 - AC1: test/returns-migration.test.ts "creates the returns and return_lines tables" and "refuses a state other than unopened or damaged" - passed
 - AC2: test/returns-migration.test.ts "refuses a return line with a quantity of zero" - passed
 - AC3: test/returns-rules.test.ts "refuses an order that is not shipped, and accepts a shipped one (AC3)" - passed
@@ -26,18 +24,31 @@ Acceptance criteria:
 - AC8: test/returns-rules.test.ts "adds up the same order line named twice before comparing (AC8)" - passed
 - AC9: test/returns-rules.test.ts "refuses a line that belongs to another order (AC9)" - passed
 - AC10: test/returns-rules.test.ts "gives the price and tax of each piece, rounded per line (AC10, AC11)" - passed
-- AC11: test/returns-rules.test.ts "gives the price and tax of each piece, rounded per line (AC10, AC11)" (333 cents at 2000: 400 + 399 = 799) - passed
+- AC11: test/returns-rules.test.ts "gives the price and tax of each piece, rounded per line (AC10, AC11)" (400 + 399 = 799) - passed
 - AC12: test/returns-rules.test.ts "adds up exactly to the paid price and tax when a line comes back in parts (AC12)" - passed
-- AC13: test/returns-rules.test.ts "gives the same refund whether the goods come back unopened or damaged (AC13)" - passed (the test passes a `state` field through a cast and shows only that the refund ignores it; the refund takes no state input, so the property holds by construction)
+- AC13: test/returns-rules.test.ts "gives the same refund whether the goods come back unopened or damaged (AC13)" - passed (see not verified)
 - AC14: test/returns-rules.test.ts "refunds the lines only, with no shipping, for a return of every piece (AC14)" - passed
-- AC15: `bash scripts/test.sh` and `npm run build` - passed
+- AC15: `bash scripts/test.sh` and `npm run build` (workflow run) - passed
+- Extra (not an AC): test/returns-rules.test.ts "refuses a return whose request or shipping time is not a valid date" - passed; `bash scripts/test.sh` and `npm run build` re-run on the final commit - passed
 
-Not verified: concurrent returns. The rules and the refund take the already-returned counts from the caller; the locking that keeps two returns from both seeing the same count is for the API part. The migration number 005 must be checked again at merge time, because another open part may take it first.
+Manual checks: the security review and the code review were read by hand against the diff (zforge-evidence/issue-27/review.md and security.md).
+
+Not verified:
+- AC13 checks only that the refund function ignores a `state` field. The real difference between unopened and damaged returns belongs to the API part, which is not in this change.
+- The rules are not yet called by any route, so the behaviour under concurrent returns is not tested here. The API part must read the returned counts in the same transaction that writes the return.
+- The migration number 005 was the next free one when this was written. It must be checked again at merge time.
 
 ## Risk and rollback
 
-Low runtime risk: the migration only adds two tables and an index, and no existing data is touched. Rollback is a follow-up migration that drops `return_lines` and `returns`; migrations are not edited after they run. The 30-day window is measured in UTC from `shipments.shipped_at`, so a customer in another time zone can see a difference of a few hours.
+- Risk: the migration runs on the shared database. It only creates two new tables and an index, so existing orders and invoices are not touched.
+- Rollback: a follow-up migration drops `return_lines` and then `returns`. Migrations are not edited after they run.
+- Risk: the 30-day window is measured in UTC from `shipments.shipped_at`, so a customer in another time zone may see a few hours' difference at the edge.
+- Risk: the rules trust the caller for the already-returned counts. Without the locking in the API part, two concurrent returns could exceed the shipped quantity or be refunded from the same base.
 
 ## Out of scope
 
-The HTTP API and pages for returns, paying money back, credit notes, changes to invoices, changes to stock levels, shipments and order status when goods come back, and refunding shipping.
+- The HTTP API and the pages for returns.
+- Paying money back, credit notes and changes to invoices.
+- Changes to the order status, stock levels or shipments when goods come back.
+- Any change to existing tables, columns or migrations 001 to 004.
+- Refunding shipping, in any case.

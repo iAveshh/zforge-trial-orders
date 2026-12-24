@@ -1,12 +1,12 @@
-# Security review: returns tables and rules
+# Security review: returns tables and rules (issue-27)
 
-Scan performed. Reviewed the diff against `origin/main` by reading it: the migration, `src/returns/rules.ts`, `src/returns/refund.ts` and the two new test files.
+Scan performed: yes. Read `git diff main...HEAD` by hand (no `/security-review`).
 
-- Injection: scan performed. The migration is fixed DDL with no interpolated values. The rules and the refund are pure functions with no SQL, shell or HTML. Result: no injection surface added.
-- Authorization and authentication: scan performed. The change adds no route, handler or session code. The rules are called later by the API part, which must enforce the caller's rights. Result: nothing to check in this change; noted for the API part.
-- Secrets in code or logs: scan performed. No secrets, tokens, connection strings or environment values in the diff. Error messages name order line ids only and contain no customer data. Result: none found.
-- Dependency changes: scan performed. `package.json` and the lock file are not changed by this branch's code. Result: no new dependencies.
-- Unsafe deserialization or command execution: scan performed. No `eval`, no child processes, no parsing of untrusted input. Result: none.
-- Data integrity: scan performed. The migration adds `CHECK` constraints for `state` and `quantity` and foreign keys to `orders` and `order_lines`. It touches no existing table. Result: no change to existing data.
+- Injection: the migration is static DDL with no interpolated values. The rules and refund are pure functions with no SQL, shell or template input. Result: none found.
+- Authorization and authentication: this part adds no HTTP route and no endpoint. The rules are called by the later API part, which must check the caller. Result: not applicable here; noted for the API part.
+- Secrets in code or logs: no tokens, keys or environment values in the diff. The error messages contain only order line ids. Result: none found.
+- Dependencies: `package.json` and lock files are not in the diff. Result: no change.
+- Unsafe deserialization or command execution: none; no `eval`, no `JSON.parse` of input, no child process. Result: none found.
+- Data integrity: the `before` counts are read by the caller. Concurrent returns could both read the same count (spec risk, handled by the API part's transaction, not here). Result: noted, not a defect of this change.
 
-Result: no security finding in this change.
+Conclusion: no security finding in this change.
