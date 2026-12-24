@@ -30,5 +30,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer (CONCERNS) on the draft plan: the Task 1 test did not check the foreign keys, and rejection tests could pass for the wrong reason; the migration-number check at merge was missing; the refund input allowed two different before values for one line. Changed: FK inserts added with SQLSTATE 23503 and 23514 asserted; merge-time check of 004 added; returnRefundCents throws when entries of one line disagree, with a test.",
     "at": "2026-12-24T16:56:51.077Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T17:05:13.760Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict APPROVE: all acceptance criteria map to tasks; commands limited to bash scripts/test.sh and npm run build. Migration number taken at build time as NNN_returns.sql per revision. Noted that spec Design still says the number is chosen at plan time; left as a spec-revision follow-up, no plan change needed. No changes made.",
+    "at": "2026-12-24T17:05:30.072Z"
   }
 ]

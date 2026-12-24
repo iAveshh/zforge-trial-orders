@@ -4,7 +4,7 @@ Tier: medium. Spec: `zforge-evidence/issue-27/spec.md` (approved as it stands).
 Commands the plan relies on: `bash scripts/test.sh` (typecheck, then `npm test`, then the Python invoice-service tests) and `npm run build`. Test database: the tests read `ZFORGE_DB_URL` (and the other variables in the environment) through `src/db/url.ts`; nothing is hard-coded.
 
 Existing facts the tasks use (checked in the repository):
-- `db/migrations/` holds `001_catalogue.sql`, `002_orders.sql`, `003_invoicing.sql`. The new file is `004_returns.sql`; the runner (`src/db/migrate.ts`) refuses any migration numbered before the newest applied one, so 004 is the next free number.
+- `db/migrations/` holds `001_catalogue.sql`, `002_orders.sql`, `003_invoicing.sql`. The new migration is named `NNN_returns.sql`, where `NNN` is the next free number at build time (Task 1 takes it from the directory listing; it is 004 if nothing else has been added). The runner (`src/db/migrate.ts`) refuses any migration numbered before the newest applied one.
 - `orders.status` accepts `draft`, `placed`, `shipped`, `cancelled`. `shipments.shipped_at` is `timestamptz`. `order_lines` has `order_id`, `quantity`, `unit_price_cents`, `tax_rate`.
 - `src/pricing/price.ts` exports `lineNetCents` and `lineTaxCents` (both take `{quantity, unitPriceCents, taxRate}`).
 - `test/helpers/database.ts` exports `createEmptyDatabase` and `MIGRATIONS`; `test/helpers/require-database.ts` is the setup file.
@@ -15,8 +15,9 @@ Function names chosen here:
 
 ## Task 1: migration test, then migration
 
-Files: `test/returns-migration.test.ts` (new), `db/migrations/004_returns.sql` (new).
+Files: `test/returns-migration.test.ts` (new), `db/migrations/NNN_returns.sql` (new, `NNN` taken at build time).
 
+0. Look at `db/migrations/` and take the next free number: one more than the highest existing number (004 if only 001 to 003 exist). Use it as `NNN` in the file name. The migration test does not refer to the file name, so it does not change with the number.
 1. Write `test/returns-migration.test.ts`. Using `createEmptyDatabase()` and `migrate(db.pool, MIGRATIONS)`:
    - it checks the tables `returns` and `return_lines` exist (query `pg_tables`);
    - it inserts the parent rows with plain SQL (a customer, a product, an order, an order line) so that the valid inserts and the foreign-key checks can be made; a valid `unopened` and a valid `damaged` return are accepted;
@@ -25,8 +26,8 @@ Files: `test/returns-migration.test.ts` (new), `db/migrations/004_returns.sql` (
    - it inserts a return line whose `return_id` does not exist and expects SQLSTATE `23503` (foreign key to `returns`), and one whose `order_line_id` does not exist and expects `23503` (foreign key to `order_lines`) (AC1: the table references `returns` and `order_lines`).
    Asserting the SQLSTATE codes means a missing table cannot make these tests pass by accident.
    Skip rule: the file uses the existing setup (`require-database.ts`) like the other database tests.
-   Run: `bash scripts/test.sh`. Expected: fails, because `004_returns.sql` does not exist yet (the table check fails).
-2. Write `db/migrations/004_returns.sql`:
+   Run: `bash scripts/test.sh`. Expected: fails, because the returns migration does not exist yet (the table check fails).
+2. Write `db/migrations/NNN_returns.sql` with the number from step 0:
    ```sql
    CREATE TABLE returns (
      id serial PRIMARY KEY,
@@ -86,7 +87,7 @@ Files: `test/returns-rules.test.ts` (extended), `src/returns/refund.ts` (new).
 
 Run `npm run build` and `bash scripts/test.sh`. Both expected to pass. Confirm `zforge-work/` is not committed (it is git-ignored) and that no file outside `db/migrations/`, `src/returns/`, `test/returns-*.test.ts` changed, apart from the work the workflow does itself.
 
-Merge-time check (the spec's migration risk): before the change is merged, check again that no other migration uses number 004 on the default branch (`db/migrations/`). #40 and #52 also plan a migration 004; if one merged first, this migration must take the next free number, and the runner refuses two files with the same number. This is recorded in the pull-request description; the build does not rename the file.
+Merge-time check (the spec's migration risk): before the change is merged, check again that the migration number is still free on the default branch (no other file in `db/migrations/` uses the same number). #40, #52 and #56 also bring migrations; if another one merged first and took the number, the migration takes the next free number before merge, because the runner refuses two files with the same number. This check is recorded in the pull-request description.
 
 ## Coverage of the acceptance criteria
 
