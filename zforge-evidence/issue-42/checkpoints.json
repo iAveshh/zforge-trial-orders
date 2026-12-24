@@ -44,9 +44,29 @@
     "at": "2026-12-24T20:53:28.599Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:00:58.667Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Test and build evidence exit 0 (532 tests). All 12 acceptance criteria covered by the diff and by test names cited in pr.md. Placement, shipment and returns use the order's warehouse; migration 012 refuses unless one Main exists. Review finding l-1 is fixed in code. Non-blocking nits: a NULL warehouse_id on a placed order would give a 500 at shipment (unreachable after backfill); the concurrent-shipment test uses Promise.all, which does not prove lock order. Open for the human approver: the ticket asks for per-line warehouses, the spec replaces that with one warehouse per order.",
+    "at": "2026-12-24T21:02:01.573Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:02:05.931Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence is complete: each acceptance criterion maps to a test or manual check in pr.md; review.md and security.md report no findings; test and build exit 0. The sandbox deploy runs against a temporary database that is dropped afterwards, so migration 012 does not touch real order data. Migrations 010 and 011 are on the default branch. The forward-only migration and the backfill lock matter for a real production rollout, which is outside this deploy: check exactly one warehouse named Main, and the lock on placed orders, before it.",
-    "at": "2026-12-24T20:53:56.409Z"
+    "summary": "CONCERNS, not STOP. Evidence complete: tests and build exit 0, pre-done APPROVE recorded, pr.md maps AC1-AC12. Migration 012 refuses unless one Main exists and backfills placed orders only. Concerns for the approver and deploy: (1) 012 is forward-only; reverting code alone would ship from Main while North stock is not restored (documented in pr.md). (2) Ordering with migrations 010 and 011 on the default branch is not verified by this run (no git access to origin/main); confirm before deploying 012. (3) Orders placed after this change can take stock from a warehouse other than Main, with no runtime flag. (4) Migration tested on a test database only; backfill locks placed order rows. (5) Evidence files are modified and uncommitted at this point; the workflow persists them. Non-blocking nits: NULL warehouse_id would 500 at shipment (unreachable after backfill); concurrency test uses Promise.all.",
+    "at": "2026-12-24T21:02:33.928Z"
   }
 ]
