@@ -1,26 +1,23 @@
-# End to end checks (issue-40, PR 55)
+# End to end: issue-40 (warehouses), PR 55
 
-App checked at http://127.0.0.1:3000 with `review http` and `review screenshot`.
+The app ran at http://127.0.0.1:3000 (the `aiReview.e2e.ready` address). Requests were sent with `node .zforge/zforge.mjs review http` and `review screenshot`. No app-start finding was raised.
 
-| # | Request | Criterion | Result | Evidence |
-|---|---|---|---|---|
-| 1 | GET /api/warehouses (before any create) | 2, 3 | pass: 200, one row Main/Millbrook | response |
-| 2 | POST /api/warehouses {North, Eastford} | 4 | pass: 201 with id 2 | response |
-| 3 | GET /api/warehouses (after create) | 3, 4 | pass: 200, Main then North | response |
-| 4 | POST {Main, Eastford} | 5 | pass: 409 name_taken | response |
-| 5 | POST {main, Eastford} | 5 | pass: 409 name_taken | response |
-| 6 | POST {MAIN, Eastford} | 5 | pass: 409 name_taken | response |
-| 7 | POST {city only} | 6 | pass: 400 invalid_input, Name is required | response |
-| 8 | POST {name '   ', Eastford} | 6 | pass: 400 invalid_input, Name is required | response |
-| 9 | POST {South, ''} | 6 | pass: 400 invalid_input, City is required | response |
-| 10 | POST {name of over 100 characters, Eastford} | 7 | pass: 400 invalid_input, too long | response |
-| 11 | GET /api/warehouses (after refused requests) | 5, 6 | pass: still two rows, no row added | response |
-| - | screenshot /api/warehouses | 3, 4 | saved as review-e2e-1.png, shows Main and North | review-e2e-1.png |
+## Criterion by criterion
 
-Not sent over the network: the missing-city and whitespace-only-city cases (criterion 6) and the exact-100-character case (criterion 7). Both are covered by the trusted test results (test-output.txt), which passed.
+- AC1 (migration and table): verified in the migration file; not a request. Pass (code read).
+- AC2 (Main in Millbrook from the start): `GET /api/warehouses` before any write returned only `Main` / `Millbrook`. Pass. (`review http GET /api/warehouses`)
+- AC3 (list, 200, ordered by id): HTTP 200, items have `id`, `name`, `city`, in id order. Pass.
+- AC4 (create returns 201, list shows it): `POST` `{"name":"North","city":"Eastford"}` returned 201 with `{"id":2,...}`; the next `GET` listed it. Pass.
+- AC5 (duplicate name, any case, 409 `name_taken`): `main` and `MAIN` each returned 409 `name_taken`. Final `GET` showed no extra row. Pass. (`Main` itself is covered by the passing test.)
+- AC6 (missing, empty or blank name or city, 400 `invalid_input`): whitespace-only name returned 400 `Name is required`; missing city returned 400 `City is required`. Final `GET` showed no extra row. Pass.
+- AC7 (name over 100 characters, 400 `invalid_input`): a long name returned 400 `Name is too long (at most 100 characters)`. Exact 100 / 101 boundary and the city limit are covered by the passing test. Pass.
+- AC8 (docs): read `docs/api.md` in the diff; the `## Warehouses` section is present. Pass (code read, not a request).
+- AC9 (existing tests, type check, build): trusted `test-result.json` exit 0; 296 of 296 tests passed; build exit 0. Pass (trusted output, not a request).
 
-Criterion 8 (docs/api.md) and criterion 9 (type check and build) were checked by reading the file and the trusted test results, not by the app.
+## Browser
 
-No warehouse HTML page exists in this change, so the browser check is the JSON list.
+- `review-e2e-1.png`: the home page (`/`) renders the overview with its links and counts. No warehouse page exists (a non-goal), so the browser check is a regression check only. Pass.
 
-Result: 11 passed, 0 failed.
+## Summary
+
+Requests and screenshot covered every criterion that the running app can show: AC2 to AC7 by request, AC1, AC8 and AC9 by code and trusted output. The e2e run counts are in `e2e.json`.
