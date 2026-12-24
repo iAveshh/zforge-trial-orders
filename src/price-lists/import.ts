@@ -1,3 +1,9 @@
+import type pg from 'pg';
+import { inTransaction } from '../db/pool.js';
+import { invalid, notFound } from '../http/errors.js';
+import type { Fields } from '../http/input.js';
+import { isForeignKeyViolation, PRICE_UPSERT_SQL, requirePriceList } from './store.js';
+
 export interface ImportRow {
   line: number;
   code: string;
@@ -17,6 +23,7 @@ export interface ParsedImport {
 const HEADER = 'code,price';
 const MAX_CODE_LENGTH = 40;
 const MAX_PRICE_CENTS = 10_000_000;
+const MAX_CSV_LENGTH = 100_000;
 
 type LineResult = { code: string; priceCents: number } | { reason: string };
 
@@ -105,4 +112,54 @@ export function parseImportCsv(text: string): ParsedImport {
     rows.push({ line, code: parsed.code, priceCents: parsed.priceCents });
   });
   return { rows, errors };
+}
+
+/** The text of the import, which must be a string of at most 100,000 characters. It is not trimmed. */
+export function readImportCsv(fields: Fields): string {
+  const value = fields.csv;
+  if (typeof value !== 'string') throw invalid('CSV must be text');
+  if (value.length > MAX_CSV_LENGTH) throw invalid(`CSV is too long (at most ${MAX_CSV_LENGTH} characters)`);
+  return value;
+}
+
+/**
+ * Sets the prices of a list from the file. Every check runs before the first write: a bad line
+ * (of any kind, including an unknown code) saves nothing and the answer names the lowest bad line.
+ * The writes run in one transaction.
+ */
+export async function importPrices(pool: pg.Pool, listId: number, csv: string): Promise<{ imported: number }> {
+  await requirePriceList(pool, listId);
+  const parsed = parseImportCsv(csv);
+  const codes = parsed.rows.map((row) => row.code);
+  const found = codes.length
+    ? ((await pool.query('SELECT id, code FROM products WHERE code = ANY($1::text[])', [codes])).rows as {
+        id: number;
+        code: string;
+      }[])
+    : [];
+  const productIds = new Map(found.map((product) => [product.code, product.id]));
+
+  const problems: ImportError[] = [...parsed.errors];
+  const rows: { productId: number; priceCents: number }[] = [];
+  for (const row of parsed.rows) {
+    const productId = productIds.get(row.code);
+    if (productId === undefined) problems.push({ line: row.line, reason: 'unknown code' });
+    else rows.push({ productId, priceCents: row.priceCents });
+  }
+  if (problems.length > 0) {
+    const first = problems.reduce((lowest, problem) => (problem.line < lowest.line ? problem : lowest));
+    throw invalid(`Line ${first.line}: ${first.reason}`);
+  }
+
+  await inTransaction(pool, async (client) => {
+    for (const row of rows) {
+      try {
+        await client.query(PRICE_UPSERT_SQL, [listId, row.productId, row.priceCents]);
+      } catch (error) {
+        if (isForeignKeyViolation(error)) throw notFound('Price list or product');
+        throw error;
+      }
+    }
+  });
+  return { imported: rows.length };
 }
