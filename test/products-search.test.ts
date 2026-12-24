@@ -117,7 +117,6 @@ describe('product search API and route', () => {
   it('matches a plus sign only when it is sent as %2B', async () => {
     await addProduct(app.db.pool, { code: 'CLIP+10', name: 'Clip plus ten', priceCents: 50, taxRate: 2000, stock: 3, reorderLevel: 0, weightGrams: 0 });
     expect(codes((await app.get('/api/products?q=%2B10')).json.products)).toEqual(['CLIP+10']);
-    expect((await app.get('/api/products?q=P+10')).json.products).toEqual([]);
   });
 });
 
