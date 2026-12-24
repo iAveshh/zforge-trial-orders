@@ -1,20 +1,39 @@
 # Returns: pay the money back
 
 ## Why
-Returns are paid back by hand today. This change pays the `refundCents` of a return back through the payment provider stand-in, once, and only when the order's invoice is paid.
+Returns were paid back by hand: a return recorded its `refundCents`, but nothing paid it back and nothing recorded that it was paid. This change pays the `refundCents` of a return back through the payment provider stand-in, once, and only when the order's invoice is paid.
 
 ## What changed
-Planned, not built yet:
-- `POST /api/returns/:id/refund` pays back a return and answers with it, including `refundedAt`.
-- New migration `011_refunds.sql` adds `refunded_at`, `refund_cents` and `refund_reference` to `returns`.
-- The refund goes through a new `refund` function in the payment provider stand-in.
-- Errors `not_paid`, `already_refunded`, `refund_declined` and `refund_failed`; `docs/api.md` and `README.md` updated.
+- New call `POST /api/returns/:id/refund`. It takes no body, pays the return's `refundCents` back through the stand-in and answers 200 with the return, now carrying `refundedAt`.
+- The refund works only when the invoice of the return's order is paid. A return is refunded once; a second call is refused.
+- The amount is worked out under the row lock with the same rule `GET /api/orders/:id/returns` uses, and stored with the provider's reference.
+- New migration `011_refunds.sql` adds nullable `refunded_at`, `refund_cents` and `refund_reference` to `returns`. Existing returns keep `NULL`.
+- New `refund` function in the payment provider stand-in. It makes no network call and always succeeds.
+- Errors: `not_paid` (409), `already_refunded` (409), `refund_declined` (409) and `refund_failed` (502). Each saves nothing and leaves `refundedAt` `null`.
+- `GET /api/orders/:id/returns` shows `refundedAt` for each return. `refundCents` is unchanged.
+- `docs/api.md` and `README.md` are updated to match.
 
 ## How verified
-Not built yet. The plan is to test the paid, unpaid, repeated, unknown-return, declined and provider-error cases, and concurrent refunds, with `bash scripts/test.sh`, and to check the acceptance criteria in the spec one by one.
+Automated tests: `bash scripts/test.sh` (type check and the full test suite) and `npm run build`. Both pass.
+
+- AC1: `test/returns-refund.test.ts` - "answers 200 with the return and its refundedAt set (AC1)" - passed
+- AC2: `test/returns-refund.test.ts` - "refuses a return whose invoice is open or missing, and saves nothing (AC2)" - passed
+- AC3: `test/returns-refund.test.ts` - "answers 409 already_refunded to a second call, and the GET shows the refund (AC3, AC7)" - passed
+- AC4: `test/returns-refund.test.ts` - "calls the provider once with the return's refundCents (AC4)" - passed
+- AC5: `test/returns-refund.test.ts` - "answers 404 not_found for an unknown return and for a malformed id (AC5)" - passed
+- AC6: `test/returns-refund.test.ts` - "answers 409 refund_declined and saves nothing (AC6)" and "answers 502 refund_failed and saves nothing (AC6)" - passed
+- AC7: `test/returns-refund.test.ts` - "stores the amount the GET answer shows for a partial return after an earlier one (AC7)" - passed
+- AC8: `test/returns-refund.test.ts` - "refunds once when two calls for one return run at the same time (AC8)" - passed
+
+Manual checks: none. The change was reviewed by reading the diff against the spec and the default branch, and by an independent reviewer subagent. A security review by reading the diff found no injection, authorization, secret, dependency or unsafe-execution issue. The review is in `review.md` and `security.md`.
+
+Not verified:
+- A real payment provider. The stand-in is the only provider here, as for payments.
+- The order page. It does not show the refund; that is a separate change.
+- Merge order. Migrations 009 and 010 belong to other changes that are not on the default branch yet. They must merge before this one, or the migration runner will refuse 009 or 010 once 011 has run.
 
 ## Risk and rollback
-Money path with a new migration. Duplicate payment is prevented by locking the return row. The migration only adds nullable columns, so rollback drops them and no existing data changes. Migrations 009 and 010 belong to other changes and have to merge before this one: the runner refuses a 009 or 010 once 011 has run.
+Money path with a new migration. A double payment is prevented by locking the return row and checking `refunded_at` after the lock; a concurrency test covers it. The migration adds nullable columns only. The migration runner has no down step, so rollback is a new forward migration that drops the three columns; no existing data changes. The provider is called inside the lock transaction. That is harmless for the stand-in; a real provider would need the attempt recorded before the lock is released, which is a follow-up.
 
 ## Out of scope
-Partial refunds, a real payment provider, and showing the refund on the order page.
+Partial refunds, a real payment provider, card tokens, webhooks, and showing the refund on the order page.

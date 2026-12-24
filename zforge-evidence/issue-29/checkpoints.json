@@ -30,5 +30,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Changed the plan: AC8 concurrency test added (Task 4c); AC7 GET check added to the HTTP task; test helper named (shipped copied into the new test file); Task 4 split into 4a, 4b, 4c; AppError and notFound imports named; install command removed from the plan header; migration gap 009/010 stated with the test that confirms it.",
     "at": "2026-12-24T19:30:17.046Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Code, tests and AC1-AC8 coverage are sound; the concurrency lock order and server-side amount hold. The only concern is that pr.md was stale (still said planned, not built); it is rewritten in this run to describe the built change and its verification. Merge-order note: migrations 009 and 010 must merge first.",
+    "at": "2026-12-24T19:44:08.546Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence is complete (evidence verify passes; pr.md rewritten to the built change). The deploy is a sandbox run on a temporary database with a /health check; no real hosting. Migration 011 is additive nullable columns only, so nothing irreversible. Caveat for the approver: the sandbox deploy creates and drops a database on whatever server the database URL names, so it must be a throwaway server.",
+    "at": "2026-12-24T19:44:43.036Z"
   }
 ]
