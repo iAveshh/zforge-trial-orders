@@ -10,54 +10,59 @@ $ bash scripts/test.sh
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-orders/zforge-trial-orders[39m
 
- [32m✓[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 922[2mms[22m[39m
+ [32m✓[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 569[2mms[22m[39m
+ [32m✓[39m test/customer-page.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 493[2mms[22m[39m
+ [32m✓[39m test/invoices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1501[2mms[22m[39m
+   [32m✓[39m invoices [2m(5)[22m
+     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[33m 551[2mms[22m[39m
+ [32m✓[39m test/orders.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1858[2mms[22m[39m
+   [32m✓[39m orders [2m(18)[22m
+     [33m[2m✓[22m[39m ships only one of two orders for the last item at the same moment[33m 395[2mms[22m[39m
+ [32m✓[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 403[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1149[2mms[22m[39m
+ [32m✓[39m test/price.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1034[2mms[22m[39m
    [32m✓[39m a failing invoice service [2m(5)[22m
-     [33m[2m✓[22m[39m gives 502 and saves nothing when it is down[33m 330[2mms[22m[39m
- [32m✓[39m test/orders.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 1131[2mms[22m[39m
- [32m✓[39m test/invoices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 752[2mms[22m[39m
- [32m✓[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 645[2mms[22m[39m
- [32m✓[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 278[2mms[22m[39m
- [32m✓[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 240[2mms[22m[39m
- [32m✓[39m test/price.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m test/text.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
- [32m✓[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 143[2mms[22m[39m
- [32m✓[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 3[2mms[22m[39m
- [32m✓[39m test/status.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
- [32m✓[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 10583[2mms[22m[39m
+     [33m[2m✓[22m[39m gives 502 and saves nothing when it is down[33m 353[2mms[22m[39m
+ [32m✓[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 234[2mms[22m[39m
+ [32m✓[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/text.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/status.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 10809[2mms[22m[39m
    [32m✓[39m shutdown [2m(2)[22m
-     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent headers[33m 5267[2mms[22m[39m
-     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent body[33m 5083[2mms[22m[39m
+     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent headers[33m 5309[2mms[22m[39m
+     [33m[2m✓[22m[39m ends about 5 seconds after SIGTERM with half-sent body[33m 5136[2mms[22m[39m
 
-[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
-[2m      Tests [22m [1m[32m114 passed[39m[22m[90m (114)[39m
-[2m   Start at [22m 13:47:30
-[2m   Duration [22m 10.74s[2m (tests 97%, import 2%, transform 1%)[22m
+[2m Test Files [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m      Tests [22m [1m[32m133 passed[39m[22m[90m (133)[39m
+[2m   Start at [22m 14:00:41
+[2m   Duration [22m 13.41s[2m (tests 93%, import 4%, transform 3%)[22m
 
 ....................                                                     [100%]
-20 passed in 0.53s
+20 passed in 0.57s
 
 [stderr]
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:42501
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:43353
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m42501[39m
+    port: [33m43353[39m
   }
 }
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:42501
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:43353
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m42501[39m
+    port: [33m43353[39m
   }
 }
 

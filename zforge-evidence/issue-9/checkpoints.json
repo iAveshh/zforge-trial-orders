@@ -10,5 +10,31 @@
     "source": "advisor",
     "summary": "Advisor reviewed the plan. Changes: removed the formatting claim; no GET /api/orders/:id exists, so the JSON tests use the ship response and the newOrder response; the invoice number is read by a DB query; the no-invoice test checks for no href to /invoices/; the red step is stated precisely; serviceRequest was checked and builds named fields only, so the Python service payload is unchanged.",
     "at": "2026-12-24T13:27:52.352Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T13:59:41.392Z",
+    "advisorError": "advisor tool rate-limited in this run; no answer returned"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change matches the spec; tests and build exit 0 (114 tests); the html helper escapes the number; the remaining gaps are non-blocking (AC4 asserted only for POST /api/orders and ship, the security-review skill was denied so the manual security.md is the review, and missing authentication predates this change).",
+    "at": "2026-12-24T13:59:54.064Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T14:00:07.269Z",
+    "advisorError": "advisor tool rate-limited in this run; no answer returned"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete and verify passes (excluding deploy.json); tests and build exit 0; the change is small, a parameterised query, escaped output, and an additive documented field; the deploy is the sandbox command with a temporary database and no migration, so rollback is a revert; remaining gaps are non-blocking (AC4 asserted for POST /api/orders and ship only, manual security review because the skill was denied).",
+    "at": "2026-12-24T14:00:20.911Z"
   }
 ]
