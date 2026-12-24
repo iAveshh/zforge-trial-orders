@@ -1,6 +1,41 @@
 import type pg from 'pg';
 import { describe, expect, it } from 'vitest';
+import { placedEmail, shippedEmail } from '../src/orders/emails.js';
+import type { Order } from '../src/orders/store.js';
 import { createTestDatabase } from './helpers/database.js';
+
+const ORDER: Order = {
+  id: 42,
+  customerId: 7,
+  customerName: 'Harbour Hardware',
+  status: 'shipped',
+  deliveryDate: '2026-12-28',
+  note: '',
+  createdAt: new Date('2026-12-24T09:00:00Z'),
+  placedAt: new Date('2026-12-24T09:05:00Z'),
+  invoiceId: null,
+  invoiceNumber: null,
+  lines: [],
+  shipment: null,
+};
+
+describe('the text of the order e-mails', () => {
+  it('names the order in the placed e-mail, with its delivery date', () => {
+    const { subject, body } = placedEmail(ORDER);
+    expect(subject).toContain('42');
+    expect(body.length).toBeGreaterThan(0);
+    expect(body).toContain('42');
+    expect(body).toContain('2026-12-28');
+  });
+
+  it('gives the carrier and the tracking code as stored in the shipped e-mail', () => {
+    const shipment = { carrier: 'Northern Freight', trackingCode: 'NF-000123', shippedAt: new Date() };
+    const { subject, body } = shippedEmail(ORDER, shipment);
+    expect(subject).toContain('42');
+    expect(body).toContain('Northern Freight');
+    expect(body).toContain('NF-000123');
+  });
+});
 
 /** A customer and an order, inserted with SQL so that the outbox is tested on its own. */
 async function insertOrder(pool: pg.Pool): Promise<number> {
