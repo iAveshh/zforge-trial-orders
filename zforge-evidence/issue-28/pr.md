@@ -14,8 +14,7 @@ The warehouse wants to record returns from its own tool, not by hand. The return
 
 ## How verified
 
-- `bash scripts/test.sh` (type check, then the test suite) and `npm run build` both pass: 25 test files, 327 tests, exit 0.
-- Tests cover each acceptance criterion (AC1 to AC9) in `test/returns-api.test.ts` and `test/returns-input.test.ts`, including the stock change for unopened and damaged returns, two simultaneous returns of one order, and the list order with a swapped `created_at`.
+- `bash scripts/test.sh` (type check, then the test suite) and `npm run build` both pass.
 - AC1: `test/returns-api.test.ts` "records a return of one piece and answers 201 with its refund" - passed
 - AC2: `test/returns-api.test.ts` "refunds the price and tax of two pieces, never the shipping" - passed
 - AC3: `test/returns-api.test.ts` "refuses a return of an order that is not shipped, with nothing saved" and the other refusal tests in that file - passed
