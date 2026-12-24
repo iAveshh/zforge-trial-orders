@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS, all applied to spec.md: GET checks the order exists (404); GET refundCents recomputed by replaying returns in order; SUM cast to int; stock updated per product in product-id order; line entries must be objects; order by created_at then id; docs error rows scoped; zero or negative quantity and lineId reach the rules (409).",
     "at": "2026-12-24T18:05:49.706Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:17:02.452Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved the revised spec. Changes made: the Non-goals entry on damaged goods now matches the decision, and criterion 9 says how the test forces the created_at inversion (direct SQL UPDATE after the two POSTs).",
+    "at": "2026-12-24T18:17:26.611Z"
   }
 ]
