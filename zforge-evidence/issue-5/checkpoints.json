@@ -24,16 +24,9 @@
     "at": "2026-12-24T12:33:45.333Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
-    "summary": "",
-    "at": "2026-12-24T12:35:08.028Z",
-    "advisorError": "Advisor returned no pre-deploy verdict on repeated calls; it replied only with instructions to call again."
-  },
-  {
-    "id": "pre-deploy",
-    "source": "reviewer-subagent",
-    "summary": "CONCERNS. Code is correct and low-risk: the predicate and SQL count use the same rule, both columns are NOT NULL with stock >= 0, JSON contract unchanged, additive, no migration, rollback is a revert. Concerns: the evidence files (review.md, security.md, pr.md, checkpoints.json) are not yet committed, so the committed evidence is not the reviewed state; the test run predates the pr.md rewrite, which is documentation only; the security review is manual; keyboard, screen-reader and screenshot checks are not verified; AC5 is covered only by direct database updates. None of these blocks a low-risk additive deploy, but the approver should see them.",
-    "at": "2026-12-24T12:35:33.093Z"
+    "summary": "Ready for human review, not ready to deploy. The four code files (routes.ts, store.ts, overview.ts, low-stock.test.ts) meet AC1-AC7; bash scripts/test.sh and npm run build exit 0 (112 vitest, 20 pytest passed). Open: high AI-review e2e finding (round 2: app did not start, Cannot find dist/server.js; cause open, not reproduced here, nothing claims the app starts). AI review is not green, so next-stage does not reach deploy until a person resolves it. Open nit: test ordering (code-review inference, not run). /simplify ran inline; /security-review denied by permission mode; manual security review in security.md.",
+    "at": "2026-12-24T13:09:09.871Z"
   }
 ]
