@@ -1,6 +1,13 @@
-import { randomBytes, scrypt as scryptCallback } from 'node:crypto';
+import { createHash, randomBytes, scrypt as scryptCallback } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { dummyHash, hashPassword, verifyPassword } from '../src/accounts/passwords.js';
+import {
+  createAccount,
+  createSession,
+  deleteSession,
+  findAccountByEmail,
+  findSessionAccount,
+} from '../src/accounts/store.js';
 import { createTestDatabase, type TestDatabase } from './helpers/database.js';
 
 let db: TestDatabase;
@@ -88,6 +95,66 @@ describe('migration 014: accounts and sessions', () => {
     await db.pool.query('DELETE FROM accounts WHERE id = $1', [id]);
     const left = await db.pool.query('SELECT count(*)::int AS n FROM sessions');
     expect(left.rows[0].n).toBe(0);
+  });
+});
+
+describe('account and session store', () => {
+  it('stores the trimmed, lower-cased email', async () => {
+    await createAccount(db.pool, '  Ann@Example.COM ', 'hash-1');
+    const { rows } = await db.pool.query('SELECT email, password_hash FROM accounts');
+    expect(rows).toEqual([{ email: 'ann@example.com', password_hash: 'hash-1' }]);
+  });
+
+  it('finds an account ignoring letter case and surrounding spaces, and nothing for no match', async () => {
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    expect(await findAccountByEmail(db.pool, '  ANN@example.com ')).toMatchObject({ id, email: 'ann@example.com' });
+    expect(await findAccountByEmail(db.pool, 'bob@example.com')).toBeUndefined();
+  });
+
+  it('creates a session whose token is 43 base64url characters and stores only its SHA-256 hash', async () => {
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const token = await createSession(db.pool, id);
+    expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    const expected = createHash('sha256').update(token).digest('hex');
+    const { rows } = await db.pool.query('SELECT token_hash, account_id FROM sessions');
+    expect(rows).toEqual([{ token_hash: expected, account_id: id }]);
+    const everything = JSON.stringify(
+      (await db.pool.query('SELECT * FROM sessions')).rows,
+    );
+    expect(everything).not.toContain(token);
+  });
+
+  it('finds the account of a live session, and nothing for an unknown token', async () => {
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const token = await createSession(db.pool, id);
+    expect(await findSessionAccount(db.pool, token)).toMatchObject({ id, email: 'ann@example.com' });
+    expect(await findSessionAccount(db.pool, 'unknown-token')).toBeUndefined();
+  });
+
+  it('gives nothing for a session that has expired', async () => {
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const token = await createSession(db.pool, id);
+    await db.pool.query("UPDATE sessions SET expires_at = now() - interval '1 second'");
+    expect(await findSessionAccount(db.pool, token)).toBeUndefined();
+  });
+
+  it('sets a session to expire 30 days after it is created', async () => {
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    await createSession(db.pool, id);
+    const { rows } = await db.pool.query(
+      "SELECT (expires_at - created_at) = interval '30 days' AS thirty FROM sessions",
+    );
+    expect(rows).toEqual([{ thirty: true }]);
+  });
+
+  it('deletes the session with the matching token and does nothing for an unknown one', async () => {
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const token = await createSession(db.pool, id);
+    await deleteSession(db.pool, 'unknown-token');
+    expect(await findSessionAccount(db.pool, token)).toMatchObject({ id });
+    await deleteSession(db.pool, token);
+    expect(await findSessionAccount(db.pool, token)).toBeUndefined();
+    expect((await db.pool.query('SELECT count(*)::int AS n FROM sessions')).rows[0].n).toBe(0);
   });
 });
 
