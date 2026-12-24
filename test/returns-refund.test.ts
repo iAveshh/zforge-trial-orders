@@ -59,6 +59,55 @@ describe('refund stand-in', () => {
   });
 });
 
+describe('refund call', () => {
+  it('answers 200 with the return and its refundedAt set (AC1)', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const ret = await recordReturn(order.id, order.lines[0].id, 1);
+    await payInvoice(order.id);
+
+    const response = await app.post(`/api/returns/${ret.id}/refund`);
+    expect(response.status).toBe(200);
+    expect(response.json).toEqual({
+      id: ret.id,
+      orderId: order.id,
+      state: 'damaged',
+      lines: [{ lineId: order.lines[0].id, quantity: 1 }],
+      refundCents: 400,
+      refundedAt: expect.any(String),
+    });
+    expect(Number.isNaN(Date.parse(response.json.refundedAt))).toBe(false);
+  });
+
+  it('answers 404 not_found for an unknown return and for a malformed id (AC5)', async () => {
+    for (const path of ['/api/returns/999999/refund', '/api/returns/abc/refund']) {
+      const response = await app.post(path);
+      expect(response.status).toBe(404);
+      expect(response.json.error.code).toBe('not_found');
+    }
+  });
+
+  it('answers 409 already_refunded to a second call, and the GET shows the refund (AC3, AC7)', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const lineId = order.lines[0].id;
+    await recordReturn(order.id, lineId, 1);
+    const ret = await recordReturn(order.id, lineId, 2);
+    await payInvoice(order.id);
+
+    const first = await app.post(`/api/returns/${ret.id}/refund`);
+    expect(first.status).toBe(200);
+    const again = await app.post(`/api/returns/${ret.id}/refund`);
+    expect(again.status).toBe(409);
+    expect(again.json.error.code).toBe('already_refunded');
+
+    const list = (await app.get(`/api/orders/${order.id}/returns`)).json.returns;
+    expect(list[1]).toEqual(first.json);
+    expect(list.map((item: { refundCents: number }) => item.refundCents)).toEqual([400, 799]);
+    expect(list[0].refundedAt).toBeNull();
+  });
+});
+
 describe('refund store', () => {
   it('refuses a return whose invoice is open or missing, and saves nothing (AC2)', async () => {
     const product = await newProduct(app, { stock: 10 });
