@@ -3,19 +3,19 @@
   "codeSig": "d0d6888fec6e8425da0088c7a95b991a57f13ff2273c5b62e00d9e1131b7ec65",
   "at": "2026-12-24T20:57:52.626Z",
   "depth": "balanced",
-  "restarts": 0,
+  "restarts": 1,
   "findings": [
     {
       "id": "l-1",
       "severity": "low",
       "file": "src/orders/pages.ts",
+      "line": 141,
+      "criterion": 8,
       "title": "Cancelled order that was never placed says it waits for placing",
       "body": "The warehouse row falls back to 'No warehouse chosen until the order is placed' whenever warehouseName is null. That is right for a draft, but an order cancelled before it was placed (status cancelled, placedAt null) can never be placed, so the text is misleading on its page. Confirmed live: GET /orders/6 shows this text for a cancelled order with no warehouse. Suggestion: show a different text for a cancelled order, for example 'None: the order was cancelled before it was placed'.",
-      "status": "open",
-      "criterion": 8,
       "suggestion": "<dd>${order.warehouseName ?? (order.status === 'cancelled' ? 'None: the order was cancelled before it was placed' : 'No warehouse chosen until the order is placed')}</dd>",
+      "status": "open",
       "evidence": "src/orders/pages.ts:141 '&lt;dd>${order.warehouseName ?? 'No warehouse chosen until the order is placed'}&lt;/dd>'; review order 6 (cancelled before placing) has warehouseId null, and its page uses this fallback text.",
-      "line": 141,
       "raisedRound": 1
     }
   ],
@@ -27,8 +27,8 @@
       "title": "Ticket asks for a warehouse per line; the change builds one per order",
       "body": "On zforge-evidence/issue-42/spec.md (not a file this change touches):\n\nThe ticket (zforge-work/ticket.md, criteria 1-4) asks for a warehouse chosen on each order line, lines of one order may come from different warehouses, the order page shows each line's warehouse, and shipping takes each line from its own warehouse. The spec and the change instead choose one warehouse per order, at placement (spec Goals, Non-goals and Risks 'Parent conflict'). The spec says the requester settled this in zforge-work/feedback.md, which is not among the review inputs. Question: does the one-warehouse-per-order rule replace the ticket's criteria 1-4? Option A: yes, accept the change as built and c​lose the ticket's per-line criteria. Option B: no, the change must be reworked for a warehouse per line.",
       "status": "open",
-      "outside": true,
       "evidence": "zforge-work/ticket.md:19 '1. When a line is added to an order, the form and the API (`warehouseId`) take the warehouse of that line.' and :20 'The lines of one order can come from different warehouses.' versus spec.md:17 'A warehouse per line and mixed orders: one order always leaves from one warehouse.'",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -38,8 +38,8 @@
       "title": "Open questions reads 'None' but the review counts one open question",
       "body": "On zforge-evidence/issue-42/spec.md (not a file this change touches):\n\nThe Open questions section of the spec says 'None. The requester c​losed the open questions of the first draft', yet the review facts count one open question in the spec. Question: is every open question c​losed? Option A: yes, no change needed; confirm on the pull request. Option B: no, name the question that is still open so it can be decided.",
       "status": "open",
-      "outside": true,
       "evidence": "zforge-evidence/issue-42/spec.md:126 'None. The requester c​losed the open questions of the first draft: ...'",
+      "outside": true,
       "raisedRound": 1
     }
   ],
