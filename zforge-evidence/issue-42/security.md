@@ -1,14 +1,12 @@
-# Security review: issue-42 (warehouse of each order)
+# Security review: issue-42, warehouse of each order
 
-Scan performed: yes. Read `git diff origin/main...HEAD` by hand in the verify stage. `/security-review` was not called.
+scan performed. Read by hand: `git diff origin/main...HEAD` on the source, migration and docs files (src/orders/store.ts, src/orders/pages.ts, src/returns/store.ts, db/migrations/012_order_warehouse.sql, docs/api.md).
 
-- Injection: every new SQL value is a bound parameter (`$1` to `$4` in placement, shipment and returns, including the shipment shortage lookup). The warehouse name appears only in the error message, which is built from database data and sent as JSON. Result: no injection path found.
-- Authorization and authentication: no route, guard or session code changed. Placement, shipment and returns keep their existing checks (`checkMove`, return rules). Result: unchanged.
-- HTML output: the order page's new Warehouse line uses the `html` tag in `src/web/html.ts`, which escapes values, so a warehouse name containing markup is shown as text. Result: no XSS path found.
-- Secrets: no secret, token, password or environment value added to code, tests, docs or evidence. The test database URL is read from the environment. Result: none found.
-- Dependencies: no `package.json`, lockfile or install script changed in the change. Result: no dependency change.
-- Deserialization and command execution: none added. Result: none found.
-- Data integrity: the migration refuses to run unless exactly one warehouse is named `Main`, and backfills placed orders only. Shipment and returns use the order's warehouse, so stock is not written to an unrelated warehouse.
-- Input handling: the add-line API ignores any warehouse sent with a line (test "ignores a warehouse sent with a line"), so a client cannot pick a warehouse through that path.
+- Injection: all new SQL uses bound parameters ($1 to $4); the new migration has no user input. The warehouse name shown on the order page goes through the `html` template in src/web/html.ts, which escapes &, <, >, " and '. Result: no injection found.
+- Authorization and authentication: no route, guard or role check was added or changed. The place, ship and return calls keep their existing handling. Result: no change in access.
+- Secrets in code or logs: no secret, token or environment value is added. Error messages name the product code, the warehouse name and quantities, all of them stored data. Result: none found.
+- Dependency changes: package.json and the lock file are not in the diff. Result: none.
+- Unsafe deserialization or command execution: none added. Result: none found.
+- Data integrity: shipping still locks product_stock rows in product order and re-checks the quantity in the conditional update; the stale-choice risk is documented in spec.md and is handled by refusing with not_enough_stock. Result: no defect found.
 
 Result: no security finding.

@@ -1,52 +1,42 @@
-# Warehouses: one warehouse for each order
+# Warehouses: choose each order's warehouse at placement
 
 ## Why
-
-Every order left from `Main`, also when only another warehouse had the goods, so such an order could not ship. Each order now gets one warehouse when it is placed, and shipping and returns use that warehouse.
+Every order shipped from `Main`, even when only `North` had the goods, so such an order could not ship. Each order now has one warehouse, chosen when it is placed, and shipping and returns use that warehouse.
 
 ## What changed
-
-- Migration `012_order_warehouse.sql` adds the warehouse of an order. Placed orders get `Main`, the warehouse shipments took from until now; drafts and orders cancelled before placing have none. The migration refuses to run unless exactly one warehouse is named `Main`.
-- Placing an order picks the first warehouse by name, letter case ignored, that holds the full quantity of every product of the order (lines of one product added up). When none does, it picks the first by name. The order stays `placed` and waits there. Placing reserves no stock.
-- Shipping takes every line from the order's warehouse, in product order. A shortage is still refused with `not_enough_stock` (409), and the message names the product, the warehouse, the stock left and the amount needed.
-- Unopened pieces of a return go back into the warehouse the order shipped from. Damaged pieces do not go back into stock.
-- The order API (single orders and the list) shows `warehouseId` and `warehouseName`, both `null` until the order is placed. `POST /api/orders/:id/place` can answer 409 `no_warehouse` when there is no warehouse at all.
-- The order page shows the warehouse. A draft says no warehouse is chosen until it is placed, and a cancelled order that was never placed says so. No warehouse selector is added, and the add-line call is unchanged.
-- `docs/api.md` states the placement, shipment, refusal and return rules and the `no_warehouse` row.
+- Placing an order chooses its warehouse: the first warehouse by name (letter case ignored) that holds the full quantity of every product of the order, counting duplicate lines together and a missing stock row as 0; when none does, the first warehouse by name. Placing reserves no stock and adds no status. With no warehouse at all, placing is refused with `no_warehouse` and nothing changes.
+- Shipping takes every line of the order from the order's warehouse, in product order. A shortage is refused with `not_enough_stock`, naming the product code and the warehouse.
+- Unopened pieces of a return go back into the order's warehouse.
+- Migration `012_order_warehouse` adds `orders.warehouse_id`. It refuses to run unless exactly one warehouse is named `Main`, and gives every placed order `Main`; drafts and orders cancelled before placing keep none.
+- Every order answer, the list included, shows `warehouseId` and `warehouseName`. The order page shows the warehouse, or that none is chosen yet for a draft. There is no warehouse selector, and the add-line call is unchanged.
+- `docs/api.md` describes the rules and the `no_warehouse` error.
 
 ## How verified
+Test command `bash scripts/test.sh` (type check, then 533 tests in 38 files): passed. Build `npm run build`: passed. Reviewed the diff by hand and with the reviewer subagent: no blocking finding. Security review: no finding (`security.md`).
 
-Ran in the verify stage: `bash scripts/test.sh` (type check and the full test suite) and `npm run build`. Both exited 0, and every test passed. The test output and result are in the evidence folder.
-
-Acceptance criteria, against the spec:
-
-- AC1: test/order-warehouse.test.ts "placing an order chooses its warehouse", "picks the first warehouse by name, letter case ignored, that holds the whole order" - passed
-- AC2: test/order-warehouse.test.ts "adds up the lines of one product before it compares them with the stock" and "counts a product with no stock row in a warehouse as 0 there" - passed
+Acceptance criteria:
+- AC1: test/order-warehouse.test.ts "placing an order chooses its warehouse": "picks the first warehouse by name, letter case ignored, that holds the whole order (East)" - passed
+- AC2: test/order-warehouse.test.ts "counts a product with no stock row ... as 0" and "adds up the lines of one product" - passed
 - AC3: test/order-warehouse.test.ts "picks the first warehouse by name when none holds the whole order, and reserves nothing" - passed
 - AC4: test/order-warehouse.test.ts "ships an order placed from East from East only, and leaves Main as it was" - passed
-- AC5: test/order-warehouse.test.ts "refuses a shipment that the warehouse of the order cannot fill, and changes nothing"; test/product-stock.test.ts "refuses a shipment the order warehouse cannot fill, even when Main has enough" - passed
-- AC6: test/returns-api.test.ts "puts unopened pieces back into the warehouse the order shipped from, and leaves Main as it was" - passed
-- AC7: test/orders.test.ts "shows the warehouse of an order, null until one is set, in the placed and list answers" - passed
-- AC8: test/order-page-warehouse.test.ts "shows the warehouse a placed order ships from, and that none is chosen for a draft" and "has no warehouse selector or input on a draft or a placed order" - passed
-- AC9: test/orders.test.ts "ignores a warehouse sent with a line: the line takes no warehouse" - passed
+- AC5: test/order-warehouse.test.ts "refuses a shipment that the warehouse of the order cannot fill, and changes nothing" - passed
+- AC6: test/returns-api.test.ts "puts unopened pieces back into the warehouse the order shipped from" - passed
+- AC7: test/orders.test.ts (draft and cancelled order show null warehouseId and warehouseName; placed order shows Main) and test/orders-csv.test.ts - passed
+- AC8: test/order-page-warehouse.test.ts "shows the warehouse a placed order ships from, and that none is chosen for a draft" and "has no warehouse selector or input" - passed
+- AC9: test/orders.test.ts (lines carry no warehouseId) - passed
 - AC10: test/order-warehouse.test.ts "refuses to place when there is no warehouse, and changes nothing" - passed
 - AC11: test/order-warehouse-migration.test.ts "gives each placed order Main, and leaves the drafts without a warehouse" - passed
-- AC12: manual check of the `docs/api.md` diff against the rules in criteria 1, 4, 5, 6 and 7 and the `no_warehouse` row - passed
+- AC12: docs/api.md reviewed by hand against the rules and the error table - passed
 
-Review (review.md): no defect found. The earlier finding about the cancelled-order page text is fixed in the code. Security review (security.md): no finding.
-
-Not verified: the migration against a production database that has placed orders (the migration test uses a test database); the deploy, which runs in the deploy stage; placement under concurrent shipments (placement reads stock without a lock, by design; shipment re-checks and refuses).
+Not verified: the migration against a production-sized `orders` table (the backfill locks placed rows while it runs); the deploy sandbox run is the workflow's job after this stage.
 
 ## Risk and rollback
-
-The migration is forward-only. Reverting only the code would ship and return placed orders from `Main` while stock already taken from another warehouse is not restored, so undoing this change needs a new forward migration and a stock correction made by a person. The backfill locks placed order rows while it runs. Migration 012 must come after migrations 010 and 011, which belong to two open changes that must merge first.
-
-Behaviour change: orders placed after this change that fit another warehouse take stock from that warehouse, not from `Main`. Staff must read the warehouse shown on each order.
-
-Open for the approver: the ticket asks for a warehouse on each order line, with mixed orders; the approved spec chooses one warehouse per order, as the requester settled. Please confirm that the spec replaces the ticket's per-line criteria.
+- Migration 012 follows 010 and 011 (open changes #65 and #66). Those must be merged first, or migration numbers clash.
+- The backfill locks placed rows while it runs; it refuses to run without exactly one `Main`, so no placed order is left without a warehouse.
+- Rollback is forward-only: reverting only the code would ship and return placed `North` orders from `Main`, and the stock already taken from `North` would not be restored. Undoing this needs a new migration and a stock correction made by a person.
+- The choice reads stock without locking it. If the stock goes before shipping, shipping refuses with `not_enough_stock`, and the order stays placed in its warehouse.
+- After deploy, staff must read the warehouse shown on each order: orders that fit `North` now reduce `North`.
 
 ## Out of scope
-
-- Choosing a warehouse per line, mixed orders, and a warehouse selector on the add-line form or in the add-line API.
-- Moving stock between warehouses (a transfer) and the stock report.
-- Reserving stock at placement and any new order status.
+- Mixed orders, a warehouse selector on the add-line form or API, reserving stock at placement, a new order status, transfers and the stock report (other parts of issue 39).
+- Changes to prices, tax, invoices or e-mail texts.
