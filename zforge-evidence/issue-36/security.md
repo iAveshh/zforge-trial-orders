@@ -1,14 +1,13 @@
-# Security review: customer prices web page (issue-36)
+# Security review
 
-Scan performed: yes. Read by hand from `git diff origin/main...HEAD -- src test` (no `/security-review` run).
+Scan performed: yes. Read by hand from `git diff origin/main...HEAD` (no `/security-review`).
 
-- Injection (SQL): all new queries use bound parameters (`$1`, `$2`, `$3`) in `src/price-lists/store.ts`; `listPriceListNames` has no user input. Result: no issue.
-- Injection (HTML/XSS): all values go through the `html` template, including list names, product names and codes, and the layout title. No `unsafe` insertion. Test "escapes the name of the list" covers it. Result: no issue.
-- Authorization and authentication: the new pages and form routes follow the existing pages, which have no login (spec, Risks). Form posts pass through the existing origin check (test "refuses a form sent from another site"). Result: unchanged from the app's existing model; no new exposure beyond it.
-- Input validation: `productId`, `priceListId` and the id path parameters go through `formWhole`, `readWhole` and `checkId` before any store call; the price goes through `parseHundredths`. Non-numeric and out-of-range values are refused. Result: no issue.
-- Secrets in code or logs: no secret, token or environment value added in `src` or `test`. The error messages contain no values from the environment. Result: no issue.
-- Dependency changes: `package.json` and the lockfile are not in the diff. Result: none.
-- Unsafe deserialization and command execution: none added. Result: none.
-- Path and id handling: ids outside 1..MAX_ID return 404 before the database (tests "answers 404, not 500, for the id %s"). Result: no issue.
+- Injection (SQL): `listPriceListNames` has no input; `getPriceList` and `loadPriceList` use `$1` parameters; `setPrice` and `setCustomerPriceList` are the existing parameterised store calls. Result: no injection.
+- Injection (HTML/XSS): every new value (list name, product code and name, customer select options) goes through the `html` template, which escapes; no `unsafe` insertion. Test `escapes the name of a list` covers a `<` in a name. Result: no XSS.
+- Injection (command execution, deserialization): none added. Form fields are read as strings and converted with `parseHundredths`, `formWhole` and `readWhole`. Result: none.
+- Authorization and authentication: the new pages and form routes have no login, the same as every existing page (documented in the spec). Form posts pass through the existing origin check (test `refuses a form sent from another site`). Result: unchanged behaviour, accepted risk per spec.
+- Secrets in code or logs: none added in the diff; no environment values or tokens written. Result: none.
+- Dependency changes: no change to `package.json` or a lock file in the diff. Result: none.
+- Input bounds: prices are limited to 0 to 10000000 cents; ids are limited to 1..MAX_ID. Result: bounded.
 
-Overall: no security finding.
+Result: no security finding.

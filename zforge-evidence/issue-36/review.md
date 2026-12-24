@@ -1,32 +1,32 @@
-# Review: customer prices web page (issue-36)
+# Review
 
-Reviewed by reading `git diff origin/main...HEAD -- src test` against `spec.md` and `plan.md`.
+Reviewed by reading `git diff origin/main...HEAD` against the spec (`zforge-evidence/issue-36/spec.md`), the plan and the review rules.
 
 ## Spec compliance
 
-- AC1 (list page, add form): `priceListsPage` lists every list linked to `/price-lists/:id` and has the add form. Met.
-- AC2 (add redirects, `name_taken` shows error page): `POST /price-lists` calls `addPriceList`, which returns `name_taken` through the existing error path; the redirect is 303 to `/price-lists`. Met, covered by the add and conflict tests.
-- AC3 (detail page table, normal and list price in money, dash when absent): `priceListPage` uses `formatCents` for both columns and `-` when the list has no price. Met.
-- AC4 (form sets price in money; refusals; unknown product 404): `readFormPrice` converts with `parseHundredths`, refuses NaN and values above 10000000 cents, `readWhole` checks `productId`, and `setPrice` answers 404 for an unknown product. Met, covered by the refused-amount and 404 tests.
-- AC5 (unknown list 404): `getPriceList` goes through `checkId` and `loadPriceList`. Met.
-- AC6 (customer form, selected option, set and clear): `customerPage` renders the select with the current list selected, or "No price list" when `priceListId` is null; `readFormPriceList` maps the empty value to null. Met.
-- AC7 (navigation link): `layout.ts` adds "Price lists" between Products and Customers. Met.
-- AC8 (API and `/customers` unchanged): the `/api` routes and `readPriceListId` are unchanged in the diff; the customers list template is not touched. Met.
-- AC9 (tests and build pass): `test-result.json` exit 0, 349 of 349 tests passed, `npm run build` exit 0. Met.
+- AC1 (list page with links and add form): `priceListsPage` in `src/price-lists/pages.ts`; tests in `test/price-list-pages.test.ts`.
+- AC2 (add list, `name_taken` shows error page): `POST /price-lists` in `src/price-lists/routes.ts` redirects 303 to `/price-lists`; tests cover the redirect and the name clash.
+- AC3 (detail table, normal and list price in money, dash when absent): `priceListPage`; tests cover `formatCents` output, the dash and listing every product.
+- AC4 (form sets price in money, refuses bad amounts, 404 for unknown product): `readFormPrice` converts with `parseHundredths`, refuses NaN and values above 10000000 cents, then `readWhole` checks `productId`. Tests cover `abc`, `5.901`, empty, `100000.01`, a non-numeric product id and an unknown product.
+- AC5 (unknown list is 404): `getPriceList` runs `checkId` and `loadPriceList`; tests cover `999999`, `abc` and `0`.
+- AC6 (customer form with select, current list selected, empty value clears): `customerPage` and `readFormPriceList`; tests in `test/customer-page.test.ts`.
+- AC7 (navigation link): `src/web/layout.ts`; checked in `test/price-list-pages.test.ts`.
+- AC8 (existing API and `/customers` unchanged): the `/api/...` handlers and the customers list handler are untouched in the diff; the existing test suite passes.
+- AC9 (`bash scripts/test.sh` and `npm run build` pass): see `test-result.json` (exit 0) and `test-output.txt`.
 
 ## Correctness
 
-- `parseHundredths` accepts only digits with at most two decimals, so a negative amount is NaN and is refused before `setPrice`.
-- Every value in the new pages goes through the `html` template, including the title passed to `layout`, so list names are escaped (test "escapes the name of the list").
-- Edge cases covered by tests: `abc`, `5.901`, empty amount, `100000.01`, non-numeric `productId`, unknown product, unknown list, unknown customer, and a non-numeric customer choice.
-- No unrelated changes: the diff touches only `src/customers`, `src/price-lists`, `src/web/layout.ts` and the matching tests.
+- The price-form validation order is price first, then product id. Both paths throw `invalid` before any store call, so a refused form changes nothing.
+- `parseHundredths` rejects a leading minus sign, so negative amounts are refused and the spec's 0.00 lower bound holds.
+- `readFormPriceList` distinguishes a missing field (`invalid`) from an empty value (`null`), so the clear case and the malformed case are separate.
+- `listPriceListNames` and the detail query use parameters or no input; no string is built into SQL.
+- All values in the new pages go through the `html` template; the list name is escaped (test `escapes the name of a list`).
 
 ## Code quality
 
-- Nit (open, no behaviour change): `readFormPrice` in `src/price-lists/routes.ts` checks the upper bound with a plain comparison instead of `readWhole` with `min: 0, max: 10_000_000` as the plan describes. The value cannot be negative because `parseHundredths` refuses a sign, so the result is the same. Left open; not worth a commit.
-- No dead code found in the diff.
+- No dead code, no unrelated changes. The diff touches only `src/price-lists`, `src/customers/routes.ts`, `src/web/layout.ts` and their tests, plus the zforge evidence folder.
+- Finding: none that needs a change.
 
-## Open findings
+## Findings
 
-- The nit above. No finding blocks the change.
-- Open (not blocking): `readFormPriceList` in `src/customers/routes.ts` treats a `POST /customers/:id/price-list` with no `priceListId` field at all as "no list", so such a request clears the customer's list. The page's form always sends the field, and the spec does not cover a missing field. Left open for a follow-up that would refuse a missing field with an error.
+None. No code was changed in this stage, so nothing was committed here.

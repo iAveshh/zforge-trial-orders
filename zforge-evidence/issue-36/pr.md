@@ -17,18 +17,18 @@ The office could only change price lists, and the price list of a customer, thro
 - AC1: test/price-list-pages.test.ts "lists each price list as a link, with a form to add one" - passed
 - AC2: test/price-list-pages.test.ts "adds the list and goes back to the price lists" and "shows the error page for a name another list has, and adds nothing" - passed
 - AC3: test/price-list-pages.test.ts "shows the normal price and the list price in money, and a dash for a product not on the list" and "lists every product, not only those with a list price" - passed
-- AC4: test/price-list-pages.test.ts "sets the price in money and goes back to the list", "refuses a price that is ... and changes nothing" (text, three decimals, empty, above the limit), and "answers 404 for an unknown product, and changes nothing" - passed
+- AC4: test/price-list-pages.test.ts "sets the price in money and goes back to the list", the refused-amount cases (text, three decimals, empty, above the limit) that change nothing, and "answers 404 for an unknown product, and changes nothing" - passed
 - AC5: test/price-list-pages.test.ts "answers 404 for an unknown list" - passed
 - AC6: test/customer-page.test.ts "offers no price list and every list in a select on the customer page", "selects the current list of the customer, or no price list", and "gives the customer the chosen list, and clears it with an empty choice" - passed
 - AC7: test/price-list-pages.test.ts "links to the price lists from the navigation of every page" - passed
 - AC8: test/price-lists.test.ts and test/price-lists-store.test.ts (existing API tests) pass unchanged; test/customer-page.test.ts "keeps the customers list without a price list column" - passed
 - AC9: `bash scripts/test.sh` and `npm run build` both exit 0 - passed
 
-Also checked: a list name containing markup is shown escaped; a non-numeric product id or customer choice is refused and changes nothing; a form posted from another site is refused by the existing origin check. The security review and the code review (zforge-work/review.md and security.md in the evidence) found no blocking issue.
+Also checked: a list name containing markup is shown escaped; a non-numeric product id or customer choice is refused and changes nothing; a customer form post without the price list field is refused and keeps the current list; a form posted from another site is refused by the existing origin check. The code review and the security review (review.md and security.md in the evidence) found no blocking issue.
 
-Not verified: no manual check in a browser, and no run against a real database outside the test database.
+Manual checks: an end-to-end run against the running app, over HTTP and in the browser, with screenshots (zforge-evidence/issue-36/review-e2e.md and review-e2e-1.png to review-e2e-3.png), covered the acceptance criteria. That run was made before the fix for a customer form post without the price list field; the fix is covered by the test named above.
 
-Open, not blocking: a customer price-list post with no `priceListId` field at all clears the customer's list (the page always sends the field). A follow-up could refuse a missing field.
+Not verified: a run against a real database outside the test database.
 
 ## Risk and rollback
 
