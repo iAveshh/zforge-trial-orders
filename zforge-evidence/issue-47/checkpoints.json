@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T22:44:28.849Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS on the draft spec. Changed: Set-Cookie needs a Reply headers field in src/http/router.ts and send() in src/app.ts; bodies come from ctx.fields with readText, password untrimmed with 1024 cap and empty fields give 401 wrong_credentials; rollback is a forward migration 015 because 014 must stay; the first-account bootstrap is one INSERT ... WHERE NOT EXISTS; isForeign only checks Origin so SameSite=Lax is the real guard; sign-out cookie gets Path=/; expired session cleanup listed as follow-up.",
+    "at": "2026-12-24T22:45:10.565Z"
+  }
+]
