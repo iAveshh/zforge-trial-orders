@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:01:52.063Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: insert order could deadlock when neither product_stock row exists; shipment lock order unstated; destination count uncapped; open question 2 unclear. Changed: rows inserted and locked in warehouse id order; destination count capped at 1,000,000 with 400 invalid_input; shipment lock order and multi-line shipment race test added; open question removed; FK and id assumptions stated.",
+    "at": "2026-12-24T20:02:33.415Z"
+  }
+]
