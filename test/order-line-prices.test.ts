@@ -47,6 +47,40 @@ describe('line prices: the customer list price on a new line', () => {
   });
 });
 
+describe('line prices: a list change that is not committed yet', () => {
+  it('stores the committed list price and does not wait for the open change', async () => {
+    const productId = (await addProduct(db.pool, { ...WIDGET, code: 'OPEN-1', priceCents: 500 })).id;
+    const listId = (await addPriceList(db.pool, 'Open change')).id;
+    await setPrice(db.pool, listId, { productId, priceCents: 420 });
+    const customer = await addCustomer(db.pool, { ...CUSTOMER, email: 'open@harbour.example.com' });
+    await setCustomerPriceList(db.pool, customer.id, listId);
+    const order = await createOrder(db.pool, customer.id, '');
+
+    const other = await db.pool.connect();
+    let committed = false;
+    try {
+      await other.query('BEGIN');
+      await other.query('UPDATE price_list_prices SET price_cents = 480 WHERE price_list_id = $1 AND product_id = $2', [
+        listId,
+        productId,
+      ]);
+
+      const first = await addLine(db.pool, order.id, productId, 1);
+      expect(first.lines).toEqual([expect.objectContaining({ unitPriceCents: 420 })]);
+
+      await other.query('COMMIT');
+      committed = true;
+    } finally {
+      // A failed assertion must not leave the change open and hold its row.
+      if (!committed) await other.query('ROLLBACK');
+      other.release();
+    }
+
+    const second = await addLine(db.pool, order.id, productId, 1);
+    expect(second.lines.map((line) => line.unitPriceCents)).toEqual([420, 480]);
+  }, 5000);
+});
+
 describe('line prices: existing lines keep their price', () => {
   it('keeps the list price of a line when the list price changes or the list is removed', async () => {
     const productId = (await addProduct(db.pool, { ...WIDGET, code: 'KEEP-1', priceCents: 500 })).id;
