@@ -37,5 +37,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS on the plan: parser step lacked the 40-character and non-empty code rules; zero-byte rule was in two layers; error merge was not explicit; no-echo rule was untested. Plan changed to state the code rules in the parser step, enforce the zero-byte rule only in the parser, combine parser and lookup errors before choosing the lowest line, and test that bad-line messages echo no file value.",
     "at": "2026-12-24T18:28:16.213Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: acceptance criteria AC1 to AC8 mapped to tests, tests and build passed, no blocking findings, security review clean; open nits are the price regex digit limit, the spaces-only line reason and one redundant list lookup.",
+    "at": "2026-12-24T18:42:03.149Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS (non-blocking): evidence complete and the deploy adds one route with no migration. A successful import overwrites prices with no prior-value record, so a human should know before calling it on a live list. Not measured against a running server; the evidence files still need to be committed by the workflow.",
+    "at": "2026-12-24T18:42:37.776Z"
   }
 ]
