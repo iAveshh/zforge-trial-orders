@@ -24,6 +24,7 @@ if (!databaseUrl) {
 
 const children = [];
 let database;
+let creating;
 let cleaning;
 
 async function admin(sql) {
@@ -40,7 +41,11 @@ function cleanUp() {
   cleaning ??= (async () => {
     for (const child of children) child.process.kill('SIGKILL');
     await Promise.all(children.map((child) => child.closed));
-    if (database) await admin(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);
+    if (database) {
+      // A CREATE that is still running is waited for, so that the DROP comes after it.
+      await creating.catch(() => {});
+      await admin(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);
+    }
   })();
   return cleaning;
 }
@@ -60,6 +65,8 @@ function freePort() {
 }
 
 function start(command, args, cwd, extra) {
+  // Nothing is started once the cleaning up has begun: it would not be stopped.
+  if (cleaning) throw new Error('stopped');
   const child = spawn(command, args, { cwd, env: { ...process.env, ...extra }, stdio: ['ignore', 'ignore', 'inherit'] });
   const entry = { process: child, ended: false, closed: new Promise((res) => child.once('close', res)) };
   child.once('exit', () => (entry.ended = true));
@@ -105,11 +112,11 @@ for (const name of ['dist', 'db', 'invoice-service', 'package.json']) {
 }
 
 try {
-  const name = `order_desk_deploy_${randomBytes(6).toString('hex')}`;
-  await admin(`CREATE DATABASE ${name}`);
-  database = name;
+  database = `order_desk_deploy_${randomBytes(6).toString('hex')}`;
+  creating = admin(`CREATE DATABASE ${database}`);
+  await creating;
   const url = new URL(databaseUrl);
-  url.pathname = `/${name}`;
+  url.pathname = `/${database}`;
 
   const port = await freePort();
   const invoicePort = await freePort();
