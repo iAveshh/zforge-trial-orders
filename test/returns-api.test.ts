@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { startApp, type TestApp } from './helpers/app.js';
 import { newOrder, newProduct, placedOrder, SHIPMENT, stockOf } from './helpers/orders.js';
 
@@ -196,7 +196,7 @@ describe('return stock', () => {
     expect(await stockOf(app, product.id)).toBe(before + 2 - 1);
   });
 
-  it('puts unopened pieces back into Main only, and leaves another warehouse as it was', async () => {
+  it('puts unopened pieces of an order placed from Main back into Main, and leaves another warehouse as it was', async () => {
     const product = await newProduct(app, { stock: 10 });
     const north = (await app.post('/api/warehouses', { name: 'North', city: 'Eastford' })).json;
     expect((await app.post(`/api/products/${product.id}/stock`, { warehouseId: north.id, quantity: 4 })).status).toBe(200);
@@ -258,6 +258,43 @@ describe('return stock', () => {
     );
     expect(returned.rows[0].n).toBe(2);
     expect(await stockOf(app, product.id)).toBe(before + 2);
+  });
+});
+
+describe('return stock of an order from another warehouse', () => {
+  let own: TestApp | undefined;
+  afterEach(async () => {
+    await own?.stop();
+    own = undefined;
+  });
+
+  it('puts unopened pieces back into the warehouse the order shipped from, and leaves Main as it was', async () => {
+    own = await startApp();
+    const east = (await own.post('/api/warehouses', { name: 'East', city: 'Harwick' })).json;
+    const product = await newProduct(own, { stock: 10 });
+    await own.post(`/api/products/${product.id}/stock`, { warehouseId: east.id, quantity: 10 });
+    const order = await newOrder(own);
+    const line = (await own.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 3 })).json.lines[0];
+    expect((await own.post(`/api/orders/${order.id}/place`)).json).toMatchObject({ warehouseName: 'East' });
+    expect((await own.post(`/api/orders/${order.id}/ship`, SHIPMENT)).status).toBe(200);
+
+    const returned = await own.post(`/api/orders/${order.id}/returns`, {
+      state: 'unopened',
+      lines: [{ lineId: line.id, quantity: 2 }],
+    });
+    expect(returned.status).toBe(201);
+    const rows = (
+      await own.db.pool.query(
+        `SELECT w.name, ps.quantity FROM product_stock ps JOIN warehouses w ON w.id = ps.warehouse_id
+         WHERE ps.product_id = $1`,
+        [product.id],
+      )
+    ).rows;
+    // East held 10, shipped 3, and takes back 2; Main was never touched.
+    expect(Object.fromEntries(rows.map((row: { name: string; quantity: number }) => [row.name, row.quantity]))).toEqual({
+      Main: 10,
+      East: 9,
+    });
   });
 });
 

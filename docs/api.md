@@ -26,7 +26,7 @@ Requests and answers are JSON. Amounts are whole cents and tax rates are basis p
 
 ## Stock
 
-Each product is counted in each warehouse (see Warehouses). Shipments take their stock from the warehouse `Main` only.
+Each product is counted in each warehouse (see Warehouses). A shipment takes its stock from the warehouse of the order, the one it was placed from; placing reserves nothing.
 
 `GET /api/products/:id/stock` returns `{ "stock": [ ... ] }` with one entry for every warehouse, in warehouse id order: `{ "warehouseId", "name", "quantity" }`. A warehouse with no count shows `quantity` 0. An unknown product is `not_found`.
 
@@ -130,13 +130,13 @@ Failures, and nothing changes on any of them:
 
 `GET /api/orders.csv` answers with a CSV file named `orders.csv` (not JSON; the `filename` is set in the `content-disposition` header), one row per order, newest first, with the columns `order,customer,status,created,delivery,total`. Dates are `YYYY-MM-DD`, amounts are `NNN.NN`, and `total` is the order total with shipping, the same as its invoice total when the order is invoiced.
 
-The calls below return the order with its `lines`, its `shipment` and its `invoiceId` and `invoiceNumber` (`null` without an invoice). Each line has `agreedPrice` (boolean: `true` when its unit price came from the customer's price list when the line was added) and `normalPriceCents` (the product's price at that time for an agreed line, `null` otherwise). Lines added before this was stored have `agreedPrice` `false` and `normalPriceCents` `null`.
+The calls below return the order with its `lines`, its `shipment`, its `invoiceId` and `invoiceNumber` (`null` without an invoice), and its `warehouseId` and `warehouseName` (the warehouse the order ships from; `null` until the order is placed). The list answers carry the same two fields. Each line has `agreedPrice` (boolean: `true` when its unit price came from the customer's price list when the line was added) and `normalPriceCents` (the product's price at that time for an agreed line, `null` otherwise). Lines added before this was stored have `agreedPrice` `false` and `normalPriceCents` `null`.
 
 | Call | Body | What it does |
 |---|---|---|
 | `POST /api/orders` | `{ "customerId": 1, "note": "" }` | starts a draft; `note` is optional |
 | `POST /api/orders/:id/lines` | `{ "productId": 1, "quantity": 5 }` | adds a line to a draft |
-| `POST /api/orders/:id/place` | none | places a draft and sets the delivery date |
+| `POST /api/orders/:id/place` | none | places a draft, sets the delivery date and chooses the warehouse: the first warehouse by name, letter case ignored, that holds every product of the order in the quantity it needs, else the first warehouse by name |
 | `POST /api/orders/:id/cancel` | none | cancels a draft or placed order |
 | `POST /api/orders/:id/ship` | `{ "carrier": "Northern Freight", "trackingCode": "NF-000123" }` | ships a placed order and takes the stock |
 
@@ -150,7 +150,7 @@ The unit price of a new line is the price of the product on the order customer's
 { "state": "unopened", "lines": [ { "lineId": 1, "quantity": 2 } ] }
 ```
 
-`state` is `unopened` or `damaged` and applies to the whole return. `lineId` is the id of an order line, as shown in the order's `lines`, and `quantity` is the number of pieces. Unopened pieces go back into product stock in the same step as the return; damaged pieces do not. A body that is not a JSON object, has a `state` other than these two, or has a `lines` that is not a list of objects with whole-number `lineId` and `quantity` answers 400 `invalid_input`.
+`state` is `unopened` or `damaged` and applies to the whole return. `lineId` is the id of an order line, as shown in the order's `lines`, and `quantity` is the number of pieces. Unopened pieces go back into product stock in the same step as the return, into the warehouse the order shipped from; damaged pieces do not. A body that is not a JSON object, has a `state` other than these two, or has a `lines` that is not a list of objects with whole-number `lineId` and `quantity` answers 400 `invalid_input`.
 
 The answer:
 
@@ -218,9 +218,10 @@ Every failing `/api/` call answers with its HTTP status and this body:
 | `name_taken` | 409 | Another warehouse or price list already has the name, in any letter case. | `POST /api/warehouses`, `POST /api/price-lists` |
 | `wrong_status` | 409 | The order cannot move to the new status, or the order is not placed or shipped when it is invoiced. An e-mail that is waiting cannot be resent. | `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/emails/:id/resend` |
 | `no_lines` | 409 | The order has no lines. | `POST /api/orders/:id/place` |
+| `no_warehouse` | 409 | There is no warehouse to ship the order from. Nothing is saved, and the order stays a draft. | `POST /api/orders/:id/place` |
 | `not_draft` | 409 | Lines are added to an order that is not a draft. | `POST /api/orders/:id/lines` |
 | `invoiced` | 409 | The order has an invoice, so it cannot be cancelled. | `POST /api/orders/:id/cancel` |
-| `not_enough_stock` | 409 | Stock of a product in `Main` is less than the order needs, or stock in the source warehouse is less than a transfer moves. Nothing is shipped or moved. | `POST /api/orders/:id/ship`, `POST /api/transfers` |
+| `not_enough_stock` | 409 | Stock of a product in the order's warehouse is less than the order needs, or stock in the source warehouse is less than a transfer moves. The message names the product, the warehouse, the stock left and the amount needed. Nothing is shipped or moved. | `POST /api/orders/:id/ship`, `POST /api/transfers` |
 | `return_not_allowed` | 409 | A return that the return rules forbid: the order is not shipped, the return is outside the 30 days after shipping (or before it), it lists no line or a line of another order, a quantity is not above zero, or more pieces than were shipped and not yet returned. Nothing is saved. | `POST /api/orders/:id/returns` |
 | `not_paid` | 409 | The invoice of the return's order is missing or not paid, so the return cannot be refunded. Nothing is saved. | `POST /api/returns/:id/refund` |
 | `already_refunded` | 409 | The return was already refunded. Nothing changes. | `POST /api/returns/:id/refund` |

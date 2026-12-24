@@ -54,6 +54,28 @@ describe('orders', () => {
     expect(order.deliveryDate).toBe(deliveryDate(new Date(order.placedAt)));
   });
 
+  it('shows the warehouse of an order, null until one is set, in the placed and list answers', async () => {
+    const product = await newProduct(app);
+    const draft = await newOrder(app);
+    expect(draft).toMatchObject({ warehouseId: null, warehouseName: null });
+    const cancelled = (await app.post(`/api/orders/${(await newOrder(app)).id}/cancel`)).json;
+    expect(cancelled).toMatchObject({ status: 'cancelled', warehouseId: null, warehouseName: null });
+
+    const placed = await placedOrder(app, product.id);
+    await app.db.pool.query(
+      `UPDATE orders SET warehouse_id = (SELECT id FROM warehouses WHERE name = 'Main') WHERE id = $1`,
+      [placed.id],
+    );
+    const listed = (await app.get('/api/orders')).json.orders;
+    const row = listed.find((order: { id: number }) => order.id === placed.id);
+    expect(row).toMatchObject({ warehouseName: 'Main' });
+    expect(row.warehouseId).toEqual(expect.any(Number));
+    expect(listed.find((order: { id: number }) => order.id === draft.id)).toMatchObject({
+      warehouseId: null,
+      warehouseName: null,
+    });
+  });
+
   it('refuses to place an order without lines', async () => {
     const order = await newOrder(app);
     const response = await app.post(`/api/orders/${order.id}/place`);
@@ -145,6 +167,20 @@ describe('orders', () => {
     const response = await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 1 });
     expect(response.status).toBe(201);
     expect(response.json.lines).toEqual([expect.objectContaining({ productId: product.id, quantity: 1 })]);
+  });
+
+  it('ignores a warehouse sent with a line: the line takes no warehouse', async () => {
+    const product = await newProduct(app);
+    const order = await newOrder(app);
+    const response = await app.post(`/api/orders/${order.id}/lines`, {
+      productId: product.id,
+      quantity: 1,
+      warehouseId: 999999,
+    });
+    expect(response.status).toBe(201);
+    expect(response.json.warehouseId).toBeNull();
+    expect(response.json.lines).toEqual([expect.objectContaining({ productId: product.id, quantity: 1 })]);
+    for (const line of response.json.lines) expect(line).not.toHaveProperty('warehouseId');
   });
 
   it('answers 404 for an unknown order, customer or product', async () => {
@@ -421,7 +457,18 @@ describe('order list sorting', () => {
 
   it('keeps the API list as it was: the same fields, newest first', async () => {
     const orders = (await app.get('/api/orders')).json.orders;
-    const fields = ['createdAt', 'customerId', 'customerName', 'deliveryDate', 'id', 'note', 'placedAt', 'status'];
+    const fields = [
+      'createdAt',
+      'customerId',
+      'customerName',
+      'deliveryDate',
+      'id',
+      'note',
+      'placedAt',
+      'status',
+      'warehouseId',
+      'warehouseName',
+    ];
     for (const order of orders) expect(Object.keys(order).sort()).toEqual(fields);
     const ids = orders.map((order: { id: number }) => order.id);
     expect(ids).toEqual([...ids].sort((a: number, b: number) => b - a));
