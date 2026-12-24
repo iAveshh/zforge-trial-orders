@@ -278,11 +278,14 @@ describe('transfers concurrency', () => {
     expect((await app.post(`/api/products/${productId}/stock`, { warehouseId: beta, quantity: 10 })).status).toBe(200);
     const before = await total(productId);
 
-    const [first, second] = await Promise.all([
-      move({ productId, fromWarehouseId: alpha, toWarehouseId: beta, quantity: 5 }),
-      move({ productId, fromWarehouseId: beta, toWarehouseId: alpha, quantity: 5 }),
-    ]);
-    expect([first.status, second.status]).toEqual([201, 201]);
+    // Repeated rounds: a wrong lock order can deadlock only on some interleavings, so one pair is not enough.
+    for (let round = 0; round < 20; round++) {
+      const [first, second] = await Promise.all([
+        move({ productId, fromWarehouseId: alpha, toWarehouseId: beta, quantity: 5 }),
+        move({ productId, fromWarehouseId: beta, toWarehouseId: alpha, quantity: 5 }),
+      ]);
+      expect([first.status, second.status]).toEqual([201, 201]);
+    }
     expect(await total(productId)).toBe(before);
     expect(await negativeRows()).toBe(0);
   });
@@ -290,20 +293,22 @@ describe('transfers concurrency', () => {
   it('answers both opposite transfers 409 when neither warehouse has a row yet, without a deadlock', async () => {
     app = await startApp();
     const productId = (await app.post('/api/products', product('CC-2', 0))).json.id;
-    // A new product gets a row in Main; remove it so that no row of this product exists at all.
-    await app.db.pool.query('DELETE FROM product_stock WHERE product_id = $1', [productId]);
     const alpha = await warehouse('Alpha');
     const beta = await warehouse('Beta');
     const before = await total(productId);
 
-    const [first, second] = await Promise.all([
-      move({ productId, fromWarehouseId: alpha, toWarehouseId: beta, quantity: 5 }),
-      move({ productId, fromWarehouseId: beta, toWarehouseId: alpha, quantity: 5 }),
-    ]);
-    expect(first.status).toBe(409);
-    expect(first.json.error.code).toBe('not_enough_stock');
-    expect(second.status).toBe(409);
-    expect(second.json.error.code).toBe('not_enough_stock');
+    // Each round starts with no row of this product at all, so each round races two inserts of new rows.
+    for (let round = 0; round < 20; round++) {
+      await app.db.pool.query('DELETE FROM product_stock WHERE product_id = $1', [productId]);
+      const [first, second] = await Promise.all([
+        move({ productId, fromWarehouseId: alpha, toWarehouseId: beta, quantity: 5 }),
+        move({ productId, fromWarehouseId: beta, toWarehouseId: alpha, quantity: 5 }),
+      ]);
+      expect(first.status).toBe(409);
+      expect(first.json.error.code).toBe('not_enough_stock');
+      expect(second.status).toBe(409);
+      expect(second.json.error.code).toBe('not_enough_stock');
+    }
     expect(await total(productId)).toBe(before);
     expect(await countOf(productId, alpha)).toBe(0);
     expect(await countOf(productId, beta)).toBe(0);
