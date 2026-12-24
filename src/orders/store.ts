@@ -202,16 +202,24 @@ export function shipOrder(pool: pg.Pool, id: number, carrier: string, trackingCo
        WHERE order_id = $1 GROUP BY product_id ORDER BY product_id`,
       [id],
     );
+    // Shipments take their stock from Main only, until the warehouse of an order is chosen.
     for (const { productId, quantity } of needed.rows) {
       // The condition is checked again after waiting for another shipment of the same product.
-      const taken = await client.query('UPDATE products SET stock = stock - $2 WHERE id = $1 AND stock >= $2', [
-        productId,
-        quantity,
-      ]);
+      const taken = await client.query(
+        `UPDATE product_stock SET quantity = quantity - $2
+         WHERE product_id = $1 AND warehouse_id = (SELECT id FROM warehouses WHERE lower(name) = 'main')
+           AND quantity >= $2`,
+        [productId, quantity],
+      );
       if (taken.rowCount === 0) {
-        const product = await client.query('SELECT code, stock FROM products WHERE id = $1', [productId]);
+        const product = await client.query(
+          `SELECT p.code, coalesce((SELECT ps.quantity FROM product_stock ps JOIN warehouses w ON w.id = ps.warehouse_id
+             WHERE ps.product_id = p.id AND lower(w.name) = 'main'), 0) AS stock
+           FROM products p WHERE p.id = $1`,
+          [productId],
+        );
         const { code, stock } = product.rows[0];
-        throw conflict('not_enough_stock', `Not enough stock of ${code}: ${stock} left, ${quantity} needed`);
+        throw conflict('not_enough_stock', `Not enough stock of ${code} in Main: ${stock} left, ${quantity} needed`);
       }
     }
     await client.query('INSERT INTO shipments (order_id, carrier, tracking_code) VALUES ($1, $2, $3)', [

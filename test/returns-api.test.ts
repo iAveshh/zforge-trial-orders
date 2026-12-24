@@ -195,6 +195,30 @@ describe('return stock', () => {
     expect(await stockOf(app, product.id)).toBe(before + 2 - 1);
   });
 
+  it('puts unopened pieces back into Main only, and leaves another warehouse as it was', async () => {
+    const product = await newProduct(app, { stock: 10 });
+    const north = (await app.post('/api/warehouses', { name: 'North', city: 'Eastford' })).json;
+    expect((await app.post(`/api/products/${product.id}/stock`, { warehouseId: north.id, quantity: 4 })).status).toBe(200);
+    const order = await shipped([[product.id, 3]]);
+
+    const unopened = await app.post(`/api/orders/${order.id}/returns`, {
+      state: 'unopened',
+      lines: [{ lineId: order.lines[0].id, quantity: 2 }],
+    });
+    expect(unopened.status).toBe(201);
+    const rows = (
+      await app.db.pool.query(
+        `SELECT w.name, ps.quantity FROM product_stock ps JOIN warehouses w ON w.id = ps.warehouse_id
+         WHERE ps.product_id = $1`,
+        [product.id],
+      )
+    ).rows;
+    expect(Object.fromEntries(rows.map((row: { name: string; quantity: number }) => [row.name, row.quantity]))).toEqual({
+      Main: 9,
+      North: 4,
+    });
+  });
+
   it('puts back each product of an unopened return by its pieces', async () => {
     const first = await newProduct(app, { stock: 10 });
     const second = await newProduct(app, { stock: 10 });

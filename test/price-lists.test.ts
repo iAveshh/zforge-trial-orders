@@ -161,3 +161,125 @@ describe('price list calls', () => {
     expect(response.json.error.code).toBe('invalid_input');
   });
 });
+
+describe('price list import calls', () => {
+  let boltId: number;
+  let commaBoltId: number;
+  let quoteBoltId: number;
+  beforeAll(async () => {
+    boltId = (await app.post('/api/products', { ...WIDGET, code: 'BOLT-M6' })).json.id;
+    commaBoltId = (await app.post('/api/products', { ...WIDGET, code: 'BOLT,M6' })).json.id;
+    quoteBoltId = (await app.post('/api/products', { ...WIDGET, code: 'BOLT"M6' })).json.id;
+  });
+
+  async function listed(listId: number) {
+    return (await app.get('/api/price-lists')).json.priceLists.find((item: { id: number }) => item.id === listId);
+  }
+
+  it('sets the price of a product from the file and answers the count', async () => {
+    const list = await createList('Import Sets');
+    const response = await app.post(`/api/price-lists/${list.id}/import`, { csv: 'code,price\nBOLT-M6,5.90\n' });
+    expect(response.status).toBe(200);
+    expect(response.json).toEqual({ imported: 1 });
+    expect((await listed(list.id)).prices).toEqual([{ productId: boltId, priceCents: 590 }]);
+  });
+
+  it('refuses an unknown code on line 3, names the line and saves nothing', async () => {
+    const list = await createList('Import Unknown Code');
+    const response = await app.post(`/api/price-lists/${list.id}/import`, {
+      csv: 'code,price\nBOLT-M6,5\nNOPE-1,1\n',
+    });
+    expect(response.status).toBe(400);
+    expect(response.json.error.code).toBe('invalid_input');
+    expect(response.json.error.message).toMatch(/^Line 3: /);
+    expect((await listed(list.id)).prices).toEqual([]);
+  });
+
+  it('keeps the price of a product that is not in the file', async () => {
+    const list = await createList('Import Keeps');
+    await app.post(`/api/price-lists/${list.id}/prices`, { productId, priceCents: 777 });
+    await app.post(`/api/price-lists/${list.id}/import`, { csv: 'code,price\nBOLT-M6,2\n' });
+    expect((await listed(list.id)).prices).toEqual([
+      { productId: boltId, priceCents: 200 },
+      { productId, priceCents: 777 },
+    ].sort((a, b) => a.productId - b.productId));
+  });
+
+  it.each([
+    ['a bad header', 'code,cost\nBOLT-M6,5.90\n', 1],
+    ['a wrong field count', 'code,price\nBOLT-M6,5,9\n', 2],
+    ['an unclosed quote', 'code,price\n"BOLT-M6,5\n', 2],
+    ['an empty line', 'code,price\nBOLT-M6,5\n\n', 3],
+    ['a duplicate code', 'code,price\nBOLT-M6,5\nBOLT-M6,6\n', 3],
+  ])('refuses %s with its line number and saves nothing', async (_label, csv, line) => {
+    const list = await createList(`Import Bad ${line} ${csv.length}`);
+    const response = await app.post(`/api/price-lists/${list.id}/import`, { csv });
+    expect(response.status).toBe(400);
+    expect(response.json.error.code).toBe('invalid_input');
+    expect(response.json.error.message).toMatch(new RegExp(`^Line ${line}: `));
+    expect((await listed(list.id)).prices).toEqual([]);
+  });
+
+  it('answers not_found for an unknown list before reading the file', async () => {
+    const response = await app.post('/api/price-lists/999999/import', { csv: 'code,price\nBOLT-M6,5\n' });
+    expect(response.status).toBe(404);
+    expect(response.json.error.code).toBe('not_found');
+  });
+
+  it.each([
+    ['no csv', {}],
+    ['a csv that is not text', { csv: 5 }],
+  ])('refuses %s with invalid_input', async (_label, body) => {
+    const list = await createList(`Import No Csv ${_label}`);
+    const response = await app.post(`/api/price-lists/${list.id}/import`, body);
+    expect(response.status).toBe(400);
+    expect(response.json.error.code).toBe('invalid_input');
+  });
+
+  it('reads a quoted code with a comma in it', async () => {
+    const list = await createList('Import Comma Code');
+    const response = await app.post(`/api/price-lists/${list.id}/import`, { csv: 'code,price\n"BOLT,M6",5.90\n' });
+    expect(response.json).toEqual({ imported: 1 });
+    expect((await listed(list.id)).prices).toEqual([{ productId: commaBoltId, priceCents: 590 }]);
+  });
+
+  it('reads a doubled quote inside a quoted code as one quote', async () => {
+    const list = await createList('Import Quote Code');
+    const response = await app.post(`/api/price-lists/${list.id}/import`, { csv: 'code,price\n"BOLT""M6",1\n' });
+    expect(response.json).toEqual({ imported: 1 });
+    expect((await listed(list.id)).prices).toEqual([{ productId: quoteBoltId, priceCents: 100 }]);
+  });
+
+  it('answers 200 and changes no price for a header only', async () => {
+    const list = await createList('Import Header Only');
+    await app.post(`/api/price-lists/${list.id}/prices`, { productId, priceCents: 555 });
+    const response = await app.post(`/api/price-lists/${list.id}/import`, { csv: 'code,price\n' });
+    expect(response.status).toBe(200);
+    expect(response.json).toEqual({ imported: 0 });
+    expect((await listed(list.id)).prices).toEqual([{ productId, priceCents: 555 }]);
+  });
+
+  it('refuses a body over 100 kB with too_large', async () => {
+    const list = await createList('Import Too Large');
+    const response = await app.post(`/api/price-lists/${list.id}/import`, { csv: 'x'.repeat(101 * 1024) });
+    expect(response.status).toBe(413);
+    expect(response.json.error.code).toBe('too_large');
+  });
+
+  it('refuses a change from another site with foreign_origin', async () => {
+    const list = await createList('Import Foreign');
+    const response = await fetch(`${app.base}/api/price-lists/${list.id}/import`, {
+      method: 'POST',
+      headers: { origin: 'https://elsewhere.example.com', 'content-type': 'application/json' },
+      body: JSON.stringify({ csv: 'code,price\nBOLT-M6,5\n' }),
+    });
+    expect(response.status).toBe(403);
+    expect((await response.json()).error.code).toBe('foreign_origin');
+  });
+
+  it(`answers not_found for an id above ${MAX_ID} in the path`, async () => {
+    const response = await app.post(`/api/price-lists/${MAX_ID + 1}/import`, { csv: 'code,price\n' });
+    expect(response.status).toBe(404);
+    expect(response.json.error.code).toBe('not_found');
+  });
+});
