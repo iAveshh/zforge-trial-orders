@@ -37,5 +37,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS. Applied: exact test file for task 6; explicit money-range check instead of a readWhole message; all-products test in task 5; navigation check on /customers as well; task 7 marked verification-only with no test-first or commit. No other changes.",
     "at": "2026-12-24T18:36:41.700Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: spec AC 1-9 met, 349 tests and build pass, review.md and security.md show no blocking finding. One open non-blocking item: a customer price-list post with no field clears the list.",
+    "at": "2026-12-24T18:50:50.258Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete (spec, plan, test result exit 0, review, security, pr, cost). Sandbox deploy only, no schema change, low and reversible risk. Open non-blocking: a customer price-list post with no priceListId field clears the list.",
+    "at": "2026-12-24T18:51:27.600Z"
   }
 ]
