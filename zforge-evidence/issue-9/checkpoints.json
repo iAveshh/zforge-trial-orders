@@ -4,5 +4,11 @@
     "source": "advisor",
     "summary": "Advisor reviewed the spec. Checked the API claim: the order JSON responses (POST /api/orders, POST /api/orders/:id/lines, place, cancel, ship) return the store Order unchanged, so the additive invoiceNumber field reaches them; GET /orders/:id and GET /invoices/:id render HTML. Changed the spec to name these responses in Design and AC4, to list the other order-returning routes, and to document the API change in docs/api.md. Confirmed the html helper escapes values and invoices.number is NOT NULL. Repository type (back-end API) covered in Design and Risks. pr.md risk now matches the medium tier.",
     "at": "2026-12-24T13:19:40.215Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor reviewed the plan. Changes: removed the formatting claim; no GET /api/orders/:id exists, so the JSON tests use the ship response and the newOrder response; the invoice number is read by a DB query; the no-invoice test checks for no href to /invoices/; the red step is stated precisely; serviceRequest was checked and builds named fields only, so the Python service payload is unchanged.",
+    "at": "2026-12-24T13:27:52.352Z"
   }
 ]
