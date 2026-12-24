@@ -100,3 +100,14 @@ describe('low stock on the overview', () => {
     expect(rowOf((await app.get('/products')).text, 'LOW-D')).toContain('Low stock');
   });
 });
+
+describe('products JSON contract', () => {
+  it('keeps the product fields unchanged and adds no low-stock field', async () => {
+    const { products } = (await app.get('/api/products')).json;
+    const low = products.find((p: { code: string }) => p.code === 'LOW-A');
+    expect(low).toBeDefined();
+    expect(Object.keys(low).sort()).toEqual(
+      ['id', 'code', 'name', 'priceCents', 'taxRate', 'stock', 'reorderLevel', 'weightGrams'].sort(),
+    );
+  });
+});
