@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:10:17.285Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: form values are strings (readWhole refuses them), the empty select value needed mapping to null, the customers table had no source for list names, GET /price-lists/:id needed an exported getter, and the tests were weak. Changed the spec: form routes convert with formWhole and map the empty value to null, listPriceListNames feeds the customers page, getPriceList is exported, the new form route is listed, and the tests now cover the case and whitespace duplicate, non-numeric and out-of-range prices, escaping, and form-string clear. Also clarified that choosing in the customers table is out of scope.",
+    "at": "2026-12-24T18:11:04.394Z"
+  }
+]
