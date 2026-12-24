@@ -4,7 +4,16 @@ import { invalid } from '../http/errors.js';
 import { formatCents, parseHundredths } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
-import { addProduct, isLowStock, listProducts, readProduct, type Product } from './store.js';
+import {
+  addProduct,
+  isLowStock,
+  listProducts,
+  listStock,
+  readProduct,
+  readStockCount,
+  setStock,
+  type Product,
+} from './store.js';
 
 /** The form takes the price in units and the tax rate in percent. */
 function fromForm(fields: Fields): Fields {
@@ -83,6 +92,19 @@ export const productRoutes: Route[] = [
     method: 'POST',
     path: '/api/products',
     handle: async ({ pool, fields }) => ({ status: 201, json: await addProduct(pool, readProduct(fields)) }),
+  },
+  {
+    method: 'GET',
+    path: '/api/products/:id/stock',
+    handle: async ({ pool, id }) => ({ json: { stock: await listStock(pool, id) } }),
+  },
+  {
+    method: 'POST',
+    path: '/api/products/:id/stock',
+    handle: async ({ pool, id, fields }) => {
+      const { warehouseId, quantity } = readStockCount(fields);
+      return { json: await setStock(pool, id, warehouseId, quantity) };
+    },
   },
   {
     method: 'GET',

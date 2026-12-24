@@ -1,6 +1,6 @@
 import type pg from 'pg';
-import { conflict } from '../http/errors.js';
-import { readText, readWhole, type Fields } from '../http/input.js';
+import { AppError, conflict, notFound } from '../http/errors.js';
+import { MAX_ID, readText, readWhole, type Fields } from '../http/input.js';
 
 export interface NewProduct {
   code: string;
@@ -40,6 +40,76 @@ export function readProduct(fields: Fields): NewProduct {
 export async function listProducts(pool: pg.Pool, search = ''): Promise<Product[]> {
   const filter = search ? 'WHERE strpos(lower(name), lower($1)) > 0 OR strpos(lower(code), lower($1)) > 0' : '';
   return (await pool.query(`SELECT ${COLUMNS} FROM products ${filter} ORDER BY code`, search ? [search] : [])).rows;
+}
+
+/** One warehouse's count of a product. */
+export interface StockCount {
+  warehouseId: number;
+  name: string;
+  quantity: number;
+}
+
+/** The warehouse and the counted quantity of a stock request. */
+export function readStockCount(fields: Fields): { warehouseId: number; quantity: number } {
+  return {
+    warehouseId: readWhole(fields, 'warehouseId', 'warehouseId', { min: 1, max: MAX_ID }),
+    quantity: readWhole(fields, 'quantity', 'quantity', { min: 0, max: 1_000_000 }),
+  };
+}
+
+function isForeignKeyViolation(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && Reflect.get(error, 'code') === '23503';
+}
+
+async function requireProduct(pool: pg.Pool, productId: number): Promise<void> {
+  if (productId < 1 || productId > MAX_ID) throw notFound('Product');
+  const result = await pool.query('SELECT 1 FROM products WHERE id = $1', [productId]);
+  if (!result.rowCount) throw notFound('Product');
+}
+
+/** The count of the product in every warehouse, in warehouse id order; a warehouse with no row counts 0. */
+export async function listStock(pool: pg.Pool, productId: number): Promise<StockCount[]> {
+  await requireProduct(pool, productId);
+  return (
+    await pool.query(
+      `SELECT w.id AS "warehouseId", w.name, coalesce(ps.quantity, 0) AS quantity
+       FROM warehouses w LEFT JOIN product_stock ps ON ps.warehouse_id = w.id AND ps.product_id = $1
+       ORDER BY w.id`,
+      [productId],
+    )
+  ).rows;
+}
+
+/** Sets the counted quantity of a product in a warehouse, creating the row when there is none. One statement. */
+export async function setStock(
+  pool: pg.Pool,
+  productId: number,
+  warehouseId: number,
+  quantity: number,
+): Promise<StockCount> {
+  await requireProduct(pool, productId);
+  try {
+    const result = await pool.query(
+      `WITH counted AS (
+         INSERT INTO product_stock (product_id, warehouse_id, quantity) VALUES ($1, $2, $3)
+         ON CONFLICT (product_id, warehouse_id) DO UPDATE SET quantity = EXCLUDED.quantity
+         RETURNING warehouse_id, quantity
+       )
+       SELECT c.warehouse_id AS "warehouseId", w.name, c.quantity
+       FROM counted c JOIN warehouses w ON w.id = c.warehouse_id`,
+      [productId, warehouseId, quantity],
+    );
+    return result.rows[0];
+  } catch (error) {
+    if (isForeignKeyViolation(error)) {
+      // The warehouse constraint is named; any other violation here means the product went away.
+      if (Reflect.get(error as object, 'constraint') === 'product_stock_warehouse_id_fkey') {
+        throw new AppError(404, 'not_found', 'warehouseId names no warehouse');
+      }
+      throw notFound('Product');
+    }
+    throw error;
+  }
 }
 
 export async function addProduct(pool: pg.Pool, product: NewProduct): Promise<Product> {
