@@ -15,7 +15,7 @@ The order list shows only the newest orders first and has no total. To see the o
 
 ## How verified
 
-Tests run: `bash scripts/test.sh` passed: typecheck; 14 test files and 139 tests (vitest); the invoice-service tests (20 passed). `npm run build` passed. Both are recorded in `test-result.json` and `test-output.txt`.
+Tests run: `bash scripts/test.sh` passed on the current tree: typecheck; 14 test files and 139 tests (vitest). `npm run build` passed on the current tree. The workflow's recorded run is in `test-result.json` and `test-output.txt`.
 
 - AC1: test/orders.test.ts - shows in the Total column the total of the order page - passed
 - AC2: test/orders.test.ts - sorts by customer name, ignoring case - passed
@@ -24,12 +24,12 @@ Tests run: `bash scripts/test.sh` passed: typecheck; 14 test files and 139 tests
 - AC5: test/orders.test.ts - lists newest first with no sort, an empty, an unknown or a repeated sort - passed
 - AC6: test/orders.test.ts - lists newest first with no sort, an empty, an unknown or a repeated sort - passed
 - AC7: test/orders.test.ts - shows the total column and a sort link for each column of the order list - passed
-- AC8: test/orders.test.ts - keeps the API list as it was (checks the field set and the newest-first order only; no pre-change response was recorded, so it is not compared byte for byte; the `GET /api/orders` handler is unchanged in the diff by inspection) - not verified
+- AC8: test/orders.test.ts - keeps the API list as it was: the same fields, newest first (it also checks `id`, `customerName`, `status`, `note` and `deliveryDate` of the three seeded orders, not `customerId`, `createdAt` or `placedAt`; no pre-change response was recorded, so the response is not compared byte for byte; the `GET /api/orders` handler is unchanged in the diff by inspection) - not verified
 - AC9: test/sort.test.ts - sorts by customer name, ignoring case, with newest first on ties; sorts by total, highest first, with newest first on ties; sorts by date, newest first, with the higher id first on the same time - passed
 
-Manual checks: none. No screenshots were taken. The three sort links were not tested with a keyboard or in a browser.
+Manual checks: the AI reviewer's end-to-end run (round 1, run by zforge's review step, not by this verify stage; its log is in `review-e2e.md`) started the app against a seeded database of three draft orders and checked the list with HTTP requests: criteria 1 to 7 passed; criterion 8 passed by shape only, with no pre-change response to compare; criterion 9 (equal sort values) was covered by the unit tests only. It also took one screenshot, `review-e2e-1.png`, of `/orders?sort=total` showing the three header links.
 
-Not verified: the appearance of the page in a browser, the keyboard use of the sort links, and AC8 (the API response shape against the pre-change response; the test checks only the field set and the order).
+Not verified: the keyboard use of the sort links, the appearance of the page in other browsers, and AC8 (the API response against the pre-change response; the test checks the field set, the order and the values of `id`, `customerName`, `status`, `note` and `deliveryDate` of the seeded orders, not `customerId`, `createdAt` or `placedAt`, and not the bytes).
 
 ## Risk and rollback
 

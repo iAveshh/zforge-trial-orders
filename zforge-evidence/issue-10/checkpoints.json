@@ -25,16 +25,15 @@
     "at": "2026-12-24T13:54:14.937Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
-    "summary": "",
-    "at": "2026-12-24T13:54:18.092Z",
-    "advisorError": "advisor tool call did not run in this session; falling back to the reviewer subagent"
+    "summary": "CONCERNS, not STOP: complete and safe for human review on HEAD 6851451. bash scripts/test.sh passes (139 tests, typecheck) and npm run build passes on the current tree. Review and security were done by reading the diff, because /security-review was denied in this run; /code-review (medium, review-only) gave two nits. Open for the human reviewer: AC8 is not verified (no pre-change API response to compare, the test checks field values but not the bytes); decisions d-1 (cancelled-order total) and d-2 (active sort marker); the quadratic array spread in listLinesOf (nit); the working copy of checkpoints.json lacks the two earlier pre-deploy records that HEAD has, most likely removed by the workflow's pre-deploy drop before this verify run (reported, not confirmed).",
+    "at": "2026-12-24T14:10:32.305Z"
   },
   {
     "id": "pre-deploy",
-    "source": "reviewer-subagent",
-    "summary": "CONCERNS, not STOP: evidence complete for a sandbox deploy; AC8 remains disclosed as not verified. The deploy script uses a random temporary database and local ports, drops it on exit, and changes no schema. Before the PR is updated, the staged-only AC8 assertion in test/orders.test.ts should be staged or removed so the index matches the tested working tree.",
-    "at": "2026-12-24T13:54:31.759Z"
+    "source": "advisor",
+    "summary": "Not blocked: the verified evidence is complete for a sandbox deploy on HEAD 6851451, and the deploy is not risky or irreversible. scripts/deploy-sandbox.mjs builds into .sandbox-deploy, creates a temporary database on the server named by DATABASE_URL or ZFORGE_DB_URL, starts the invoice service and the app on loopback ports, checks /health, then kills both processes and drops the database in cleanup. Nothing stays running and nothing reaches an outside host; the change has no schema change. Open items for the human reviewer: AC8 is not verified (no pre-change API response to compare); decisions d-1 (cancelled-order total) and d-2 (active sort marker); the quadratic array spread in listLinesOf (nit); the working copy of checkpoints.json lacks the two earlier pre-deploy records that HEAD has, most likely removed by the workflow's pre-deploy drop (not confirmed).",
+    "at": "2026-12-24T14:12:26.606Z"
   }
 ]

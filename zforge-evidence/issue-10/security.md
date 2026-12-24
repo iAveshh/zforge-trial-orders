@@ -2,7 +2,9 @@
 
 scan performed
 
-The scan was a manual read of the diff against `origin/main`. The harness's `/security-review` skill was denied in this session (the Skill tool was refused), so no skill-based scan was run. Examined: the src and test files in `zforge-work/changed-files.txt`, and the evidence files the workflow added.
+The `/security-review` skill was denied in this run, so the scan is a manual read of the change against `origin/main` at HEAD `6851451`. Since the verify commit `60c4fd8`, only `d111279` changes `src` or `test`, and it adds a test assertion without changing any source file; `6851451` changes only `cost.json` and `network.json`.
+
+Examined: the src and test files of the change, and the evidence files the workflow added.
 
 | Item | What was examined | Result |
 | --- | --- | --- |
