@@ -169,6 +169,20 @@ describe('orders', () => {
     expect(response.json.lines).toEqual([expect.objectContaining({ productId: product.id, quantity: 1 })]);
   });
 
+  it('ignores a warehouse sent with a line: the line takes no warehouse', async () => {
+    const product = await newProduct(app);
+    const order = await newOrder(app);
+    const response = await app.post(`/api/orders/${order.id}/lines`, {
+      productId: product.id,
+      quantity: 1,
+      warehouseId: 999999,
+    });
+    expect(response.status).toBe(201);
+    expect(response.json.warehouseId).toBeNull();
+    expect(response.json.lines).toEqual([expect.objectContaining({ productId: product.id, quantity: 1 })]);
+    for (const line of response.json.lines) expect(line).not.toHaveProperty('warehouseId');
+  });
+
   it('answers 404 for an unknown order, customer or product', async () => {
     const order = await newOrder(app);
     const product = await newProduct(app);
