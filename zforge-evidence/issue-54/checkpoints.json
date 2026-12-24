@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T17:30:47.159Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)."
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS and listed 10 points. Changed the spec: order of e-mails now oldest first everywhere; migration names emails_status_check with exact DROP/ADD and a down step; replaced the existing test assertion that refuses status sent (test/emails.test.ts 260-265); the inert-until-sender state is stated in Problem; the form route's error and redirect behaviour is specified; the docs Calls column is updated for the shared error rows; the atomic update wording is corrected; the test file is fixed as test/order-emails.test.ts; cancelled orders are addressed in Non-goals. All points were applied; none was rejected.",
+    "at": "2026-12-24T17:31:30.644Z"
+  }
+]
