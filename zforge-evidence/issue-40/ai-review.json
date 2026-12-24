@@ -1,0 +1,89 @@
+{
+  "round": 2,
+  "codeSig": "69f87994a8ab9a45eebf463252d03ad1dd9805337b16dbad654cd09adb746617",
+  "at": "2026-12-24T18:13:17.056Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 10,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "797364a8ee2e81d75d2e53f658a768f12c05631fa1bc996c3abf662a7a7c6a4b",
+      "at": "2026-12-24T17:52:28.594Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "69f87994a8ab9a45eebf463252d03ad1dd9805337b16dbad654cd09adb746617",
+      "at": "2026-12-24T18:13:17.056Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "db/migrations/007_warehouses.sql:8-16 creates warehouses(id serial PK, name text NOT NULL, city text NOT NULL) with CHECK (name ~ '\\S' AND city ~ '\\S') and UNIQUE INDEX warehouses_name_lower_key ON warehouses (lower(name)). Migration is 007 because 004-006 exist; the spec's '004 today' is stale but NNN is chosen at build time."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "007_warehouses.sql:18 INSERT ('Main','Millbrook'); GET /api/warehouses on the running app returned exactly [{id:1,name:'Main',city:'Millbrook'}] before any other write; test/warehouses.test.ts 'has the Main warehouse in Millbrook from the start, and only that one' passed in zforge-evidence test-output.txt."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "GET /api/warehouses -> HTTP 200, body {\"warehouses\":[{\"id\":1,...},{\"id\":2,\"name\":\"North\",\"city\":\"Eastford\"}]}; each item has id, name, city; src/warehouses/store.ts:136 ORDER BY id."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "POST /api/warehouses with {name:'North',city:'Eastford'} -> HTTP 201 {\"id\":2,\"name\":\"North\",\"city\":\"Eastford\"}; following GET lists North after Main. store.ts:139-151 returns the inserted row; routes.ts:104 status 201."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "POST name 'main' -> HTTP 409 {\"error\":{\"code\":\"name_taken\",...}}; POST 'MAIN' -> HTTP 409 name_taken; 'Main' covered by test/warehouses.test.ts 'refuses a name that exists in any letter case...' (passed). Final GET shows still only Main and North: no row added."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "POST name ' ' -> HTTP 400 {\"error\":{\"code\":\"invalid_input\",\"message\":\"Name is required\"}}; POST missing city -> HTTP 400 invalid_input 'City is required'. input.ts:18 refuses empty/blank after trim. Empty and blank city cases covered by the passing test; final GET shows no row added."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "POST name of 101 x's -> HTTP 400 {\"error\":{\"code\":\"invalid_input\",\"message\":\"Name is too long (at most 100 characters)\"}}. input.ts:19 enforces max 100 (store.ts:130-131). Exactly 100 accepted (201) and 101 refused for name and city: test/warehouses.test.ts 'refuses a name or city of 101 characters with 400, and accepts one of 100' passed."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "docs/api.md:27 '## Warehouses' section documents GET and POST /api/warehouses with an example body (diff.patch lines 27-38); the error table lists POST /api/warehouses for invalid_input, too_large, foreign_origin, name_taken and internal_error."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "zforge-evidence test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: typecheck passed, 23 of 23 test files and 296 of 296 tests passed (including test/warehouses.test.ts, 8 tests), build exit 0."
+    }
+  ]
+}
