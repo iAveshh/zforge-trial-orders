@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "c37e0913e60c9d8326a7426d7e5e0033420d99603c7c2eae7d3874d497d70010",
-  "at": "2026-12-24T12:37:20.926Z",
+  "at": "2026-12-24T12:44:11.608Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -16,10 +16,19 @@
       "outside": true,
       "evidence": "spec.md line 64: 'None for the spec. If the requester wants the count on the overview to link to a filtered list, that is a follow-up and not part of this change.' src/web/overview.ts: '&lt;dt>&lt;a href=\"/products\">Low stock&lt;/a>&lt;/dt>'.",
       "raisedRound": 1
+    },
+    {
+      "id": "e2e-app-start",
+      "severity": "high",
+      "file": "PR description",
+      "title": "the app did not start",
+      "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\nnode:internal/modules/cjs/loader:1580\n  throw err;\n  ^\n\nError: Cannot find module '/home/runner/work/_temp/home-zforge-code/review-app/dist/server.js'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1343:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.24.0\nInvoice service on http://127.0.0.1:3100",
+      "status": "open",
+      "raisedRound": 2
     }
   ],
   "e2e": {
-    "passed": 5,
+    "passed": 0,
     "failed": 0
   },
   "green": false,
@@ -36,43 +45,23 @@
         "low": 0,
         "decision": 1
       }
-    }
-  ],
-  "criteria": [
-    {
-      "criterion": 1,
-      "verdict": "met",
-      "evidence": "Spec: low-stock product (reorder level > 0, stock &lt;= level) shows 'Low stock' in its row. E2E: GET /products shows REV-A (stock 2, reorder 2) as '&lt;td class=\"name\">Review low item Low stock&lt;/td>'; screenshot review-e2e-1.png. test/low-stock.test.ts 'marks a product at or below its reorder level' passed in test-output.txt."
     },
     {
-      "criterion": 2,
-      "verdict": "met",
-      "evidence": "Spec: stock above reorder level has no 'Low stock' in its row. E2E: GET /products shows REV-B (stock 9, reorder 2) as '&lt;td class=\"name\">Review fine item&lt;/td>' with no marker; review-e2e-1.png. Test 'does not mark a product above its reorder level' passed."
-    },
-    {
-      "criterion": 3,
-      "verdict": "met",
-      "evidence": "Spec: reorder level 0 never shows 'Low stock', even at stock 0. E2E: GET /products shows REV-C (stock 0, reorder 0) as '&lt;td class=\"name\">Review zero reorder item&lt;/td>' with no marker. src/products/store.ts isLowStock requires reorderLevel > 0. Test 'never marks a product with a reorder level of 0' passed."
-    },
-    {
-      "criterion": 4,
-      "verdict": "met",
-      "evidence": "Spec: overview shows 'Low stock' count under the same rule. E2E: GET / shows '&lt;dt>&lt;a href=\"/products\">Low stock&lt;/a>&lt;/dt>&lt;dd>1&lt;/dd>'. Rule on the API data: REV-A only (REV-B 9>2, REV-C reorder 0), so 1 matches; the page has 1 marked row. Test 'agrees with the number of marked rows on the products page' passed."
-    },
-    {
-      "criterion": 5,
-      "verdict": "met",
-      "evidence": "Spec: changing stock or reorder level changes both pages with no other step. Both values are read per request: src/web/overview.ts runs the count query in the handler and src/products/routes.ts calls listProducts and isLowStock per request. Test 'follows changes in stock and reorder level without other steps' passed in test-output.txt (direct DB update). No product update route exists, so this was not exercised live."
-    },
-    {
-      "criterion": 6,
-      "verdict": "met",
-      "evidence": "Spec: GET /api/products JSON unchanged. E2E: GET /api/products returns products with exactly id, code, name, priceCents, taxRate, stock, reorderLevel, weightGrams and no low-stock field. The diff does not touch the JSON route. Test 'keeps the product fields unchanged and adds no low-stock field' passed."
-    },
-    {
-      "criterion": 7,
-      "verdict": "met",
-      "evidence": "Spec: tests for criteria 1 to 4 pass with bash scripts/test.sh and npm run build succeeds. zforge-evidence/issue-5/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 12 files and 112 tests passed, including 10 in test/low-stock.test.ts; build exit 0."
+      "round": 2,
+      "codeSig": "c37e0913e60c9d8326a7426d7e5e0033420d99603c7c2eae7d3874d497d70010",
+      "at": "2026-12-24T12:44:11.608Z",
+      "open": [
+        "PR description\u0000the app did not start"
+      ],
+      "serious": [
+        "PR description\u0000the app did not start"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ]
 }

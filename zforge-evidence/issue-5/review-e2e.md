@@ -1,15 +1,17 @@
-# End to end review: issue-5
+# End to end: issue-5 (ai-review, round 2)
 
-App at http://127.0.0.1:3000 was up (the run's review facts say it started). Test data was created through the app API: REV-A (stock 2, reorder 2), REV-B (stock 9, reorder 2), REV-C (stock 0, reorder 0). Requests were sent with `review http` and screenshots with `review screenshot`.
+The app did not start this round (Review facts), so no request was sent and no screenshot was taken. Nothing was exercised end to end.
 
-| Criterion | Check | Result | Evidence |
-|---|---|---|---|
-| 1 | GET /products: REV-A row shows 'Low stock' | pass | review-e2e-1.png |
-| 2 | GET /products: REV-B row has no marker | pass | review-e2e-1.png |
-| 3 | GET /products: REV-C (reorder 0, stock 0) has no marker | pass | review-e2e-1.png |
-| 4 | GET /: 'Low stock' value is 1, matching the API rule and the one marked row | pass | review-e2e-2.png |
-| 5 | Live change not possible (no product update route). Covered by the passing test 'follows changes in stock and reorder level without other steps' and by per-request reads in the code | pass (by test) | test-output.txt |
-| 6 | GET /api/products keys are unchanged, with no low-stock field | pass | GET /api/products response |
-| 7 | Tests and build: exit 0 | pass (by trusted run) | test-result.json, test-output.txt |
+Each criterion was checked from the code and the trusted test output (`zforge-evidence/issue-5/test-output.txt`, `test-result.json`):
 
-The overview's 'Low stock' entry links to the unfiltered /products page. The spec leaves a filtered link as a follow-up; this is raised as a decision.
+- AC1 (marker on the products page, stock at or below reorder level): not exercised live. Checked in code (routes.ts:45, store.ts:23-25) and by test/low-stock.test.ts (passed). Verdict met.
+- AC2 (no marker above reorder level): not exercised live. Checked in code and by test (passed). Verdict met.
+- AC3 (reorder level 0 never marked): not exercised live. Checked in code and by test (passed). Verdict met.
+- AC4 (overview Low stock count): not exercised live. Checked in code (overview.ts:13, 32-33) and by test (passed). Verdict met.
+- AC5 (changes take effect with no other step): not exercised live; no product update route exists. Checked in code (per-request queries) and by test with direct DB updates (passed). Verdict met.
+- AC6 (JSON unchanged): not exercised live. Checked in the diff (the JSON handler and COLUMNS are untouched) and by test (passed). Verdict met.
+- AC7 (tests and build): from zforge's own run, `bash scripts/test.sh && npm run build`, exit 0. Verdict met.
+
+Screenshots: none (`review-e2e-*.png` not written).
+
+Counts: 0 passed, 0 failed.
