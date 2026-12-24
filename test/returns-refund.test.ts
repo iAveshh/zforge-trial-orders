@@ -1,5 +1,53 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { refundReturn } from '../src/returns/store.js';
 import { refund } from '../src/payments/provider.js';
+import { startApp, type TestApp } from './helpers/app.js';
+import { startInvoiceService, type Running } from './helpers/invoice-service.js';
+import { newOrder, newProduct, SHIPMENT } from './helpers/orders.js';
+
+let service: Running;
+let app: TestApp;
+beforeAll(async () => {
+  service = await startInvoiceService();
+  app = await startApp({ invoiceServiceUrl: service.url });
+});
+afterAll(async () => {
+  await app.stop();
+  await service.stop();
+});
+
+/** A shipped order with the given lines, each `[productId, quantity]`; the answer of the ship call. */
+async function shipped(lines: [number, number][]) {
+  const order = await newOrder(app);
+  for (const [productId, quantity] of lines) {
+    await app.post(`/api/orders/${order.id}/lines`, { productId, quantity });
+  }
+  await app.post(`/api/orders/${order.id}/place`);
+  const response = await app.post(`/api/orders/${order.id}/ship`, SHIPMENT);
+  expect(response.status).toBe(200);
+  return response.json;
+}
+
+/** Makes the invoice of the order and pays it with a token that succeeds. */
+async function payInvoice(orderId: number) {
+  const invoice = (await app.post(`/api/orders/${orderId}/invoice`)).json;
+  const paid = await app.post(`/api/invoices/${invoice.id}/pay`, { cardToken: 'tok_ok' });
+  expect(paid.status).toBe(200);
+}
+
+async function recordReturn(orderId: number, lineId: number, quantity: number, state = 'damaged') {
+  const response = await app.post(`/api/orders/${orderId}/returns`, { state, lines: [{ lineId, quantity }] });
+  expect(response.status).toBe(201);
+  return response.json;
+}
+
+async function storedRefund(returnId: number) {
+  const result = await app.db.pool.query(
+    'SELECT refunded_at, refund_cents, refund_reference FROM returns WHERE id = $1',
+    [returnId],
+  );
+  return result.rows[0];
+}
 
 describe('refund stand-in', () => {
   it('succeeds with a reference, and gives each refund its own reference', async () => {
@@ -8,5 +56,63 @@ describe('refund stand-in', () => {
     expect(first).toEqual({ status: 'succeeded', reference: expect.stringMatching(/^ref_/) });
     expect(second.status).toBe('succeeded');
     expect(second.reference).not.toBe(first.reference);
+  });
+});
+
+describe('refund store', () => {
+  it('refuses a return whose invoice is open or missing, and saves nothing (AC2)', async () => {
+    const product = await newProduct(app, { stock: 10 });
+    const open = await shipped([[product.id, 1]]);
+    const openReturn = await recordReturn(open.id, open.lines[0].id, 1);
+    await app.post(`/api/orders/${open.id}/invoice`);
+
+    const missing = await shipped([[product.id, 1]]);
+    const missingReturn = await recordReturn(missing.id, missing.lines[0].id, 1);
+
+    for (const id of [openReturn.id, missingReturn.id]) {
+      await expect(refundReturn(app.db.pool, id)).rejects.toMatchObject({ status: 409, code: 'not_paid' });
+      expect((await storedRefund(id)).refunded_at).toBeNull();
+    }
+  });
+
+  it('refunds a paid return once; a second call is refused and changes nothing (AC1, AC3)', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const ret = await recordReturn(order.id, order.lines[0].id, 1);
+    await payInvoice(order.id);
+
+    const first = await refundReturn(app.db.pool, ret.id);
+    expect(first).toMatchObject({ id: ret.id, refundCents: 400, refundedAt: expect.any(String) });
+    const stored = await storedRefund(ret.id);
+    expect(stored.refund_cents).toBe(400);
+    expect(stored.refund_reference).toMatch(/^ref_/);
+
+    await expect(refundReturn(app.db.pool, ret.id)).rejects.toMatchObject({ status: 409, code: 'already_refunded' });
+    expect(await storedRefund(ret.id)).toEqual(stored);
+  });
+
+  it('answers 404 not_found for an unknown return, and the message names the return (AC5)', async () => {
+    await expect(refundReturn(app.db.pool, 999999)).rejects.toMatchObject({
+      status: 404,
+      code: 'not_found',
+      message: expect.stringContaining('Return'),
+    });
+  });
+
+  it('stores the amount the GET answer shows for a partial return after an earlier one (AC7)', async () => {
+    const product = await newProduct(app, { priceCents: 333, taxRate: 2000, stock: 10 });
+    const order = await shipped([[product.id, 3]]);
+    const lineId = order.lines[0].id;
+    await recordReturn(order.id, lineId, 1);
+    const second = await recordReturn(order.id, lineId, 2);
+    await payInvoice(order.id);
+
+    const refunded = await refundReturn(app.db.pool, second.id);
+    expect(refunded.refundCents).toBe(799); // 1199 - 400, as the GET answer gives it
+    expect((await storedRefund(second.id)).refund_cents).toBe(799);
+
+    const list = (await app.get(`/api/orders/${order.id}/returns`)).json.returns;
+    expect(list.map((item: { refundCents: number }) => item.refundCents)).toEqual([400, 799]);
+    expect(list[1]).toMatchObject({ id: second.id, refundCents: 799, refundedAt: refunded.refundedAt });
   });
 });

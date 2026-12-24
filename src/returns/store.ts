@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
-import { conflict } from '../http/errors.js';
+import { conflict, notFound } from '../http/errors.js';
+import { refund, type Charge } from '../payments/provider.js';
 import { getOrder, lockOrder } from '../orders/store.js';
 import type { ReturnLineInput, ReturnState } from './input.js';
 import { returnRefundCents, type RefundLine } from './refund.js';
@@ -126,6 +127,80 @@ interface ReturnRow {
   quantity: number;
   unitPriceCents: number;
   taxRate: number;
+}
+
+/**
+ * Pays back the refund of one return, once. The return row is locked first, then its order, so two
+ * calls for one return wait and the second sees `refunded_at` set. The amount is worked out under the
+ * lock with the rule of `listReturns`, and stored with the provider's reference.
+ */
+export function refundReturn(
+  pool: pg.Pool,
+  returnId: number,
+  refundFn: (amountCents: number) => Promise<Charge> = refund,
+): Promise<ReturnAnswer> {
+  return inTransaction(pool, async (client) => {
+    const found = await client.query(
+      `SELECT id, order_id AS "orderId", state, refunded_at AS "refundedAt"
+       FROM returns WHERE id = $1 FOR UPDATE`,
+      [returnId],
+    );
+    const ret = found.rows[0];
+    if (!ret) throw notFound('Return');
+    await lockOrder(client, ret.orderId);
+    if (ret.refundedAt) throw conflict('already_refunded', 'The return is already refunded');
+
+    const invoice = (await client.query('SELECT status FROM invoices WHERE order_id = $1', [ret.orderId])).rows[0];
+    if (invoice?.status !== 'paid') throw conflict('not_paid', 'The invoice of the order is not paid');
+
+    // The lines of this return and of the earlier returns, as listReturns reads them.
+    const rows = (
+      await client.query(
+        `SELECT r.id, r.state, r.refunded_at AS "refundedAt", rl.order_line_id AS "lineId", rl.quantity,
+           l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
+         FROM returns r
+         JOIN return_lines rl ON rl.return_id = r.id
+         JOIN order_lines l ON l.id = rl.order_line_id
+         WHERE r.order_id = $1 AND r.id <= $2
+         ORDER BY r.id, rl.id`,
+        [ret.orderId, returnId],
+      )
+    ).rows;
+    const returnedBefore = new Map<number, number>();
+    const refundLines: RefundLine[] = [];
+    for (const row of rows) {
+      if (row.id === returnId) {
+        refundLines.push({
+          orderLineId: row.lineId,
+          unitPriceCents: row.unitPriceCents,
+          taxRate: row.taxRate,
+          before: returnedBefore.get(row.lineId) ?? 0,
+          requested: row.quantity,
+        });
+      } else {
+        returnedBefore.set(row.lineId, (returnedBefore.get(row.lineId) ?? 0) + row.quantity);
+      }
+    }
+    const amount = returnRefundCents(refundLines);
+
+    const result = await refundFn(amount);
+    const refundedAt = new Date();
+    await client.query(
+      'UPDATE returns SET refunded_at = $2, refund_cents = $3, refund_reference = $4 WHERE id = $1',
+      [returnId, refundedAt, amount, result.reference],
+    );
+    const lines = rows
+      .filter((row) => row.id === returnId)
+      .map((row) => ({ lineId: row.lineId, quantity: row.quantity }));
+    return {
+      id: returnId,
+      orderId: ret.orderId,
+      state: ret.state,
+      lines,
+      refundCents: amount,
+      refundedAt: refundedAt.toISOString(),
+    };
+  });
 }
 
 /**
