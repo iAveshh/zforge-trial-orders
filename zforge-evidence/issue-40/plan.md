@@ -1,18 +1,18 @@
 # Plan: Warehouses table (issue-40, PR #55)
 
-Tier: medium. Spec: `zforge-evidence/issue-40/spec.md` (approved). Migration number: `004` (the folder has `001` to `003`; check again before the first task and use the next free number if another has appeared).
+Tier: medium. Spec: `zforge-evidence/issue-40/spec.md` (approved). Migration number: `007`, as the requester asked in the revision (`db/migrations/007_warehouses.sql`). `main` already has `004_outbox.sql`, so `004` is taken; `005` and `006` belong to other changes that land first, so the gap is expected. The migrate runner (`pending()` in `src/db/migrate.ts`) accepts the gap, but it refuses any unapplied migration numbered at or below the newest one already applied. So `007` must not run in any database before `005` and `006` are applied; if `005` or `006` lands after `007` has run anywhere, the runner refuses it and the numbering has to be settled first. Check the folder again before the first task: if `007` is taken, stop and comment on the PR rather than picking another number.
 
 Commands the build runs: `bash scripts/test.sh` (tests, type check and API/page tests), `npm run build` (build). Install with `bash scripts/install.sh` only if the dependencies are missing. The tests read the database address from the environment variables the run prompt lists; do not set or print them.
 
 Each task leaves the tree green: its test and its implementation are committed together, after the test has been seen to fail first.
 
-## Task 1: Migration `004_warehouses.sql` and the seeded warehouse
+## Task 1: Migration `007_warehouses.sql` and the seeded warehouse
 
 Covers acceptance criteria 1 (table and columns) and 2 (one row, `Main` in `Millbrook`).
 
 Files:
 - Create `test/warehouses.test.ts`.
-- Create `db/migrations/004_warehouses.sql`.
+- Create `db/migrations/007_warehouses.sql`.
 
 Steps:
 1. Write `test/warehouses.test.ts` with these tests, using `startApp()` (test/helpers/app.ts) and `app.db.pool`:
@@ -21,7 +21,7 @@ Steps:
    - Inserting a blank name (`'  '`) fails with Postgres code `23514` (the `CHECK`).
    Stop the app in `afterEach`, as the existing API tests do.
 2. Run `bash scripts/test.sh`. Expected: the new tests fail (relation `warehouses` does not exist). The other tests pass.
-3. Create `db/migrations/004_warehouses.sql`:
+3. Create `db/migrations/007_warehouses.sql`:
    - `CREATE TABLE warehouses (id serial PRIMARY KEY, name text NOT NULL, city text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), CHECK (name ~ '\S' AND city ~ '\S'));`
    - `CREATE UNIQUE INDEX warehouses_name_lower_key ON warehouses (lower(name));`
    - `INSERT INTO warehouses (name, city) VALUES ('Main', 'Millbrook');`
