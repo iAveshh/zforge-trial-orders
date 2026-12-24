@@ -1,7 +1,16 @@
+import { notFound } from '../http/errors.js';
 import type { Route } from '../http/router.js';
+import { listOrdersOfCustomer, type OrderSummary } from '../orders/store.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
-import { addCustomer, listCustomers, readCustomer, type Customer } from './store.js';
+import { addCustomer, findCustomer, listCustomers, readCustomer, type Customer } from './store.js';
+
+const day = (date: Date) => date.toISOString().slice(0, 10);
+
+const addressOf = (customer: Customer) =>
+  [customer.addressLine1, customer.addressLine2, customer.city, customer.postcode, customer.country]
+    .filter(Boolean)
+    .join(', ');
 
 function customersPage(customers: Customer[]): Html {
   return layout(
@@ -18,13 +27,9 @@ function customersPage(customers: Customer[]): Html {
           <tbody>
             ${customers.map(
               (customer) => html`<tr>
-                <td class="name">${customer.name}</td>
+                <td class="name"><a href="/customers/${customer.id}">${customer.name}</a></td>
                 <td>${customer.email}</td>
-                <td class="name">
-                  ${[customer.addressLine1, customer.addressLine2, customer.city, customer.postcode, customer.country]
-                    .filter(Boolean)
-                    .join(', ')}
-                </td>
+                <td class="name">${addressOf(customer)}</td>
               </tr>`,
             )}
           </tbody>
@@ -44,6 +49,45 @@ function customersPage(customers: Customer[]): Html {
   );
 }
 
+function customerPage(customer: Customer, orders: OrderSummary[]): Html {
+  return layout(
+    'Customer',
+    html`<dl>
+        <dt>Name</dt>
+        <dd>${customer.name}</dd>
+        <dt>Email</dt>
+        <dd>${customer.email}</dd>
+        <dt>Address</dt>
+        <dd>${addressOf(customer)}</dd>
+      </dl>
+      <h2>Orders</h2>
+      ${orders.length === 0
+        ? html`<p>This customer has no orders.</p>`
+        : html`<div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  <th>Delivery</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${orders.map(
+                  (order) => html`<tr>
+                    <td><a href="/orders/${order.id}">#${order.id}</a></td>
+                    <td>${order.status}</td>
+                    <td>${day(order.createdAt)}</td>
+                    <td>${order.deliveryDate}</td>
+                  </tr>`,
+                )}
+              </tbody>
+            </table>
+          </div>`}`,
+  );
+}
+
 export const customerRoutes: Route[] = [
   {
     method: 'GET',
@@ -59,6 +103,15 @@ export const customerRoutes: Route[] = [
     method: 'GET',
     path: '/customers',
     handle: async ({ pool }) => ({ page: customersPage(await listCustomers(pool)) }),
+  },
+  {
+    method: 'GET',
+    path: '/customers/:id',
+    handle: async ({ pool, id }) => {
+      const [customer, orders] = await Promise.all([findCustomer(pool, id), listOrdersOfCustomer(pool, id)]);
+      if (!customer) throw notFound('Customer');
+      return { page: customerPage(customer, orders) };
+    },
   },
   {
     method: 'POST',
