@@ -12,10 +12,10 @@
       "file": "PR description",
       "title": "Keep a record of each transfer?",
       "body": "On zforge-evidence/issue-43/spec.md (not a file this change touches):\n\nOpen question from the spec: should each transfer be kept as a record (who moved what, and when) so the weekly van moves can be looked up later? The spec adds no record. Options: (a) leave as is and take the record in a follow-up ticket; (b) add a transfers table now, with the record written in the same transaction as the move. Option (b) would store who moved what and when; the spec does not say who may read it or how long it is kept.",
-      "status": "open",
-      "outside": true,
       "suggestion": "A person answers this on the pull request. The builder does not act on it.",
+      "status": "open",
       "evidence": "zforge-evidence/issue-43/spec.md, Open questions: \"Should each transfer be kept as a record (who moved what, when) so the weekly van moves can be looked up later? This spec does not add one; a follow-up ticket can add it if wanted.\"",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -28,10 +28,10 @@
       "suggestion": "Run the two mutations from plan Task 3 step 2 and record the failing rounds and responses in pr.md's How verified section. If they pass under the wrong order, add rounds to the concurrency tests.",
       "status": "accepted",
       "evidence": "zforge-evidence/issue-43/pr.md \"How verified\" lists AC1 to AC11 and the shipment race test, with no mutation run; test/transfers.test.ts:514-520 runs 20 rounds of one opposite pair each.",
-      "closedAt": "2026-12-24T21:01:18.842Z",
       "raisedRound": 1,
       "closedRound": 2,
-      "closedBy": "reply"
+      "closedBy": "reply",
+      "closedAt": "2026-12-24T21:01:18.842Z"
     }
   ],
   "e2e": {
@@ -140,5 +140,6 @@
       "verdict": "met",
       "evidence": "Spec: existing tests pass, including the products.stock guard. zforge-evidence/issue-43/test-output.txt: bash scripts/test.sh, 34 files and 524 tests passed, test/no-product-stock-writers.test.ts passed; test-result.json exitCode 0; npm run build exit 0."
     }
-  ]
+  ],
+  "dismissReadTo": 8046246274
 }
