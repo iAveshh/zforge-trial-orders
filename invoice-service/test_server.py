@@ -1,6 +1,7 @@
 import json
 import threading
 from http.client import HTTPConnection
+from pathlib import Path
 
 import pytest
 
@@ -76,3 +77,44 @@ def test_refuses_bad_input(port, body):
 def test_unknown_path(port):
     assert call(port, "GET", "/nothing")[0] == 404
     assert call(port, "POST", "/nothing", "{}")[0] == 404
+
+
+GOLDEN = Path(__file__).parent / "golden" / "plain-order.html"
+
+
+def with_line(**changes):
+    return json.dumps({**INVOICE, "lines": [{**INVOICE["lines"][0], **changes}]})
+
+
+def test_agreed_line_shows_the_normal_price_in_the_product_cell(port):
+    status, result = call(
+        port, "POST", "/invoices", with_line(agreed_price=True, normal_price_cents=1250)
+    )
+    assert status == 200
+    assert "<td>Bolt &amp; nut<br>Agreed price, normal price 12.50</td>" in result["html"]
+    assert (result["net_cents"], result["tax_cents"], result["total_cents"]) == (3250, 500, 3750)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"agreed_price": "yes"},
+        {"agreed_price": 1},
+        {"agreed_price": True},
+        {"agreed_price": True, "normal_price_cents": None},
+        {"normal_price_cents": True},
+        {"normal_price_cents": "1250"},
+        {"normal_price_cents": 12.5},
+        {"normal_price_cents": -1},
+    ],
+)
+def test_refuses_bad_agreed_price_facts(port, changes):
+    status, result = call(port, "POST", "/invoices", with_line(**changes))
+    assert status == 400
+    assert result["error"]["code"] == "invalid_input"
+
+
+def test_plain_order_renders_as_before(port):
+    status, result = call(port, "POST", "/invoices", json.dumps(INVOICE))
+    assert status == 200
+    assert result["html"] == GOLDEN.read_text(encoding="utf-8")

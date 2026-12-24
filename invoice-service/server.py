@@ -30,6 +30,12 @@ def text(value, name):
     return value
 
 
+def flag(value, name):
+    if type(value) is not bool:
+        raise BadRequest(f"{name} must be true or false")
+    return value
+
+
 def read_invoice(body):
     """Checks the posted JSON and returns it with the optional parts filled in."""
     try:
@@ -42,12 +48,22 @@ def read_invoice(body):
     for line in data["lines"]:
         if not isinstance(line, dict):
             raise BadRequest("Each line must be an object")
+        agreed = flag(line.get("agreed_price", False), "agreed_price")
+        normal = line.get("normal_price_cents")
+        if normal is not None:
+            normal = whole(normal, "normal_price_cents")
+            if normal < 0:
+                raise BadRequest("normal_price_cents must be zero or more")
+        if agreed and normal is None:
+            raise BadRequest("An agreed price needs normal_price_cents")
         lines.append(
             {
                 "description": text(line.get("description", ""), "description"),
                 "quantity": whole(line.get("quantity"), "quantity"),
                 "unit_price_cents": whole(line.get("unit_price_cents"), "unit_price_cents"),
                 "tax_rate": whole(line.get("tax_rate"), "tax_rate"),
+                "agreed_price": agreed,
+                "normal_price_cents": normal,
             }
         )
     customer = data.get("customer", [])

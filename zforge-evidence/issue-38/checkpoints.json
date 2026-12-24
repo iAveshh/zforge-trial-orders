@@ -1,0 +1,73 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T19:02:41.515Z",
+    "advisorError": "No advisor tool is available in this run (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS on the first draft: migration number clashed with 007/008, invoice-service read_invoice dropped the new keys, rollback claimed a down step (runner is up only), label text was not fixed, criteria were not testable. Changed: migration 009 (forward only, NOT VALID CHECK), read_invoice passes and checks the two keys, label text fixed to 'Agreed price, normal price <amount>', golden-copy criteria, named store and API doc sections.",
+    "at": "2026-12-24T19:03:36.048Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T19:10:43.487Z",
+    "advisorError": "No advisor tool is available in this run (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict APPROVE. Changes made: Goal 1 limited to lines added after migration 010; Design now refuses a negative normal_price_cents. Reviewer noted the claim that invoiced orders cannot change is stated, not checked against code; not verified here.",
+    "at": "2026-12-24T19:11:10.436Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T19:19:50.453Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Applied: golden copies now use plain lines only and are committed in Task 0; the invoice read path is named (getOrder, listLines); the label text uses formatCents (12.50, no currency sign); Task 1 insert path fixed; criterion 11 page test added to Task 8; the docs task states it has no failing test; the printable golden comes from the Python renderer; the reviewer's points on the read path and typing are answered in Task 4.",
+    "at": "2026-12-24T19:20:38.121Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Advisor not available (advisor disabled in zforge.yaml), so the reviewer subagent reviewed the draft. Verdict CONCERNS: Tasks 1, 3 and 5 committed a failing test alone, leaving the tree red. Changed: each red test is now committed with the green task that follows it. Also added a float case for normal_price_cents. Checked and fine: all 11 criteria mapped, helper facts, only the listed commands, 009 precondition.",
+    "at": "2026-12-24T19:28:24.928Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:10:20.000Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: 498 tests and typecheck/build pass; every AC in spec.md is covered by code and tests; review.md and security.md are consistent with the diff. Minor: spec risk section mentions 009 as unmerged, but db/migrations/009_product_stock.sql is in the tree; numbering is valid.",
+    "at": "2026-12-24T20:10:46.350Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:11:06.480Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: the migration adds the CHECK without NOT VALID, so it holds an ACCESS EXCLUSIVE lock on order_lines while it scans the rows; the spec accepts this lock. Confirm the target Postgres is 11 or later and migration 009 is applied before 010 in the target environment. The migration is forward only; a code revert is the rollback and the new columns are compatible with the old code paths.",
+    "at": "2026-12-24T20:11:39.937Z"
+  }
+]
