@@ -9,13 +9,16 @@
       "id": "f-1",
       "severity": "low",
       "file": "db/migrations/008_resend.sql",
+      "line": 2,
       "title": "Migration file name differs from the spec (008, not 005)",
       "body": "The spec's Design section names the migration db/migrations/005_resend.sql. Migration 005 already exists in the repository (005_returns.sql), so the change uses 008_resend.sql. The number choice is sound and the migration runs after 007, but the deviation is not mentioned in the pull request description or the spec. Note the file name in pr.md, or correct the spec's file name in a later revision.",
-      "status": "open",
       "suggestion": "Add one sentence to the pull request description: the migration is 008_resend.sql because 005 is taken by 005_returns.sql.",
+      "status": "accepted",
       "evidence": "Spec: \"a new migration `db/migrations/005_resend.sql`\". Repository: db/migrations/005_returns.sql exists; changed file is db/migrations/008_resend.sql (line 2: ALTER TABLE emails DROP CONSTRAINT emails_status_check;).",
-      "line": 2,
-      "raisedRound": 2
+      "raisedRound": 2,
+      "closedRound": 2,
+      "closedBy": "reply",
+      "closedAt": "2026-12-24T18:25:55.458Z"
     }
   ],
   "bodyOnly": [],
@@ -23,7 +26,7 @@
     "passed": 8,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
