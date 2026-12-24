@@ -11,7 +11,7 @@
     ".claude/skills/zforge-second-look/SKILL.md": "ee732d3fea9dd7d4319285ed635a795bb4b5c946c61150fd4167c5a94b4de6cd",
     ".claude/skills/zforge-verify/SKILL.md": "5ea6cec9f3e6a71500d6595d26d75505e1c91728a351987ed36a3f32f2ae5277",
     ".github/ISSUE_TEMPLATE/zforge-change.yml": "d87e1e9f7dbdf80ef577121c8d3c7469e5ee3142dfe0c2f28d435f032eb0ad71",
-    ".github/workflows/zforge.yml": "edb968581202042bd0caeda78c1b5a64f0fe0a37457cadd7b0983235dc89c642",
+    ".github/workflows/zforge.yml": "6c5e433fc540ff94136727042ed73d1918ae3c249f1881ba9225e5071088fa36",
     ".zforge/packs/azurite/README.md": "dc587b966b2d5c515ed96219a4c1489c75b951963b8ea75fdea5c8d1c02128ad",
     ".zforge/packs/azurite/pack.yaml": "c3bf18fbf489dc2098bb393ed39075eb25fdd7646f0b33c92e3951817e2be917",
     ".zforge/packs/container/README.md": "9fc15ea9d8f27e555507eb265d7e2ee5215a72b10732252e74dacaca360c4dbd",
