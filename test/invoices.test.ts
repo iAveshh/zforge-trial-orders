@@ -30,12 +30,13 @@ describe('invoices', () => {
   it('numbers invoices made at the same moment without a gap or a repeat', async () => {
     const orders = [];
     for (let i = 0; i < 12; i += 1) orders.push(await placedOrder(app, productId));
+    const before = await count();
     // Two of them are asked for twice: the refused calls must not use up a number.
     const responses = await Promise.all([...orders, orders[0], orders[5]].map((order) => invoiceFor(order.id)));
     const made = responses.filter((response) => response.status === 201);
     expect(made).toHaveLength(12);
     expect(responses.filter((response) => response.status === 409)).toHaveLength(2);
-    expect(made.map((response) => response.json.number).sort()).toEqual(orders.map((_, i) => numberAt(i + 1)));
+    expect(made.map((response) => response.json.number).sort()).toEqual(orders.map((_, i) => numberAt(before + i + 1)));
   });
 
   it('saves the totals with shipping', async () => {

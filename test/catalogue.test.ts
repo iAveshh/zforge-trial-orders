@@ -22,11 +22,13 @@ describe('products', () => {
     expect(created.status).toBe(201);
     expect(created.json).toMatchObject({ ...WIDGET, id: expect.any(Number) });
     const list = await app.get('/api/products');
-    expect(list.json.products).toEqual([created.json]);
+    expect(list.json.products).toContainEqual(created.json);
   });
 
   it('refuses a code that is taken', async () => {
-    const response = await app.post('/api/products', WIDGET);
+    const product = { ...WIDGET, code: 'TAKEN-1' };
+    expect((await app.post('/api/products', product)).status).toBe(201);
+    const response = await app.post('/api/products', product);
     expect(response.status).toBe(409);
     expect(response.json.error.code).toBe('code_taken');
   });
@@ -59,7 +61,7 @@ describe('products', () => {
     expect(response.status).toBe(303);
     expect(response.location).toBe('/products');
     const list = await app.get('/api/products');
-    expect(list.json.products[0]).toMatchObject({ code: 'GAD-1', priceCents: 29, taxRate: 550 });
+    expect(list.json.products).toContainEqual(expect.objectContaining({ code: 'GAD-1', priceCents: 29, taxRate: 550 }));
     const page = await app.get('/products');
     expect(page.type).toContain('text/html');
     expect(page.text).toContain('Gadget');
@@ -78,7 +80,7 @@ describe('customers', () => {
   it('adds a customer and lists them', async () => {
     const created = await app.post('/api/customers', CUSTOMER);
     expect(created.status).toBe(201);
-    expect((await app.get('/api/customers')).json.customers).toEqual([created.json]);
+    expect((await app.get('/api/customers')).json.customers).toContainEqual(created.json);
   });
 
   it('refuses an email address without @', async () => {
