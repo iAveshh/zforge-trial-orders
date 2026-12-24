@@ -17,5 +17,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer: CONCERNS. Feedback points all covered; rounding agrees with refund.ts (tax difference on cumulative pieces). Changed: the rollback text now says the invoice service may only be reverted together with the app (an older service ignores title, show_shipping and before, so the credit note would print as Invoice with a Shipping row); the invoice service now refuses a non-text title and a non-boolean show_shipping; AC15 covers both.",
     "at": "2026-12-24T20:49:30.076Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS. Fixed: lineTaxCents takes a priced-line object; full request-line fields; rollback and release-order notes; AC8 bad-answer test added. Coverage of all 16 acceptance criteria confirmed.",
+    "at": "2026-12-24T20:56:56.915Z"
   }
 ]
