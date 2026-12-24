@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:31:55.737Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS: readTransfer takes numbers only, so the form needs a formWhole adapter and the path id set after the spread; getWarehouse renamed to avoid readWarehouse clash; unknown warehouse on transfer answered as Warehouse not found; quantity-0 products left out of the move select; test plan extended to cover AC3, AC4, AC6, AC9 cap, AC10 and AC11. All applied to spec.md.",
+    "at": "2026-12-24T21:32:57.685Z"
+  }
+]
