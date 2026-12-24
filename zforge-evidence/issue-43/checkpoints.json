@@ -37,5 +37,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer (APPROVE with concerns) on the revised plan. Concerns: the deadlock check was probabilistic and under-specified; the lock-order mutation had no SQL; the insert order was not mutated. Changed: Task 3 step 2 now gives the split-lock SQL for the source-first mutation, adds a descending-insert mutation, fixes 20 rounds with a 100-round repeat when inconclusive, and states the expected 500s. Not changed (feedback said change nothing else): Task 2 seed SQL and the exact conflict message stay as written.",
     "at": "2026-12-24T20:22:10.660Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all acceptance criteria 1-11 map to tests or docs; lock and insert order ascending by warehouse id; source check before destination cap; failures roll back before any update; scope limited to the transfers module, app.ts registration, docs and tests. Test run 524 passed, build exit 0.",
+    "at": "2026-12-24T20:37:14.370Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS (not blocking): the evidence is complete for the acceptance criteria, and the sandbox deploy is additive with no migration and no real data touched. Gap: plan.md Task 3 asks for two mutation runs (lock order and insert order) to show the concurrency tests can fail; no results are recorded in the evidence. Human to accept the gap or ask for the mutation runs before merge.",
+    "at": "2026-12-24T20:38:06.243Z"
   }
 ]
