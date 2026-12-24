@@ -1,0 +1,202 @@
+{
+  "round": 4,
+  "codeSig": "a905c3e873ebcbab0c45ea08018d0298b8eb65298d89b0b698f75086b1c29eef",
+  "at": "2026-12-24T14:03:49.589Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-unauthenticated-export",
+      "severity": "decision",
+      "file": "src/orders/routes.ts",
+      "title": "Export of customer names and totals needs no login",
+      "body": "Privacy and security trade-off. The new route returns every order with the customer's name, the status and the total, and it is served without any authentication. The spec's assumption says no login is added because the app has none on its other pages. This is a bulk read of personal data (customer names), not a page read.\n\nWhat is stored: nothing new; the export only reads the orders and customer names already in the database. Sent: customer names (not emails or addresses), order numbers, dates, statuses and totals. Retention: none; each response is generated on request. Who can read: any client that can reach the app.\n\nOptions:\n(a) Accept, as the spec assumes, and let the existing access rules of the app decide.\n(b) Require a login or a restricted role for this route before merge. That is a change beyond the ticket.",
+      "status": "open",
+      "evidence": "review http GET /api/orders.csv (no credentials) returned HTTP 200 with customer names, for example `2,\"Smith, \"\"Ltd\"\"\\nDept\",placed,...`; src/orders/routes.ts:54-61; spec.md Assumptions: 'no authentication is added'.",
+      "line": 54,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "d-formula",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Spreadsheet formula text is written unchanged (open question 1)",
+      "body": "On zforge-evidence/issue-6/spec.md (not a file this change touches):\n\nQuestion: should text fields that start with =, +, - or @​ be neutralised against spreadsheet formula injection? Customer names are free text and the export writes them unchanged, so a spreadsheet may evaluate such a cell as a formula.\n\nOptions:\n(a) Keep plain RFC 4180 quoting only, as the requester's revision asks, and accept the known limit recorded in the spec.\n(b) Neutralise such cells (for example an apostrophe prefix). This changes the agreed field format, and it conflicts with AC8 as written, which says other fields, including a leading =, are written unchanged.\n\nThe code: csvField in src/orders/csv.ts leaves =SUM(A1) unchanged, and test/orders-csv.test.ts asserts this.",
+      "status": "open",
+      "outside": true,
+      "evidence": "src/orders/csv.ts:55 `if (!/[\",\\r\\n]/.test(value)) return value;`; test/orders-csv.test.ts asserts csvField('=SUM(A1)') is '=SUM(A1)'; spec.md open question 1.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-orders-page-totals",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the orders page show totals too (open question 2)",
+      "body": "On zforge-evidence/issue-6/spec.md (not a file this change touches):\n\nQuestion: the revision says the orders page already shows this total, but ordersPage in src/orders/pages.ts shows no total. Should the orders page show totals as well (a change beyond the ticket), or is the file the only place for them?\n\nOptions:\n(a) Keep the draft: the page gets only the Download CSV link, and totals appear only in the file.\n(b) Add a total column to the orders page. This is a user-visible change the spec does not settle.",
+      "status": "open",
+      "outside": true,
+      "evidence": "src/orders/pages.ts: the table columns are Order, Customer, Status, Created, Delivery (review http GET /orders); spec.md open question 2.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-no-lines-total",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Order with no lines exports 7.50 as its total (open question 3)",
+      "body": "On zforge-evidence/issue-6/spec.md (not a file this change touches):\n\nQuestion: should an order with no lines show the flat shipping amount (7.50, as orderTotals computes) as its total, or an empty field?\n\nOptions:\n(a) Keep the draft: 7.50, which AC6 names. The file then shows a shipping charge for an order that has no items.\n(b) An empty total for orders with no lines. This would change AC6 and AC5, which say every total is filled.\n\nThe current export shows the effect: order 1, a draft with no lines, exports `7.50`.",
+      "status": "open",
+      "outside": true,
+      "evidence": "review http GET /api/orders.csv returned the row `1,\"Smith, \"\"Ltd\"\"\\nDept\",draft,2026-12-24,,7.50`; spec.md open question 3 and AC6.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-unbilled-marker",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Cancelled and unbilled orders carry a total with no marker column",
+      "body": "On zforge-evidence/issue-6/spec.md (not a file this change touches):\n\nThe spec's Risks section leaves this to the reviewer. The export includes every order, including cancelled and draft orders, and gives each a total. The file has no column that marks an unbilled order, so a bookkeeper may read these totals as billable.\n\nOptions:\n(a) Keep the agreed six columns, and rely on the status column.\n(b) Add a column that marks unbilled orders, or exclude cancelled and draft orders. This changes the agreed columns and the spec's 'every order' rule.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md Risks: 'The export shows a total for orders that were never billed'; the export row for a draft order: `1,...,draft,2026-12-24,,7.50`.",
+      "raisedRound": 1
+    },
+    {
+      "id": "e2e-app-start",
+      "severity": "high",
+      "file": "PR description",
+      "title": "the app did not start",
+      "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\nnode:internal/modules/cjs/loader:1580\n  throw err;\n  ^\n\nError: Cannot find module '/home/runner/work/_temp/home-zforge-code/review-app/dist/server.js'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1343:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.24.0\nInvoice service on http://127.0.0.1:3100",
+      "status": "fixed",
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "trusted"
+    }
+  ],
+  "e2e": {
+    "passed": 10,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "bbdd59bc64914f7c05248e6796038fc6bf1fbc2a80bfb1fdc80ce9fd2a7b266a",
+      "at": "2026-12-24T13:00:01.823Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 5
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "bbdd59bc64914f7c05248e6796038fc6bf1fbc2a80bfb1fdc80ce9fd2a7b266a",
+      "at": "2026-12-24T13:06:48.300Z",
+      "open": [
+        "PR description\u0000the app did not start"
+      ],
+      "serious": [
+        "PR description\u0000the app did not start"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 5
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "9ef946ccda4977a54c3577f02e2fc7ea11747d44ef668ec8473f1c2d2ea4e17b",
+      "at": "2026-12-24T13:19:36.257Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 5
+      }
+    },
+    {
+      "round": 4,
+      "codeSig": "a905c3e873ebcbab0c45ea08018d0298b8eb65298d89b0b698f75086b1c29eef",
+      "at": "2026-12-24T14:03:49.589Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 5
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Live GET /api/orders.csv: HTTP 200, content-type text/csv; charset=utf-8, content-disposition attachment; filename=\"orders.csv\". Route src/orders/routes.ts; send() text branch src/app.ts:22-28. Test 'is sent as an attachment named orders.csv' passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Live body starts with 'order,customer,status,created,delivery,total'. Header and rows built by csvLine (src/orders/csv.ts:60-61), which ends each row with \\r\\n. The tool output does not show CR characters, so CRLF is confirmed by test 'has the header, CRLF line endings and six fields on every row' (passed in test-output.txt)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Live export after setup: rows for orders 3, 2, 1 (one each, no line rows). GET /api/orders returned the same order of ids. listOrderExport uses the same SUMMARY and ORDER BY created_at DESC, id DESC (src/orders/store.ts:48-56, 151-172)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Live rows: created 2026-12-24 and delivery 2026-12-29 (YYYY-MM-DD). Draft order 1 row ends ',,7.50': empty delivery field, not 'null'. csv.ts uses deliveryDate ?? '' and createdAt.toISOString().slice(0, 10)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Order 2 (2 lines, 1000 each, tax 2000): net 2000 + shipping 750, tax 400, total 3150. Live row total 31.50 = 3150/100, two decimals, no sign. Order 3 same. Formatting formatCents via csv.ts:75. Test 'writes each total with shipping...' passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Order 2 is placed with no invoice and exports 31.50 (filled). Draft order 1 with no lines exports 7.50 (flat shipping). Test 'has one row per order, newest first, with the totals' passed (draft 750)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Invoiced order 3: POST /api/orders/3/invoice returned totalCents 3150 (INV-2026-00001). Live export row for order 3 total is 31.50 = 3150/100. Test 'writes each total with shipping, and the invoice total for an invoiced order' passed."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Customer name 'Smith, \"Ltd\"' + LF + 'Dept' exported as one quoted field with doubled quotes (live rows 1-3). csvField src/orders/csv.ts:55-57. Test 'quotes a customer name with a comma, quotes and a line break, and reads it back' passed; '=' unchanged test passed."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Live request on the empty database (before setup): body was only 'order,customer,status,created,delivery,total' with no rows; GET /api/orders returned {\"orders\":[]}. Test 'answers only the header for an empty database' passed."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Live GET /orders HTML contains &lt;a href=\"/api/orders.csv\">Download CSV&lt;/a> (src/orders/pages.ts:14). Screenshot zforge-work/e2e/review-e2e-1.png shows the link beside 'New order'. Test 'links the CSV export from the orders list' passed."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "docs/api.md lines 49: the GET /api/orders.csv paragraph is in the Orders section (between '## Orders' and the invoice calls). Read in the file; test 'documents the CSV export in the Orders section' passed."
+    },
+    {
+      "criterion": 12,
+      "verdict": "met",
+      "evidence": "zforge-evidence/issue-6/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: typecheck clean, vitest 149 tests in 14 files passed, pytest 20 passed, build exit 0."
+    }
+  ]
+}

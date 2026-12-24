@@ -11,7 +11,7 @@ const day = (date: Date) => date.toISOString().slice(0, 10);
 export function ordersPage(orders: OrderSummary[]): Html {
   return layout(
     'Orders',
-    html`<p><a href="/orders/new">New order</a></p>
+    html`<p><a href="/orders/new">New order</a> <a href="/api/orders.csv">Download CSV</a></p>
       <div class="table">
         <table>
           <thead>
