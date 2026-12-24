@@ -1,10 +1,11 @@
 import { notFound } from '../http/errors.js';
 import type { Route } from '../http/router.js';
-import { day } from '../orders/pages.js';
 import { listOrdersOfCustomer, type OrderSummary } from '../orders/store.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import { addCustomer, findCustomer, listCustomers, readCustomer, type Customer } from './store.js';
+
+const day = (date: Date) => date.toISOString().slice(0, 10);
 
 const addressOf = (customer: Customer) =>
   [customer.addressLine1, customer.addressLine2, customer.city, customer.postcode, customer.country]

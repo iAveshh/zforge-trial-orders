@@ -6,7 +6,7 @@ import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import type { Order, OrderSummary } from './store.js';
 
-export const day = (date: Date) => date.toISOString().slice(0, 10);
+const day = (date: Date) => date.toISOString().slice(0, 10);
 
 export function ordersPage(orders: OrderSummary[]): Html {
   return layout(
