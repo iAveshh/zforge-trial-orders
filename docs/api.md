@@ -109,7 +109,7 @@ Any bad line refuses the whole file: a bad header, a bad price, an unknown code,
 
 `GET /api/orders.csv` answers with a CSV file named `orders.csv` (not JSON; the `filename` is set in the `content-disposition` header), one row per order, newest first, with the columns `order,customer,status,created,delivery,total`. Dates are `YYYY-MM-DD`, amounts are `NNN.NN`, and `total` is the order total with shipping, the same as its invoice total when the order is invoiced.
 
-The calls below return the order with its `lines`, its `shipment` and its `invoiceId` and `invoiceNumber` (`null` without an invoice).
+The calls below return the order with its `lines`, its `shipment` and its `invoiceId` and `invoiceNumber` (`null` without an invoice). Each line has `agreedPrice` (boolean: `true` when its unit price came from the customer's price list when the line was added) and `normalPriceCents` (the product's price at that time for an agreed line, `null` otherwise). Lines added before this was stored have `agreedPrice` `false` and `normalPriceCents` `null`.
 
 | Call | Body | What it does |
 |---|---|---|
@@ -165,6 +165,8 @@ A return the rules forbid answers 409 `return_not_allowed`, and nothing is saved
   "issuedAt": "2026-03-02T10:00:00.000Z"
 }
 ```
+
+A line with `agreedPrice` true shows a second line of text in the product cell of the invoice page and the printable invoice: `Agreed price, normal price {amount}`, for example `Agreed price, normal price 12.50`. Other lines look as they did before.
 
 `POST /api/invoices/:id/pay` with `{ "cardToken": "tok_ok" }` pays the invoice and returns `{ "invoice": { ... }, "payment": { ... } }`.
 

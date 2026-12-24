@@ -8,7 +8,14 @@ export interface InvoiceRequest {
   number?: string;
   issued_on?: string;
   customer: string[];
-  lines: { description: string; quantity: number; unit_price_cents: number; tax_rate: number }[];
+  lines: {
+    description: string;
+    quantity: number;
+    unit_price_cents: number;
+    tax_rate: number;
+    agreed_price: boolean;
+    normal_price_cents: number | null;
+  }[];
   shipping_cents: number;
 }
 

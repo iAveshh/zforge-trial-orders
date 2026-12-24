@@ -26,6 +26,10 @@ export interface OrderLine {
   quantity: number;
   unitPriceCents: number;
   taxRate: number;
+  /** True when the unit price came from the customer's price list when the line was added. */
+  agreedPrice: boolean;
+  /** The product's normal price when the line was added, for an agreed line; null otherwise. */
+  normalPriceCents: number | null;
 }
 
 export interface Shipment {
@@ -82,7 +86,8 @@ export async function listOrdersOfCustomer(pool: pg.Pool, customerId: number): P
 export async function listLines(db: Queryable, orderId: number): Promise<OrderLine[]> {
   const result = await db.query(
     `SELECT l.id, l.product_id AS "productId", p.code, p.name, l.quantity,
-       l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
+       l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate",
+       l.agreed_price AS "agreedPrice", l.normal_price_cents AS "normalPriceCents"
      FROM order_lines l JOIN products p ON p.id = l.product_id
      WHERE l.order_id = $1 ORDER BY l.id`,
     [orderId],
@@ -144,10 +149,13 @@ export function addLine(pool: pg.Pool, orderId: number, productId: number, quant
       throw conflict('not_draft', 'Lines can be added to a draft order only');
     }
     // The price is the product's price on the customer's list when the product is on it, else its normal price.
+    // The agreed-price facts come from the same row: whether a list row was found, and the normal price then.
     // One statement: the order row is locked above, and the list rows are read as committed.
     const result = await client.query(
-      `INSERT INTO order_lines (order_id, product_id, quantity, unit_price_cents, tax_rate)
-       SELECT $1, p.id, $3, COALESCE(lp.price_cents, p.price_cents), p.tax_rate
+      `INSERT INTO order_lines (order_id, product_id, quantity, unit_price_cents, tax_rate,
+         agreed_price, normal_price_cents)
+       SELECT $1, p.id, $3, COALESCE(lp.price_cents, p.price_cents), p.tax_rate,
+         lp.price_cents IS NOT NULL, CASE WHEN lp.price_cents IS NOT NULL THEN p.price_cents END
        FROM orders o
        JOIN customers c ON c.id = o.customer_id
        JOIN products p ON p.id = $2
