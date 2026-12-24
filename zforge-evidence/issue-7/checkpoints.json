@@ -31,10 +31,22 @@
     "at": "2026-12-24T12:45:15.123Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T12:47:07.213Z",
-    "advisorError": "advisor replied with procedural steps (run a template check, then ask the reviewer) and gave no pre-deploy verdict"
+    "at": "2026-12-24T13:00:18.473Z",
+    "advisorError": "advisor tool rate-limited during the verify run; pre-done verdict not obtained from the advisor"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Code and tests match the spec (AC1-AC10 covered; AC11-13 run in this run: 115 vitest, 20 pytest, build). Code unchanged since c2495de. Open: the AI reviewer's end-to-end run could not start the app (review copy lacked dist/server.js; repo build and start script consistent; cause not determined); no end-to-end or browser result. Open nit: a test named for delivery date asserts status only. /security-review was denied in this run; manual security review recorded. AI-review decisions accepted by a listed reviewer.",
+    "at": "2026-12-24T13:00:36.999Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. The deploy is contained: a temporary database on the sandbox server, dropped after the health check; no hosting and no existing database. Evidence verify passes. Concerns to a human before approving: the AI reviewer's e2e app-start finding (high) is open, with no end-to-end or browser result; the cause in the review run is undetermined. The pre-done advisor entry is an agent-written advisor error, not an advisor verdict; the pre-done reviewer-subagent entry is the independent check. /security-review was denied in this run; the manual security review is recorded.",
+    "at": "2026-12-24T13:01:04.887Z"
   }
 ]

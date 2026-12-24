@@ -14,7 +14,7 @@ To see what a customer ordered, staff searched the order list by eye. Each custo
 
 ## How verified
 
-Tests run (`bash scripts/test.sh`: typecheck, vitest, and the pytest suite in `invoice-service`), and `npm run build`. Final run on the tree committed as `c2495de`: 115 vitest tests and 20 pytest tests passed, typecheck and build passed. The workflow's own run before the review is in `test-output.txt`.
+Run during verify on the current branch head: `bash scripts/test.sh` (typecheck, vitest, and the pytest suite in `invoice-service`) passed with 115 vitest tests and 20 pytest tests; `npm run build` passed. The workflow's own run before the review is in `test-output.txt`.
 
 - AC1: test/customer-page.test.ts "shows the name, the email and the address without a stray separator" (status 200 and HTML) - passed
 - AC2: test/customer-page.test.ts "shows the name, the email and the address without a stray separator" - passed
@@ -30,9 +30,9 @@ Tests run (`bash scripts/test.sh`: typecheck, vitest, and the pytest suite in `i
 - AC12: `bash scripts/test.sh` exit 0 - passed
 - AC13: `npm run build` exit 0 - passed
 
-Review: a `/code-review` pass found no defects. A cleanup pass shared the address helper and ran two reads concurrently; a change to the order page module was reverted, since order pages are out of scope. Security review: manual, see `security.md` (the `/security-review` skill was denied in this session).
+Review: an earlier `/code-review` pass at commit c2495de found no defects; the code has not changed since, and that pass was not re-run in this run. A cleanup pass shared the address helper and ran two reads concurrently; a change to the order page module was reverted, since order pages are out of scope. Security review: manual, in this run, see `security.md` (the `/security-review` skill was denied in this run). The AI reviewer's findings and the decisions taken on them are in `review.md`.
 
-Not verified: a keyboard check of the links and a before/after screenshot of the customers list and the new page. No browser or running service was used in this run.
+Not verified: a keyboard check of the links and a before/after screenshot of the customers list and the new page. No browser or running service was used. The AI reviewer's end-to-end run could not start the app: its review copy had no `dist/server.js`. The repo's build and start script are consistent with that path (checked in this run); the cause in the review run was not determined, see `review.md`. The end-to-end run produced no result.
 
 ## Risk and rollback
 
