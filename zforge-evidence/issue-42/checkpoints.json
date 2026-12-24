@@ -36,5 +36,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS: blocked start until 011 is on the branch; ambiguous file paths; fresh-app helper not named; migration test data underspecified; return edge case. Applied all: named files and helpers (startApp, test/helpers/orders.ts, test/warehouse-fixtures.test.ts), pointed the migration test at the product-stock migration test's INSERT columns, stated returns only for shipped orders.",
     "at": "2026-12-24T20:30:05.129Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Acceptance criteria 1-12 map to the diff; shipment, returns and placement use the order's warehouse; migration 012 refuses without exactly one Main and backfills placed orders only; tests and docs cover the spec cases; test and build exit 0. Open nits, not blocking: a placed order with NULL warehouse_id would give a 500 at shipment (cannot occur after the backfill); a missing space in test/helpers/orders.ts.",
+    "at": "2026-12-24T20:53:28.599Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence is complete: each acceptance criterion maps to a test or manual check in pr.md; review.md and security.md report no findings; test and build exit 0. The sandbox deploy runs against a temporary database that is dropped afterwards, so migration 012 does not touch real order data. Migrations 010 and 011 are on the default branch. The forward-only migration and the backfill lock matter for a real production rollout, which is outside this deploy: check exactly one warehouse named Main, and the lock on placed orders, before it.",
+    "at": "2026-12-24T20:53:56.409Z"
   }
 ]
