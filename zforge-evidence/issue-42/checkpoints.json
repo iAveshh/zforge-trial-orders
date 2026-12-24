@@ -17,5 +17,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer returned CONCERNS: add tests for no_warehouse, null warehouse on drafts and the draft page text; state the migration precondition (010 and 011 must be on the default branch); fix the check order (no_lines before no_warehouse); name the stock shortage after placement in Risks. All four are applied in the spec.",
     "at": "2026-12-24T20:12:53.379Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: fixture helpers came after the tests that need them (moved to Task 3); concurrency test had no expected result (now final stock sums); criterion 9 had no test (added); order-page test file named; commit notes say Tasks 1-6 ship together; grep pass condition stated. Plan revised accordingly.",
+    "at": "2026-12-24T20:21:13.620Z"
   }
 ]
