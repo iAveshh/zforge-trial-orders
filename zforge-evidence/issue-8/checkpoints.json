@@ -1,0 +1,8 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor asked to confirm the Design: invalid() gives 400 invalid_input (src/http/errors.ts), and the form route has no catch, so src/app.ts failure() renders a 400 errorPage with the message. The design holds for both API and form. Spec updated to state this as verified; the remaining build check is the new test assertions for the code and the form page text. No change to the approach.",
+    "at": "2026-12-24T12:24:58.996Z"
+  }
+]
