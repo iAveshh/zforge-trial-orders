@@ -6,7 +6,7 @@ We cannot say how many pieces of a product are in each warehouse. Today a produc
 ## Goals
 - Stock is counted per product and per warehouse, using the warehouses table from issue-40.
 - `GET /api/products/:id/stock` returns `{ "stock": [{ "warehouseId", "name", "quantity" }] }` with one entry for every warehouse, including warehouses with quantity 0.
-- `POST /api/products/:id/stock` with `{ "warehouseId", "quantity" }` sets the counted quantity of that product in that warehouse (an absolute count, not a delta).
+- `POST /api/products/:id/stock` with `{ "warehouseId", "quantity" }` sets the counted quantity of that product in that warehouse (an absolute count, not a delta). A POST for a product and warehouse that has no row creates it.
 - Existing stock moves to the Main warehouse. The stock entered for a new product goes to Main too.
 - The `stock` of a product in the API (`GET /api/products`, and the answer of `POST /api/products`) and on the product list page `/products` is the sum over all warehouses.
 - Orders keep taking their stock from Main, at shipment, until the warehouse of an order is chosen.
@@ -18,7 +18,7 @@ We cannot say how many pieces of a product are in each warehouse. Today a produc
 - Transfers between warehouses, stock history or movement logs.
 - Changing the warehouses table or its API from issue-40.
 - Changing the low-stock rule beyond reading the summed stock.
-- The Returns part (#28, pull request 60). It writes stock through the new table once it is built on this change; this change does not write Returns code.
+- The Returns part (#28, pull request 60). This change does not wait for Returns and does not write Returns code. Returns puts unopened goods back with `UPDATE products SET stock = stock + ...`. On the current branch `src/returns/` and `db/migrations/005_returns.sql` exist and no `products.stock` writer is found in `src/`; if that update is on main before this change is built, this change moves it to the Main row of `product_stock` (see Design). If #28 lands second, #28 makes its own change to write through `product_stock`.
 
 ## Design
 Migration numbering: the migration is `009_product_stock.sql`. The numbers 005 to 008 are given out to other changes and merged or land first, so a gap at 008 in this branch is expected. The migration runner (`src/db/migrate.ts`) accepts only `NNN_name.sql` with one file per number, so there is no down migration file; the rollback is SQL in "Risks and rollback".
@@ -31,17 +31,30 @@ Schema (new migration `009_product_stock.sql`, after `007_warehouses.sql`):
 
 Code:
 - `src/products/store.ts`: `stock` on a product becomes `coalesce((SELECT sum(quantity) FROM product_stock WHERE product_id = products.id), 0)`. `isLowStock` reads this sum.
-- `src/web/overview.ts`: the low-stock count uses the same sum (it currently reads `products.stock` directly).
-- Readers and writers to check and change, to be confirmed by a grep of `src/`, `db/` and `scripts/` for `stock` before build: `src/products/routes.ts` (list page and the stock endpoints), `src/products/store.ts`, `src/web/overview.ts`, `src/orders/store.ts` (`shipOrder`), `src/seed.ts`. Any other hit is changed too, and the grep result is listed in the plan. The grep must also find any code that writes `products.stock` (for example an `UPDATE products SET stock` in an unmerged or merged part); such a hit is moved to `product_stock` or it blocks the change (criterion 12).
-- New stock endpoints in `src/products/routes.ts`. The GET reads one row per warehouse with a LEFT JOIN from `warehouses`. The POST is a single statement `INSERT ... ON CONFLICT (product_id, warehouse_id) DO UPDATE SET quantity = EXCLUDED.quantity`, with no read-then-write. A count that races a shipment may overwrite its decrement; this is documented, and a test covers a POST racing a shipment.
+- `src/web/overview.ts` (line 13 today reads `products.stock` directly): the low-stock count uses the summed form, `SELECT count(*) FROM products p WHERE coalesce((SELECT sum(quantity) FROM product_stock ps WHERE ps.product_id = p.id), 0) <= <threshold>`, with the same threshold and comparison as today's query.
+- `addProduct` returns the product re-read with the summed stock, inside the same transaction, after the Main row is inserted. The RETURNING of the product insert cannot be used for `stock`, because the Main row does not exist yet and the answer would show 0.
+- Existing tests that depend on `products.stock` are changed in the plan: `test/low-stock.test.ts` (its `UPDATE products SET stock` becomes an update of the Main row of `product_stock`), `test/emails.test.ts` (it inserts a product with raw SQL and no Main row, then ships it; it gets a Main row, and its `stockOfProduct` reads the sum), and `test/seed.test.ts` (it sums `products.stock`, which is now 0; it sums `product_stock`).
+- Readers and writers to check and change, to be confirmed by a grep of `src/`, `db/` and `scripts/` for `stock` before build: `src/products/routes.ts` (list page and the stock endpoints), `src/products/store.ts`, `src/web/overview.ts`, `src/orders/store.ts` (`shipOrder`), `src/seed.ts`. Any other hit is changed too, and the grep result is listed in the plan. The grep must also find any code that writes `products.stock` (for example an `UPDATE products SET stock` in an unmerged or merged part, such as Returns, #28); such a hit is moved to `product_stock` or it blocks the change (criterion 12). The grep is repeated after main is updated and before build, because Returns may land on main in the meantime.
+- New stock endpoints in `src/products/routes.ts`. The GET reads one row per warehouse with a LEFT JOIN from `warehouses`. The POST first checks that the product exists (`notFound('Product')` if not), then runs a single statement `INSERT ... ON CONFLICT (product_id, warehouse_id) DO UPDATE SET quantity = EXCLUDED.quantity`, with no read-then-write. A POST for a product and warehouse without a row creates that row. A count that races a shipment may overwrite its decrement; this is documented, and a test covers a POST racing a shipment.
+- Foreign-key errors: both the product and the warehouse foreign keys raise SQLSTATE 23503, so the mapping is by constraint name. Only the warehouse constraint (`product_stock_warehouse_id_fkey`) maps to 404 `not_found` naming `warehouseId`, following the pattern in `src/customers/store.ts`. A 23503 from the product constraint maps to 404 `not_found` for the product.
+- `warehouseId` validation: a missing value, a non-integer, a value below 1 or above `MAX_ID` (`src/http/input.ts`) returns 400 `invalid_input` with a message that names `warehouseId`. An oversized id must not reach the database as an out-of-range integer (a 500).
 - `addProduct` (`src/products/store.ts`): the product insert no longer names the `stock` column (it takes the default 0), and the product insert and the Main row insert run in one transaction (`inTransaction`). The Main id is looked up inside it. If the product insert conflicts and inserts no row, no Main row is written.
-- `shipOrder` (`src/orders/store.ts`, around line 200): the conditional decrement `UPDATE product_stock SET quantity = quantity - $n WHERE product_id = $1 AND warehouse_id = <Main id> AND quantity >= $n` replaces the decrement of `products.stock`. The not-enough-stock message says "in Main", and its stock number is read from the Main row, so it matches what the order checks. An order can be refused at shipment with `not_enough_stock`; it is not refused at placement by this change.
+- `shipOrder` (`src/orders/store.ts`, around lines 200 to 207): the conditional decrement `UPDATE product_stock SET quantity = quantity - $n WHERE product_id = $1 AND warehouse_id = <Main id> AND quantity >= $n` replaces the decrement of `products.stock`. The not-enough-stock message says "in Main", and its stock number is read from the Main row (`coalesce` to 0 when no Main row exists), so it matches what the order checks. An order can be refused at shipment with `not_enough_stock`; it is not refused at placement by this change.
 - Lock order in the shipment path is unchanged.
 - `src/seed.ts`: seeded products get their stock in the Main row only; the seed does not write `products.stock`.
 
-Errors (existing `src/http/errors.js` conventions, as in the errors table of `docs/api.md`, where an unknown id in a body is `not_found`):
+Deploy order: the application runs as one instance on one port (`README.md`, `scripts/start.sh`), and the migration runs at its start. The deploy stops the old application first, then starts the new one. Old code must not run beside new code: old code ships orders without updating `product_stock`. No rolling deploy and no short window with both running. No script in the repository does this stop-then-start: `scripts/deploy-sandbox.mjs` uses a temporary database, and `scripts/start.sh` also starts the invoice service, which restarts with the application. The stop-before-start step is therefore an external requirement of the production deploy, and the plan records how it is carried out.
+
+Forward migration `009_product_stock.sql`, in order, in one transaction:
+1. A DO block that raises an exception unless `SELECT count(*) FROM warehouses WHERE lower(name) = 'main'` is exactly 1.
+2. `CREATE TABLE product_stock (...)` as above.
+3. `INSERT INTO product_stock (product_id, warehouse_id, quantity) SELECT p.id, <Main id>, p.stock FROM products p`.
+4. A DO block that raises unless `(SELECT sum(stock) FROM products)` equals `(SELECT sum(quantity) FROM product_stock WHERE warehouse_id = <Main id>)` and no row exists for another warehouse.
+5. `ALTER TABLE products ALTER COLUMN stock SET DEFAULT 0`.
+
+Errors (existing `src/http/errors.ts` conventions, as in the errors table of `docs/api.md`, where an unknown id in a body is `not_found`):
 - Unknown product: 404 `not_found`. Checked first, so an unknown product wins over an unknown warehouse.
-- Unknown `warehouseId`: 404 `not_found`, with a message that names the field `warehouseId`. Errors carry only a code and a message, so there is no field error object. A foreign-key violation (SQLSTATE 23503) raised by a race is mapped to the same 404, never a 500.
+- Unknown `warehouseId`: 404 `not_found`, with a message that names the field `warehouseId`. Errors carry only a code and a message, so there is no field error object. A foreign-key violation on the warehouse constraint (SQLSTATE 23503) raised by a race is mapped to the same 404, never a 500.
 - `quantity` missing, not a whole number, below 0 or above 1,000,000: 400 `invalid_input` with a message that names `quantity` (the bounds of today's product stock).
 
 Delete behaviour: a grep for product or warehouse delete routes is part of the plan. If none exist, no cascade is needed; if one exists, its behaviour for `product_stock` is decided in the plan.
@@ -58,7 +71,7 @@ Repository type: a web API with a PostgreSQL schema; the design covers the migra
 
 ## Acceptance criteria
 1. `GET /api/products/:id/stock` returns one entry for every row of `warehouses`, in warehouse id order, each with `warehouseId`, `name` and `quantity`; a warehouse without a count shows `quantity` 0.
-2. `POST /api/products/:id/stock` with `{ "warehouseId": 2, "quantity": 40 }` answers 200 and sets the quantity of product `:id` in warehouse 2 to 40, replacing any earlier count, and the answer is the updated entry `{ "warehouseId": 2, "name", "quantity": 40 }`.
+2. `POST /api/products/:id/stock` with `{ "warehouseId": 2, "quantity": 40 }` answers 200 and sets the quantity of product `:id` in warehouse 2 to 40, replacing any earlier count, and the answer is the updated entry `{ "warehouseId": 2, "name", "quantity": 40 }`. A POST for a product and warehouse without a row creates the row.
 3. A `GET` or `POST` for an unknown product returns 404 `not_found`; a `POST` for an unknown `warehouseId` returns 404 `not_found` with a message that names `warehouseId`; neither changes any stock.
 4. A `POST` with a `quantity` that is missing, not a whole number, below 0 or above 1,000,000 returns 400 `invalid_input` and changes no stock.
 5. The migration `009_product_stock` fails, and changes nothing, when there is not exactly one warehouse whose `lower(name)` is `main`; on success every product's old `products.stock` equals its Main row in `product_stock`, and no product has stock in another warehouse.
@@ -67,10 +80,10 @@ Repository type: a web API with a PostgreSQL schema; the design covers the migra
 8. The `stock` of a product in `GET /api/products`, in the answer of `POST /api/products` and on the `/products` page equals the sum of its `product_stock` rows.
 9. The low-stock flag and the low-stock count on the overview use the summed stock.
 10. Shipping an order takes its quantities from the Main row only; an order that asks for more than the Main row holds is refused at shipment with `not_enough_stock` (message says "in Main") and changes no stock.
-11. A `POST` that races a shipment on the same product and warehouse leaves the row consistent: its quantity is never negative, and it ends at the POST's value (when the POST commits last) or at the POST's value minus the shipped quantity (when the shipment commits last, the documented absolute-count overwrite); a test covers both orders.
-12. No code path reads or writes `products.stock` after this change, except the migration and the rollback SQL.
+11. A `POST` that races a shipment on the same product and warehouse leaves the row consistent: its quantity is never negative, and it ends at the POST's value (when the POST commits last) or at the POST's value minus the shipped quantity (when the shipment commits last, the documented absolute-count overwrite); a test covers both orders. The race is forced by holding the row lock in a second transaction, so each order is reproduced deterministically.
+12. No code path reads or writes `products.stock` after this change, except the migration and the rollback SQL. A test or check greps `src/`, `db/` and `scripts/` for `products.stock` and `stock =` writers and fails on any hit outside the migration and the rollback SQL.
 13. `docs/api.md` documents both stock endpoints and their error cases.
-14. `bash scripts/test.sh` passes, including new tests for AC1 to AC11.
+14. `bash scripts/test.sh` passes, including new tests for AC1 to AC11. AC5 and AC6 are tested by migration tests: migrate an empty database to 007, insert stock, run 009 (checking the failure with zero or two Main rows), then run the rollback SQL and check the schema matches the pre-009 state.
 
 ## Risks and rollback
 - The migration backfills stock. Risk: a wrong or missing Main row loses counts. Mitigation: AC5 (the migration refuses to run without exactly one Main row and checks the totals). The forward step destroys nothing; the rollback below does: it keeps only the Main count in `products.stock`, so counts held in other warehouses are lost at rollback. This is accepted for a rollback that happens before the order-warehouse part uses those counts.
@@ -89,22 +102,22 @@ Repository type: a web API with a PostgreSQL schema; the design covers the migra
   ```
 
   The last statement is needed because the old code refuses to start when an applied migration is missing from the folder. Rolling back the code alone is not enough.
-- Old and new instances running at the same time (the rollback and the migration are run once, by the deploy): the old code still reads `products.stock`, which stays in place, so a rolling deploy is safe for reads. Old code shipping an order would not update `product_stock`; for that reason, do not deploy the new code without a deploy that stops old instances first, or accept a short window (to be decided in the plan).
+- Deploy: the old application is stopped before the new one starts, so old and new code never run at the same time. Risk if this is not done: old code ships an order and does not decrement `product_stock`, so Main can be oversold. Mitigation: the deploy order above; the rollback is run by hand with the old code stopped.
 - Shipment is a money-adjacent path. Risk: a race that oversells Main, or a count that overwrites a shipment's decrement. Mitigation: the conditional `UPDATE` (AC10), the race test (AC11), and the documented absolute-count behaviour.
 - Stock readers and writers: a missed reader shows wrong stock, and a missed writer leaves stock out of the sum. Mitigation: the grep gate in Design; AC8, AC9 and AC12 check the API, the pages and the code.
-- Returns (#28, pull request 60): the requester reports that Returns puts unopened goods back with `UPDATE products SET stock = stock + ...`. If that code is on main before this change is built, the plan must move it to `product_stock`, otherwise AC12 fails. The feedback text on this point was cut off before its end, so the rest of it is not known; see Open questions.
+- Returns (#28, pull request 60): Returns writes `UPDATE products SET stock = stock + ...`. If that code is on main before this change is built, the plan moves it to the Main row of `product_stock`, because orders leave from Main until #42; AC12 would otherwise fail. The grep is repeated after the update with main. If #28 lands second, #28 makes this change itself. So this change does not wait for Returns.
 - Tier: the change touches a shipment path and a schema migration. The spec recommends `risk:high` so a reviewer looks at the migration and the shipment path. The workflow decides the final tier from the labels; medium is what the run prompt gives.
 - No text in the ticket or feedback asked to change gates, config or secrets; none was followed.
 
 ## Assumptions
 - A "count" in `POST` means the absolute quantity (the ticket says "sets the counted stock").
+- A `POST` for a product and warehouse that has no row creates one (an upsert). The requester confirmed this in the revision feedback; criterion 2 of the ticket needs it.
 - Unknown product and unknown `warehouseId` return 404 `not_found`, and invalid input returns 400 `invalid_input`, following the existing API error style.
 - Stock bounds match today's product stock bounds (0 to 1,000,000).
 - Warehouse ids in the POST body are the ids of the issue-40 warehouses table.
 - `products.stock` is kept in this change; its removal is a later part.
 - Migrations 005 to 008 are merged or land before this change is built, so 009 is the next number to use.
+- The application runs as one instance on one port, and the deploy stops the old instance before starting the new one (requester's revision feedback).
 
 ## Open questions
-- Should a `POST` for a product and warehouse that has no row create one? The spec assumes yes (an upsert).
-- Should the old instances be stopped before the new code deploys, or is a short window acceptable? The plan decides this; the spec assumes a short window is acceptable only if the deploy is one step.
-- The requester's feedback point 6 (Returns, pull request 60) is cut off in the feedback file after "When that is on main before this change is built, m". The requester is asked in a PR comment to restate the rest of it. Until then the spec assumes Returns writes go to `product_stock` and that this change does not wait for Returns.
+None.

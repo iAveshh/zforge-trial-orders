@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS: rollback drops other-warehouse counts (now stated as accepted risk); migration order gate (build waits for 005-008 on main, added); Returns writes to products.stock (kept as open question, asked of requester); vague criteria AC2, AC5, AC11 (made explicit); addProduct insert no longer names stock (added). Spec re-stored.",
     "at": "2026-12-24T18:30:22.641Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T18:38:18.186Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Applied: POST /api/products answer re-read after Main insert; existing tests (low-stock, emails, seed) listed for change; product existence check and warehouse FK mapped by constraint name; warehouseId validation; forward migration steps written out; overview SQL given; AC11 race forced by row lock; AC12 grep check and AC5/AC6 migration tests added; errors.ts name fixed; deploy stop-before-start stated as external requirement. Not changed: none.",
+    "at": "2026-12-24T18:39:59.781Z"
   }
 ]
