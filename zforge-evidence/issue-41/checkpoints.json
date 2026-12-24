@@ -56,5 +56,31 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer returned CONCERNS on the revised plan: deploy stop-then-start not described, AC14 two-Main narrowing not stated, AC6 previous-code start not tested, routes.ts not listed, single-statement upsert check weak, hedged test-folder step. Changed: deploy procedure written into Notes; AC14 narrowing recorded; AC6 start check added to task 1; routes.ts added to task 4 files; upsert test wraps the pool query; task 1 folder fixed to 001-007 copies.",
     "at": "2026-12-24T18:58:52.053Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T19:23:12.875Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Diff matches spec AC1-AC14 and the code is correct; the reviewer found no defect in setStock, addProduct, shipOrder, overview or the Returns restock. Open gaps for the human: (1) AC5 asks for the migration failure to be tested with two Main rows too; only the zero-Main case is tested, the migration check itself is in place. (2) The AC12 guard matches writes to products.stock and not reads; no read exists in the code today. (3) Test count: test-output.txt does show 378 passed. Evidence is complete for review.",
+    "at": "2026-12-24T19:23:55.604Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T19:24:18.151Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Evidence is complete: tests exit 0, build exit 0, all spec criteria map to passing tests, review, security and pr evidence verify. Migration 009 is additive and runs in one transaction. Rollback SQL matches the migration table layout. Not blocking, but for the human before deploy: (1) a failed start after 009 commits needs the hand-run rollback SQL with the old code stopped; the spec has no written recovery step, so the deploy procedure should add one. (2) The stop-before-start order is not in the repo and must be done externally. (3) The rollback discards counts outside Main, as the spec accepts. (4) Two-Main migration case untested; the warehouses name index makes it unreachable.",
+    "at": "2026-12-24T19:25:10.707Z"
   }
 ]
