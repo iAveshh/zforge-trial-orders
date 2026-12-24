@@ -111,11 +111,23 @@ describe('orders', () => {
     ['text', '2'],
     ['far too large', 100_001],
     ['missing', undefined],
+    ['zero', 0],
+    ['minus five', -5],
   ])('refuses a quantity that is %s', async (_name, quantity) => {
-    const product = await newProduct(app);
+    const product = await newProduct(app, { name: 'Quantity probe' });
     const order = await newOrder(app);
     const response = await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity });
     expect(response.status).toBe(400);
+    expect(response.json.error.code).toBe('invalid_input');
+    expect((await app.get(`/orders/${order.id}`)).text).not.toContain('<td class="name">Quantity probe</td>');
+  });
+
+  it('adds a line with quantity 1 through the API', async () => {
+    const product = await newProduct(app);
+    const order = await newOrder(app);
+    const response = await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 1 });
+    expect(response.status).toBe(201);
+    expect(response.json.lines).toEqual([expect.objectContaining({ productId: product.id, quantity: 1 })]);
   });
 
   it('answers 404 for an unknown order, customer or product', async () => {
@@ -207,6 +219,25 @@ describe('order pages', () => {
     const response = await app.form(`/orders/${order.id}/place`);
     expect(response.status).toBe(409);
     expect(response.text).toContain('no lines');
+  });
+
+  it('shows the reason when a quantity is zero or less', async () => {
+    const probe = await newProduct(app, { name: 'Quantity probe' });
+    const order = await newOrder(app);
+    for (const quantity of ['0', '-5']) {
+      const response = await app.form(`/orders/${order.id}/lines`, { productId: String(probe.id), quantity });
+      expect(response.status).toBe(400);
+      expect(response.text).toContain('Quantity must be at least 1');
+    }
+    expect((await app.get(`/orders/${order.id}`)).text).not.toContain('<td class="name">Quantity probe</td>');
+  });
+
+  it('adds a line with quantity 1 through the order form', async () => {
+    const product = await newProduct(app);
+    const order = await newOrder(app);
+    const response = await app.form(`/orders/${order.id}/lines`, { productId: String(product.id), quantity: '1' });
+    expect(response.status).toBe(303);
+    expect(response.location).toBe(`/orders/${order.id}`);
   });
 
   it('shows the net with shipping, the tax and the total on every status', async () => {
