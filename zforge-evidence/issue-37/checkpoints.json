@@ -63,5 +63,11 @@
     "summary": "",
     "at": "2026-12-24T18:48:15.576Z",
     "advisorError": "No advisor tool is available in this harness run; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence is complete (evidence verify excluding deploy.json passed). Import price regex matches the spec's eight-digit limit; checks run before a single transaction write; no migration, additive route, rollback is a revert. Non-blocking: the test-result.json run postdates the price-limit fix; a whitespace-only line is reported as empty line rather than the spec's wording, with the same 400 outcome.",
+    "at": "2026-12-24T19:03:27.995Z"
   }
 ]
