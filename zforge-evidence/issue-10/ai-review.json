@@ -1,0 +1,142 @@
+{
+  "round": 3,
+  "codeSig": "88768c59c64efed913604bd1389802eff641ca9cbe7ffeedb729c4988cc86aa4",
+  "at": "2026-12-24T15:34:15.986Z",
+  "depth": "balanced",
+  "restarts": 1,
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "test/orders.test.ts",
+      "criterion": 8,
+      "title": "API test checks field names and order, not the values",
+      "body": "Round 1 asked for the values of the API list to be checked, not only its field names. The test 'keeps the API list as it was' now asserts id, customerName, status, note and deliveryDate of the three seeded orders with expect.objectContaining. customerId, createdAt and placedAt are still not compared. C​losed as f​ixed for the gap named in round 1; the rest is a small remaining gap, not a defect.",
+      "status": "fixed",
+      "evidence": "test/orders.test.ts lines 314-331: expect.objectContaining({ id, customerName, status: 'draft', note: '', deliveryDate: null }) for each seeded order; the live GET /api/orders returned the same eight fields with the seeded values.",
+      "line": 347,
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should a cancelled order show its total in the list?",
+      "body": "On zforge-evidence/issue-10/spec.md (not a file this change touches):\n\nOpen question 1 of the spec: should a cancelled order show its total in the Total column, or a dash? The spec's answer is the total, as the order page shows one, but that is an assumption, not an answer. Options: (a) show the total for cancelled orders, as now (the order page does the same); (b) show a dash for cancelled orders. Option (b) needs a change to src/orders/pages.ts. No answer is recorded in ai-review-decisions.json.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md line 82: \"Should a cancelled order show its total in the list, or a dash? This spec says the total, as the order page shows one.\" Live: GET /orders lists orders with status draft only; no cancelled order was seeded.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-2",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the active sort column be marked on the list?",
+      "body": "On zforge-evidence/issue-10/spec.md (not a file this change touches):\n\nOpen question 2 of the spec: should the column that is sorted be marked on the page? The spec leaves it out (not requested). Options: (a) leave the page as it is, with no mark on the active column; (b) mark the active column, for example with a class or an arrow, in ordersPage. No answer is recorded in ai-review-decisions.json.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md line 83: \"Should the active sort column be marked on the page? Not requested; left out.\" Live: GET /orders?sort=total renders the Total header as a plain link, with no mark (src/orders/pages.ts header row).",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "ad735d3c8dd331f29218ff8c654e7d4ed5484cda1990a7f928c9279318513490",
+      "at": "2026-12-24T13:56:56.116Z",
+      "open": [
+        "test/orders.test.ts\u0000API test checks field names and order, not the values"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 2
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "f31e6a995d9687661bb1702071f85a45fdd4476da56937169cdc54c425fe1197",
+      "at": "2026-12-24T14:32:32.457Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "88768c59c64efed913604bd1389802eff641ca9cbe7ffeedb729c4988cc86aa4",
+      "at": "2026-12-24T15:34:15.986Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: Total per order equals order-page Total, two decimals. Live GET /orders: #​3 43.50, #​2 112.50, #​1 19.50; GET /orders/1, /orders/2, /orders/3 Total 19.50, 112.50, 43.50. src/orders/routes.ts GET /orders uses orderTotals per row; pages.ts formats with formatCents."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: sort=customer ascending, case-insensitive. Live GET /orders?sort=customer (200): Alpha (#​2), beta (#​1), gamma (#​3). src/orders/sort.ts compareBy lowercases customerName; test 'sorts by customer name, ignoring case' passed in test-output.txt."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: sort=total highest first. Live GET /orders?sort=total (200): #​2 112.50, #​3 43.50, #​1 19.50. src/orders/sort.ts compareBy returns b.totals.totalCents - a.totals.totalCents; test 'sorts by total, highest first' passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: sort=date newest first. Live GET /orders?sort=date (200): #​3, #​2, #​1 (createdAt 15:33:16, 15:33:13, 15:33:10). src/orders/sort.ts newestFirst; test 'sorts by date, newest first' passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: GET /orders with no sort lists newest first as today. Live GET /orders (200): #​3, #​2, #​1, the same order as GET /api/orders. parseSort returns 'date' with no sort (src/orders/sort.ts); test 'lists newest first with no sort, ...' passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: sort= and sort=unknown return 200 and list newest first. Live GET /orders?sort= and GET /orders?sort=unknown: both HTTP 200, rows #​3, #​2, #​1. parseSort falls back to date; test/sort.test.ts 'falls back to date when the sort is missing, empty, unknown or repeated' passed."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: Created, Customer and Total titles link to ?sort=date, ?sort=customer, ?sort=total. Live GET /orders HTML: &lt;th>&lt;a href=\"/orders?sort=customer\">Customer&lt;/a>&lt;/th>, &lt;th>&lt;a href=\"/orders?sort=date\">Created&lt;/a>&lt;/th>, &lt;th class=\"number\">&lt;a href=\"/orders?sort=total\">Total&lt;/a>&lt;/th>. Screenshot review-e2e-1.png shows the three links."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: GET /api/orders returns the same JSON as before. Live GET /api/orders (200): {\"orders\":[...]} with the 8 summary fields per order, newest first, no totals. The GET /api/orders route (src/orders/routes.ts line 54) and listOrders (src/orders/store.ts) are not in diff.patch. No pre-change bytes recorded, so compared by code path and response shape."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: orders with equal sort values listed newest first. src/orders/sort.ts sortOrders uses compareBy(...) || newestFirst(a, b). test/sort.test.ts tie cases for customer, total and date passed in test-output.txt. Seeded live data has no ties, so this criterion is checked by unit test, not live."
+    }
+  ]
+}
