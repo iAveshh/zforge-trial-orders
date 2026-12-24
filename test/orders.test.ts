@@ -177,6 +177,20 @@ describe('order page and invoice', () => {
     expect(shipped.json.invoiceNumber).toBe(stored.rows[0].number);
   });
 
+  it('gives a null invoice id and number on the add-line, place and cancel responses without an invoice', async () => {
+    const product = await newProduct(invoiceApp, { stock: 5 });
+    const order = await newOrder(invoiceApp);
+    const added = await invoiceApp.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 1 });
+    expect(added.status).toBe(201);
+    expect(added.json).toMatchObject({ invoiceId: null, invoiceNumber: null });
+    const placed = await invoiceApp.post(`/api/orders/${order.id}/place`);
+    expect(placed.status).toBe(200);
+    expect(placed.json).toMatchObject({ invoiceId: null, invoiceNumber: null });
+    const cancelled = await invoiceApp.post(`/api/orders/${order.id}/cancel`);
+    expect(cancelled.status).toBe(200);
+    expect(cancelled.json).toMatchObject({ status: 'cancelled', invoiceId: null, invoiceNumber: null });
+  });
+
   it('shows the amounts of the invoice for placed and shipped orders', async () => {
     const wide = await newProduct(invoiceApp, { priceCents: 333, taxRate: 1500, stock: 10 });
     const narrow = await newProduct(invoiceApp, { priceCents: 25, taxRate: 1000, stock: 10 });
