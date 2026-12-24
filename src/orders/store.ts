@@ -16,6 +16,9 @@ export interface OrderSummary {
   note: string;
   createdAt: Date;
   placedAt: Date | null;
+  /** The warehouse the order ships from; null until the order is placed. */
+  warehouseId: number | null;
+  warehouseName: string | null;
 }
 
 export interface OrderLine {
@@ -48,8 +51,9 @@ export interface Order extends OrderSummary {
 type Queryable = pg.Pool | pg.PoolClient;
 
 const SUMMARY = `SELECT o.id, o.customer_id AS "customerId", c.name AS "customerName", o.status,
-    o.delivery_date AS "deliveryDate", o.note, o.created_at AS "createdAt", o.placed_at AS "placedAt"
-  FROM orders o JOIN customers c ON c.id = o.customer_id`;
+    o.delivery_date AS "deliveryDate", o.note, o.created_at AS "createdAt", o.placed_at AS "placedAt",
+    o.warehouse_id AS "warehouseId", w.name AS "warehouseName"
+  FROM orders o JOIN customers c ON c.id = o.customer_id LEFT JOIN warehouses w ON w.id = o.warehouse_id`;
 
 export async function listOrders(pool: pg.Pool): Promise<OrderSummary[]> {
   return (await pool.query(`${SUMMARY} ORDER BY o.created_at DESC, o.id DESC`)).rows;
@@ -173,16 +177,39 @@ async function checkMove(client: pg.PoolClient, id: number, to: Status): Promise
   if (!canMove(from, to)) throw conflict('wrong_status', `An order that is ${from} cannot become ${to}`);
 }
 
+/**
+ * The warehouse an order ships from: the first by name, letter case ignored, that holds every product of
+ * the order in the quantity the order needs (the lines of one product added up). When none holds it, the
+ * first by name. Nothing is reserved here; shipOrder takes the stock.
+ */
+async function chooseWarehouse(client: pg.PoolClient, orderId: number): Promise<number> {
+  const result = await client.query(
+    `WITH needed AS (
+       SELECT product_id, sum(quantity)::integer AS quantity FROM order_lines WHERE order_id = $1 GROUP BY product_id
+     )
+     SELECT w.id, bool_and(coalesce(ps.quantity, 0) >= n.quantity) AS holds
+     FROM warehouses w
+     CROSS JOIN needed n
+     LEFT JOIN product_stock ps ON ps.warehouse_id = w.id AND ps.product_id = n.product_id
+     GROUP BY w.id, w.name
+     ORDER BY holds DESC, lower(w.name), w.id
+     LIMIT 1`,
+    [orderId],
+  );
+  if (!result.rows[0]) throw conflict('no_warehouse', 'There is no warehouse to ship from');
+  return result.rows[0].id;
+}
+
 export function placeOrder(pool: pg.Pool, id: number): Promise<Order> {
   return inTransaction(pool, async (client) => {
     await checkMove(client, id, 'placed');
     if ((await listLines(client, id)).length === 0) throw conflict('no_lines', 'The order has no lines');
+    const warehouseId = await chooseWarehouse(client, id);
     const now = new Date();
-    await client.query(`UPDATE orders SET status = 'placed', placed_at = $2, delivery_date = $3 WHERE id = $1`, [
-      id,
-      now,
-      deliveryDate(now),
-    ]);
+    await client.query(
+      `UPDATE orders SET status = 'placed', placed_at = $2, delivery_date = $3, warehouse_id = $4 WHERE id = $1`,
+      [id, now, deliveryDate(now), warehouseId],
+    );
     const order = await getOrder(client, id);
     await insertEmail(client, id, placedEmail(order));
     return order;
@@ -204,30 +231,34 @@ export function cancelOrder(pool: pg.Pool, id: number): Promise<Order> {
 export function shipOrder(pool: pg.Pool, id: number, carrier: string, trackingCode: string): Promise<Order> {
   return inTransaction(pool, async (client) => {
     await checkMove(client, id, 'shipped');
+    // The order row is locked by checkMove, so its warehouse is the one chosen when it was placed.
+    const warehouseId = (await client.query('SELECT warehouse_id FROM orders WHERE id = $1', [id])).rows[0].warehouse_id;
     // Always in product order, so that two shipments cannot wait for each other.
     const needed = await client.query(
       `SELECT product_id AS "productId", sum(quantity) AS quantity FROM order_lines
        WHERE order_id = $1 GROUP BY product_id ORDER BY product_id`,
       [id],
     );
-    // Shipments take their stock from Main only, until the warehouse of an order is chosen.
     for (const { productId, quantity } of needed.rows) {
       // The condition is checked again after waiting for another shipment of the same product.
       const taken = await client.query(
         `UPDATE product_stock SET quantity = quantity - $2
-         WHERE product_id = $1 AND warehouse_id = (SELECT id FROM warehouses WHERE lower(name) = 'main')
-           AND quantity >= $2`,
-        [productId, quantity],
+         WHERE product_id = $1 AND warehouse_id = $3 AND quantity >= $2`,
+        [productId, quantity, warehouseId],
       );
       if (taken.rowCount === 0) {
         const product = await client.query(
-          `SELECT p.code, coalesce((SELECT ps.quantity FROM product_stock ps JOIN warehouses w ON w.id = ps.warehouse_id
-             WHERE ps.product_id = p.id AND lower(w.name) = 'main'), 0) AS stock
-           FROM products p WHERE p.id = $1`,
-          [productId],
+          `SELECT p.code, w.name AS "warehouseName", coalesce(ps.quantity, 0) AS stock
+           FROM products p JOIN warehouses w ON w.id = $2
+           LEFT JOIN product_stock ps ON ps.product_id = p.id AND ps.warehouse_id = w.id
+           WHERE p.id = $1`,
+          [productId, warehouseId],
         );
-        const { code, stock } = product.rows[0];
-        throw conflict('not_enough_stock', `Not enough stock of ${code} in Main: ${stock} left, ${quantity} needed`);
+        const { code, warehouseName, stock } = product.rows[0];
+        throw conflict(
+          'not_enough_stock',
+          `Not enough stock of ${code} in ${warehouseName}: ${stock} left, ${quantity} needed`,
+        );
       }
     }
     await client.query('INSERT INTO shipments (order_id, carrier, tracking_code) VALUES ($1, $2, $3)', [

@@ -1,0 +1,85 @@
+[
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: unknown warehouseId needs an explicit existence check (not_found, not a raw FK error); optional warehouseId parsing and null handling; GROUP BY product and warehouse in shipping; docs/api.md Stock and not_enough_stock text; rollback is forward-only, not a column drop; parent issue 39 conflict must block plan approval; tier not pre-decided. Spec revised for all of these; test fixture scope added.",
+    "at": "2026-12-24T20:03:20.456Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:12:17.390Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer returned CONCERNS: add tests for no_warehouse, null warehouse on drafts and the draft page text; state the migration precondition (010 and 011 must be on the default branch); fix the check order (no_lines before no_warehouse); name the stock shortage after placement in Risks. All four are applied in the spec.",
+    "at": "2026-12-24T20:12:53.379Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: fixture helpers came after the tests that need them (moved to Task 3); concurrency test had no expected result (now final stock sums); criterion 9 had no test (added); order-page test file named; commit notes say Tasks 1-6 ship together; grep pass condition stated. Plan revised accordingly.",
+    "at": "2026-12-24T20:21:13.620Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T20:29:08.399Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: blocked start until 011 is on the branch; ambiguous file paths; fresh-app helper not named; migration test data underspecified; return edge case. Applied all: named files and helpers (startApp, test/helpers/orders.ts, test/warehouse-fixtures.test.ts), pointed the migration test at the product-stock migration test's INSERT columns, stated returns only for shipped orders.",
+    "at": "2026-12-24T20:30:05.129Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Acceptance criteria 1-12 map to the diff; shipment, returns and placement use the order's warehouse; migration 012 refuses without exactly one Main and backfills placed orders only; tests and docs cover the spec cases; test and build exit 0. Open nits, not blocking: a placed order with NULL warehouse_id would give a 500 at shipment (cannot occur after the backfill); a missing space in test/helpers/orders.ts.",
+    "at": "2026-12-24T20:53:28.599Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:00:58.667Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Test and build evidence exit 0 (532 tests). All 12 acceptance criteria covered by the diff and by test names cited in pr.md. Placement, shipment and returns use the order's warehouse; migration 012 refuses unless one Main exists. Review finding l-1 is fixed in code. Non-blocking nits: a NULL warehouse_id on a placed order would give a 500 at shipment (unreachable after backfill); the concurrent-shipment test uses Promise.all, which does not prove lock order. Open for the human approver: the ticket asks for per-line warehouses, the spec replaces that with one warehouse per order.",
+    "at": "2026-12-24T21:02:01.573Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:35:08.487Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. The diff matches spec acceptance criteria 1 to 12 on the points checked: placement choice, shipping from the order's warehouse, returns to the order's warehouse, migration 012 backfill, API and page fields, docs. No blocking defect. Minor: a placed order with NULL warehouse_id would give a 500 rather than 409; cannot occur on new data. Tests 533 passed and build exit 0 per evidence.",
+    "at": "2026-12-24T21:35:33.504Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T21:35:49.885Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence complete: 533 tests and build passed, review and security found nothing blocking, and each acceptance criterion maps to a named test. Migration 012 is forward-only and checks for exactly one Main before it adds the column. The deploy only touches a temporary database. The backfill locks placed orders, so the real run needs a quiet window and an agreed rollback plan.",
+    "at": "2026-12-24T21:36:13.103Z"
+  }
+]
