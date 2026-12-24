@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer returned CONCERNS on the revised spec. Changed: startup limits for ADMIN_EMAIL (254) and ADMIN_PASSWORD (1024) with a logged refusal naming the setting; sign-out Max-Age=0 cookie sent in every case, criterion 6 updated; lock stated as pg_advisory_xact_lock and why it differs from migrate.ts; characters counted as code points; exact cookie-name parse rule; headers on all Reply variants; startup failure stops the server from listening.",
     "at": "2026-12-24T22:55:15.154Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T23:01:37.389Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed the plan: non-string email counts as empty; blank ADMIN_EMAIL with password set is exactly one missing (logged); verifyPassword returns false when scrypt throws; send() headers and 204 branch covered by route tests; non-string email test added. Error page data-code confirmed in layout.ts.",
+    "at": "2026-12-24T23:02:33.814Z"
   }
 ]
