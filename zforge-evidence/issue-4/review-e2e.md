@@ -1,21 +1,19 @@
-# End to end check: issue-4 (product search)
+# End to end check: issue-4 (PR 16), ai-review
 
-The app at http://127.0.0.1:3000 answered `/health` (200). Six products were seeded through `POST /api/products` (plus one with HTML in its name), then each criterion was checked with `review http` and `review screenshot`.
+The app did not start this round (Review facts), so no request was sent with `review http` or `review screenshot`, and the app was not exercised. Each criterion was checked from the code and the trusted test run (`zforge-evidence/issue-4/test-output.txt`, exit 0, 123 tests passed including the 21 in `test/products-search.test.ts`). No new screenshot was taken this round.
 
-| Criterion | Check | Result | Evidence |
-|---|---|---|---|
-| 1 | `GET /products?q=bolt` shows only BOLT-M6 | pass | review-e2e-1.png, page markup |
-| 2 | `GET /api/products?q=bolt` returns the matching products in the same shape | pass | API response, HTTP 200 |
-| 3 | `q=BOLT` and `q=bolt` return the same JSON | pass | two API responses, identical |
-| 4 | Search box holds `bolt` on `/products?q=bolt` | pass | review-e2e-1.png |
-| 5 | `q=<b>bold</b>` shown escaped; product name `<i>tag</i>` shown as text | pass | page markup for both |
-| 6 | No q, empty q and spaces-only q return all products | pass | API responses |
-| 7 | `q=%25` returns PCT-1 only; `q=_` returns UND_1 only | pass | API responses |
-| 8 | `q=640` (price) and `q=120` (stock) return nothing | pass | API responses |
-| 9 | 201-character q and NUL q refused with invalid input on API and page | pass (page 201-char case from the named test) | 400 responses and messages |
-| 10 | `q=%20bolt%20` matches bolt; `q=%20%20` shows all | pass | API responses |
-| 11 | GET form to /products with q input and Search button; submission returns matches | pass | page markup, screenshot |
+Criterion by criterion (no end to end request this round; verdicts rest on the code and the tests):
 
-Not exercised: the `//` request path (the client refuses that path, so the test named "answers a request whose path starts with two slashes" is the only evidence). No browser click on the Search button; the GET form was checked by its markup and by the GET it produces.
+1. Search lists only name or code matches: not exercised end to end; code and test "matches the name" pass. Not run this round.
+2. API search returns the same products in the `products` array: not exercised end to end; test "returns the matches with the same shape as the full list" passes. Not run this round.
+3. `BOLT` and `bolt` match the same: not exercised end to end; test "ignores case" passes. Not run this round.
+4. Search box shows `bolt`: not exercised end to end (no screenshot this round); test asserts `value="bolt"` in the page markup and passes. The screenshot from the previous round was on an earlier commit and is not used here.
+5. HTML is shown as text: not exercised end to end; tests "shows the search text as text" and "shows a product name as text" pass.
+6. No `q` or empty `q` returns all products: not exercised end to end; two tests pass.
+7. `%` and `_` match literally: not exercised end to end; test "matches % and _ literally" passes.
+8. Only name and code are matched: not exercised end to end; tests "does not match the price" and "does not match the stock" pass.
+9. Length over 200 or NUL refused on page and API: not exercised end to end; test "refuses a search text that is too long or has a zero byte" passes.
+10. Surrounding spaces trimmed; spaces-only shows all: not exercised end to end; test "trims the text" passes.
+11. GET search form without JavaScript: not exercised end to end; test checks the markup and the GET route. The browser click was not run.
 
-Summary: 11 criteria passed, 0 failed.
+Result: 0 passed and 0 failed end to end, because nothing was exercised this round.
