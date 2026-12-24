@@ -1,0 +1,71 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T16:22:52.686Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS on six points; applied all: shipped quantity is order_lines.quantity, lines must belong to the return's order, missing shipped_at refused, requests before shipped_at refused, helpers named for the migration test, per-return rounding recorded as an accepted limit.",
+    "at": "2026-12-24T16:23:28.641Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T16:34:14.011Z",
+    "advisorError": "No advisor tool is available in this harness; advisor is disabled in zforge.yaml"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE: refund formula checked (f(1)=400, f(2)=799 for 333 cents at 2000 bp), feedback points covered, criteria numbered. Changed: migration-number risk now says re-check at merge time; the 30-day window is stated as inclusive with no damaged exception; AC1 now tests the state constraint.",
+    "at": "2026-12-24T16:34:43.636Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS) on the draft plan: the Task 1 test did not check the foreign keys, and rejection tests could pass for the wrong reason; the migration-number check at merge was missing; the refund input allowed two different before values for one line. Changed: FK inserts added with SQLSTATE 23503 and 23514 asserted; merge-time check of 004 added; returnRefundCents throws when entries of one line disagree, with a test.",
+    "at": "2026-12-24T16:56:51.077Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T17:05:13.760Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict APPROVE: all acceptance criteria map to tasks; commands limited to bash scripts/test.sh and npm run build. Migration number taken at build time as NNN_returns.sql per revision. Noted that spec Design still says the number is chosen at plan time; left as a spec-revision follow-up, no plan change needed. No changes made.",
+    "at": "2026-12-24T17:05:30.072Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Every acceptance criterion has a real test; refund is cumulative per line via lineNetCents and lineTaxCents with no shipping; migration only adds two tables and an index; test output exit 0. Open nit: the AC13 test checks arity, not state (property holds by construction).",
+    "at": "2026-12-24T17:36:00.004Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: code matches AC1-AC15, tests 226 passed and build exit 0; review.md and security.md found no blocking issue. Minor, non-blocking: AC13 test uses a cast (weak, property holds by construction); migration test does not import require-database helper named in the spec.",
+    "at": "2026-12-24T17:41:18.126Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Every acceptance criterion 1-15 has a test; refund and rules match spec; test run 227 passed, build exit 0; review.md and security.md are not placeholders. Concerns: AC13 test is weak (state is not read by the refund); the spec says the migration test uses test/helpers/require-database.ts for its skip rule, but the test does not import it (no test does), so it runs like the other database tests. Neither blocks human review.",
+    "at": "2026-12-24T17:50:51.358Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP, resolved before recording. Concern 1: the recorded test run predated the invalid-date commit; re-ran bash scripts/test.sh and npm run build on the current tree, both pass (all 20 files, 228 tests). Concern 2: pr.md did not list the invalid-date test; added it, and review.md now covers commit e1826a3. Migration 005 is additive only (two CREATE TABLE and one CREATE INDEX); the sandbox deploy only creates and drops its own temporary database. Open items, not blocking: recheck migration number 005 at merge, and the API part must lock the returned counts.",
+    "at": "2026-12-24T17:51:55.731Z"
+  }
+]
