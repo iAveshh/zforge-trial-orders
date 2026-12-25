@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { csvField, csvLine } from '../src/orders/csv.js';
-import { getOrder, listOrderExport } from '../src/orders/store.js';
+import { ordersCsv } from '../src/orders/csv.js';
+import { getOrder, listOrderExport, type OrderExportRow } from '../src/orders/store.js';
 import { orderTotals } from '../src/pricing/price.js';
 import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
@@ -44,31 +44,51 @@ function parseCsv(text: string): string[][] {
   return rows;
 }
 
+/** An export row in the shape listOrderExport returns; only the customer name varies in these tests. */
+function exportRow(customerName: string): OrderExportRow {
+  return {
+    id: 7,
+    customerId: 1,
+    customerName,
+    status: 'draft',
+    createdAt: new Date('2026-01-02T10:00:00Z'),
+    placedAt: null,
+    deliveryDate: null,
+    note: '',
+    warehouseId: null,
+    warehouseName: null,
+    totalCents: 750,
+  } as OrderExportRow;
+}
+
 describe('csv', () => {
-  it('leaves a plain value unchanged', () => {
-    expect(csvField('Harbour Hardware')).toBe('Harbour Hardware');
-    expect(csvField('')).toBe('');
+  const HEADER = 'order,customer,status,created,delivery,total\r\n';
+  const VECTORS: [string, string][] = [
+    ['Harbour Hardware', 'Harbour Hardware'],
+    ['', ''],
+    ['=SUM(A1)', '=SUM(A1)'],
+    ['Smith, J', '"Smith, J"'],
+    ['say "hi"', '"say ""hi"""'],
+    ['a\nb', '"a\nb"'],
+    ['a\rb', '"a\rb"'],
+    [' leading space', ' leading space'],
+    ['trailing space ', 'trailing space '],
+  ];
+
+  it('writes each vector as one field, quoted only where it must be', () => {
+    for (const [value, field] of VECTORS) {
+      expect(ordersCsv([exportRow(value)]).slice(HEADER.length)).toBe(`7,${field},draft,2026-01-02,,7.50\r\n`);
+    }
   });
 
-  it('does not change a leading =', () => {
-    expect(csvField('=SUM(A1)')).toBe('=SUM(A1)');
-  });
-
-  it('quotes a comma, a quote, a carriage return and a line feed', () => {
-    expect(csvField('Smith, J')).toBe('"Smith, J"');
-    expect(csvField('say "hi"')).toBe('"say ""hi"""');
-    expect(csvField('a\nb')).toBe('"a\nb"');
-    expect(csvField('a\rb')).toBe('"a\rb"');
-  });
-
-  it('ends each line with CRLF and quotes the fields that need it', () => {
-    expect(csvLine(['a', 'b,c'])).toBe('a,"b,c"\r\n');
+  it('ends each row with CRLF', () => {
+    expect(ordersCsv([exportRow('a'), exportRow('b,c')]).endsWith('"b,c",draft,2026-01-02,,7.50\r\n')).toBe(true);
   });
 
   it('parses back the tricky values', () => {
-    const values = ['Smith, J', 'say "hi"', 'line one\r\nline two', '=SUM(A1)'];
-    const row = csvLine(values);
-    expect(parseCsv(row)).toEqual([values]);
+    const values = VECTORS.map(([value]) => value);
+    const rows = parseCsv(ordersCsv(values.map(exportRow))).slice(1);
+    expect(rows.map((row) => row[1])).toEqual(values);
   });
 
   it('formats an order with no lines as 7.50', () => {

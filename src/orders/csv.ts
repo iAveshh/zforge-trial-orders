@@ -1,30 +1,25 @@
+import { stringify } from 'csv-stringify/sync';
 import { formatCents } from '../shared/text.js';
 import type { OrderExportRow } from './store.js';
 
-/** RFC 4180: a field with a comma, a quote or a line break is quoted, and its quotes are doubled. */
-export function csvField(value: string): string {
-  if (!/[",\r\n]/.test(value)) return value;
-  return `"${value.replaceAll('"', '""')}"`;
-}
-
-/** One row, ended by CRLF as RFC 4180 asks. */
-export function csvLine(fields: string[]): string {
-  return `${fields.map(csvField).join(',')}\r\n`;
-}
+const COLUMNS = ['order', 'customer', 'status', 'created', 'delivery', 'total'] as const;
 
 /** The orders export: a header, then one row per order, in the order given. */
 export function ordersCsv(rows: OrderExportRow[]): string {
-  return [
-    csvLine(['order', 'customer', 'status', 'created', 'delivery', 'total']),
-    ...rows.map((row) =>
-      csvLine([
-        String(row.id),
-        row.customerName,
-        row.status,
-        row.createdAt.toISOString().slice(0, 10),
-        row.deliveryDate ?? '',
-        formatCents(row.totalCents),
-      ]),
-    ),
-  ].join('');
+  return stringify(
+    rows.map((row) => ({
+      order: String(row.id),
+      customer: row.customerName,
+      status: row.status,
+      created: row.createdAt.toISOString().slice(0, 10),
+      delivery: row.deliveryDate ?? '',
+      total: formatCents(row.totalCents),
+    })),
+    {
+      header: true,
+      columns: [...COLUMNS],
+      record_delimiter: 'windows',
+      quoted_match: /[\r\n]/,
+    },
+  );
 }
