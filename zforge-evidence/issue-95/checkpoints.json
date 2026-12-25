@@ -45,9 +45,15 @@
     "at": "2026-12-25T09:30:29.724Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP: the change is complete and safe for human review. Counts come from the same scoped list as the table, before filter, sort and paging; no SQL, route or dependency change. Tests and build pass on the current branch (98 files, 1405 tests). Open: spec AC1 says the line is directly after the link paragraph, but the status filter links now sit between; the line is still directly above the table. The spec owner should confirm the placement.",
+    "at": "2026-12-25T13:41:17.712Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence verified complete (deploy.json excluded, as expected before deploy). Change limited to src/orders/pages.ts, src/orders/routes.ts, src/orders/status.ts and test/orders-status-counts.test.ts. Deploy targets the PR branch on staging before merge and can be rolled back by redeploying the previous revision, so no irreversible step. Caveat: confirm the change has no data or schema migrations before the deploy runs; human review is not yet done, so the protected environment approval covers that.",
-    "at": "2026-12-25T09:40:59.152Z"
+    "summary": "CONCERNS, not STOP: the change is low risk and reversible (no schema, route or dependency change; rollback is a revert). Evidence verify is complete. Open before deploy: spec AC1 says the line is directly after the link paragraph, but the status filter links sit between; the spec owner should confirm the placement or amend AC1. The test regex accepts any paragraph before the line.",
+    "at": "2026-12-25T13:41:33.769Z"
   }
 ]
