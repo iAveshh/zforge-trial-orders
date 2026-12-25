@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:52:24.747Z",
+    "advisorError": "No advisor tool is available in this run (advisor is not enabled in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS on four points: the empty-to-NULL conversion was not designed; the tests missed the empty and whitespace-only cases and the POST /orders form route; customer visibility of the code was not stated; list and CSV wording was inconsistent. Changed: readNewOrder now converts empty to null (string or null), createOrder takes string or null, tests added for empty, whitespace and the form route, customer visibility added as acceptance criterion 5, and criterion 8 states that list and CSV output stay unchanged.",
+    "at": "2026-12-25T07:52:58.011Z"
+  }
+]
