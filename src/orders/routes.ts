@@ -24,8 +24,8 @@ import {
 } from './store.js';
 
 function create({ pool, fields }: Context, read: Fields = fields): Promise<Order> {
-  const { customerId, note } = readNewOrder(read);
-  return createOrder(pool, customerId, note);
+  const { customerId, note, deliveryNote } = readNewOrder(read);
+  return createOrder(pool, customerId, note, deliveryNote);
 }
 
 function add({ pool, id, fields }: Context, read: Fields = fields): Promise<Order> {

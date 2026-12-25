@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deliveryDate } from '../src/orders/delivery.js';
 import { readNewOrder } from '../src/orders/input.js';
@@ -240,6 +241,72 @@ describe('orders', () => {
       { quantity: 3, unitPriceCents: 250, taxRate: 2000 },
     ]);
     expect((await listLinesOf(app.db.pool, [])).size).toBe(0);
+  });
+});
+
+describe('order delivery note in the API and the form', () => {
+  const newCustomer = async () => (await app.post('/api/customers', CUSTOMER)).json;
+
+  it('takes deliveryNote on POST /api/orders and returns it in the order', async () => {
+    const customer = await newCustomer();
+    const response = await app.post('/api/orders', {
+      customerId: customer.id,
+      note: '',
+      deliveryNote: 'Ring at the back door',
+    });
+    expect(response.status).toBe(201);
+    expect(response.json.deliveryNote).toBe('Ring at the back door');
+  });
+
+  it('gives deliveryNote null on POST /api/orders without one', async () => {
+    const customer = await newCustomer();
+    const response = await app.post('/api/orders', { customerId: customer.id, note: '' });
+    expect(response.status).toBe(201);
+    expect(response.json.deliveryNote).toBeNull();
+  });
+
+  it('refuses a deliveryNote of 201 characters on POST /api/orders', async () => {
+    const customer = await newCustomer();
+    const response = await app.post('/api/orders', {
+      customerId: customer.id,
+      note: '',
+      deliveryNote: 'x'.repeat(201),
+    });
+    expect(response.status).toBe(400);
+    expect(response.json.error.code).toBe('invalid_input');
+  });
+
+  it('saves a padded deliveryNote trimmed', async () => {
+    const customer = await newCustomer();
+    const response = await app.post('/api/orders', {
+      customerId: customer.id,
+      note: '',
+      deliveryNote: '  Side gate  ',
+    });
+    expect(response.json.deliveryNote).toBe('Side gate');
+  });
+
+  it('saves the deliveryNote sent with the new-order form', async () => {
+    const customer = await newCustomer();
+    const created = await app.form('/orders', {
+      customerId: String(customer.id),
+      note: '',
+      deliveryNote: 'Ring twice',
+    });
+    expect(created.status).toBe(303);
+    const id = Number(created.location.split('/').pop());
+    expect((await getOrder(app.db.pool, id)).deliveryNote).toBe('Ring twice');
+  });
+
+  it('documents deliveryNote in the Orders section of docs/api.md', async () => {
+    const docs = await readFile(new URL('../docs/api.md', import.meta.url), 'utf8');
+    const start = docs.indexOf('## Orders');
+    const section = docs.slice(start, docs.indexOf('## Returns'));
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(section).toContain('deliveryNote');
+    const row = section.split('\n').find((line) => line.startsWith('| `POST /api/orders` |'));
+    expect(row).toContain('deliveryNote');
+    expect(row).toContain('at most 200 characters');
   });
 });
 
