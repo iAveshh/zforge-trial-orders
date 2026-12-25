@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T03:00:38.713Z",
+    "advisorError": "advisor tool is not available in this run (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: form strings vs numeric customer id; non-atomic last-admin check; sign-in/switch-off race; placement; test gaps; sign-in check wording. Spec revised: formWhole mapping for customer id, FOR UPDATE lock on active admins with caller re-check, insert guard FOR SHARE in session create, single location in existing accounts modules, tests extended, check written as !account || !matches || !account.active.",
+    "at": "2026-12-25T03:01:25.967Z"
+  }
+]
