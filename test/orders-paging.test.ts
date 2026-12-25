@@ -59,6 +59,14 @@ describe('order list paging', () => {
     expect(response.text).toContain('<a href="/orders?sort=total&amp;page=3">Next</a>');
   });
 
+  it('keeps the status filter in the page links of a filtered list', async () => {
+    // Every order created above is a draft, so the draft filter shows the whole list in the same pages.
+    const response = await app.get('/orders?status=draft&page=2');
+    expect(rowIds(response.text)).toEqual(byDate().slice(50, 100));
+    expect(response.text).toContain('<a href="/orders?status=draft">Previous</a>');
+    expect(response.text).toContain('<a href="/orders?status=draft&amp;page=3">Next</a>');
+  });
+
   it('shows an empty table past the last page, with First page back to the start', async () => {
     const past = await app.get('/orders?page=4');
     expect(past.status).toBe(200);
