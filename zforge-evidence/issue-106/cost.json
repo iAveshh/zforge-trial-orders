@@ -1,1 +1,1 @@
-{"costUsd":0.010559,"runs":[{"stage":"draft-spec","model":"claude-haiku-5-5","costUsd":0.010558629999999998,"tokens":{"input":28,"cacheWrite":26670,"cacheRead":326218,"output":5488},"billing":"licence"}]}
+{"costUsd":0.02525,"runs":[{"stage":"draft-spec","model":"claude-haiku-5-5","costUsd":0.010558629999999998,"tokens":{"input":28,"cacheWrite":26670,"cacheRead":326218,"output":5488},"billing":"licence"},{"stage":"draft-plan","model":"claude-haiku-5-5","costUsd":0.0146912,"tokens":{"input":28,"cacheWrite":37642,"cacheRead":355450,"output":9569},"billing":"licence"}]}
