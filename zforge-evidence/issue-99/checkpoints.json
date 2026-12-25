@@ -75,9 +75,15 @@
     "at": "2026-12-25T14:57:57.892Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking human review. All 11 acceptance criteria are met by code and tests for the non-heavy case, and tests and build pass. Open for the approver: orders over 30,000 g keep 15.00 shipping even at 100.00 or more, which AC1 as written does not allow (decision needed before merge). Also open, test strength only: the printed-invoice checks are substring matches, and the 750 migration case relies on the column default. Migration is 018 not 017 (017 is taken); spec text is stale on this and on the backfill.",
+    "at": "2026-12-25T15:38:45.520Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking. The migration is additive (ADD COLUMN with DEFAULT 750) and the evidence covers all 11 criteria. Concerns for the approver: the rollback is not complete as written: invoices made during the window for goods of 100.00 or more store shipping 0, and after a code revert the old printable-invoice path would use the flat 750 and refuse them with totals_differ. Un-invoiced drafts and placed orders at 100.00 or more drop by 7.50 on deploy; the approver should accept that before deploying. Migration 018 differs from the spec's 017 (open in review.md).",
-    "at": "2026-12-25T14:58:29.615Z"
+    "summary": "CONCERNS, not STOP. Nothing is irreversible in the sandbox deploy: the migration only adds a column with default 750 and a backfill from stored net less goods, and the deploy uses a temporary database. Reasons: the recorded test result and deploy.json predate the latest merge on HEAD (58287eb); the current tree was rerun in this run and passes (103 files, 1452 tests, invoice service 44, build clean), so the workflow's rerun after this run should confirm it. Open for the approver before merge: orders over 30,000 g keep 15.00 shipping at 100.00 or more, which AC1 as written does not allow. On a real database the backfill UPDATE touches every invoice row, so a backup or window is advisable before production.",
+    "at": "2026-12-25T15:40:41.289Z"
   }
 ]
