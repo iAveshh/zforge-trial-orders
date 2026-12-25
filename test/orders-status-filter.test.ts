@@ -88,3 +88,34 @@ describe('the order list filtered by status (customer)', () => {
     expect(response.text).not.toContain('New order');
   });
 });
+
+// Characterisation: the order API never reads the status filter. These tests pass against the unchanged API and
+// catch a regression made in the list route.
+describe('the order API ignores the status filter (criterion 7)', () => {
+  let app: TestApp;
+
+  beforeAll(async () => {
+    app = await startApp();
+    const product = await newProduct(app, { stock: 100 });
+    await newOrder(app);
+    await placedOrder(app, product.id);
+  });
+  afterAll(() => app.stop());
+
+  it('GET /api/orders returns every order, with and without status=placed, the same body', async () => {
+    const all = await app.get('/api/orders');
+    const filtered = await app.get('/api/orders?status=placed');
+    expect(all.status).toBe(200);
+    expect(filtered.status).toBe(200);
+    expect(all.json.orders).toHaveLength(2);
+    expect(filtered.text).toBe(all.text);
+  });
+
+  it('GET /api/orders.csv returns every order, with and without status=placed, the same body', async () => {
+    const all = await app.get('/api/orders.csv');
+    const filtered = await app.get('/api/orders.csv?status=placed');
+    expect(all.status).toBe(200);
+    expect(filtered.status).toBe(200);
+    expect(filtered.text).toBe(all.text);
+  });
+});
