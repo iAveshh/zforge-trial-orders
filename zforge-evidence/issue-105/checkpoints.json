@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:54:29.888Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: the role check must sit inside cancelOrder after the row lock; orderPage needed a viewer flag and the /orders/:id handler had to pass it; acceptance criteria lacked shipped, invoiced-placed and customer-test coverage. Spec revised for all four: check moved into cancelOrder after lockOrder (before the invoice check), handler and orderPage parameter added, criteria 10-11 added for shipped and invoiced placed orders, criterion 12 covers customer and all tests.",
+    "at": "2026-12-25T08:54:59.820Z"
+  }
+]
