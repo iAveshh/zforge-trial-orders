@@ -1,17 +1,23 @@
-# End to end review: issue-89 (PR 121)
+# End to end: issue-89 (filter the order list by status)
 
-The app ran at http://127.0.0.1:3000. Requests went through `review http` (api) with a signed-in session from the app log (admin, and the customer account). The app's database had no orders when the review began, so the review created seed data through the API on that throwaway database: product REV-1, customers 2 (Harbour Hardware) and 1 (existing review customer), and orders #1 draft, #2 and #3 placed, #4 shipped, #5 cancelled, #6 draft for customer 1.
+App: http://127.0.0.1:3000 (ready). Requests sent with `review http` using the admin and customer session Cookie headers from the app log. The database was empty at the start, so I seeded it through the API (one product, a second customer, and seven orders covering draft, placed, shipped and cancelled, with one placed order of customer 2).
 
-`review screenshot` (browser) was run for `/orders?status=placed`; it had no session and shows the sign-in page (`review-e2e-1.png`), so it proves nothing about the list. The page checks below are from the HTTP responses.
+| # | Criterion | What was sent | Result |
+|---|-----------|---------------|--------|
+| 1 | 1 | GET /orders?status=placed (admin) | pass: #7, #6, #3 only |
+| 2 | 1 | GET /orders?status=draft (admin) | pass: #2, #1 only |
+| 3 | 1 | GET /orders?status=shipped (admin) | pass: #4 only |
+| 4 | 1 | GET /orders?status=cancelled (admin) | pass: #5 only |
+| 5 | 2 | GET /orders?status=placed and GET /orders (admin) | pass: All is a link on the filtered page, Placed is plain text; status links present; unfiltered All is plain text (accepted decision) |
+| 6 | 3 | GET /orders (admin, no status) | pass: #7 to #1, all seven orders |
+| 7 | 4 | GET /orders?status=unknown (admin) | pass: all seven orders |
+| 8 | 6 | GET /orders?status=placed (customer 1) | pass: #7 and #3 only, no New order, status links present |
+| 9 | 6 | GET /orders?status=unknown (customer 1) | pass: own orders only (#7, #5, #4, #3, #1), no New order |
+| 10 | 7 | GET /api/orders?status=placed and GET /api/orders | pass: same seven orders |
+| 11 | 7 | GET /api/orders.csv?status=placed and GET /api/orders.csv | pass: same seven rows |
+| 12 | 5 | GET /orders?sort=total (admin) and GET /orders?status=placed (admin) | pass in parts: sort=total lists #7 (52.50), #6, #4, #3 (22.50 each), #5, #2, #1 (0), so its placed rows are #7, #6, #3; the placed filter lists #7, #6, #3; sort links on the filtered page keep status=placed. The combined URL itself is not exercised (row below). |
+| - | 5 | GET /orders?status=placed&sort=total | not exercised: the review command refuses `&`, and `%26` arrives as one unknown value (it shows every order). Covered only by the trusted test, which passed. |
 
-## Criterion by criterion
+Pass: 12. Fail: 0. Not exercised: 1 (criterion 5, combined request).
 
-1. Status filter shows only that status. **Pass.** GET /orders?status=placed → #3, #2; draft → #1; shipped → #4; cancelled → #5 (api, 200 each).
-2. Links above the list (All, Draft, Placed, Shipped, Cancelled). **Pass.** The status row is present on every filtered and unfiltered page; the active status is plain text; All is plain text on the unfiltered page (see decision d-all-link-plain-when-unfiltered).
-3. No status shows every order. **Pass.** GET /orders lists #5 to #1 (before #6 was added).
-4. Unknown status shows every order. **Pass.** GET /orders?status=unknown lists #5 to #1. A repeated status cannot be sent (it needs `&`); covered by unit and trusted tests.
-5. Status and sort combine; sort links keep status. **Not exercised end to end (unverified).** The combined request `/orders?status=placed&sort=total` needs `&`, which the review command refuses. The sort links on the filtered page were checked and carry `status=placed` (api response for GET /orders?status=placed). The ordering is covered by the trusted test only.
-6. Customer sees only its own filtered orders, no New order. **Pass.** The customer account GET /orders?status=draft lists only #6 (its own), not #1 (customer 2's), and has no "New order".
-7. API and CSV unchanged with or without status. **Pass.** GET /api/orders?status=placed returns the same six orders as GET /api/orders. GET /api/orders.csv?status=placed and GET /api/orders.csv are identical.
-
-Counts: 11 passed (4 status checks, unfiltered list, unknown status, customer view, API with status, CSV with status, CSV without status), 0 failed, 1 criterion not exercised end to end (5).
+Screenshot: `review-e2e-1.png` was taken without a session cookie (the screenshot command sends none), so it shows the sign-in page. It is not evidence for the list. All checks above used the HTTP responses.
