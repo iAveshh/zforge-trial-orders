@@ -1,5 +1,5 @@
 import { AppError } from '../http/errors.js';
-import type { Totals } from '../pricing/price.js';
+import type { Totals } from '../pricing/totals.js';
 
 const TIMEOUT_MS = 5_000;
 

@@ -1,0 +1,86 @@
+{
+  "round": 2,
+  "codeSig": "34a4dc17a8265aa339e3d21797e45f49ae3b4366ce847ba387b86dc602a38420",
+  "at": "2026-12-25T08:22:25.610Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Open question: do the Totals and PricedLine types move to totals.ts?",
+      "body": "On zforge-evidence/issue-101/spec.md (not a file this change touches):\n\nThe spec's Open questions section lists one item: if the reviewer expects the types to stay in price.ts, that is a change of the Design section. As built, PricedLine and Totals are moved to src/pricing/totals.ts (the Design section and AC1 say so). Options: (a) keep the types in totals.ts as built, so price.ts exports only SHIPPING_CENTS as AC1 requires; (b) keep the types in price.ts and import them into totals.ts, which would break AC1 as written. A person should confirm option (a).",
+      "status": "open",
+      "outside": true,
+      "evidence": "zforge-evidence/issue-101/spec.md:81 \"None for the requester. If the reviewer expects the types to stay in `price.ts`, that is a change of the Design section, not of the goal.\" src/pricing/totals.ts:4-14 declares PricedLine and Totals.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "34a4dc17a8265aa339e3d21797e45f49ae3b4366ce847ba387b86dc602a38420",
+      "at": "2026-12-25T08:15:48.023Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "34a4dc17a8265aa339e3d21797e45f49ae3b4366ce847ba387b86dc602a38420",
+      "at": "2026-12-25T08:22:25.610Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: totals.ts exports lineNetCents, lineTaxCents, orderTotals, PricedLine, Totals; price.ts exports only SHIPPING_CENTS. src/pricing/totals.ts:4-32 exports all five; src/pricing/price.ts:2 is its only export (both files read in full)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: same bodies and tax rounding, existing tests pass apart from location and imports. diff.patch: the removed price.ts bodies and totals.ts:16-32 are identical (BigInt, +5000n, /10000n, per-line rounding, same summation). test-output.txt: test/totals.test.ts 10 tests passed, incl. 'computes one line' and the shared cases."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: no import of a moved name from price.ts; only SHIPPING_CENTS may come from it. Repo grep for pricing/price imports: src/invoices/store.ts:8 and test/price.test.ts:3, both SHIPPING_CENTS only. All other moved-name imports use totals.js (diff.patch). No script imports price.js."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: bash scripts/test.sh passes; no test removed or weakened; moved tests in test/totals.test.ts. test-result.json: 'bash scripts/test.sh && npm run build' exit 0. test-output.txt: 85 files, 1295 tests passed, 0 failed. test/totals.test.ts holds the 10 moved tests with the same bodies (diff.patch)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: npm run build passes. test-output.txt ends with '$ npm run build', 'tsc -p tsconfig.build.json' and [exit 0]; test-result.json exitCode 0 for the build command."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: pages, CSV, invoices, returns and refunds show the same values. Moved bodies are unchanged; orders-csv, orders, returns-refund, returns-print and invoices tests pass with unchanged expectations (test-output.txt). App: GET /api/orders 200 {\"orders\":[]}; GET /api/orders.csv 200 with the header row. The database is empty, so totals were not compared in the running app."
+    }
+  ]
+}
