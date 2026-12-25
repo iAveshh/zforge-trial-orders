@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { insertEmail } from '../emails/store.js';
 import { conflict, notFound } from '../http/errors.js';
-import { orderTotals, type PricedLine } from '../pricing/price.js';
+import { orderTotals, type PricedLine } from '../pricing/totals.js';
 import { deliveryDate } from './delivery.js';
 import { placedEmail, shippedEmail } from './emails.js';
 import { canMove, type Status } from './status.js';

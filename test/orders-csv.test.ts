@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { csvField, csvLine } from '../src/orders/csv.js';
 import { getOrder, listOrderExport } from '../src/orders/store.js';
-import { orderTotals } from '../src/pricing/price.js';
+import { orderTotals } from '../src/pricing/totals.js';
 import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { CUSTOMER } from './helpers/fixtures.js';

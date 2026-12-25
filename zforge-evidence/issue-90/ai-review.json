@@ -1,0 +1,86 @@
+{
+  "round": 2,
+  "codeSig": "ad266a73c34410cd0673aca77e72b59c124f447fa47b3eeab862d74b7d1c5229",
+  "at": "2026-12-25T09:18:30.948Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the Lines column be sortable, and the count in the CSV export?",
+      "body": "On zforge-evidence/issue-90/spec.md (not a file this change touches):\n\nThe spec's open question (Open questions section) asks whether the Lines column should be sortable, or whether the line count should also appear in the CSV export (/api/orders.csv). The spec says both are a follow-up ticket and leaves them out of this change (Non-goals). Options: (a) keep both as a follow-up ticket, as the spec says, with no code change now; (b) make Lines a sort key, which adds a value to parseSort in src/orders/sort.ts and a sort link in the header; (c) add the count to the CSV export, which changes the export's columns and its consumers. A person needs to choose; the builder does not act on this.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md line 54: \"None blocking. If the requester wants the column to be sortable, or the count in the CSV export, that is a follow-up ticket.\" The Lines header in src/orders/pages.ts:28 is plain text, with no sort link.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 5,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "ad266a73c34410cd0673aca77e72b59c124f447fa47b3eeab862d74b7d1c5229",
+      "at": "2026-12-25T09:09:48.677Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "ad266a73c34410cd0673aca77e72b59c124f447fa47b3eeab862d74b7d1c5229",
+      "at": "2026-12-25T09:18:30.948Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: list has a column with header Lines. Code: src/orders/pages.ts:28 renders &lt;th class=\"number\">Lines&lt;/th>. App: GET /orders as admin (200) and as customer (200) both contain &lt;th class=\"number\">Lines&lt;/th>."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: Lines = number of order_lines rows, not quantity sum. Code: src/orders/routes.ts:102-103 uses orderLines.length. App: order #​1 has lines qty 2 and qty 5 (sum 7); GET /orders as admin shows Lines 2 for #​1. Test 'shows the number of lines, not the sum of quantities' in test/orders.test.ts."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: order with no lines shows 0. App: order #​2 has no lines; GET /orders as admin shows Lines 0 for #​2, and as customer too. Code: routes.ts:102 uses ?? [] then length. Test 'shows 0 for an order with no lines' in test/orders.test.ts."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: Lines column right-aligned with class=\"number\". Code: src/orders/pages.ts:28 &lt;th class=\"number\">Lines&lt;/th>, :40 &lt;td class=\"number\">. App: served page has th.number and td.number, and its CSS sets td.number, th.number { text-align: right }."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: customer's list shows the same Lines column for own orders. App: GET /orders as the customer (customer 1) returns the Lines header and cells #​1=2, #​2=0, showing only its own orders. Test in test/access-pages.test.ts checks the Lines header in the customer view."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: existing tests pass, tests cover count above one and zero, column-position test updated. zforge-evidence test-result.json exitCode 0 for 'bash scripts/test.sh && npm run build'; test-output.txt: 1301 passed in 84 files. Diff updates listed() regex in test/orders.test.ts and adds the 'the Lines column' block (count 2 and zero)."
+    }
+  ]
+}

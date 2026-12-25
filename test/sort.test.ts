@@ -16,6 +16,7 @@ function order(id: number, customerName: string, createdAt: string, totalCents: 
     warehouseId: null,
     warehouseName: null,
     totals: { netCents: totalCents, taxCents: 0, totalCents },
+    lineCount: 0,
   };
 }
 
