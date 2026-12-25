@@ -1,8 +1,9 @@
+import { AppError } from '../http/errors.js';
 import type { Route } from '../http/router.js';
 import { clearedSessionCookie, sessionCookie } from './cookie.js';
 import { signInPage } from './pages.js';
 import { signIn } from './service.js';
-import { deleteSession } from './store.js';
+import { deleteSession, findSessionAccount } from './store.js';
 
 /** A failed sign-in throws an AppError, which the app answers as a page or as JSON, as for every route. */
 export const accountRoutes: Route[] = [
@@ -10,6 +11,15 @@ export const accountRoutes: Route[] = [
     method: 'GET',
     path: '/sign-in',
     handle: async () => ({ page: signInPage() }),
+  },
+  {
+    method: 'GET',
+    path: '/api/me',
+    handle: async ({ pool, session }) => {
+      const account = session === undefined ? undefined : await findSessionAccount(pool, session);
+      if (!account) throw new AppError(401, 'sign_in_required', 'Sign in first');
+      return { status: 200, json: { email: account.email, role: account.role, customerId: account.customerId } };
+    },
   },
   {
     method: 'POST',
