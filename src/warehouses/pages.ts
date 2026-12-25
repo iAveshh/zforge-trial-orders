@@ -4,9 +4,11 @@ import { layout } from '../web/layout.js';
 import type { Warehouse, WarehouseProduct } from './store.js';
 
 export function warehousesPage(warehouses: Warehouse[]): Html {
+  const count = warehouses.length === 1 ? '1 warehouse' : `${warehouses.length} warehouses`;
   return layout(
     'Warehouses',
-    html`<div class="table">
+    html`<p class="count">${count}</p>
+      <div class="table">
         <table>
           <thead><tr><th>Name</th><th>City</th></tr></thead>
           <tbody>

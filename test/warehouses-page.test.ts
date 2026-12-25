@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppError } from '../src/http/errors.js';
+import { warehousesPage } from '../src/warehouses/pages.js';
 import { getWarehouse, listWarehouseProducts } from '../src/warehouses/store.js';
 import { startApp, type TestApp } from './helpers/app.js';
 
@@ -154,6 +155,38 @@ describe('warehouses overview', () => {
     for (const path of ['/warehouses', '/products', '/reports/stock', '/no-such-page']) {
       expect((await app.get(path)).text).toMatch(NAV_LINK);
     }
+  });
+
+  it('shows the count paragraph once, between the heading and the table, with the number of listed warehouses (AC1, AC4)', async () => {
+    const page = (await app.get('/warehouses')).text;
+    expect(page.split('class="count"').length - 1).toBe(1);
+    const matches = [...page.matchAll(/<p class="count">(\d+) warehouses?<\/p>/g)];
+    expect(matches).toHaveLength(1);
+    const at = matches[0]!.index!;
+    expect(at).toBeGreaterThan(page.indexOf('<h1>Warehouses</h1>'));
+    expect(at).toBeLessThan(page.indexOf('<div class="table">'));
+    expect(Number(matches[0]![1])).toBe(listedWarehouses(page).length);
+  });
+});
+
+describe('warehouses count with one warehouse', () => {
+  let app: TestApp;
+
+  beforeAll(async () => {
+    app = await startApp();
+  });
+  afterAll(() => app.stop());
+
+  it('reads 1 warehouse with exactly one warehouse (AC2)', async () => {
+    const page = (await app.get('/warehouses')).text;
+    expect(listedWarehouses(page)).toHaveLength(1);
+    expect(page).toContain('<p class="count">1 warehouse</p>');
+  });
+});
+
+describe('warehouses count with no warehouses', () => {
+  it('reads 0 warehouses with no warehouses (AC3)', () => {
+    expect(warehousesPage([]).text).toContain('<p class="count">0 warehouses</p>');
   });
 });
 
