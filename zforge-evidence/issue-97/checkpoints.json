@@ -11,5 +11,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS on the spec: SUMMARY would change the list fields and break the list test; createOrder signature and callers; readText returns empty string not null; trimming; test coverage claim was wrong. Changed: getOrder alone returns deliveryNote, list unchanged; createOrder takes an optional deliveryNote defaulting to null; readNewOrder maps empty to null; trimming stated; migration test added; verification command corrected to scripts/test.sh typecheck and npm test.",
     "at": "2026-12-25T07:58:24.476Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "No advisor tool in this harness, so the reviewer subagent checked the draft plan against the spec. Verdict CONCERNS, no blocking issues: all acceptance criteria map to tasks, commands limited to the configured ones. Changed: task 1 fixture now copied from the seedOrders helper; task 3 pre-migration check replaced by the task 1 check; task 4 form path named explicitly; task 5 tests placed in test/orders.test.ts, as the spec says.",
+    "at": "2026-12-25T08:10:39.173Z"
   }
 ]
