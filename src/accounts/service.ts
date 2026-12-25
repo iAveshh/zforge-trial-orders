@@ -15,8 +15,10 @@ import {
 
 const EMAIL_MAX = 254;
 const PASSWORD_MAX = 1024;
-// Any number will do; it only has to differ from the migration lock in src/db/migrate.ts.
+// Any number will do; each only has to differ from the others and from the migration lock in src/db/migrate.ts.
 const ACCOUNTS_LOCK = 7_316_205;
+// Taken first by every switch, so the switches run one at a time and never wait on each other's row locks in another order.
+const SWITCH_LOCK = 7_316_206;
 const ROLES: readonly string[] = ['admin', 'staff', 'customer'];
 // The rows of the active admins, locked in id order before any switch. Its text is checked by the tests.
 const ACTIVE_ADMINS_LOCK = "SELECT id FROM accounts WHERE role = 'admin' AND active ORDER BY id FOR UPDATE";
@@ -74,9 +76,9 @@ export async function signIn(pool: pg.Pool, email: unknown, password: unknown): 
 
 /**
  * Switches an account on or off, for the signed-in caller, who must be an active admin. A switch-off also
- * removes the account's sessions, in the same transaction. Every switch first locks the rows of the active
- * admins, in id order, and checks the caller is still one of them; so two admins cannot switch each other off
- * at the same time, and a caller who lost the role or was switched off meanwhile is refused.
+ * removes the account's sessions, in the same transaction. Every switch first takes SWITCH_LOCK, then locks the
+ * rows of the active admins, in id order, and checks the caller is still one of them; so two admins cannot switch
+ * each other off at the same time, and a caller who lost the role or was switched off meanwhile is refused.
  */
 export async function setAccountActive(
   pool: pg.Pool,
@@ -85,9 +87,10 @@ export async function setAccountActive(
   active: boolean,
 ): Promise<{ id: number; active: boolean }> {
   return inTransaction(pool, async (client) => {
+    await client.query('SELECT pg_advisory_xact_lock($1)', [SWITCH_LOCK]);
     if (caller === undefined) throw new AppError(401, 'sign_in_required', 'Sign in first');
     if (caller.role !== 'admin') throw new AppError(403, 'not_allowed', 'Only an admin can switch an account');
-    if (id === caller.id) throw new AppError(403, 'not_allowed', 'An admin cannot switch off their own account');
+    if (id === caller.id) throw new AppError(403, 'not_allowed', 'An admin cannot switch their own account on or off');
     const { rows: admins } = await client.query<{ id: number }>(ACTIVE_ADMINS_LOCK);
     if (!admins.some((row) => row.id === caller.id)) {
       throw new AppError(403, 'not_allowed', 'Only an admin can switch an account');
@@ -138,7 +141,17 @@ export async function createAccountAs(
   const password = fields.password;
   if (!wellFormed(email, password)) throw invalid('The email or password is missing or too long');
   const hash = await hashPassword(password);
-  const id = await createAccount(pool, email, hash, accountRole, customerId);
+  const id = await inTransaction(pool, async (client) => {
+    // The caller's row is share-locked until the insert commits. A switch-off of the caller takes its row lock
+    // first, so it either waits for this insert or is seen here: an admin switched off while the password was
+    // being hashed creates nothing.
+    const { rows } = await client.query(
+      "SELECT id FROM accounts WHERE id = $1 AND role = 'admin' AND active FOR SHARE",
+      [caller.id],
+    );
+    if (rows.length === 0) throw new AppError(403, 'not_allowed', 'Only an admin can add an account');
+    return createAccount(client, email, hash, accountRole, customerId);
+  });
   return { id, email: email.toLowerCase(), role: accountRole, customerId };
 }
 

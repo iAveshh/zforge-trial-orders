@@ -37,7 +37,7 @@ Access rule. The open routes need no session: `GET /health`, `GET /sign-in`, `PO
 Both forms post form-encoded data, and each answers 303 to `/admin/accounts` when it succeeds:
 
 - `POST /admin/accounts` adds an account with the fields of `POST /api/accounts`: `email`, `password`, `role` and `customerId`. A blank customer id is left out. It gives the same answers as `POST /api/accounts` for the same input (for example 409 `email_taken`, or 400 `invalid_input` for a bad role or a customer id that does not fit the role), and a refusal creates nothing.
-- `POST /admin/accounts/:id/active` switches the account on or off: the field `active` is `on` or `off`. Any other value, or no value, answers 400 `invalid_input` and changes nothing. An unknown id answers 404 `not_found`. An admin cannot switch off their own account; posting their own id answers 403 `not_allowed`.
+- `POST /admin/accounts/:id/active` switches the account on or off: the field `active` is `on` or `off`. Any other value, or no value, answers 400 `invalid_input` and changes nothing. An unknown id answers 404 `not_found`. An admin cannot switch their own account on or off; posting their own id, with either value, answers 403 `not_allowed`.
 
 An account that is switched off cannot sign in: `POST /api/sign-in` and `POST /sign-in` answer 401 `wrong_credentials` with the same message as a wrong password, even with the correct password. Switching an account off deletes its sessions, so its next request is answered as signed out (303 to `/sign-in` for a page, 401 `sign_in_required` for an API call). Switching it on again does not bring those sessions back; the account signs in again.
 

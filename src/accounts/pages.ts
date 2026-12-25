@@ -16,7 +16,7 @@ export function signInPage(): Html {
 
 /**
  * The accounts of the admin page: every account with its role, customer and on or off state. No password hash.
- * The viewer's own row has no switch form: the service refuses an admin who switches off their own account.
+ * The viewer's own row has no switch form: the service refuses an admin who switches their own account on or off.
  */
 export function adminAccountsPage(accounts: AccountRow[], viewerId: number): Html {
   return layout(

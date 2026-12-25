@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type pg from 'pg';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setAccountActive, signIn, type SessionAccount } from '../src/accounts/service.js';
+import { createAccountAs, setAccountActive, signIn, type SessionAccount } from '../src/accounts/service.js';
 import { hashPassword } from '../src/accounts/passwords.js';
 import { createAccount, createSession, findSessionAccount, listAccounts } from '../src/accounts/store.js';
 import { send } from './helpers/access.js';
@@ -212,7 +212,7 @@ describe('admin switches accounts on and off', () => {
     await expect(setAccountActive(db.pool, await asCaller(admin), admin, false)).rejects.toMatchObject({
       status: 403,
       code: 'not_allowed',
-      message: 'An admin cannot switch off their own account',
+      message: 'An admin cannot switch their own account on or off',
     });
     await expect(setAccountActive(db.pool, await asCaller(admin), 999_999, false)).rejects.toMatchObject({
       status: 404,
@@ -317,6 +317,61 @@ describe('admin switches accounts on and off', () => {
       expect(attempt.settled()).toBe(false);
       await holder.query('COMMIT');
       expect(await attempt.outcome).toEqual({ status: 'fulfilled', value: { id: staff, active: false } });
+    } finally {
+      holder.release();
+    }
+  });
+
+  it('answers every switch of an admin who is off, queued behind a row lock, with a success or a 403, never a 500', async () => {
+    const first = await make('first@example.com', 'admin');
+    const second = await make('second@example.com', 'admin');
+    const off = await make('off@example.com', 'admin');
+    await db.pool.query('UPDATE accounts SET active = false WHERE id = $1', [off]);
+    const callers = [await asCaller(first), await asCaller(second)];
+    const holder = await db.pool.connect();
+    try {
+      await holder.query('BEGIN');
+      await holder.query('SELECT id FROM accounts WHERE id = $1 FOR UPDATE', [off]);
+      const attempts = [
+        track(setAccountActive(db.pool, callers[0], off, true)),
+        track(setAccountActive(db.pool, callers[1], off, false)),
+        track(setAccountActive(db.pool, callers[0], off, true)),
+        track(setAccountActive(db.pool, callers[1], off, true)),
+      ];
+      // Every switch is held up by the open row lock or by the switch that runs before it.
+      await waitForLockWait(db.pool, attempts.length);
+      await holder.query('COMMIT');
+      const results = await Promise.all(attempts.map((attempt) => attempt.outcome));
+      for (const result of results) {
+        if (result.status === 'rejected') expect(result.reason).toMatchObject({ status: 403, code: 'not_allowed' });
+      }
+      expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(attempts.length);
+    } finally {
+      holder.release();
+    }
+  });
+
+  it('creates nothing when the caller is switched off while the password is being hashed', async () => {
+    const admin = await make('admin@example.com', 'admin');
+    await make('other@example.com', 'admin');
+    const caller = await asCaller(admin);
+    const count = async () => (await db.pool.query('SELECT count(*)::int AS n FROM accounts')).rows[0].n as number;
+    const before = await count();
+    const holder = await db.pool.connect();
+    try {
+      await holder.query('BEGIN');
+      await holder.query('UPDATE accounts SET active = false WHERE id = $1', [admin]);
+      const attempt = track(
+        createAccountAs(db.pool, caller, { email: 'new@example.com', password: 'secret-pass-123', role: 'staff' }),
+      );
+      await waitForLockWait(db.pool, 1);
+      expect(attempt.settled()).toBe(false);
+      await holder.query('COMMIT');
+      expect(await attempt.outcome).toMatchObject({
+        status: 'rejected',
+        reason: { status: 403, code: 'not_allowed' },
+      });
+      expect(await count()).toBe(before);
     } finally {
       holder.release();
     }
