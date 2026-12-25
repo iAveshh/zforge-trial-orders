@@ -9,12 +9,15 @@
       "id": "f-2",
       "severity": "low",
       "file": "src/shared/text.ts",
+      "line": 19,
       "title": "Short code can hold a non-capital character for some letters",
       "body": "shortCode uppercases the first character of each word with toUpperCase(). For some lowercase letters that gives more than one character, and the extra one is not a capital letter. For example U+0149 (n with apostrophe) uppercases to U+02BC followed by N (Unicode SpecialCasing). The spec (criterion 6) says the derived code contains only capital letters and digits. HTML escaping still protects the page, so this is not a markup hole; it only breaks the stated invariant for such names. This was reasoned from Unicode case mapping, not run here. Possible f​ix: accept the Unicode output and say so in the helper's comment, or restrict the initial to A-Z and 0-9 (a decision for the owner if non-Latin names should keep their letters).",
-      "status": "open",
+      "status": "accepted",
       "evidence": "src/shared/text.ts:19: .map((word) => [...word][0]!.toUpperCase()); spec.md criterion 6: \"the derived code itself contains only capital letters and digits\".",
-      "line": 19,
-      "raisedRound": 4
+      "raisedRound": 4,
+      "closedRound": 4,
+      "closedBy": "reply",
+      "closedAt": "2026-12-25T11:52:24.732Z"
     }
   ],
   "bodyOnly": [
@@ -25,8 +28,8 @@
       "title": "Show the short code on other pages and in the API now, or later?",
       "body": "On zforge-evidence/issue-107/spec.md (not a file this change touches):\n\nThe spec's open question reads: 'None for this stage. If the requester wants the code on other pages or in the API, that is a separate change.' Its own non-goals also leave other pages and GET /api/customers out. Because the spec lists it as an open question, a person should confirm the scope. Options: (a) keep this change to the customers page (Short column only), with other pages and the API as a later change, which is what the spec and the code do now; (b) add the code to the customer detail, order, invoice or email pages, or to GET /api/customers, in this change, which needs a spec change first.",
       "status": "open",
-      "outside": true,
       "evidence": "spec.md 'Open questions': 'None for this stage. If the requester wants the code on other pages or in the API, that is a separate change.' src/customers/routes.ts:43 renders the Short cell only in customersPage. GET /api/customers (review http, 200) has no short key.",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -37,10 +40,10 @@
       "body": "spec.md (Design) says the helper shortCode already exists in src/shared/text.ts and that test/text.test.ts 'is not changed'. On this branch the helper and its test were added: pr.md says main does not have shortCode, and the diff adds the function (src/shared/text.ts:14-21) and a new test in test/text.test.ts. The pull request description discloses this, so it is accurate. The spec's statement is what is out of date. Reply with a reason if the addition is intended, or correct the spec.",
       "status": "accepted",
       "evidence": "spec.md Design: \"test/text.test.ts already covers shortCode and is not changed.\"; pr.md: \"shortCode is added to src/shared/text.ts on this branch, since main does not have it\"; diff: test/text.test.ts +6 lines.",
-      "closedAt": "2026-12-25T11:50:02.908Z",
       "raisedRound": 3,
       "closedRound": 3,
-      "closedBy": "reply"
+      "closedBy": "reply",
+      "closedAt": "2026-12-25T11:50:02.908Z"
     }
   ],
   "e2e": {
