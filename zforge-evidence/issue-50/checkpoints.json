@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS: form strings vs numeric customer id; non-atomic last-admin check; sign-in/switch-off race; placement; test gaps; sign-in check wording. Spec revised: formWhole mapping for customer id, FOR UPDATE lock on active admins with caller re-check, insert guard FOR SHARE in session create, single location in existing accounts modules, tests extended, check written as !account || !matches || !account.active.",
     "at": "2026-12-25T03:01:25.967Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T03:10:35.245Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed: added tests for the lost-admin 403 with the ORDER BY id lock, the earlier session staying dead after switch-on, and signed-out requests to the new routes; added criterion 16 for signed-out requests. The concurrent-switch test is now required to be a real concurrent run.",
+    "at": "2026-12-25T03:11:02.016Z"
   }
 ]
