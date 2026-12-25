@@ -38,6 +38,9 @@ export function testRole(): Role {
   return process.env.ZFORGE_TEST_ROLE === 'staff' ? 'staff' : 'admin';
 }
 
+/** Hashing is slow on purpose, so each test file does it once for the account of the helper. */
+let helperHash: Promise<string> | undefined;
+
 async function read(response: Response): Promise<Answer> {
   const type = response.headers.get('content-type') ?? '';
   const text = await response.text();
@@ -57,7 +60,7 @@ export async function startApp(options: StartOptions = {}): Promise<TestApp> {
   let session: string | undefined;
   if (withSession) {
     const role = testRole();
-    const id = await createAccount(db.pool, `${role}@helper.example.com`, await hashPassword('helper-secret'), role, null);
+    const id = await createAccount(db.pool, `${role}@helper.example.com`, await (helperHash ??= hashPassword('helper-secret')), role, null);
     session = await createSession(db.pool, id);
   }
   // The rows the helper creates are in db.pool; a test's own pool (health checks) is passed to the app only.
