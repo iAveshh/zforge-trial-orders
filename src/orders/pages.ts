@@ -7,10 +7,12 @@ import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import type { Order } from './store.js';
-import type { ListedOrderRow } from './sort.js';
+import type { ListedOrderRow, SortKey } from './sort.js';
+import { STATUSES, type Status } from './status.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
+<<<<<<< 52275c5efcad986279929cbcb942f73e788b70db
 /**
  * The page of the order list: `page` is the page shown (null: a page value that is not valid), `lastPage` the number
  * of the last page, and `query` the parameters of the request, which the page links keep.
@@ -50,21 +52,53 @@ function pagingLinks({ page, lastPage: last, query }: Paging): Html | undefined 
  */
 export function ordersPage(orders: ListedOrderRow[], customerView = false, paging?: Paging): Html {
   const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
+=======
+const capitalised = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
+/** A sort link of the list; the active status stays in it. */
+function listHref(sort: SortKey, status: Status | undefined): string {
+  return `/orders?sort=${sort}${status === undefined ? '' : `&status=${status}`}`;
+}
+
+/**
+ * The status links above the list. With no filter, All is plain text; with a filter, All is a link and the active
+ * status is plain text.
+ */
+function statusLinks(status: Status | undefined): Html {
+  const all = status === undefined ? 'All' : html`<a href="/orders">All</a>`;
+  return html`<p class="statuses">${all}${STATUSES.map(
+    (value) =>
+      html` ${value === status ? capitalised(value) : html`<a href="/orders?status=${value}">${capitalised(value)}</a>`}`,
+  )}</p>`;
+}
+
+/**
+ * The list of orders, filtered by `status` when one is given (the rows are already filtered by the route).
+ * A customer's list has no "New order" link: a customer creates nothing.
+ */
+export function ordersPage(
+  orders: ListedOrderRow[],
+  customerView: boolean,
+  status: Status | undefined,
+  sort: SortKey,
+): Html {
+>>>>>>> e0e8ebfcfeb40e8720187d8def2c8fae98477c50
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
+      ${statusLinks(status)}
       <div class="table">
         <table>
           <thead>
             <tr>
               <th>Order</th>
-              <th><a href="/orders?sort=customer">Customer</a></th>
+              <th><a href="${listHref('customer', status)}">Customer</a></th>
               <th>City</th>
               <th>Status</th>
-              <th><a href="/orders?sort=date">Created</a></th>
+              <th><a href="${listHref('date', status)}">Created</a></th>
               <th>Delivery</th>
               <th class="number">Lines</th>
-              <th class="number"><a href="/orders?sort=total">Total</a></th>
+              <th class="number"><a href="${listHref('total', status)}">Total</a></th>
             </tr>
           </thead>
           <tbody>
