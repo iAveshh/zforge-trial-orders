@@ -2,41 +2,38 @@
 
 ## Why
 
-The carrier charges us 15.00 for a parcel over 30 kg, but every order was charged the flat 7.50 shipping. Each heavy order lost money. Orders of 30 kg or less keep 7.50.
+The carrier charges the client 15.00 for a parcel over 30 kg, but every order was charged the flat shipping of 7.50, so the client lost money on each heavy order. This change charges 15.00 shipping for an order whose goods weigh more than 30 kg, and keeps 7.50 for any other order.
 
 ## What changed
 
-- Pricing: an order whose goods weigh more than 30,000 g (sum of quantity times product weight) has shipping of 1500 cents, without tax. Orders of exactly 30,000 g or less keep 750 cents.
-- Orders not yet invoiced are priced live, so the order page, the order list, the CSV export and the invoice (screen and printed) show the new shipping and total. The order page and the invoice show a Shipping row between "Net, with shipping" and Tax; the order list shows only the total.
-- Invoiced orders show their invoice's stored totals on the order page, in the order list and in the CSV export, so they match the invoice. An invoice made before this change keeps its stored totals; its shipping is read back from its stored net, so no migration or new column is needed.
-- The printed invoice sends the invoice's own shipping to the invoice service, so a reprint of an old invoice still matches its stored totals.
-- Returns are unchanged: they refund only the price and tax of the returned pieces, never shipping.
-- README and docs/api.md describe the 30 kg rule.
+- Shipping is now chosen from the weight of the goods: the sum of quantity times product weight over the order's lines. Above 30,000 g it is 15.00 (1500 cents), at or below it is 7.50 (750 cents). Shipping stays without tax, and an order without lines still costs nothing.
+- Orders that are not invoiced yet are priced live, so the order page, the order list, the CSV export and the invoice (screen and printed) show the new shipping and total for a heavy order.
+- An order that already has an invoice shows that invoice's own totals on the order page, in the order list and in the CSV export, and the printed invoice matches them. The shipping of an existing invoice is read back from its stored net, so no column or migration was added, and invoices made before this change keep their totals.
+- The order page and the invoice page show a Shipping row between "Net, with shipping" and Tax. The order list shows only the total.
+- The README and the API documentation describe the 30 kg rule.
+- Returns are unchanged: a return refunds only the price and tax of the returned pieces, never shipping.
 
 ## How verified
 
-Automated tests: `bash scripts/test.sh` (type check and the full test suite) and `npm run build` both pass.
-
-- AC1: test/totals.test.ts, "heavy orders" (charges 7.50 up to and including 30,000 g; charges 15.00 above 30,000 g) - passed
-- AC2: test/heavy-shipping.test.ts, "heavy orders, not invoiced" (15.00 shipping on the order page, the list and the CSV; the invoice and printed invoice show 15.00) - passed
-- AC3: test/heavy-shipping.test.ts, "heavy orders invoiced before the change" (invoice totals on the order page, the list, the CSV and the printed invoice; the printed invoice sends 750) - passed
-- AC4: test/heavy-shipping.test.ts, "invoice shipping" (the shipping of a light and a heavy invoice is its stored net less its goods) - passed
+- AC1: test/totals.test.ts, "charges 7.50 up to and including 30,000 g" and "charges 15.00 above 30,000 g" - passed
+- AC2: test/heavy-shipping.test.ts, "heavy orders, not invoiced" (order page, list, CSV and invoice with 15.00 shipping) - passed
+- AC3: test/heavy-shipping.test.ts, "heavy orders invoiced before the change" (the invoice's own totals on every page, and the printed invoice sends 750) - passed
+- AC4: test/heavy-shipping.test.ts, "invoice shipping" (shipping read back from the stored net for light and heavy invoices) - passed
 - AC5: test/returns-rules.test.ts, "refunds only the price and tax of the returned lines, never shipping (AC5)" - passed
 
-Manual checks: none.
+The full suite (`bash scripts/test.sh`, which includes the typecheck) and `npm run build` both pass.
 
-Not verified: a browser walk-through of the pages and the printed invoice against the live invoice service. The tests cover these through the HTTP routes and a stubbed invoice service.
+Not verified: no manual check in a browser. The boundary tests for 30,000 g and 30,001 g live in test/totals.test.ts rather than test/price.test.ts, as the plan said; the cases are the same.
 
 ## Risk and rollback
 
-- Money: heavy orders pay 7.50 more each. Rollback: revert this change; the rule lives in src/pricing/price.ts and src/pricing/totals.ts, and stored invoice rows are not changed by it.
-- Invoices made under the new rule store 1500 net. After a revert, a reprint of such an invoice would send 750 and fail the totals check (`totals_differ`). Leave heavy invoices made under the new rule alone before any revert.
-- Totals must agree across the order page, the list, the CSV and the invoice. Invoiced orders use the stored invoice totals; live orders use the pricing rule. Tests cover the boundary, a heavy invoiced order and the printed invoice.
+- Cost: each heavy order now pays 7.50 more shipping, as the ticket asks.
+- Totals must agree across the order page, the list, the CSV and the invoice. Invoiced orders use the stored invoice totals and other orders use the live totals; the tests cover the boundary, an invoiced heavy order and the printed invoice.
+- Rollback: revert the change. No database migration is involved. Invoices made under the new rule store the 15.00 shipping in their net, so after a revert, reprinting such an invoice would send 750 and fail the totals check. Those invoices must be left alone before a revert.
 
 ## Out of scope
 
-- More than one weight step (for example a third price above a second threshold).
-- Packaging weight: only the weight of the goods counts.
-- Changes to tax rules, product prices, return refunds or the invoice service.
-- A stored per-order shipping amount or a database migration for invoice shipping.
-- Configuring the threshold and amounts in zforge.yaml.
+- More than one weight step (a third price above a second threshold).
+- Packaging weight: only the goods count.
+- Changes to tax rules, product prices, returns refunds or the invoice service.
+- A stored per-order shipping amount.

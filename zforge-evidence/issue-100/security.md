@@ -1,13 +1,12 @@
-# Security review
+# Security review of issue-100 (heavy orders pay 15.00 shipping)
 
-scan performed. Reviewed `git diff main...HEAD` by reading it; `/security-review` was not used.
+Scan performed: the diff against `main` (`git diff main...HEAD`, source, tests and docs) was read by hand for the items below.
 
-- Injection: the new SQL in `src/orders/store.ts` (`listInvoiceTotalsOf`, `listLinesOf`, `listOrderExport`, `listLines`) uses bound parameters (`$1`, `ANY($1::int[])`); no string interpolation of input. Result: no issue.
-- Cross-site scripting: the new Shipping rows in `src/orders/pages.ts` and `src/invoices/pages.ts` print `formatCents(...)` of a number. Result: no issue.
-- Authorization and authentication: `src/orders/routes.ts` keeps `assertOrderOf` before the order and invoice reads; the invoice page keeps its existing access check (`isCustomer(account)` passed through). No route, role or session code changed. Result: no issue.
-- Secrets in code or logs: no secret, token or environment value is added; no new logging. Result: no issue.
-- Dependencies: no `package.json` or lock file changed. Result: no new dependency.
-- Unsafe deserialization or command execution: none added. The invoice service request now carries a `shipping_cents` value computed by code from stored data or line weights, not from user input. Result: no issue.
-- Money integrity (not a security item, noted for the reviewer): a reprint sends the derived shipping and is checked by `checkSameTotals`, so a mismatch fails closed with `totals_differ`.
+- Injection: the new SQL in `src/orders/store.ts` (`listInvoiceTotalsOf`, `listOrderExport`, `listLines`, `listLinesOf`) uses bound parameters (`ANY($1::int[])`) or fixed text with no user input. Result: no injection found.
+- Authorization and authentication: `GET /orders/:id` still calls `assertOrderOf` before it reads the invoice totals; `GET /orders` keeps the customer scope (`customerOf(account)`) before the new invoice lookup; the invoice page keeps its existing `getInvoice` and order load and adds only a pure computation (`invoiceShippingCents`). No route, role check or access rule changed. Result: no change in access.
+- Secrets in code or logs: no secret, token, password or environment value is added or logged. The new code logs nothing. Result: none found.
+- Dependency changes: `package.json` and the lock file are not in the diff. Result: no new dependency.
+- Unsafe deserialization or command execution: none added. The invoice service request now carries a computed `shipping_cents` number, which is validated by the existing `checkSameTotals` guard on the answer. Result: none found.
+- Money integrity: the printed invoice sends the shipping derived from the stored net, so a reprint matches the stored totals (checked by `checkSameTotals`). Result: no defect found.
 
-Result: no security findings.
+Result: no security finding.

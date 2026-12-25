@@ -69,9 +69,15 @@
     "at": "2026-12-25T14:07:02.624Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Tests (1417 passed, 99 files) and build exit 0 per test-result.json. Diff matches spec ACs 1-5; invoiced orders use stored invoice totals; printed reprint sends derived 750 shipping. No clash with issue-105 (orderPage takes shipping and mayCancelPlaced, no conflict markers). Non-blocking nits: README shipping wording says 'at least one line whose goods weigh'; test/price.test.ts title still says flat 7.50; boundary tests in totals.test.ts not price.test.ts.",
+    "at": "2026-12-25T15:17:03.822Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking: evidence complete and verified; the deploy changes money (heavy orders pay 7.50 more, including unpaid orders placed before deploy) and a revert would leave heavy invoices made under the new rule that fail checkSameTotals on reprint (documented in spec.md Risks and rollback). Un-invoiced orders price from the live products.weight_grams. A human should accept these before the deploy gate.",
-    "at": "2026-12-25T14:07:32.284Z"
+    "summary": "CONCERNS, not STOP. Code, tests and evidence agree with the spec and the rollback note. Concerns for the deploy owner: deploy.json seems to record an earlier commit than HEAD, so the deploy should name the commit it deploys; open orders invoiced after deploy will be charged 15.00 (accepted by spec); invoice numbers already issued under the new rule cannot be recalled without gaps (inherent to the change).",
+    "at": "2026-12-25T15:17:54.854Z"
   }
 ]
