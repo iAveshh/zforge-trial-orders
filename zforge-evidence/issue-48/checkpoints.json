@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Changed: criteria 1, 2, 3, 8 and 12 now name the admin path with a well-formed body (order of checks); the requester's answers are labelled as requested and to be confirmed at the spec gate; wellFormed is exported and mapped to 400 on this route; the size is 102,400 bytes everywhere; the rollback says the old code cannot create any account.",
     "at": "2026-12-25T00:15:07.152Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T00:20:16.487Z",
+    "advisorError": "advisor tool is not available in this harness (advisor.enabled is false)"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS. Changes: role and customer rules moved into the service layer; the migration, store and first-admin changes merged into one commit so each commit stays green; field check order follows the spec (role, customerId, email and password); task count 7; file paths checked against the repository.",
+    "at": "2026-12-25T00:20:59.337Z"
   }
 ]
