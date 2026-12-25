@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS: (1) goal 'matches the invoice page' had no criterion; (2) customer visibility had no criterion; (3) the invoice-page claim was unsupported by docs/api.md. Changes: added AC8 (cell matches the invoice page state) and AC9 (customer sees the column for its own orders only); the invoice-page claim is now marked as the requester's, not verified. Planning not blocked.",
     "at": "2026-12-25T08:52:49.873Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:58:07.686Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer CONCERNS: Task 2 broke the type check before the route set invoiceState, the failing-test commit left the tree red, AC8 and AC9 needed explicit cases. Changed the plan to one implementation task with tests first inside it, a build task, cases 6 and 7 for AC8 and AC9, and the empty-list skip stated in the route step.",
+    "at": "2026-12-25T08:58:39.279Z"
   }
 ]
