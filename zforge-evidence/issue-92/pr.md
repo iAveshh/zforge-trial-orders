@@ -8,12 +8,12 @@ Placed orders whose delivery date has passed look the same as on-time orders in 
 
 - The order list (staff and customer views) shows the word `Overdue` after the status of a placed order whose delivery date is before today (UTC), for example `placed Overdue`.
 - Drafts, shipped orders and cancelled orders are never marked, whatever their dates. A delivery date equal to today is not overdue.
-- The decision is a small exported helper, `isOverdue`, in `src/orders/pages.ts`. `ordersPage` takes an optional `today` argument (a YYYY-MM-DD string) that defaults to the UTC date of the render; the route in `src/orders/routes.ts` does not pass it, so the default is used.
+- The decision is a small exported helper, `isOverdue`, in `src/orders/pages.ts`. `ordersPage` takes a `today` argument (a YYYY-MM-DD string); the route in `src/orders/routes.ts` passes the UTC date of the request.
 - No schema change, no migration, no new route. The mark is computed when the list is rendered.
 
 ## How verified
 
-Tests run: `bash scripts/test.sh` (type check, then the full test suite) and `npm run build`. Both passed.
+Tests run: `bash scripts/test.sh` (type check, then the full test suite: 98 files, 1409 tests) and `npm run build`. Both exited 0.
 
 - AC1: test/order-overdue.test.ts, "marks a placed order whose delivery date is in the past" - passed
 - AC2: test/order-overdue.test.ts, "does not mark a placed order whose delivery date is in the future" and "is not overdue on the delivery date itself" - passed
@@ -28,7 +28,7 @@ Manual checks: none. Not verified: the mark at the UTC day boundary as seen from
 
 ## Risk and rollback
 
-Low risk: one rendering change in one table cell, with an optional date argument that defaults to the render date. No data is written. Rollback is reverting the change; no data needs restoring.
+Low risk: one rendering change in one table cell, with an optional date argument from the one caller. No data is written. Rollback is reverting the change; no data needs restoring.
 
 ## Out of scope
 

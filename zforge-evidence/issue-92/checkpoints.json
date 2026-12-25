@@ -45,9 +45,15 @@
     "at": "2026-12-25T13:41:33.155Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change is complete and safe for human review. Overdue mark covers AC1-AC6 (placed only, deliveryDate before UTC today, staff and customer lists share ordersPage); order page, customer table and CSV untouched (AC7). Test output: 98 files, 1409 passed; build exit 0. review.md and security.md report no findings, consistent with the diff. Non-blocking: the DATE-to-text mapping in src/db/pool.ts is relied on and not guarded by a test.",
+    "at": "2026-12-25T13:48:48.045Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking: the change renders one display-only word, writes no data and reverts cleanly, and the code review found no correctness or security problem. Concerns to record: the uncommitted evidence edits must be the verified versions; spec.md Design still says routes.ts passes today, while the code uses the default (no behaviour change); network.json records refused calls to pypi.org and files.pythonhosted.org in the deps step, which the tests did not depend on.",
-    "at": "2026-12-25T13:42:03.866Z"
+    "summary": "CONCERNS, not blocking: deploy is low risk and reversible (one rendered cell plus an optional argument; no schema, migration, data write or route). Evidence verify reports complete. Concern: test-output.txt was recorded before the final routes.ts edit; the workflow reruns the tests after this run and before deploy, which covers it. ai-review.json still lists the round-2 finding as open while review.md records it resolved; the review.md narrative is the resolution.",
+    "at": "2026-12-25T13:49:23.020Z"
   }
 ]
