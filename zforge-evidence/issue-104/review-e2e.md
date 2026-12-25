@@ -1,20 +1,22 @@
-# End to end checks, issue-104 (PR 119)
+# End to end, round 2 (issue-104, PR 119)
 
-App: http://127.0.0.1:3000 (ready, started by zforge). Checked with `review http` (api) only; no browser screenshots were needed, since the change is a CSV response.
+The app was running at http://127.0.0.1:3000 (`aiReview.e2e.ready` is `/health`, which answered 200). Its log (`zforge-work/e2e/app.log`) shows that sign-in was not possible in this run: the review sign-in failed with `wrong_credentials` and the log says "No try-out sessions: sign in is not possible in this run". No signed-in session was available, so requests that need a session could not be sent.
 
-## Criterion by criterion
+## What was exercised
 
-1. Package used, own code removed: static check (no request). Grep of `src/` for `csvField|csvLine` found no matches; `src/orders/csv.ts` imports `csv-stringify/sync`. Pass.
-2. Byte-identical body: live `GET /api/orders.csv` (admin) returned 200 with the header-only body `order,customer,status,created,delivery,total` + CRLF, which is the empty-export case. The review database holds no orders, so the quoting vectors were not checked live. They are checked by the suite test `golden bytes` > `writes every vector byte for byte` (passed in test-output.txt). Pass for the empty export; vectors pass by test only.
-3. Headers: live admin and customer responses both return `content-type: text/csv; charset=utf-8` and `content-disposition: attachment; filename="orders.csv"`. Pass.
-4. Ownership: live `GET /api/orders.csv` as the customer session returned the header only; no other customer's orders were visible. `test/access-ownership.test.ts` is unchanged and passed. Pass (weak live check: no orders in the database).
-5. Pin and records: static check of `package.json` and `node_modules/csv-stringify/package.json` (version 6.9.0, MIT, no dependencies, no engines field). Node 22 support is not declared by the package. Unverified, see finding f-1.
-6. Build and tests: trusted results in test-result.json (exit 0) and test-output.txt (1295 tests passed). Pass.
+| Check | Request | Result | Evidence |
+|---|---|---|---|
+| App is up (AC context) | `review http GET /health` | 200, `{"status":"ok","database":"ok","invoiceService":"ok"}` | pass |
+| Export endpoint is guarded (AC 2 to 4 context) | `review http GET /api/orders.csv` (no session) | 401 `sign_in_required`; no CSV body, no CSV headers | pass (expected auth gate) |
+| Sign-in page renders (browser use) | `review screenshot /sign-in 1` | page renders with the sign-in form | review-e2e-1.png |
 
-## Counts
+## Per criterion
 
-Exercised live: 3 requests (admin, customer, admin/customer headers). Pass 5 criteria (1, 2, 3, 4, 6), fail 0; criterion 5 unverified.
+1. Package used, own code removed: static check (grep of the repository, not a request). `src/orders/csv.ts:1` imports `csv-stringify/sync`; no `csvField` or `csvLine` in `src/` or `test/`. Pass, by reading the code.
+2. Endpoint body byte-identical for the vectors: not checked live (no session). Checked by the test `golden bytes` in `test/orders-csv.test.ts`, which passed in `test-output.txt`. Not run live here.
+3. Content type and content-disposition: not seen live with a 200 (no session). Code at `src/orders/routes.ts:76-77` and `src/app.ts:106`, and the test `is sent as an attachment named orders.csv`, passed.
+4. Ownership: not checked live (no session). `test/access-ownership.test.ts` passed, 7 tests, and is unchanged.
+5. Pinned dependency and recorded facts: static check of `package.json` and `package-lock.json`. Node 22 support is not declared by the package; see f-1. Unverified.
+6. `npm run build` and `bash scripts/test.sh`: recorded in `zforge-evidence/issue-104/test-result.json` (exit 0) and `test-output.txt`. Not re-run in this stage.
 
-## Evidence files
-
-No screenshots were taken; the responses are in this run's review log.
+Failed checks: none. Criteria not checked live: 2, 3 and 4 (signed-in only); they rest on the passing tests above.
