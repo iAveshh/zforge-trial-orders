@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "d7a7fdd7956c6d9e2dfd70378d39ed9eafaa9e1dd8f4e4e59e31e95d1e750f96",
-  "at": "2026-12-25T08:53:11.079Z",
+  "at": "2026-12-25T09:02:20.551Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -21,13 +21,25 @@
   ],
   "bodyOnly": [
     {
+      "id": "d-2",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Spec Open questions section lists one item, 'None.'",
+      "body": "zforge-evidence/issue-99/spec.md, section Open questions, has one list item: 'None.'. The review facts count it as one open question, so it is raised here as a decision. Question: does the spec have any open question? Options: (a) confirm there is none, and c​lose this decision; (b) name the open question in the spec, and a person answers it on the pull request. The builder does not act on this decision.",
+      "status": "open",
+      "evidence": "zforge-evidence/issue-99/spec.md lines 81-83: '## Open questions' then '- None.'",
+      "raisedRound": 2
+    },
+    {
       "id": "criteria-unverified",
       "severity": "high",
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
-      "status": "open",
       "body": "The spec lists 11 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 10:\n\n- Criterion 10: README.md:55 states the rule, the 100.00 threshold and the invoice saved shipping (met). docs/api.md:231 and :237 describe the rule and the saved shipping, but the example field is shippingCents, not",
-      "raisedRound": 1
+      "status": "fixed",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "trusted"
     }
   ],
   "e2e": {
@@ -52,63 +64,76 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "d7a7fdd7956c6d9e2dfd70378d39ed9eafaa9e1dd8f4e4e59e31e95d1e750f96",
+      "at": "2026-12-25T09:02:20.551Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: goods >= 100.00 net give shipping 0.00, total = goods + tax. E2E: draft order 1 with RV-A 100.00 (GET /orders/1) shows Shipping 0.00, Total 100.00; invoice 1 (POST /api/orders/1/invoice) shippingCents 0, totalCents 10000. Code: src/pricing/price.ts shippingChargeCents (>= FREE_SHIPPING_FROM_CENTS). Test: free-shipping.test.ts passed."
+      "evidence": "Spec: goods >= 100.00 net give shipping 0.00, total = goods + tax. App: order 3 (one line 100.00, tax 20%) GET /orders/3 shows Shipping 0.00, Net 100.00, Tax 20.00, Total 120.00; POST /api/orders/3/invoice gave shippingCents 0, totalCents 12000. Code: src/pricing/price.ts shippingChargeCents (>= FREE_SHIPPING_FROM_CENTS 10000)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: goods &lt; 100.00 net give 7.50, total = goods + tax + 7.50. E2E: placed order 2 with RV-B 99.99 (GET /orders/2) shows Shipping 7.50, Net 107.49, Total 107.49; invoice 2 shippingCents 750, totalCents 10749. Test price.test.ts 'goods 9999' passed."
+      "evidence": "Spec: goods &lt; 100.00 give 7.50, total = goods + tax + 7.50. App: order 2 (one line 99.99, tax 0) GET /orders/2 shows Shipping 7.50, Net 107.49, Total 107.49; POST /api/orders/2/invoice gave shippingCents 750, netCents 10749, totalCents 10749."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: adding or removing a line moves the draft across 100.00 both ways. E2E: adding RV-B (99.99, shipping 7.50) to a draft, and adding RV-A (100.00) to a draft, gave shipping 7.50 then 0.00 (orders 1 and 2). There is no route to remove a line; the removal direction is covered by test/free-shipping.test.ts 'restores them when a line goes' (SQL delete), passed in test-output.txt."
+      "evidence": "Spec: adding or removing a line moves a draft across 100.00 both ways. App: draft 1 after adding 50.00 then 100.00 goods (POST /api/orders/1/lines x2) GET /orders/1 shows Shipping 0.00, Net 150.00, Total 170.00; order 2 at 99.99 shows 7.50 and order 3 at 100.00 shows 0.00. Removal: test/free-shipping.test.ts 'restores them when a line goes' passed in test-output.txt (the app has no remove-line route)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: order without invoice shows Shipping row matching total; HTML list and CSV totals equal order total. E2E: draft order 3 (RV-C 100.00, 20% tax) GET /orders/3 shows Shipping 0.00, Net 100.00, Tax 20.00, Total 120.00; GET /api/orders.csv row '3,...,draft,,120.00'. Test free-shipping.test.ts 'shows the shipping of the rule, and the list and the CSV' passed."
+      "evidence": "Spec: order without invoice shows a Shipping row matching its total; HTML list and CSV totals equal it. App: GET /orders/1 Shipping 0.00, Total 170.00; GET /orders/2 Shipping 7.50, Total 107.49; GET /orders?sort=total lists #​1 170.00, #​3 120.00, #​2 107.49; GET /api/orders.csv rows 1 = 170.00 and 2 = 107.49."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: invoice page and printable invoice show the stored shipping. E2E: GET /invoices/2 shows Shipping 7.50 (src/invoices/pages.ts row); GET /invoices/1/print shows &lt;th>Shipping&lt;/th> 0.00 for the free-shipping invoice. Test invoices.test.ts 'shows a Shipping row of 0.00 ... and 7.50' passed; invoice-service test_server.py 'prints a shipping row of zero' passed."
+      "evidence": "Spec: invoice page and printable invoice show the stored shipping. App: GET /invoices/1 Shipping 0.00; GET /invoices/2 Shipping 7.50; GET /invoices/1/print row Shipping 0.00; GET /invoices/2/print row Shipping 7.50. Code: src/invoices/pages.ts Shipping row from invoice.shippingCents."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: an invoice made before the change prints with 7.50 and its saved totals, with no totals_differ. An old invoice cannot be created through the API, so checked by tests: migration test invoice-shipping-migration.test.ts (stored 750 by default) and free-shipping.test.ts 'shows the 7.50 saved with the invoice everywhere' (prints /invoices/:id/print, status 200 with 7.50 and 127.50), all passed in test-output.txt."
+      "evidence": "Spec: an invoice made before the change prints 7.50 with its saved totals, no totals_differ. Not creatable through the API; checked by test/free-shipping.test.ts 'shows the 7.50 saved with the invoice everywhere' (inserted pre-change invoice, print returns 200 with 7.50 and 127.50), test/invoices.test.ts 'prints an invoice with stored shipping of 7.50', and test/invoice-shipping-migration.test.ts (stored 750 by default). All passed in test-output.txt."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: an invoice stores the shipping it used; total = goods net + tax + that charge. E2E: invoice 1 shippingCents 0, totalCents 10000 (goods 100.00, tax 0); invoice 2 shippingCents 750, netCents 10749 = 99.99 + 7.50, totalCents 10749. Code: src/invoices/store.ts INSERT includes shipping_cents. Test invoices.test.ts 'stores no shipping for goods of 100.00 net' passed."
+      "evidence": "Spec: an invoice stores the shipping it used; total = goods net + tax + that charge. App: invoice 1 shippingCents 0, netCents 10000, taxCents 2000, totalCents 12000; invoice 2 shippingCents 750, netCents 10749, totalCents 10749. src/invoices/store.ts INSERT stores totals.shippingCents. test/invoices.test.ts 'stores no shipping for goods of 100.00 net' passed."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: payment is for the invoice total with no shipping added. E2E: POST /api/invoices/1/pay {cardToken tok_ok} returned payment amountCents 10000 = invoice totalCents 10000 (free-shipping invoice, no 7.50 added). Test invoices.test.ts 'charges the invoice total of a free-shipping invoice' passed."
+      "evidence": "Spec: payment of an invoice is for its total, no shipping added. App: POST /api/invoices/1/pay with tok_ok returned payment amountCents 12000 equal to invoice totalCents 12000, status succeeded. test/invoices.test.ts 'charges the invoice total of a free-shipping invoice' passed."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: shipping has no tax, a refund never includes shipping, returns print unchanged. E2E: POST /api/orders/1/returns refundCents 10000 (goods only); POST /api/returns/1/refund refunded 10000; GET /returns/1/print credit note has no Shipping row, total 100.00. Order 2 shows Shipping 7.50 with Tax 0.00. Returns print files not in the diff."
+      "evidence": "Spec: no tax on shipping; a refund never includes shipping; returns print unchanged. App: POST /api/orders/3/returns refundCents 12000 (goods 100.00 plus tax 20.00, no shipping); POST /api/returns/1/refund set refundedAt; GET /returns/1/print shows Net 100.00, Tax 20.00, Total 120.00 and no Shipping row. src/returns and the returns print page are not in changed-files.txt."
     },
     {
       "criterion": 10,
-      "verdict": "unverified",
-      "evidence": "README.md:55 states the rule, the 100.00 threshold and the invoice saved shipping (met). docs/api.md:231 and :237 describe the rule and the saved shipping, but the example field is shippingCents, not shipping_cents as criterion 10 says. Naming needs a person's decision (see decision d-1)."
+      "verdict": "met",
+      "evidence": "Spec: README.md and docs/api.md describe the rule and the 100.00 threshold, and the invoice example shows the shipping field. README.md:10 states goods of 100.00 or more ship free and the invoice keeps its saved shipping; docs/api.md:231 shows shippingCents and :237 describes the rule and saved shipping. The field name follows owner answer d-1. test/docs.test.ts passed."
     },
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "Spec: an invoiced order shows the saved shipping on order page, HTML list (sort by total) and CSV, total = invoice total. E2E: invoiced order 1 CSV total 100.00 = invoice total; invoice 1 print 0.00. Pre-change invoice (stored 750, goods >= 100) cannot be made through the API, so checked by test free-shipping.test.ts 'shows the 7.50 saved with the invoice everywhere' and 'sorts the invoiced order by the 7.50 saved', both passed."
+      "evidence": "Spec: an invoiced order shows its saved shipping on the order page, the HTML list (sort by total) and the CSV, and its total equals the invoice total; the printed invoice shows the same. App: order 3 invoiced at 0.00 shows 120.00 on its page, in the list and in the CSV, and GET /invoices/1/print shows 0.00. A pre-change 7.50 with goods >= 100 cannot be made through the API; test/free-shipping.test.ts 'shows the 7.50 saved with the invoice everywhere' and 'sorts the invoiced order by the 7.50 saved' passed in test-output.txt."
     }
   ]
 }
