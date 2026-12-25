@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "035ec7457cb15e66b9b2f2b1413369d8a36d9d7ac38787bf3343ac30a42403f9",
-  "at": "2026-12-25T08:46:22.505Z",
+  "round": 3,
+  "codeSig": "20a9634e4637b7640fa4565cc28cb2b658021d5568a5e82042a502e93fddbc63",
+  "at": "2026-12-25T11:49:07.957Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -16,13 +16,23 @@
       "outside": true,
       "evidence": "spec.md 'Open questions': 'None for this stage. If the requester wants the code on other pages or in the API, that is a separate change.' src/customers/routes.ts:43 renders the Short cell only in customersPage. GET /api/customers (review http, 200) has no short key.",
       "raisedRound": 1
+    },
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "PR description",
+      "title": "Spec says the helper already exists and text.test.ts is unchanged",
+      "body": "spec.md (Design) says the helper shortCode already exists in src/shared/text.ts and that test/text.test.ts 'is not changed'. On this branch the helper and its test were added: pr.md says main does not have shortCode, and the diff adds the function (src/shared/text.ts:14-21) and a new test in test/text.test.ts. The pull request description discloses this, so it is accurate. The spec's statement is what is out of date. Reply with a reason if the addition is intended, or correct the spec.",
+      "status": "open",
+      "evidence": "spec.md Design: \"test/text.test.ts already covers shortCode and is not changed.\"; pr.md: \"shortCode is added to src/shared/text.ts on this branch, since main does not have it\"; diff: test/text.test.ts +6 lines.",
+      "raisedRound": 3
     }
   ],
   "e2e": {
     "passed": 8,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -49,13 +59,28 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "20a9634e4637b7640fa4565cc28cb2b658021d5568a5e82042a502e93fddbc63",
+      "at": "2026-12-25T11:49:07.957Z",
+      "open": [
+        "PR description\u0000Spec says the helper already exists and text.test.ts is unchanged"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: header cells Name, Short, Email, Address in that order. Live GET /customers (200) th order: Name, Short, Email, Address; src/customers/routes.ts:33-36; test 'shows the header cells Name, Short, Email, Address in that order' passes (test-output.txt)."
+      "evidence": "Spec: header cells Name, Short, Email, Address in that order. Live GET /customers (200) header order is Name, Short, Email, Address; src/customers/routes.ts:33-37; test 'shows the header cells Name, Short, Email, Address in that order' passed (test-output.txt, customer-page.test.ts 27 passed)."
     },
     {
       "criterion": 2,
@@ -65,37 +90,37 @@
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: 'Harbour Hardware' gives HH. POST /api/customers 201 (id 2); live GET /customers row /customers/2 shows &lt;td class=\"short\">HH&lt;/td>."
+      "evidence": "Spec: 'Harbour Hardware' gives HH. POST /api/customers 201 (id 2); live GET /customers row /customers/2 shows &lt;td class=\"short\">HH&lt;/td>; test 'shows HH for Harbour Hardware' passed."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: two customers with the same code both show it. Harbour Hardware (id 2) and Hot Hub (id 3) both show HH on live GET /customers."
+      "evidence": "Spec: two customers with the same code both show it. Live GET /customers: Harbour Hardware (id 2) and Hot Hub (id 3) both show HH; test 'shows the same code for two customers...' passed."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: name with no letters or digits gives an empty Short cell and the page renders. Customer '!!!' (id 4) created 201; live GET /customers 200 with &lt;td class=\"short\">&lt;/td> for /customers/4; its name and email cells render."
+      "evidence": "Spec: name with no letters or digits gives an empty Short cell and the page renders. Customer '!!!' (id 4) created 201; live GET /customers 200 with &lt;td class=\"short\">&lt;/td> for /customers/4; its name and email cells render; test passed."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: markup in a name is escaped; the Short cell holds only capitals and digits. Customer id 5 named '&lt;i>Ann&lt;/i> & \"Co\"': live Name cell shows &lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot;; Short cell IAIC; no raw &lt;i> in the page."
+      "evidence": "Spec: markup in a name is escaped; Short cell holds only capitals and digits. Customer id 5 named '&lt;i>Ann&lt;/i> & \"Co\"': live Name cell shows &lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot;; Short cell IAIC; no raw &lt;i> in the page; test 'escapes a name with markup...' passed."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: other cells and forms unchanged; existing assertions unchanged. Diff adds only the header and Short cell in routes.ts and new tests in customer-page.test.ts (no removed lines). Live page keeps Name, Email, Address cells and the add-customer form; /customers/1 keeps the price-list form. test-output.txt: customer-page.test.ts 27 passed."
+      "evidence": "Spec: Name, Email, Address cells and both forms unchanged; existing assertions unchanged. Diff adds only the header and Short cell in routes.ts (customerPage and the price-list form are not in the diff) and new tests in customer-page.test.ts with no removed lines. Live page keeps Name, Email, Address cells and the add-customer form; test-output.txt: customer-page.test.ts 27 passed for admin and staff."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: GET /api/customers unchanged. Live GET /api/customers (200) returns id, name, email, address lines, priceListId and no short key; the API route is not in the diff; test 'keeps the API shape' passes."
+      "evidence": "Spec: GET /api/customers unchanged. Live GET /api/customers (200) returns id, name, email, address lines and priceListId with no short key; the API handler is not in the diff; test 'keeps the API shape' passed."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: bash scripts/test.sh and npm run build pass. test-output.txt: '[exit 0]' after the test run (84 files, 1309 tests passed) and '[exit 0]' after npm run build."
+      "evidence": "Spec: bash scripts/test.sh and npm run build pass. test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0, at 2026-12-25T11:47:37Z. test-output.txt: Test Files 89 passed, Tests 1336 passed."
     }
   ]
 }
