@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:51:11.433Z",
+    "advisorError": "No advisor tool is available in this run (advisor is disabled in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: pin exact line text and placement, make AC4 and AC5 testable, decide whether customers see the line, name the test file, signature in status.ts. Spec revised for all of these; customers see the line scoped to their own orders (open question kept for PR reply).",
+    "at": "2026-12-25T08:51:45.045Z"
+  }
+]
