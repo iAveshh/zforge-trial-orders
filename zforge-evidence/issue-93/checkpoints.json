@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:44:17.590Z",
+    "advisorError": "advisor tool not available in this harness (advisor.enabled is false)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS: (1) JSON API would gain a field, contradicting the non-goal; (2) customer column went beyond the ticket; (3) field unnamed. Changed: the invoice state is loaded by a separate query in the /orders route into a named field invoiceState on ListedOrder, so the API and CSV output stay the same; the customer column is stated as an assumption and an open question; the field is named and typed; the one-invoice claim cites the createInvoice check under the order lock.",
+    "at": "2026-12-25T08:44:46.815Z"
+  }
+]
