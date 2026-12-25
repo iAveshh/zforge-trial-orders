@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:38:35.620Z",
+    "advisorError": "No advisor tool is available in this harness; fell back to the reviewer subagent"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer CONCERNS: performance promise overstated (now stated as rendering-only limit with SQL paging as open question); page grammar undefined (now a /^[1-9][0-9]*$/ safe-integer rule, repeated page = missing page); previous-link on out-of-range page ambiguous (now criterion 5); links keep all parameters (now only page replaced); empty list first page (criterion 7); parsePage moved to paging.ts. Headings checked against the documentation standard.",
+    "at": "2026-12-25T08:39:12.889Z"
+  }
+]
