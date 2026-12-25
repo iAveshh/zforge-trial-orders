@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { lineNetCents, lineTaxCents, orderTotals } from '../src/pricing/totals.js';
+import { lineNetCents, lineTaxCents, orderTotals, shippingCents } from '../src/pricing/totals.js';
 
 interface Case {
   name: string;
@@ -24,18 +24,50 @@ describe('totals', () => {
   });
 
   it('adds shipping once to an order with one line', () => {
-    const totals = orderTotals([{ quantity: 1, unitPriceCents: 1000, taxRate: 2000 }]);
+    const totals = orderTotals([{ quantity: 1, unitPriceCents: 1000, taxRate: 2000, weightGrams: 0 }]);
     expect(totals).toEqual({ netCents: 1750, taxCents: 200, totalCents: 1950 });
   });
 
   it.each(shared.cases)('$name', ({ lines, expected }) => {
     const totals = orderTotals(
-      lines.map((line) => ({ quantity: line.quantity, unitPriceCents: line.unit_price_cents, taxRate: line.tax_rate })),
+      lines.map((line) => ({
+        quantity: line.quantity,
+        unitPriceCents: line.unit_price_cents,
+        taxRate: line.tax_rate,
+        weightGrams: 0,
+      })),
     );
     expect(totals).toEqual({
       netCents: expected.net_cents,
       taxCents: expected.tax_cents,
       totalCents: expected.total_cents,
+    });
+  });
+
+  describe('heavy orders', () => {
+    const line = (quantity: number, weightGrams: number) => ({ quantity, unitPriceCents: 100, taxRate: 2000, weightGrams });
+
+    it('charges 7.50 up to and including 30,000 g', () => {
+      expect(shippingCents([line(1, 30000)])).toBe(750);
+    });
+
+    it('charges nothing without lines', () => {
+      expect(shippingCents([])).toBe(0);
+    });
+
+    it('charges 15.00 above 30,000 g', () => {
+      expect(shippingCents([line(1, 30001)])).toBe(1500);
+    });
+
+    it('adds the weight of all the lines, quantity times weight', () => {
+      expect(shippingCents([line(2, 15000), line(1, 1)])).toBe(1500);
+      expect(shippingCents([line(2, 15000)])).toBe(750);
+    });
+
+    it('takes the shipping of 15.00 into the net, and tax only on the goods', () => {
+      const totals = orderTotals([line(1, 30001)]);
+      // goods 100 (tax 20 at 20 percent) + shipping 1500 = net 1600; total 1620
+      expect(totals).toEqual({ netCents: 1600, taxCents: 20, totalCents: 1620 });
     });
   });
 });

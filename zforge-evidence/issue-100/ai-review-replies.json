@@ -1,0 +1,6 @@
+{
+  "f-2": {
+    "text": "Not changed in this run. The sentence is in pr.md, which zforge-verify writes through evidence write, not in code this stage can edit. The finding is right: plan.md Task 1 names test/price.test.ts for the 30,000 g and 30,001 g boundary cases, and the cases live in test/totals.test.ts. The next verify run should reword that sentence to say the plan named test/price.test.ts and the cases were placed in test/totals.test.ts. The code and tests are unaffected.",
+    "at": "2026-12-25T15:22:30.417Z"
+  }
+}

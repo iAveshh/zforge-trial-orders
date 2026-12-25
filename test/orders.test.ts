@@ -213,8 +213,8 @@ describe('orders', () => {
     const lines = await listLinesOf(app.db.pool, [withLines.id, noLines.id]);
     expect([...lines.keys()]).toEqual([withLines.id]);
     expect(lines.get(withLines.id)).toEqual([
-      { quantity: 2, unitPriceCents: 100, taxRate: 1000 },
-      { quantity: 3, unitPriceCents: 250, taxRate: 2000 },
+      { quantity: 2, unitPriceCents: 100, taxRate: 1000, weightGrams: 300 },
+      { quantity: 3, unitPriceCents: 250, taxRate: 2000, weightGrams: 300 },
     ]);
     expect((await listLinesOf(app.db.pool, [])).size).toBe(0);
   });
@@ -361,19 +361,19 @@ describe('order pages', () => {
       const page = (await app.get(path)).text;
       // net 2000 + 750 shipping, tax 400 (20% of 2000), total 2750 + 400
       expect(page).toMatch(
-        /Net, with shipping<\/dt>\s*<dd>27\.50<\/dd>\s*<dt>Tax<\/dt>\s*<dd>4\.00<\/dd>\s*<dt>Total<\/dt>\s*<dd>31\.50<\/dd>/,
+        /Net, with shipping<\/dt>\s*<dd>27\.50<\/dd>\s*<dt>Shipping<\/dt>\s*<dd>7\.50<\/dd>\s*<dt>Tax<\/dt>\s*<dd>4\.00<\/dd>\s*<dt>Total<\/dt>\s*<dd>31\.50<\/dd>/,
       );
       const summary = page.slice(page.indexOf('</table>'), page.indexOf('<div class="actions">'));
-      expect((summary.match(/<dt>/g) ?? []).length).toBe(3);
+      expect((summary.match(/<dt>/g) ?? []).length).toBe(4);
     }
   });
 
   it('shows 0.00 net, tax and total for a draft with no lines, with no shipping', async () => {
     const order = await newOrder(app);
     const page = (await app.get(`/orders/${order.id}`)).text;
-    // an order without lines has no shipping: net, tax and total are all 0
+    // an order without lines has no shipping: net, shipping, tax and total are all 0
     expect(page).toMatch(
-      /Net, with shipping<\/dt>\s*<dd>0\.00<\/dd>\s*<dt>Tax<\/dt>\s*<dd>0\.00<\/dd>\s*<dt>Total<\/dt>\s*<dd>0\.00<\/dd>/,
+      /Net, with shipping<\/dt>\s*<dd>0\.00<\/dd>\s*<dt>Shipping<\/dt>\s*<dd>0\.00<\/dd>\s*<dt>Tax<\/dt>\s*<dd>0\.00<\/dd>\s*<dt>Total<\/dt>\s*<dd>0\.00<\/dd>/,
     );
     expect(page).not.toContain('7.50');
   });
@@ -385,7 +385,7 @@ describe('order pages', () => {
     // net 25 + 750 shipping = 775; tax 25 * 10% = 2.5 cents, rounded half up to 3; total 778
     const page = (await app.get(`/orders/${order.id}`)).text;
     expect(page).toMatch(
-      /Net, with shipping<\/dt>\s*<dd>7\.75<\/dd>\s*<dt>Tax<\/dt>\s*<dd>0\.03<\/dd>\s*<dt>Total<\/dt>\s*<dd>7\.78<\/dd>/,
+      /Net, with shipping<\/dt>\s*<dd>7\.75<\/dd>\s*<dt>Shipping<\/dt>\s*<dd>7\.50<\/dd>\s*<dt>Tax<\/dt>\s*<dd>0\.03<\/dd>\s*<dt>Total<\/dt>\s*<dd>7\.78<\/dd>/,
     );
   });
 

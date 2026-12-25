@@ -1,0 +1,83 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:59:34.921Z",
+    "advisorError": "No advisor tool is available in this harness (advisor is disabled in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said STOP on the first draft: (1) invoices store no shipping column, so reprints of old invoices would send 1500 and fail checkSameTotals; (2) loaders for OrderLine lacked a products join; (3) heavy cases in the shared pricing JSON break the Python test. Changed: shipping on a stored invoice is derived as net minus line net (no migration), reprints use it, loaders named with JOIN products and weightGrams, heavy cases moved to test/price.test.ts.",
+    "at": "2026-12-25T08:00:28.444Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:09:46.656Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed the spec: rollback now states that invoices made under the new rule must not be reprinted after a revert; invoiced list totals and sort use invoice totals via a join; the list-to-invoice join is named; Shipping row placed between Net and Tax; tests listed for the listLinesOf toEqual, the CSV oracle and the four-row count with row regexes; AC3 setup inserts the invoice row directly with the stub computing totals from the 750 it receives; serviceRequest signature and the invoice page route named.",
+    "at": "2026-12-25T08:10:45.830Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, all four fixed in the plan: Task 2 now has a failing test for the invoiced heavy CSV total, and that total moved to Task 4 where its loader exists; Tasks 6 and 7 are marked as stated exceptions to test-first (regression pin and prose-only docs); the install command was removed from the allowed commands. The Tasks 1 and 2 shared commit is kept and explained.",
+    "at": "2026-12-25T08:21:08.591Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:30:51.017Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: COLUMNS not exported from invoices/store.ts (cycle risk), and /orders/:id had no invoice totals loader. Changed: listInvoiceTotalsOf spells its columns and local type in orders/store.ts; /orders/:id calls listInvoiceTotalsOf(pool, [id]); listOrderExport line type noted as WeighedLine. Reviewer's minor note applied.",
+    "at": "2026-12-25T08:32:00.374Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Every AC1-AC5 has a test; order page, list, CSV and invoice agree; SQL is parameterised, access unchanged, no dependency or invoice-service change; 1306 tests passed, typecheck and build exit 0. Open: the AC5 returns test does not exercise shipping (nit, recorded in review.md); test/orders-csv.test.ts was not changed as the spec listed (CSV is covered by test/heavy-shipping.test.ts).",
+    "at": "2026-12-25T08:50:39.105Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all AC1-AC5 met by code and tests; order page, list, CSV and invoice agree for live and invoiced heavy orders; pre-change invoices keep stored totals; no security concern; test run 1306 passed, build exit 0.",
+    "at": "2026-12-25T09:00:11.997Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, all checked: tests pass (fresh run 86 files, 1312 tests, build ok); totals.test.ts ran; the shippingCents location deviation from the plan is recorded in review.md; security.md states a scan was performed. No blocking concern remains.",
+    "at": "2026-12-25T10:18:26.295Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: tests 1312 passed and build exit 0; AC1-AC5 met by the diff; review.md and security.md agree with the diff; no blocking concerns. Minor, not blocking: spec planned weight tests in test/price.test.ts and test/orders-csv.test.ts, which are not in the change; boundary tests are in test/totals.test.ts.",
+    "at": "2026-12-25T14:07:02.624Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Tests (1417 passed, 99 files) and build exit 0 per test-result.json. Diff matches spec ACs 1-5; invoiced orders use stored invoice totals; printed reprint sends derived 750 shipping. No clash with issue-105 (orderPage takes shipping and mayCancelPlaced, no conflict markers). Non-blocking nits: README shipping wording says 'at least one line whose goods weigh'; test/price.test.ts title still says flat 7.50; boundary tests in totals.test.ts not price.test.ts.",
+    "at": "2026-12-25T15:17:03.822Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Code, tests and evidence agree with the spec and the rollback note. Concerns for the deploy owner: deploy.json seems to record an earlier commit than HEAD, so the deploy should name the commit it deploys; open orders invoiced after deploy will be charged 15.00 (accepted by spec); invoice numbers already issued under the new rule cannot be recalled without gaps (inherent to the change).",
+    "at": "2026-12-25T15:17:54.854Z"
+  }
+]
