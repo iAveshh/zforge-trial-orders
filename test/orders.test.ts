@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deliveryDate } from '../src/orders/delivery.js';
 import { readNewOrder } from '../src/orders/input.js';
-import { listLinesOf } from '../src/orders/store.js';
+import { createOrder, getOrder, listLinesOf } from '../src/orders/store.js';
 import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { startInvoiceService, type Running } from './helpers/invoice-service.js';
@@ -240,6 +240,22 @@ describe('orders', () => {
       { quantity: 3, unitPriceCents: 250, taxRate: 2000 },
     ]);
     expect((await listLinesOf(app.db.pool, [])).size).toBe(0);
+  });
+});
+
+describe('order delivery note in the store', () => {
+  it('stores the delivery note and returns it from getOrder', async () => {
+    const customer = await newOrder(app);
+    const order = await createOrder(app.db.pool, customer.customerId, '', 'Ring at the back door');
+    expect(order.deliveryNote).toBe('Ring at the back door');
+    expect((await getOrder(app.db.pool, order.id)).deliveryNote).toBe('Ring at the back door');
+  });
+
+  it('gives null when an order is created without a delivery note', async () => {
+    const customer = await newOrder(app);
+    const order = await createOrder(app.db.pool, customer.customerId, 'no note');
+    expect(order.deliveryNote).toBeNull();
+    expect((await getOrder(app.db.pool, order.id)).deliveryNote).toBeNull();
   });
 });
 

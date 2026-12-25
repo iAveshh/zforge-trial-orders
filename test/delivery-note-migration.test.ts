@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { migrate } from '../src/db/migrate.js';
+import { getOrder } from '../src/orders/store.js';
 import { createEmptyDatabase, MIGRATIONS, type TestDatabase } from './helpers/database.js';
 
 // Folders for the migration runs live in zforge-work/, which is not committed.
@@ -62,6 +63,7 @@ describe('migration 017 delivery_note', () => {
 
     const existing = (await db.pool.query('SELECT delivery_note FROM orders WHERE id = $1', [orderId])).rows[0];
     expect(existing).toEqual({ delivery_note: null });
+    expect((await getOrder(db.pool, orderId)).deliveryNote).toBeNull();
   });
 
   it('refuses a delivery note of 201 characters and accepts one of 200', async () => {
