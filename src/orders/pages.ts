@@ -7,8 +7,7 @@ import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import type { Order } from './store.js';
-<<<<<<< fc62c5dfc562167ddbc5aa4b68085e5a213d9ce9
-import type { ListedOrder, SortKey } from './sort.js';
+import type { ListedOrderRow, SortKey } from './sort.js';
 import { STATUSES, type Status } from './status.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
@@ -37,19 +36,11 @@ function statusLinks(status: Status | undefined): Html {
  * A customer's list has no "New order" link: a customer creates nothing.
  */
 export function ordersPage(
-  orders: ListedOrder[],
+  orders: ListedOrderRow[],
   customerView: boolean,
   status: Status | undefined,
   sort: SortKey,
 ): Html {
-=======
-import type { ListedOrderRow } from './sort.js';
-
-const day = (date: Date) => date.toISOString().slice(0, 10);
-
-/** The list of orders. A customer's list has no "New order" link: a customer creates nothing. */
-export function ordersPage(orders: ListedOrderRow[], customerView = false): Html {
->>>>>>> 3002afb50ca6db39d188b12c58b6655a597d7c20
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
@@ -59,21 +50,13 @@ export function ordersPage(orders: ListedOrderRow[], customerView = false): Html
           <thead>
             <tr>
               <th>Order</th>
-<<<<<<< fc62c5dfc562167ddbc5aa4b68085e5a213d9ce9
               <th><a href="${listHref('customer', status)}">Customer</a></th>
-=======
-              <th><a href="/orders?sort=customer">Customer</a></th>
               <th>City</th>
->>>>>>> 3002afb50ca6db39d188b12c58b6655a597d7c20
               <th>Status</th>
               <th><a href="${listHref('date', status)}">Created</a></th>
               <th>Delivery</th>
-<<<<<<< fc62c5dfc562167ddbc5aa4b68085e5a213d9ce9
-              <th class="number"><a href="${listHref('total', status)}">Total</a></th>
-=======
               <th class="number">Lines</th>
-              <th class="number"><a href="/orders?sort=total">Total</a></th>
->>>>>>> 3002afb50ca6db39d188b12c58b6655a597d7c20
+              <th class="number"><a href="${listHref('total', status)}">Total</a></th>
             </tr>
           </thead>
           <tbody>

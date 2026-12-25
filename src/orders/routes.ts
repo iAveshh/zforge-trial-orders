@@ -101,10 +101,6 @@ export const orderRoutes: Route[] = [
       // The customer scope applies first, so a customer only ever sees its own orders.
       const orders = filterByStatus(await listOrders(pool, customerOf(account)), status);
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
-<<<<<<< fc62c5dfc562167ddbc5aa4b68085e5a213d9ce9
-      const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account), status, sort) };
-=======
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       const rows = orders.map((order) => {
         const orderLines = lines.get(order.id) ?? [];
@@ -115,8 +111,7 @@ export const orderRoutes: Route[] = [
           customerCity: cities.get(order.customerId) ?? '',
         };
       });
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
->>>>>>> 3002afb50ca6db39d188b12c58b6655a597d7c20
+      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account), status, sort) };
     },
   },
   {
