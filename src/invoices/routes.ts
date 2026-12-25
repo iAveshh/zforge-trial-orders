@@ -1,3 +1,4 @@
+import { assertInvoiceOf, isCustomer } from '../accounts/access.js';
 import { findCustomer } from '../customers/store.js';
 import { readText } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
@@ -32,19 +33,24 @@ export const invoiceRoutes: Route[] = [
   {
     method: 'GET',
     path: '/invoices/:id',
-    handle: async ({ pool, id }) => {
+    customerAllowed: true,
+    handle: async ({ pool, id, account }) => {
+      await assertInvoiceOf(pool, account, id);
       const invoice = await getInvoice(pool, id);
       const order = await getOrder(pool, invoice.orderId);
       const customer = (await findCustomer(pool, order.customerId))!;
-      return { page: invoicePage(invoice, order, customer, await listPayments(pool, id)) };
+      const payments = await listPayments(pool, id);
+      return { page: invoicePage(invoice, order, customer, payments, isCustomer(account)) };
     },
   },
   {
     method: 'GET',
     path: '/invoices/:id/print',
-    // The service escapes everything it puts into its page.
-    handle: async ({ pool, id, invoiceServiceUrl }) => ({
-      page: new Html(await printableInvoice(pool, invoiceServiceUrl, id)),
-    }),
+    customerAllowed: true,
+    // The service escapes everything it puts into its page. The owner is checked before the service is asked.
+    handle: async ({ pool, id, invoiceServiceUrl, account }) => {
+      await assertInvoiceOf(pool, account, id);
+      return { page: new Html(await printableInvoice(pool, invoiceServiceUrl, id)) };
+    },
   },
 ];

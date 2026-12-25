@@ -170,7 +170,7 @@ describe('record a return from the order page', () => {
 
     const response = await fetch(`${app.base}/orders/${order.id}/returns`, {
       method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: `session=${app.session}` },
       body: new URLSearchParams({ state: 'unopened', [`line_${lineId}`]: '1' }),
       redirect: 'manual',
     });

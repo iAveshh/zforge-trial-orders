@@ -1,0 +1,127 @@
+import { createSession } from '../src/accounts/store.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  isOpenRoute,
+  refusedNotAllowed,
+  rowCounts,
+  routeList,
+  send,
+  setupWorld,
+  spellings,
+  stopWorld,
+  type World,
+} from './helpers/access.js';
+import { SHIPMENT } from './helpers/orders.js';
+
+// The customer list of the spec: the routes a customer may call. Every other route answers 403 not_allowed.
+const CUSTOMER_LIST = new Set([
+  'GET /',
+  'GET /orders',
+  'GET /orders/:id',
+  'GET /invoices/:id',
+  'GET /invoices/:id/print',
+  'GET /returns/:id/print',
+  'GET /api/me',
+  'GET /api/orders',
+  'GET /api/orders.csv',
+  'GET /api/orders/:id/returns',
+]);
+
+describe('a customer account changes nothing and reads only its own list (criteria 6 and 7)', () => {
+  let world: World;
+
+  beforeAll(async () => {
+    world = await setupWorld();
+  });
+
+  afterAll(async () => {
+    await stopWorld(world);
+  });
+
+  it('answers 403 not_allowed to every route that changes data, in every spelling, and changes no row', async () => {
+    const { app, a } = world;
+    const before = await rowCounts(app);
+    const failures: string[] = [];
+    const changing = routeList().filter((route) => route.method !== 'GET' && !isOpenRoute(route.method, route.path));
+    expect(changing.length).toBeGreaterThan(5);
+    for (const route of changing) {
+      for (const attempt of spellings(route.method, route.path)) {
+        const answer = await send(app, attempt.method, attempt.path, a.token, {});
+        if (!refusedNotAllowed(answer, attempt.method)) {
+          failures.push(`${attempt.method} ${attempt.path} -> ${answer.status}`);
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(await rowCounts(app)).toEqual(before);
+  });
+
+  it('answers 403 not_allowed to the named writes, on its own order and on another customer’s order', async () => {
+    const { app, a, b, product } = world;
+    const before = await rowCounts(app);
+    const calls: [string, string, unknown][] = [['POST', '/api/orders', { customerId: a.customerId, note: 'x' }]];
+    for (const order of [a.draft, b.draft]) {
+      calls.push(
+        ['POST', `/api/orders/${order}/lines`, { productId: product.id, quantity: 1 }],
+        ['POST', `/api/orders/${order}/place`, undefined],
+        ['POST', `/api/orders/${order}/cancel`, undefined],
+        ['POST', `/api/orders/${order}/ship`, SHIPMENT],
+        ['POST', `/api/orders/${order}/invoice`, undefined],
+        ['POST', `/api/orders/${order}/returns`, { condition: 'damaged', lines: [] }],
+      );
+    }
+    calls.push(
+      ['POST', `/api/returns/${b.ret}/refund`, undefined],
+      ['POST', `/api/invoices/${b.invoice}/pay`, { cardToken: 'tok_ok' }],
+      ['POST', `/api/invoices/${a.invoice}/pay`, { cardToken: 'tok_ok' }],
+      ['POST', '/api/emails/1/resend', undefined],
+    );
+    for (const [method, path, body] of calls) {
+      const answer = await send(app, method, path, a.token, body);
+      expect(answer.status, `${method} ${path}`).toBe(403);
+      expect(answer.json?.error?.code, `${method} ${path}`).toBe('not_allowed');
+    }
+    expect(await rowCounts(app)).toEqual(before);
+  });
+
+  it('answers 403 not_allowed to every read route that is not in the customer list, in every spelling', async () => {
+    const { app, a } = world;
+    const failures: string[] = [];
+    for (const route of routeList()) {
+      if (route.method !== 'GET' || isOpenRoute(route.method, route.path)) continue;
+      if (CUSTOMER_LIST.has(`${route.method} ${route.path}`)) continue;
+      for (const attempt of spellings(route.method, route.path)) {
+        const answer = await send(app, attempt.method, attempt.path, a.token);
+        if (!refusedNotAllowed(answer, attempt.method)) {
+          failures.push(`${attempt.method} ${attempt.path} -> ${answer.status}`);
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it('answers an unknown path, and the spellings of the open routes, 403 not_allowed to a customer', async () => {
+    const { app, a } = world;
+    for (const [method, path] of [
+      ['GET', '/api/nope'],
+      ['GET', '/nope'],
+      ['HEAD', '/health'],
+      ['GET', '/health/'],
+    ]) {
+      const answer = await send(app, method, path, a.token);
+      expect(refusedNotAllowed(answer, method), `${method} ${path}`).toBe(true);
+    }
+  });
+
+  it('keeps GET /health open to a customer, and sign-out ends the customer session with 204', async () => {
+    const { app } = world;
+    const health = await send(app, 'GET', '/health', world.a.token);
+    expect([200, 503]).toContain(health.status);
+
+    const { rows } = await app.db.pool.query('SELECT id FROM accounts WHERE email = $1', [world.a.email]);
+    const token = await createSession(app.db.pool, rows[0].id);
+    const out = await send(app, 'POST', '/api/sign-out', token);
+    expect(out.status).toBe(204);
+    expect((await send(app, 'GET', '/api/me', token)).status).toBe(401);
+  });
+});

@@ -156,7 +156,7 @@ describe('GET /api/orders.csv', () => {
   });
 
   it('answers only the header for an empty database', async () => {
-    const response = await fetch(`${app.base}/api/orders.csv`);
+    const response = await fetch(`${app.base}/api/orders.csv`, { headers: { cookie: `session=${app.session}` } });
     expect(await response.text()).toBe(HEADER);
   });
 
@@ -187,7 +187,9 @@ describe('GET /api/orders.csv', () => {
     });
 
     async function download() {
-      const response = await fetch(`${invoiceApp.base}/api/orders.csv`);
+      const response = await fetch(`${invoiceApp.base}/api/orders.csv`, {
+        headers: { cookie: `session=${invoiceApp.session}` },
+      });
       return { response, text: await response.text() };
     }
 

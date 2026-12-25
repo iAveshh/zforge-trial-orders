@@ -1,3 +1,4 @@
+import { assertOrderOf, assertReturnOf } from '../accounts/access.js';
 import { getOrder } from '../orders/store.js';
 import { formWhole, type Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
@@ -54,7 +55,11 @@ export const returnRoutes: Route[] = [
   {
     method: 'GET',
     path: '/api/orders/:id/returns',
-    handle: async ({ pool, id }) => ({ status: 200, json: { returns: await listReturns(pool, id) } }),
+    customerAllowed: true,
+    handle: async ({ pool, id, account }) => {
+      await assertOrderOf(pool, account, id);
+      return { status: 200, json: { returns: await listReturns(pool, id) } };
+    },
   },
   {
     method: 'POST',
@@ -64,9 +69,11 @@ export const returnRoutes: Route[] = [
   {
     method: 'GET',
     path: '/returns/:id/print',
-    // The invoice service escapes everything it puts into its page.
-    handle: async ({ pool, id, invoiceServiceUrl }) => ({
-      page: new Html(await creditNote(pool, invoiceServiceUrl, id)),
-    }),
+    customerAllowed: true,
+    // The invoice service escapes everything it puts into its page. The owner is checked before the service is asked.
+    handle: async ({ pool, id, invoiceServiceUrl, account }) => {
+      await assertReturnOf(pool, account, id);
+      return { page: new Html(await creditNote(pool, invoiceServiceUrl, id)) };
+    },
   },
 ];

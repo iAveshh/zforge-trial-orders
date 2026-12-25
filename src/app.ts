@@ -1,8 +1,10 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type pg from 'pg';
 import type { QueryConfig } from 'pg';
+import { isCustomer, isOpen, viewerStore, type ViewerAccount } from './accounts/access.js';
 import { accountRoutes } from './accounts/routes.js';
 import { readSessionCookie } from './accounts/cookie.js';
+import { findSessionAccount } from './accounts/store.js';
 import { customerRoutes } from './customers/routes.js';
 import { emailRoutes } from './emails/routes.js';
 import { readFields } from './http/body.js';
@@ -122,8 +124,9 @@ function failure(error: unknown, api: boolean): Reply {
   return { status, page: errorPage(status === 404 ? 'Not found' : 'That did not work', message, code) };
 }
 
-export function createApp(options: AppOptions): Server {
-  const routes = [
+/** Every route the app answers, in the order they are tried. The tests enumerate this same list. */
+export function buildRoutes(): Route[] {
+  return [
     HEALTH,
     ...overviewRoutes,
     ...productRoutes,
@@ -138,30 +141,74 @@ export function createApp(options: AppOptions): Server {
     ...emailRoutes,
     ...accountRoutes,
   ];
+}
 
+/** A request carries a body when it names a length above 0 or a transfer encoding. */
+function carriesBody(request: IncomingMessage): boolean {
+  return Number(request.headers['content-length'] ?? 0) > 0 || request.headers['transfer-encoding'] !== undefined;
+}
+
+async function accountOf(pool: pg.Pool, session: string | undefined): Promise<ViewerAccount | undefined> {
+  return session === undefined ? undefined : findSessionAccount(pool, session);
+}
+
+export function createApp(options: AppOptions): Server {
+  const routes = buildRoutes();
   const invoiceServiceUrl = options.invoiceServiceUrl ?? 'http://127.0.0.1:3100';
 
   return createServer(async (request, response) => {
+    const method = request.method ?? '';
     const path = (request.url ?? '/').split('?', 1)[0]!;
     const api = path.startsWith('/api/');
     // The URL constructor is not used here: it throws on a path such as //, outside the try below.
     const at = (request.url ?? '').indexOf('?');
     const query = new URLSearchParams(at < 0 ? '' : (request.url ?? '').slice(at + 1));
+    const session = readSessionCookie(request.headers.cookie);
+    const open = isOpen(method, path);
+    let account: ViewerAccount | undefined;
     try {
-      const found = findRoute(routes, request.method ?? '', path);
-      let fields = {};
-      if (request.method === 'POST') {
-        if (isForeign(request)) throw new AppError(403, 'foreign_origin', 'The request came from another site');
-        fields = await readFields(request, api ? 'json' : 'form');
+      if (method === 'POST' && isForeign(request)) {
+        throw new AppError(403, 'foreign_origin', 'The request came from another site');
       }
-      if (!found) throw notFound();
-      const session = readSessionCookie(request.headers.cookie);
-      send(
-        response,
-        await found.route.handle({ pool: options.pool, invoiceServiceUrl, id: found.id, fields, query, session }),
+      // The body checks run for every caller and every method, before the session check.
+      const fields = carriesBody(request) ? await readFields(request, api ? 'json' : 'form') : {};
+      // An open route does no session lookup; every other request gets one.
+      if (!open) account = await accountOf(options.pool, session);
+      if (!open && account === undefined) {
+        if (api) throw new AppError(401, 'sign_in_required', 'Sign in first');
+        send(response, { redirect: '/sign-in' });
+        return;
+      }
+      const found = findRoute(routes, method, path);
+      if (!found) {
+        if (isCustomer(account)) throw new AppError(403, 'not_allowed', 'Not allowed for a customer account');
+        throw notFound();
+      }
+      if (isCustomer(account) && found.route.customerAllowed !== true) {
+        throw new AppError(403, 'not_allowed', 'Not allowed for a customer account');
+      }
+      const viewer = account;
+      await viewerStore.run(viewer, async () =>
+        send(
+          response,
+          await found.route.handle({
+            pool: options.pool,
+            invoiceServiceUrl,
+            id: found.id,
+            fields,
+            query,
+            session,
+            account: viewer,
+          }),
+        ),
       );
     } catch (error) {
-      send(response, failure(error, api));
+      // An error page follows the viewer's navigation. A failure before the lookup (a foreign origin or a body
+      // that is refused) still shows the customer view; if the lookup fails too, the page has no viewer.
+      if (account === undefined && !open && session !== undefined) {
+        account = await accountOf(options.pool, session).catch(() => undefined);
+      }
+      await viewerStore.run(account, async () => send(response, failure(error, api)));
     } finally {
       // Whatever is left of an unread body is thrown away.
       request.resume();

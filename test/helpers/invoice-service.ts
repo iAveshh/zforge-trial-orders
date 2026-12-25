@@ -40,11 +40,13 @@ export async function startRecordingService(): Promise<Running & { requests: any
     const chunks: Buffer[] = [];
     for await (const chunk of request) chunks.push(chunk as Buffer);
     const body = Buffer.concat(chunks);
-    requests.push(JSON.parse(body.toString('utf8')));
+    // Only the posted documents are kept: a health check (a GET with no body) is forwarded and not recorded.
+    if (request.method === 'POST') requests.push(JSON.parse(body.toString('utf8')));
     const upstream = await fetch(`${real.url}${request.url}`, {
       method: request.method,
       headers: { 'content-type': 'application/json' },
-      body,
+      // A GET has no body; fetch refuses one, even an empty one.
+      body: request.method === 'GET' || request.method === 'HEAD' ? undefined : body,
     });
     response.writeHead(upstream.status, {
       'content-type': upstream.headers.get('content-type') ?? 'application/json',
