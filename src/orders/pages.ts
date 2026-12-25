@@ -7,12 +7,12 @@ import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import type { Order } from './store.js';
-import type { ListedOrder } from './sort.js';
+import type { ListedOrderRow } from './sort.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
 /** The list of orders. A customer's list has no "New order" link: a customer creates nothing. */
-export function ordersPage(orders: ListedOrder[], customerView = false): Html {
+export function ordersPage(orders: ListedOrderRow[], customerView = false): Html {
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
@@ -22,6 +22,7 @@ export function ordersPage(orders: ListedOrder[], customerView = false): Html {
             <tr>
               <th>Order</th>
               <th><a href="/orders?sort=customer">Customer</a></th>
+              <th>City</th>
               <th>Status</th>
               <th><a href="/orders?sort=date">Created</a></th>
               <th>Delivery</th>
@@ -34,6 +35,7 @@ export function ordersPage(orders: ListedOrder[], customerView = false): Html {
               (order) => html`<tr>
                 <td><a href="/orders/${order.id}">#${order.id}</a></td>
                 <td class="name">${order.customerName}</td>
+                <td>${order.customerCity}</td>
                 <td>${order.status}</td>
                 <td>${day(order.createdAt)}</td>
                 <td>${order.deliveryDate}</td>
