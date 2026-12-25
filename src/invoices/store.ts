@@ -5,7 +5,7 @@ import { AppError, conflict, notFound } from '../http/errors.js';
 import { getOrder, lockOrder, type Order } from '../orders/store.js';
 import type { Status } from '../orders/status.js';
 import { charge, type PaymentStatus } from '../payments/provider.js';
-import { lineNetCents, orderTotals, type PricedLine, shippingCents, type Totals } from '../pricing/price.js';
+import { lineNetCents, orderTotals, type PricedLine, shippingCents, type Totals } from '../pricing/totals.js';
 import { askInvoiceService, type InvoiceAnswer, type InvoiceRequest } from './service.js';
 
 export interface Invoice extends Totals {

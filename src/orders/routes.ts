@@ -4,7 +4,7 @@ import { listEmailsOfOrder } from '../emails/store.js';
 import { invoiceShippingCents } from '../invoices/store.js';
 import { formWhole, type Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
-import { orderTotals, shippingCents } from '../pricing/price.js';
+import { orderTotals, shippingCents } from '../pricing/totals.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
@@ -102,10 +102,10 @@ export const orderRoutes: Route[] = [
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
       const invoices = await listInvoiceTotalsOf(pool, orders.map((order) => order.id));
       // An invoiced order shows its invoice's totals; any other order shows the totals of its lines.
-      const rows = orders.map((order) => ({
-        ...order,
-        totals: invoices.get(order.id) ?? orderTotals(lines.get(order.id) ?? []),
-      }));
+      const rows = orders.map((order) => {
+        const orderLines = lines.get(order.id) ?? [];
+        return { ...order, totals: invoices.get(order.id) ?? orderTotals(orderLines), lineCount: orderLines.length };
+      });
       return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
     },
   },

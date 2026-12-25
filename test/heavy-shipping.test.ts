@@ -52,7 +52,7 @@ const csvRowOf = (text: string, id: number) => text.split('\r\n').find((line) =>
 
 /** The Total cell of one order in the order list. */
 const listedTotalOf = (text: string, id: number) =>
-  text.match(new RegExp(`<td><a href="/orders/${id}">#${id}</a></td>[\\s\\S]*?<td class="number">([^<]*)</td>`))?.[1];
+  text.match(new RegExp(`<td><a href="/orders/${id}">#${id}</a></td>[\\s\\S]*?<td class="number">([^<]*)</td>\\s*</tr>`))?.[1];
 
 describe('heavy orders, not invoiced', () => {
   let stub: Running & { requests: any[] };
