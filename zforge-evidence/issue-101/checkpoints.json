@@ -1,0 +1,40 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:52:19.005Z",
+    "advisorError": "No advisor tool is available in this harness; advisor.enabled is false in zforge.yaml"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE. Confirmed the importer list and that orderTotals needs SHIPPING_CENTS from price.ts (no cycle). Changed: acceptance criterion 2 now allows the file move of the tests; criterion 6 now names the test files and the test command instead of an unspecified review.",
+    "at": "2026-12-25T07:52:40.893Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:03:18.780Z",
+    "advisorError": "No advisor tool is available in this harness; advisor.enabled is false in zforge.yaml."
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, no blocking issues: importer list matches the repository search; line ranges match src/pricing/price.ts; Task 1 red step is not committed alone. Changed: price.test.ts now spelled out exactly (SHIPPING_CENTS and the shipping test only, Case interface removed); title kept as PR 110 per run prompt.",
+    "at": "2026-12-25T08:03:44.552Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: moved bodies match origin/main, price.ts exports only SHIPPING_CENTS, no importer uses a moved name from price.ts, tests moved not weakened, test-result exit 0 (1295 passed), review.md and security.md with no findings.",
+    "at": "2026-12-25T08:12:42.547Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete and verified; change is a pure move with no data, schema, config or dependency change, rollback is a revert; deploy risk low and reversible.",
+    "at": "2026-12-25T08:13:21.159Z"
+  }
+]
