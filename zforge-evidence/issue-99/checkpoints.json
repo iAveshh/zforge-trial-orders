@@ -51,9 +51,15 @@
     "at": "2026-12-25T08:47:48.244Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: every acceptance criterion has a test and the threshold, stored-shipping paths and migration default check out. Open for a human: the API field is shippingCents (camelCase, as the API uses) while spec AC10 says shipping_cents. Test output shows 87 files and 1320 tests passed, exit 0.",
+    "at": "2026-12-25T10:46:26.823Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking. The suite ran at 1320 passed on the content now committed (commit 0527cef). The migration is additive (column with default 750). The lower totals for uninvoiced orders of 100.00 or more are the requester's documented decision (spec, Assumptions). The Postgres version is for the deploy environment to confirm. Evidence verify: complete.",
-    "at": "2026-12-25T08:48:40.662Z"
+    "summary": "CONCERNS, not STOP: the migration (adds shipping_cents, DEFAULT 750) is additive and reversible; the threshold changes totals of un-invoiced orders at or above 100.00 net, which the requester decided. Before deploy the workflow must re-run the tests on the commit being deployed (the recorded test run predates the merge of main into HEAD), and a human should confirm the placed-order behaviour change.",
+    "at": "2026-12-25T10:47:00.055Z"
   }
 ]
