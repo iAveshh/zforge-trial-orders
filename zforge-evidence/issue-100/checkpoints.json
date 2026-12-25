@@ -43,5 +43,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS: COLUMNS not exported from invoices/store.ts (cycle risk), and /orders/:id had no invoice totals loader. Changed: listInvoiceTotalsOf spells its columns and local type in orders/store.ts; /orders/:id calls listInvoiceTotalsOf(pool, [id]); listOrderExport line type noted as WeighedLine. Reviewer's minor note applied.",
     "at": "2026-12-25T08:32:00.374Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Every AC1-AC5 has a test; order page, list, CSV and invoice agree; SQL is parameterised, access unchanged, no dependency or invoice-service change; 1306 tests passed, typecheck and build exit 0. Open: the AC5 returns test does not exercise shipping (nit, recorded in review.md); test/orders-csv.test.ts was not changed as the spec listed (CSV is covered by test/heavy-shipping.test.ts).",
+    "at": "2026-12-25T08:50:39.105Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence complete (evidence verify: complete); every AC1-AC5 has a named test and the test run passed. The deploy is the sandbox script: it builds, starts the app on a temporary database and stops it, with nothing hosted. The only database change is a generated CREATE and DROP DATABASE on that temporary name. Known open item, not blocking: the AC5 returns test does not exercise shipping.",
+    "at": "2026-12-25T08:51:04.208Z"
   }
 ]
