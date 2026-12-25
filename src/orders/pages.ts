@@ -153,7 +153,8 @@ function addLineForm(order: Order, products: Product[]): Html {
     </form>`;
 }
 
-function actions(order: Order): Html {
+/** The action buttons. A placed order's cancel button is shown to an admin only: staff cancel drafts. */
+function actions(order: Order, mayCancelPlaced: boolean): Html {
   const button = (action: string, label: string) =>
     html`<form method="post" action="/orders/${order.id}/${action}"><button>${label}</button></form>`;
   return html`<div class="actions">
@@ -168,7 +169,7 @@ function actions(order: Order): Html {
     (order.status === 'placed' || order.status === 'shipped') &&
     button('invoice', 'Create invoice')}
     ${order.invoiceId === null &&
-    (order.status === 'draft' || order.status === 'placed') &&
+    (order.status === 'draft' || (order.status === 'placed' && mayCancelPlaced)) &&
     button('cancel', 'Cancel order')}
   </div>`;
 }
@@ -307,6 +308,7 @@ export function orderPage(
   shipping: number,
   returns: ReturnRecord[],
   staff: StaffParts | undefined,
+  mayCancelPlaced: boolean,
 ): Html {
   const customerView = staff === undefined;
   return layout(
@@ -374,6 +376,6 @@ export function orderPage(
       html`<p><a href="/invoices/${order.invoiceId}">Invoice ${order.invoiceNumber}</a></p>`}
       ${staff && emailsSection(staff.emails)}
       ${order.status === 'shipped' && returnsSection(order, returns, customerView)}
-      ${staff && actions(order)} ${staff && order.status === 'draft' && addLineForm(order, staff.products)}`,
+      ${staff && actions(order, mayCancelPlaced)} ${staff && order.status === 'draft' && addLineForm(order, staff.products)}`,
   );
 }

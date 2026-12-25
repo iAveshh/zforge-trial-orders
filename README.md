@@ -48,7 +48,7 @@ Set them as environment variables.
 
 ## How it works
 
-- An order is a draft, then placed, then shipped. A draft or a placed order can be cancelled, unless it has an invoice. Lines can be added to drafts only.
+- An order is a draft, then placed, then shipped. A draft can be cancelled by staff or an admin, a placed order by an admin only, and an order with an invoice cannot be cancelled. Lines can be added to drafts only.
 - A line takes its price from the customer's price list when the product is on it, else from the product, at the time it is added; the tax rate still comes from the product.
 - Delivery is on the third working day (Monday to Friday) after the order is placed.
 - Stock goes down when an order ships.

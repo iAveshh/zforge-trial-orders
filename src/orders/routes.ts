@@ -93,7 +93,7 @@ export const orderRoutes: Route[] = [
     handle: async (context) => ({ status: 201, json: await add(context) }),
   },
   ...action('place', ({ pool, id }) => placeOrder(pool, id)),
-  ...action('cancel', ({ pool, id }) => cancelOrder(pool, id)),
+  ...action('cancel', ({ pool, id, account }) => cancelOrder(pool, id, account?.role)),
   ...action('ship', ship),
   {
     method: 'GET',
@@ -149,7 +149,11 @@ export const orderRoutes: Route[] = [
       const staff = isCustomer(account)
         ? undefined
         : { products: await listProducts(pool), emails: await listEmailsOfOrder(pool, id) };
+<<<<<<< a9484bb89692dc2a8f1d797729f7d4e85b668f93
       return { page: orderPage(order, totals, shipping, returns, staff) };
+=======
+      return { page: orderPage(order, orderTotals(order.lines), returns, staff, account?.role === 'admin') };
+>>>>>>> c8863a67000ba538f66de3b6a1c32c7bc43f7a0c
     },
   },
   {
