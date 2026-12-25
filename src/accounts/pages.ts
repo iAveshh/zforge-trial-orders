@@ -14,8 +14,11 @@ export function signInPage(): Html {
   );
 }
 
-/** The accounts of the admin page: every account with its role, customer and on or off state. No password hash. */
-export function adminAccountsPage(accounts: AccountRow[]): Html {
+/**
+ * The accounts of the admin page: every account with its role, customer and on or off state. No password hash.
+ * The viewer's own row has no switch form: the service refuses an admin who switches off their own account.
+ */
+export function adminAccountsPage(accounts: AccountRow[], viewerId: number): Html {
   return layout(
     'Accounts',
     html`<div class="table">
@@ -37,11 +40,13 @@ export function adminAccountsPage(accounts: AccountRow[]): Html {
                 <td class="number">${account.customerId ?? ''}</td>
                 <td>${account.active ? 'On' : 'Off'}</td>
                 <td>
-                  <form method="post" action="/admin/accounts/${account.id}/active">
-                    <button name="active" value="${account.active ? 'off' : 'on'}" type="submit">
-                      ${account.active ? 'Switch off' : 'Switch on'}
-                    </button>
-                  </form>
+                  ${account.id === viewerId
+                    ? ''
+                    : html`<form method="post" action="/admin/accounts/${account.id}/active">
+                        <button name="active" value="${account.active ? 'off' : 'on'}" type="submit">
+                          ${account.active ? 'Switch off' : 'Switch on'}
+                        </button>
+                      </form>`}
                 </td>
               </tr>`,
             )}

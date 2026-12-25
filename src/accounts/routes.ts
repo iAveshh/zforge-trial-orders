@@ -28,7 +28,7 @@ export const accountRoutes: Route[] = [
     handle: async ({ pool, account }) => {
       // Only an admin sees the accounts. Any other live session, a customer's included, is refused.
       if (account?.role !== 'admin') throw new AppError(403, 'not_allowed', 'Only an admin can see the accounts');
-      return { page: adminAccountsPage(await listAccounts(pool)) };
+      return { page: adminAccountsPage(await listAccounts(pool), account.id) };
     },
   },
   {

@@ -391,6 +391,16 @@ describe('the admin accounts page', () => {
     expect((await send(app, 'GET', '/orders', staff)).text).not.toContain('href="/admin/accounts"');
     expect((await send(app, 'GET', '/orders', customer)).text).not.toContain('href="/admin/accounts"');
   });
+
+  it("shows no switch form on the viewer's own row, and a switch form on every other row", async () => {
+    const { rows } = await app.db.pool.query('SELECT id, email FROM accounts');
+    const own = rows.find((row) => row.email === 'admin@example.com');
+    const answer = await send(app, 'GET', '/admin/accounts', admin);
+    expect(answer.text).not.toContain(`action="/admin/accounts/${own.id}/active"`);
+    for (const row of rows.filter((row) => row.email !== 'admin@example.com')) {
+      expect(answer.text).toContain(`action="/admin/accounts/${row.id}/active"`);
+    }
+  });
 });
 
 describe('the add-account form on the admin accounts page', () => {
