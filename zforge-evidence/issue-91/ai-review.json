@@ -1,0 +1,81 @@
+{
+  "round": 1,
+  "codeSig": "ae61f57005f297c0a687ac151dee143a5f51b02eb596428d364c69e19c1d1689",
+  "at": "2026-12-25T09:19:31.740Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "ae61f57005f297c0a687ac151dee143a5f51b02eb596428d364c69e19c1d1689",
+      "at": "2026-12-25T09:19:31.740Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: no page shows the first 50 rows of the sorted list. src/orders/routes.ts:124-127 sorts the whole list with sortOrders, then pageOf(sorted, 1) slices 0-50 (src/orders/paging.ts:100-102). test/orders-paging.test.ts 'shows 50 orders per page in the date order, the last page with 20' passed (zforge-evidence/issue-91/test-output.txt). E2E: GET /orders as admin returned 200 with an empty table (the app holds no orders), so the 50-row cap itself was checked by the test, not the app."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: /orders?page=2 shows rows 51-100; 120 orders give 50, 50 and 20 rows. pageOf slices (page-1)*50 to page*50 (src/orders/paging.ts:100-102); test 'shows 50 orders per page in the date order, the last page with 20' passed. E2E: GET /orders?page=2 as admin returned 200, empty table, First page and Previous links (the app holds no orders, so multi-page rows were not seen live)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: /orders?sort=total&page=2 shows page 2 by total, Next and Previous keep sort=total. Sort happens before the slice (src/orders/routes.ts:124-127); pageHref keeps every parameter except page (src/orders/pages.ts:24-30). test 'pages the total sort and keeps the sort in its page links' passed. E2E: the sort+page request could not be sent as two query parameters (the & is refused or read as part of a value), so it was checked by the test only."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: Next/Previous below the table, each only where that page exists. pagingLinks (src/orders/pages.ts:34-44) renders Next when page+1 &lt;= last and Previous when 1 &lt;= page-1 &lt;= last, after the table (pages.ts:82). test/orders-page-links.test.ts 'links Next and Previous from the middle page', 'links Next from the first page with no Previous link', 'links Previous from the last page with no Next link' and 'shows the paging links after the table' passed. E2E: GET /orders?page=99 showed First page and no Previous link, as required."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: with 120 orders, page=4 gives an empty table, Previous to page 3 and First page; page=99 gives an empty table, First page, no Previous. Code: pagingLinks (src/orders/pages.ts:34-44) with shown = [] past the last page (pages.ts:52). E2E: GET /orders?page=99 as admin gave an empty table, First page and no Previous. The page=4 branch (Previous to page 3) is covered by test 'shows an empty table past the last page, with First page back to the start', which passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: page=0, -1, abc, 2.0 or a repeated page give an empty table and a First page link to /orders. parsePage returns null for these (src/orders/paging.ts:85-92); the route shows no rows (src/orders/routes.ts:127). E2E: GET /orders?page=abc as admin gave 200, empty table, First page to /orders, no Next. GET /orders?page=2%26page=3 as customer gave 200, empty table and First page (value read as one invalid page). Test 'shows an empty table for a page value that is not valid' and the parsePage cases passed."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: no orders at all gives an empty table and no First page link. lastPage(0) is 1 (src/orders/paging.ts:95-97), so page 1 exists. E2E: GET /orders as admin (app has zero orders) returned 200 with an empty table and no paging links. Test 'shows no First page link on page 1 with no orders' passed."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: a customer's /orders?page=2 shows only that customer's orders, paged the same way. customerOf is applied before sorting and paging (src/orders/routes.ts:120, 124-127). test/orders-paging.test.ts 'shows only the own orders of the customer, paged, with no First page link on page 2' passed (60 own orders, 5 of another customer, none of the other's shown). E2E: GET /orders as the customer returned 200, customer view without New order, and no other customer's rows (the app has no orders, so the paged rows were checked by the test)."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: /api/orders and /api/orders.csv return all orders, not one page. The diff changes only the list route handler (src/orders/routes.ts:97-108) and ordersPage; the API and CSV handlers are not in the diff. E2E: GET /api/orders as admin returned 200 {\"orders\":[]}; GET /api/orders.csv returned 200 text/csv with its header row. Test 'lists all 120 orders in the API and in the CSV' passed."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Spec: the header sort links carry no page value. Header links at src/orders/pages.ts:61-65 are f​ixed /orders?sort=customer|date|total with no page. E2E: GET /orders?page=99 as admin returned headers linking to /orders?sort=customer, /orders?sort=date and /orders?sort=total with no page. Tests 'keeps the page out of the header sort links' (both files) passed."
+    }
+  ]
+}
