@@ -61,5 +61,17 @@
     "source": "reviewer-subagent",
     "summary": "CONCERNS, not STOP. Code matches the spec on every point checked: inclusive 100.00 threshold, stored invoice shipping (default 750), order page, HTML list, CSV and invoice totals, no unrelated changes. Non-blocking: the recorded test-output is from before commit d8a0fbc (the workflow reruns tests); spec.md still names migration 017_invoice_shipping.sql where the code uses 018.",
     "at": "2026-12-25T11:24:52.051Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: spec criteria 1 to 11 covered; recorded run passes (1347 tests, build exit 0); review.md and security.md agree with the diff; open item is the spec's migration number 017 vs 018 in code, for the approver.",
+    "at": "2026-12-25T14:27:04.179Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Its main concern, that the recorded test run predates the merged work, is answered: the current tree passes the test command (101 files, 1430 tests) and npm run build, run in this verify stage; the workflow reruns the tests after this run. The other points are not defects of this change: deploy.json is written by the deploy stage; migration 018 is additive with default 750 and its forward-only rollback is documented in the spec; the API field is shippingCents, matching the other camelCase fields, while the spec wording says shipping_cents (for the approver).",
+    "at": "2026-12-25T14:29:23.991Z"
   }
 ]
