@@ -77,7 +77,7 @@ export async function ensureFirstAccount(pool: pg.Pool, env: Record<string, stri
     await client.query('SELECT pg_advisory_xact_lock($1)', [ACCOUNTS_LOCK]);
     const { rows } = await client.query<{ exists: boolean }>('SELECT EXISTS (SELECT 1 FROM accounts) AS exists');
     if (rows[0]!.exists) return false;
-    await createAccount(client, email, hash);
+    await createAccount(client, email, hash, 'admin', null);
     return true;
   });
   console.log(created ? 'first account created' : 'accounts exist; first account not created');

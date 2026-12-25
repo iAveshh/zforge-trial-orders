@@ -40,7 +40,7 @@ async function columns(table: string) {
 describe('migration 014: accounts and sessions', () => {
   it('creates accounts with the expected columns', async () => {
     const cols = await columns('accounts');
-    expect(cols.map((c) => c.column_name)).toEqual(['id', 'email', 'password_hash', 'created_at']);
+    expect(cols.map((c) => c.column_name)).toEqual(['id', 'email', 'password_hash', 'created_at', 'role', 'customer_id']);
     expect(cols.find((c) => c.column_name === 'id')?.data_type).toBe('bigint');
     expect(cols.find((c) => c.column_name === 'email')).toMatchObject({ data_type: 'text', is_nullable: 'NO' });
     expect(cols.find((c) => c.column_name === 'password_hash')).toMatchObject({ data_type: 'text', is_nullable: 'NO' });
@@ -91,7 +91,7 @@ describe('migration 014: accounts and sessions', () => {
 
   it('deletes the sessions of an account when the account is deleted', async () => {
     const { rows } = await db.pool.query(
-      `INSERT INTO accounts (email, password_hash) VALUES ('a@example.com', 'x') RETURNING id`,
+      `INSERT INTO accounts (email, password_hash, role) VALUES ('a@example.com', 'x', 'admin') RETURNING id`,
     );
     const id = rows[0].id;
     await db.pool.query(
@@ -142,7 +142,7 @@ describe('sign-in service', () => {
   });
 
   const account = async (email: string, password: string) =>
-    createAccount(db.pool, email, await hashPassword(password));
+    createAccount(db.pool, email, await hashPassword(password), 'admin', null);
 
   const wrongCredentials = (promise: Promise<unknown>) =>
     expect(promise).rejects.toMatchObject({ status: 401, code: 'wrong_credentials', message: WRONG });
@@ -227,13 +227,19 @@ describe('first account bootstrap', () => {
     expect(rows[0].password_hash).not.toContain('admin-pass');
   });
 
+  it('gives the first account the role admin and no customer', async () => {
+    await ensureFirstAccount(db.pool, both);
+    const { rows } = await db.pool.query('SELECT role, customer_id FROM accounts');
+    expect(rows).toEqual([{ role: 'admin', customer_id: null }]);
+  });
+
   it('creates exactly one account when two starts run at the same time', async () => {
     await Promise.all([ensureFirstAccount(db.pool, both), ensureFirstAccount(db.pool, both)]);
     expect(await count()).toBe(1);
   });
 
   it('changes nothing when an account already exists', async () => {
-    const before = await createAccount(db.pool, 'ann@example.com', await hashPassword('secret'));
+    const before = await createAccount(db.pool, 'ann@example.com', await hashPassword('secret'), 'admin', null);
     const hashBefore = (await db.pool.query('SELECT password_hash FROM accounts')).rows[0].password_hash;
     await ensureFirstAccount(db.pool, both);
     const { rows } = await db.pool.query('SELECT id, email, password_hash FROM accounts');
@@ -282,19 +288,37 @@ describe('first account bootstrap', () => {
 
 describe('account and session store', () => {
   it('stores the trimmed, lower-cased email', async () => {
-    await createAccount(db.pool, '  Ann@Example.COM ', 'hash-1');
+    await createAccount(db.pool, '  Ann@Example.COM ', 'hash-1', 'admin', null);
     const { rows } = await db.pool.query('SELECT email, password_hash FROM accounts');
     expect(rows).toEqual([{ email: 'ann@example.com', password_hash: 'hash-1' }]);
   });
 
+  it('stores the role and the customer id of a customer account', async () => {
+    const { rows: customer } = await db.pool.query(
+      `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country)
+       VALUES ('Test', 'test@example.com', '1 Street', '', 'Town', 'AB1', 'GB') RETURNING id`,
+    );
+    const id = await createAccount(db.pool, 'cust@example.com', 'hash-1', 'customer', customer[0].id);
+    const { rows } = await db.pool.query('SELECT role, customer_id FROM accounts WHERE id = $1', [id]);
+    expect(rows).toEqual([{ role: 'customer', customer_id: customer[0].id }]);
+  });
+
+  it('refuses a second account with the same email in any letter case, with email_taken, and creates no row', async () => {
+    await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
+    const second = createAccount(db.pool, '  ANN@Example.COM ', 'hash-2', 'staff', null);
+    await expect(second).rejects.toBeInstanceOf(AppError);
+    await expect(second).rejects.toMatchObject({ status: 409, code: 'email_taken' });
+    expect((await db.pool.query('SELECT count(*)::int AS n FROM accounts')).rows[0].n).toBe(1);
+  });
+
   it('finds an account ignoring letter case and surrounding spaces, and nothing for no match', async () => {
-    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
     expect(await findAccountByEmail(db.pool, '  ANN@example.com ')).toMatchObject({ id, email: 'ann@example.com' });
     expect(await findAccountByEmail(db.pool, 'bob@example.com')).toBeUndefined();
   });
 
   it('creates a session whose token is 43 base64url characters and stores only its SHA-256 hash', async () => {
-    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
     const token = await createSession(db.pool, id);
     expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
     const expected = createHash('sha256').update(token).digest('hex');
@@ -307,21 +331,21 @@ describe('account and session store', () => {
   });
 
   it('finds the account of a live session, and nothing for an unknown token', async () => {
-    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
     const token = await createSession(db.pool, id);
     expect(await findSessionAccount(db.pool, token)).toMatchObject({ id, email: 'ann@example.com' });
     expect(await findSessionAccount(db.pool, 'unknown-token')).toBeUndefined();
   });
 
   it('gives nothing for a session that has expired', async () => {
-    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
     const token = await createSession(db.pool, id);
     await db.pool.query("UPDATE sessions SET expires_at = now() - interval '1 second'");
     expect(await findSessionAccount(db.pool, token)).toBeUndefined();
   });
 
   it('sets a session to expire 30 days after it is created', async () => {
-    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
     await createSession(db.pool, id);
     const { rows } = await db.pool.query(
       "SELECT (expires_at - created_at) = interval '30 days' AS thirty FROM sessions",
@@ -330,7 +354,7 @@ describe('account and session store', () => {
   });
 
   it('deletes the session with the matching token and does nothing for an unknown one', async () => {
-    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
     const token = await createSession(db.pool, id);
     await deleteSession(db.pool, 'unknown-token');
     expect(await findSessionAccount(db.pool, token)).toMatchObject({ id });
@@ -345,7 +369,7 @@ describe('sign-in routes', () => {
 
   beforeEach(async () => {
     app = await startApp();
-    await createAccount(app.db.pool, 'ann@example.com', await hashPassword('secret'));
+    await createAccount(app.db.pool, 'ann@example.com', await hashPassword('secret'), 'admin', null);
   });
 
   afterEach(async () => {

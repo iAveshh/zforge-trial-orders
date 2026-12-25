@@ -1,34 +1,70 @@
 import { createHash, randomBytes } from 'node:crypto';
-import type pg from 'pg';
+import pg from 'pg';
+import { conflict, invalid } from '../http/errors.js';
+
+const { DatabaseError } = pg;
 
 export const SESSION_DAYS = 30;
+
+export type Role = 'admin' | 'staff' | 'customer';
 
 export interface Account {
   id: number;
   email: string;
   passwordHash: string;
+  role: Role;
+  customerId: number | null;
 }
 
 /** The SHA-256 of a session token, in lower-case hex. Only the hash is stored. */
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
-/** Stores the account and returns its id. The email is stored trimmed and lower-cased. */
-export async function createAccount(pool: pg.Pool | pg.PoolClient, email: string, passwordHash: string): Promise<number> {
-  const { rows } = await pool.query<{ id: number }>(
-    'INSERT INTO accounts (email, password_hash) VALUES ($1, $2) RETURNING id',
-    [email.trim().toLowerCase(), passwordHash],
-  );
-  return rows[0]!.id;
+/**
+ * Stores the account and returns its id. The email is stored trimmed and lower-cased.
+ * A second account with the same email, in any letter case, is refused with email_taken.
+ * A customer id that names no customer is refused with invalid_input.
+ */
+export async function createAccount(
+  pool: pg.Pool | pg.PoolClient,
+  email: string,
+  passwordHash: string,
+  role: Role,
+  customerId: number | null,
+): Promise<number> {
+  try {
+    const { rows } = await pool.query<{ id: number }>(
+      'INSERT INTO accounts (email, password_hash, role, customer_id) VALUES ($1, $2, $3, $4) RETURNING id',
+      [email.trim().toLowerCase(), passwordHash, role, customerId],
+    );
+    return rows[0]!.id;
+  } catch (error) {
+    // The unique index on lower(email) is the guard: a clash in any letter case is refused here, race or not.
+    if (isConstraintError(error, '23505', 'accounts_email_lower_key')) {
+      throw conflict('email_taken', 'That email is already in use');
+    }
+    // A customer removed between the check and the insert is refused the same way as an unknown one.
+    if (isConstraintError(error, '23503', 'accounts_customer_id_fkey')) {
+      throw invalid('That customer does not exist');
+    }
+    throw error;
+  }
+}
+
+function isConstraintError(error: unknown, code: string, constraint: string): boolean {
+  return error instanceof DatabaseError && error.code === code && error.constraint === constraint;
 }
 
 /** The account with this email, ignoring letter case and surrounding spaces, or undefined. */
 export async function findAccountByEmail(pool: pg.Pool, email: string): Promise<Account | undefined> {
-  const { rows } = await pool.query<{ id: number; email: string; password_hash: string }>(
-    'SELECT id, email, password_hash FROM accounts WHERE lower(email) = lower($1)',
-    [email.trim()],
-  );
+  const { rows } = await pool.query<{
+    id: number;
+    email: string;
+    password_hash: string;
+    role: Role;
+    customer_id: number | null;
+  }>('SELECT id, email, password_hash, role, customer_id FROM accounts WHERE lower(email) = lower($1)', [email.trim()]);
   const row = rows[0];
-  return row && { id: row.id, email: row.email, passwordHash: row.password_hash };
+  return row && { id: row.id, email: row.email, passwordHash: row.password_hash, role: row.role, customerId: row.customer_id };
 }
 
 /** Creates a session and returns its token. Only the token's hash is stored. */
@@ -42,15 +78,18 @@ export async function createSession(pool: pg.Pool, accountId: number): Promise<s
 }
 
 /** The account of a live session, or undefined for an unknown or expired token. */
-export async function findSessionAccount(pool: pg.Pool, token: string): Promise<Omit<Account, 'passwordHash'> | undefined> {
-  const { rows } = await pool.query<{ id: number; email: string }>(
-    `SELECT accounts.id, accounts.email
+export async function findSessionAccount(
+  pool: pg.Pool,
+  token: string,
+): Promise<Omit<Account, 'passwordHash'> | undefined> {
+  const { rows } = await pool.query<{ id: number; email: string; role: Role; customer_id: number | null }>(
+    `SELECT accounts.id, accounts.email, accounts.role, accounts.customer_id
        FROM sessions JOIN accounts ON accounts.id = sessions.account_id
       WHERE sessions.token_hash = $1 AND sessions.expires_at > now()`,
     [hashToken(token)],
   );
   const row = rows[0];
-  return row && { id: row.id, email: row.email };
+  return row && { id: row.id, email: row.email, role: row.role, customerId: row.customer_id };
 }
 
 /** Removes the session of this token. An unknown token does nothing. */
