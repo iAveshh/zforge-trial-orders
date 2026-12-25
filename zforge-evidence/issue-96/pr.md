@@ -2,20 +2,26 @@
 
 ## Why
 
-Customers give the order desk a discount code from a flyer, and the desk writes it on paper. The code is not kept in the system, so it cannot be looked up later.
+Staff write the discount code of a customer's order on paper, so it cannot be found or counted later. The ticket asks to keep the code with the order and to show it on the order page. Prices do not change.
 
 ## What changed
 
-Planned, not built yet: an additive nullable column on orders, an optional discount code of at most 20 characters on the new-order form and `POST /api/orders`, the code returned in the order API and shown on the order page. Orders created before the change have no code. No price effect, and no list or CSV output change.
+Planned, not built yet:
+
+- A migration adds a nullable `discount_code` column (up to 20 characters) to `orders`; existing orders stay `null`.
+- `POST /api/orders`, the new-order form and the HTML form POST `/orders` take an optional `discountCode`; the orders returned by the API (including `GET /api/orders`) have `discountCode`, or `null`.
+- The order page shows the code when there is one.
+- `docs/api.md` describes the new field.
 
 ## How verified
 
-Not built yet. The plan is to test the create paths (with a code, empty, whitespace-only, too long), the API read-back, the order page for staff and for the owning customer, and that the order total does not change.
+Not built yet. The plan is to verify with the TypeScript and page tests: a stored and returned code, a blank code as `null`, a 20-character code accepted and a 21-character code refused, an order created before the migration showing `null`, and the order page showing the code. zforge-verify rewrites this section with the full picture.
 
 ## Risk and rollback
 
-Additive nullable column with no backfill. Rollback is a new migration that drops the column; nothing else reads it.
+The change is additive: one nullable column and one optional field, with no change to prices, stock or invoices. Rollback is to drop the column and revert the code.
 
 ## Out of scope
 
-Changing the price, counting or reporting codes, validating codes against a list, and editing a code after the order is created.
+- Changing prices, totals or invoices from the code.
+- Validating the code's format, editing the code after the order is created, and the orders CSV export.

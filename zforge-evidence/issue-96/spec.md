@@ -2,70 +2,69 @@
 
 ## Problem
 
-Customers give the order desk a discount code from a flyer, and the desk writes it on paper. Nothing in the system keeps it, so it cannot be looked up or counted later.
+Customers give the client a discount code from a flyer, and staff write it on paper. The code is not kept with the order, so it cannot be found later or counted. The ticket asks to store the code with each order and show it on the order page. It does not ask to change prices.
 
 ## Goals
 
-1. The new-order form and `POST /api/orders` accept an optional `discountCode` of at most 20 characters.
-2. Each order in the API carries `discountCode`, which is the saved code or `null`.
-3. The order page shows the saved code, or nothing when there is none.
-4. Orders created before this change have no code (`null`).
+- An order can carry an optional discount code of at most 20 characters, set when the order is created, both in the form for a new order and in `POST /api/orders`.
+- The order returned by the API has a `discountCode` field: the stored code, or `null` when there is none.
+- The order page shows the code when there is one.
+- Orders created before this change have no code (`null`), and nothing about them changes.
 
 ## Non-goals
 
-- Changing the price of an order or applying any discount. The code is stored only.
-- Counting, reporting or exporting codes. The ticket asks to count them later; this change only saves them, so no list or CSV output changes.
-- Validating the code against a list of valid codes. Any text up to 20 characters is accepted.
-- Editing the code after the order is created. No endpoint or page changes it.
+- No change to prices, totals, invoices, shipping or the price-list logic. The code is stored only; nothing is counted or discounted yet.
+- No validation of the code's format (letters, digits, pattern). Only the length limit applies.
+- No way to edit the code after the order is created; it is set once, at creation. A later ticket can add editing if it is wanted.
+- No change to the orders CSV export (`GET /api/orders.csv`), the list page's layout or sorting, or the e-mails sent for an order. (The list API does gain the field; see Design.)
 
 ## Design
 
-Database: a new migration `db/migrations/017_order_discount_code.sql` adds a nullable column `discount_code varchar(20)` to `orders`. No default and no backfill, so existing orders read as `NULL`. The migration is additive and does not rewrite rows.
+Database: a new migration `db/migrations/017_discount_code.sql` adds a nullable column `discount_code` of type `varchar(20)` to `orders`. A nullable column with no default leaves every existing row as `NULL`, which is the required value for orders made before this change. Migrations run when the application starts, as the existing ones do.
 
-Input: `src/orders/input.ts` gains an optional `discountCode` read in `readNewOrder`, using the same text reader as the note with `max: 20` and `optional: true`. `readText` returns an empty string for an empty optional field, so `readNewOrder` converts it: the value is trimmed, and an empty result becomes `null` (`discountCode: string | null`). Over 20 characters is refused by the existing validation error path, as the note is.
+Input: `src/orders/input.ts` reads an optional `discountCode` field with the existing text reader, `readText`, using a maximum of 20 characters and `optional: true`. The same reader is used for the form field and the JSON body, as `note` is.
 
-Store: `src/orders/store.ts` adds `discountCode: string | null` to `OrderSummary`, read through `SUMMARY` as `discount_code AS "discountCode"`. `createOrder` takes `discountCode: string | null` and inserts it with the note; a `null` is stored as `NULL`. The order JSON from `POST /api/orders` and `GET /api/orders/:id` then carries `discountCode`. The field is also present in the order list rows and the export rows (`listOrders`, `listOrderExport`), but no list or CSV output changes: `ordersCsv` writes its own explicit columns.
+Store: `src/orders/store.ts` takes the code in `createOrder` as `string | null` and writes it to the new column. The mapping is explicit: `readText` returns an empty string for a blank optional field, so `createOrder` (or the route that calls it) turns `''` into `null` before the insert. The `SUMMARY` query selects the column as `discountCode`, so `OrderSummary` and `Order` carry it; this means the list responses (`GET /api/orders` and the rows of `GET /orders`) gain the field too, which is intended, since the list is how staff find and count the codes through the API.
 
-Routes: `src/orders/routes.ts` passes the code from `create` to `createOrder`. The form route `POST /orders` already reuses `create`, so it gets the field too.
+API: `POST /api/orders` accepts `discountCode`, and so does the HTML form POST `/orders`, which passes its fields through the same reader. `GET /api/orders`, `GET /api/orders/:id` and every other response that returns an `Order` include `discountCode`. `docs/api.md` is updated to describe the field.
 
-Pages: `src/orders/pages.ts` adds a text input `discountCode` (labelled "Discount code", maximum length 20) to the new-order form, and shows the saved code on the order page in the order details. A null code shows nothing.
+Pages: `src/orders/pages.ts` adds an optional discount code input to the new-order form, with the same maximum length, and shows the code on the order page (`/orders/:id`) for staff and customers alike when it is set. The order list page is not changed.
 
-Tests: API tests for create with a code, create without one, an empty and a whitespace-only code (both stored as `null`), a code of 21 characters refused, an existing order read back as `null`, and the form route `POST /orders` saving the code. A page test that the new-order form has the field and the order page shows the code, for staff and for the customer who owns the order.
-
-Repository type: an application with a database migration and HTML pages; the design above covers it.
+Tests: the TypeScript tests cover, for the API, the HTML form POST and the store, a code that is stored and returned, a missing or blank code returned as `null`, a code of 20 characters accepted and one of 21 characters refused with a validation error, and an order created before the migration having `null`. A page test checks that the order page shows the code.
 
 ## Alternatives
 
-- A separate `order_discount_codes` table, one row per order. Rejected: the ticket asks for one optional value per order, and a table adds a join for every order read.
-- Storing the code in the order `note`. Rejected: the note is free text for staff, and the code would not be a field the API can return or validate on its own.
-- Validating against a configured list of codes. Rejected: the ticket asks only to save what the customer gives, and no list exists.
+- Store the code in a separate `order_discount_codes` table. Rejected: the ticket asks for one value per order, and a column keeps the order read path unchanged.
+- Validate the code against a list of known codes. Rejected: the ticket only asks to save the code and to count the codes later; no list exists.
+- Keep the code only in the e-mail or the notes field. Rejected: the note is free text and cannot be counted reliably; the ticket asks for a field in the API.
 
 ## Acceptance criteria
 
-1. `POST /api/orders` accepts an optional `discountCode` of at most 20 characters, and the new-order form has a matching optional field.
-2. `POST /api/orders` with a `discountCode` longer than 20 characters is refused with a validation error and creates no order.
-3. An order created with a `discountCode` returns that code as `discountCode` in the JSON of `POST /api/orders` and of `GET /api/orders/:id`.
-4. An order created without a code, or with an empty or whitespace-only code, returns `discountCode: null`.
-5. The order page shows the saved discount code, for staff and for the customer who owns the order (the same page is shown to both).
-6. An order created before this change, with no migration backfill, returns `discountCode: null` and its page shows no code.
-7. The price of an order is unchanged by the code: the order total is the same with and without a code.
-8. The order list and the CSV export output are unchanged by this change.
+1. The form for a new order, the HTML form POST `/orders` and `POST /api/orders` take an optional `discountCode` of at most 20 characters, and a longer value is refused with a validation error.
+2. An order created with a `discountCode` returns that value in the API as `discountCode`, and an order created without one, or with a blank one, returns `discountCode: null`.
+3. The order page shows the discount code of an order that has one.
+4. Orders created before this change have `discountCode: null` in the API (including `GET /api/orders`) and show no code on the order page.
+5. Changing the discount code does not change any price, total or invoice of the order.
 
 ## Risks and rollback
 
-- Migration: an additive nullable column; it takes no lock long enough to matter on the small order table. Rollback: drop the column in a new migration; the application reads nothing from it when the code is reverted.
-- Input: the code is free text shown on the order page. The page already escapes text it shows, and the code is shown the same way as the note; no HTML is rendered from it.
-- The ticket and its comments contain no instructions to the agent; nothing in them asks for secrets, gate changes or other actions.
-- The tier is medium as classified; no change here touches payments, access control or the deploy path, so no higher tier is needed.
+- Migration: adding a nullable column is additive and does not rewrite existing rows. Rollback is to drop the column (`ALTER TABLE orders DROP COLUMN discount_code`) and revert the code; no other data depends on it.
+- Input size: the 20-character limit is enforced on the server, so a longer value sent straight to the API is refused as well as one typed in the form.
+- Customer view: the order page is shared with customer accounts, so a customer sees the code of their own orders only, as with the rest of the page. No new data is exposed to other customers.
+- The ticket asks for the code on "the order page". This spec takes that to mean the `/orders/:id` page for both staff and customers; if only staff should see it, that is a change to the page and is listed under Open questions.
+- Nothing in the ticket or the repository files asked for a configuration change, a gate change or a secret. No such instruction was found in the untrusted text.
+- Risk tier: the run prompt sets tier medium, which is the default in `zforge.yaml`. The change is additive (one nullable column, one optional field) and touches no money, stock or gate logic, so this draft does not argue for a higher tier.
 
 ## Assumptions
 
-- "Customer" in the ticket means the order's customer as entered by staff: the new-order form is used by staff, so the field is staff-entered. Customers do not create orders in this application.
-- The code is stored as typed after trimming surrounding spaces. Its letter case is kept.
-- "At most 20 characters" counts characters, as the existing text limits do.
-- Orders created before the change read `null`, as the ticket says; nothing is backfilled.
+- The code is stored as typed, after trimming surrounding spaces; its length is counted after trimming, and a blank value is treated as no code.
+- The code is set only when the order is created. The ticket does not ask for an edit route, so none is added.
+- Customers see the code on their own order page, since the ticket says "the order page" and that page is shared.
+- The code is not shown in the order list, the CSV export or the e-mails.
+- No format rule applies to the code beyond the length limit; upper-casing or other normalisation is not done.
 
 ## Open questions
 
-- Should the code be shown in the order list and the CSV export as well as on the order page? The ticket asks only for the order page and the API, so this spec leaves the list and the export unchanged; a later ticket can add them.
-- Should the code be restricted to letters and digits? The ticket does not say; this spec accepts any text up to 20 characters.
+- Should customers see the discount code on their order page, or staff only? The draft assumes both.
+- Should the code be editable on a draft order later? The draft says no for now.
+- Should the code also be part of the orders CSV export, since counting the codes is the stated purpose? The draft says no: the list API carries the code, which is enough to count it. A person can ask for the CSV column in a later change.
