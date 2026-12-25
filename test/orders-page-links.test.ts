@@ -19,6 +19,7 @@ function order(id: number): ListedOrderRow {
     totals: { netCents: 100, taxCents: 0, totalCents: 100 },
     lineCount: 0,
     customerCity: '',
+    invoiceState: 'none',
   };
 }
 

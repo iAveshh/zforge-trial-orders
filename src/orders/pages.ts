@@ -115,6 +115,7 @@ export function ordersPage(
               <th><a href="${listHref('customer', status, search)}">Customer</a></th>
               <th>City</th>
               <th>Status</th>
+              <th>Invoice</th>
               <th><a href="${listHref('date', status, search)}">Created</a></th>
               <th>Delivery</th>
               <th class="number">Lines</th>
@@ -128,6 +129,7 @@ export function ordersPage(
                 <td class="name">${order.customerName}</td>
                 <td>${order.customerCity}</td>
                 <td>${order.status}${isOverdue(order, today) && html` Overdue`}</td>
+                <td>${order.invoiceState}</td>
                 <td>${day(order.createdAt)}</td>
                 <td>${order.deliveryDate}</td>
                 <td class="number">${order.lineCount}</td>

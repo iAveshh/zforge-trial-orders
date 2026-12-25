@@ -1,0 +1,76 @@
+{
+  "round": 1,
+  "codeSig": "ab0987dea5db21a42509651c3ed7f12a7f7f0e86eab173097fd2afd2a70d9d0c",
+  "at": "2026-12-25T09:17:13.941Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 9,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "ab0987dea5db21a42509651c3ed7f12a7f7f0e86eab173097fd2afd2a70d9d0c",
+      "at": "2026-12-25T09:17:13.941Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: list at /orders has an Invoice column. src/orders/pages.ts:26 adds &lt;th>Invoice&lt;/th>; GET /orders as admin and as customer returns &lt;th>Invoice&lt;/th> directly after &lt;th>Status&lt;/th>."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: no invoice shows none. GET /orders as admin: #​1 (draft) and #​2 (placed, no invoice) show &lt;td>none&lt;/td> in the Invoice cell."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: unpaid invoice shows open. Order #​3 has invoice INV-2026-00001 (status open, POST /api/orders/3/invoice); its row in GET /orders shows &lt;td>open&lt;/td>."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: paid invoice shows paid. Order #​4 has invoice INV-2026-00002, paid via POST /api/invoices/2/pay (status succeeded); its row in GET /orders shows &lt;td>paid&lt;/td>."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: other columns, order and sort links unchanged. GET /orders headers are Order, Customer (sort=customer link), Status, Invoice, Created (sort=date link), Delivery, Total (sort=total link). Diff adds only the Invoice th/td (src/orders/pages.ts)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: /api/orders and /api/orders.csv unchanged. GET /api/orders has no invoice field; GET /api/orders.csv header is order,customer,status,created,delivery,total. Diff does not touch src/orders/store.ts, csv.ts or these routes (only the /orders handler in routes.ts)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: tests pass with bash scripts/test.sh and npm run build succeeds. zforge-evidence/issue-93/test-result.json: exitCode 0 for 'bash scripts/test.sh && npm run build'; test-output.txt: 85 files, 1303 tests passed, including 8 in test/orders-invoice-state.test.ts."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: list cell equals invoice page status. Order #​3 cell open = GET /invoices/1 Status open; order #​4 cell paid = GET /invoices/2 Status paid; order #​2 with no invoice shows none."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: customer sees Invoice column, only own orders. Signed in as review-customer (customer 1): Invoice column present with its own states; after customer 2's order #​5 was created, customer 1's list omits #​5. Customer 2's own view is not fetched here (its session cookie is hidden in sign-in output); test/orders-invoice-state.test.ts 'shows the Invoice column to a customer, with the state of its own orders only' passed."
+    }
+  ]
+}

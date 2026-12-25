@@ -12,7 +12,7 @@ import { readLine, readNewOrder, readShipment } from './input.js';
 import { lastPage, pageOf, parsePage } from './paging.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
 import { parseCustomerSearch } from './search.js';
-import { parseSort, sortOrders } from './sort.js';
+import { parseSort, sortOrders, type ListedOrderRow } from './sort.js';
 import { countByStatus } from './status.js';
 import {
   addLine,
@@ -27,6 +27,15 @@ import {
   shipOrder,
   type Order,
 } from './store.js';
+
+/** The status of the invoice of each order that has one, by order id. An order with no invoice is not in the map. */
+async function listInvoiceStates(pool: Context['pool'], orderIds: number[]): Promise<Map<number, 'open' | 'paid'>> {
+  const states = new Map<number, 'open' | 'paid'>();
+  if (orderIds.length === 0) return states;
+  const result = await pool.query('SELECT order_id, status FROM invoices WHERE order_id = ANY($1::int[])', [orderIds]);
+  for (const row of result.rows) states.set(row.order_id, row.status);
+  return states;
+}
 
 function create({ pool, fields }: Context, read: Fields = fields): Promise<Order> {
   const { customerId, note, deliveryNote, discountCode, source } = readNewOrder(read);
@@ -114,15 +123,17 @@ export const orderRoutes: Route[] = [
       const ids = orders.map((order) => order.id);
       const lines = await listLinesOf(pool, ids);
       const shipping = await invoiceShippingByOrder(pool, ids);
+      const states = await listInvoiceStates(pool, ids);
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       // An invoiced order shows its invoice's totals; any other order shows the totals of its lines.
-      const rows = orders.map((order) => {
+      const rows: ListedOrderRow[] = orders.map((order) => {
         const orderLines = lines.get(order.id) ?? [];
         return {
           ...order,
           totals: totalsOf(orderLines, shipping.get(order.id) ?? null),
           lineCount: orderLines.length,
           customerCity: cities.get(order.customerId) ?? '',
+          invoiceState: states.get(order.id) ?? 'none',
         };
       });
       const sorted = sortOrders(rows, sort);
