@@ -1,7 +1,7 @@
 {
-  "round": 9,
-  "codeSig": "cab63b12422f27727adcbe0763674dc4fb387d4109e96117941a2c4f91ed39c5",
-  "at": "2026-12-25T15:07:21.522Z",
+  "round": 10,
+  "codeSig": "918a5ae2f8baad2697e3dc6ba536726d782989121cf59eb363c56a89697141f1",
+  "at": "2026-12-25T15:45:27.530Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -56,17 +56,30 @@
       "raisedRound": 6
     },
     {
+      "id": "d-4",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Heavy goods (over 30 kg) at 100.00 net: 15.00 or 0.00 shipping",
+      "body": "On zforge-evidence/issue-99/spec.md (not a file this change touches):\n\nCriterion 1 says that when the goods of an order cost 100.00 net or more, the order's shipping is 0.00. The change keeps the existing heavy rate, so goods over 30,000 g together still pay 15.00 at 100.00 net or more (src/pricing/totals.ts shippingChargeCents returns HEAVY_SHIPPING_CENTS before the threshold test). The spec does not mention the heavy rate, and its Design says the flat 750 has been the only shipping charge, which is not true: the heavy rate already exists. Options: (a) keep 15.00 for heavy goods at 100.00 or more, and amend criterion 1 and the Design to say so; (b) give heavy goods at 100.00 or more 0.00 shipping, as criterion 1 literally says, and drop the heavy rate for them. The builder does not act on this decision; a person answers it on the pull request.",
+      "status": "open",
+      "outside": true,
+      "criterion": 1,
+      "suggestion": "Decide between (a) keep 15.00 and amend the spec, or (b) 0.00 for heavy goods at 100.00 or more.",
+      "evidence": "GET /orders/3 (running app, admin): one FS-H line, 100.00 net, weight 30,001 g: Net, with shipping 115.00, Shipping 15.00, Total 115.00. Spec criterion 1: 'the order's shipping is 0.00'. src/pricing/totals.ts: shippingChargeCents returns HEAVY_SHIPPING_CENTS when grams > HEAVY_WEIGHT_GRAMS before the goodsNet >= FREE_SHIPPING_FROM_CENTS test.",
+      "raisedRound": 10
+    },
+    {
       "id": "criteria-unverified",
       "severity": "high",
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
       "status": "open",
-      "body": "The spec lists 11 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criteria 1, 2, 3, 4, 5, 6, 7, 8, 9, 11:\n\n- Criterion 1: Spec: goods of 100.00 or more net ship free, total = goods + tax. Code: src/pricing/totals.ts shippingChargeCents (inclusive threshold) and test/totals.test.ts boundary cases 10000/10001 (passed, test\n- Criterion 2: Spec: goods under 100.00 net keep 7.50, total = goods + tax + 7.50. Code: shippingChargeCents returns SHIPPING_CENTS below the threshold; test/totals.test.ts 9999 case and test/invoices.test.ts 99.99\n- Criterion 3: Spec: adding or removing a line moves a draft across 100.00 both ways. test/free-shipping.test.ts 'drops the shipping and the total by 7.50 ... and restores them when a line goes' (passed, test-output\n- Criterion 4: Spec: order without invoice shows a Shipping row matching its total; HTML list and CSV total equal it. src/orders/pages.ts adds the Shipping row; test/free-shipping.test.ts 'shows the shipping of the\n- Criterion 5: Spec: invoice page and printable invoice show the stored shipping. src/invoices/pages.ts Shipping row from invoice.shippingCents; printableInvoice passes invoice.shippingCents; test/invoices.test.ts '\n- Criterion 6: Spec: an invoice made before the change prints 7.50 with its saved totals, no totals_differ. test/invoice-shipping-migration.test.ts 'stores 750 for an invoice made before the column existed' and test\n- Criterion 7: Spec: an invoice stores the shipping it used; total = goods + tax + that charge. src/invoices/store.ts INSERT stores totals.shippingCents; test/invoices.test.ts 'stores no shipping for goods of 100.00\n- Criterion 8: Spec: a payment is for the invoice total with no shipping on top. payInvoice charges invoice.totalCents (unchanged); ",
+      "body": "The spec lists 11 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criteria 1, 6, 11:\n\n- Criterion 1: Spec: goods >= 100.00 net give shipping 0.00, total = goods + tax. App: order 1 (FS-A 100.00, tax 20%) invoiced: shippingCents 0, total 120.00; order 2 (199.98) GET /orders/2 Shipping 0.00. Heavy FS-H\n- Criterion 6: Spec: an invoice made before this change prints 7.50 with its saved totals, with no totals_differ. This database has no invoice made before the change, and the app cannot create one (new invoices stor\n- Criterion 11: Spec: an invoiced order shows its saved shipping on the order page, the HTML list (including sort) and the CSV, total = invoice total. App, invoiced order 1 (stored 0): GET /orders/1 Shipping 0.00, To",
       "raisedRound": 1
     }
   ],
   "e2e": {
-    "passed": 2,
+    "passed": 8,
     "failed": 0
   },
   "green": false,
@@ -197,63 +210,80 @@
         "low": 0,
         "decision": 3
       }
+    },
+    {
+      "round": 10,
+      "codeSig": "918a5ae2f8baad2697e3dc6ba536726d782989121cf59eb363c56a89697141f1",
+      "at": "2026-12-25T15:45:27.530Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 4
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "unverified",
-      "evidence": "Spec: goods of 100.00 or more net ship free, total = goods + tax. Code: src/pricing/totals.ts shippingChargeCents (inclusive threshold) and test/totals.test.ts boundary cases 10000/10001 (passed, test-output.txt). Not exercised on the running app: the order pages need a sign-in and the review sign-in failed in this run (app.log)."
+      "evidence": "Spec: goods >= 100.00 net give shipping 0.00, total = goods + tax. App: order 1 (FS-A 100.00, tax 20%) invoiced: shippingCents 0, total 120.00; order 2 (199.98) GET /orders/2 Shipping 0.00. Heavy FS-H 100.00 at 30,001 g (GET /orders/3): Shipping 15.00, total 115.00, which the literal wording does not allow. Spec/heavy-rate conflict raised as d-4, so a person decides."
     },
     {
       "criterion": 2,
-      "verdict": "unverified",
-      "evidence": "Spec: goods under 100.00 net keep 7.50, total = goods + tax + 7.50. Code: shippingChargeCents returns SHIPPING_CENTS below the threshold; test/totals.test.ts 9999 case and test/invoices.test.ts 99.99 case (passed, test-output.txt). Not exercised on the running app: sign-in failed in this run."
+      "verdict": "met",
+      "evidence": "Spec: goods &lt; 100.00 net give 7.50, total = goods + tax + 7.50. App: order 4 (FS-B 99.99): GET /orders/4 Shipping 7.50, Total 107.49; CSV and list show 107.49. test/totals.test.ts 9999 case passed (test-output.txt)."
     },
     {
       "criterion": 3,
-      "verdict": "unverified",
-      "evidence": "Spec: adding or removing a line moves a draft across 100.00 both ways. test/free-shipping.test.ts 'drops the shipping and the total by 7.50 ... and restores them when a line goes' (passed, test-output.txt). The app's line add needs a sign-in, which failed in this run, so not exercised end to end."
+      "verdict": "met",
+      "evidence": "Spec: adding or removing a line on a draft moves the total across 100.00 both ways. App: draft order 2 had one FS-B (Shipping 7.50); after a second FS-B via POST /api/orders/2/lines, GET /orders/2 shows Shipping 0.00, Net 199.98. The app has no remove-line endpoint; removal is checked by test/free-shipping.test.ts 'drops the shipping and the total by 7.50 ... and restores them when a line goes' (passed)."
     },
     {
       "criterion": 4,
-      "verdict": "unverified",
-      "evidence": "Spec: order without invoice shows a Shipping row matching its total; HTML list and CSV total equal it. src/orders/pages.ts adds the Shipping row; test/free-shipping.test.ts 'shows the shipping of the rule, and the list and the CSV ...' (passed). Not exercised on the running app: sign-in failed in this run."
+      "verdict": "met",
+      "evidence": "Spec: order without invoice shows a Shipping row matching its total; HTML list and CSV totals equal it. App: GET /orders/4 Shipping 7.50, Total 107.49; GET /orders/2 Shipping 0.00, Total 199.98. GET /orders?sort=total shows #​4 107.49 and #​2 199.98; GET /api/orders.csv shows 4 ... 107.49 and 2 ... 199.98."
     },
     {
       "criterion": 5,
-      "verdict": "unverified",
-      "evidence": "Spec: invoice page and printable invoice show the stored shipping. src/invoices/pages.ts Shipping row from invoice.shippingCents; printableInvoice passes invoice.shippingCents; test/invoices.test.ts 'shows a Shipping row of 0.00 ...' and test/free-shipping.test.ts print check (passed). Not exercised on the running app: sign-in failed in this run."
+      "verdict": "met",
+      "evidence": "Spec: invoice page and printable invoice show the stored shipping (0.00 or 7.50). App: GET /invoices/1 Shipping 0.00, Total 120.00, invoice stored shippingCents 0; GET /invoices/1/print shows Shipping 0.00 and Total 120.00. src/invoices/pages.ts uses invoice.shippingCents. The 7.50 printed case is in test/invoices.test.ts (passed)."
     },
     {
       "criterion": 6,
       "verdict": "unverified",
-      "evidence": "Spec: an invoice made before the change prints 7.50 with its saved totals, no totals_differ. test/invoice-shipping-migration.test.ts 'stores 750 for an invoice made before the column existed' and test/invoices.test.ts print check (passed, test-output.txt). No pre-change invoice exists on the running app and sign-in failed, so not exercised end to end."
+      "evidence": "Spec: an invoice made before this change prints 7.50 with its saved totals, with no totals_differ. This database has no invoice made before the change, and the app cannot create one (new invoices store the rule's shipping), so it is not exercised end to end. Covered by test/invoice-shipping-migration.test.ts and test/invoices.test.ts 'prints an invoice with stored shipping of 7.50...' (passed). A person must check it."
     },
     {
       "criterion": 7,
-      "verdict": "unverified",
-      "evidence": "Spec: an invoice stores the shipping it used; total = goods + tax + that charge. src/invoices/store.ts INSERT stores totals.shippingCents; test/invoices.test.ts 'stores no shipping for goods of 100.00 net' and 'stores 7.50 shipping for goods of 99.99 net' (passed). Not exercised on the running app: sign-in failed in this run."
+      "verdict": "met",
+      "evidence": "Spec: an invoice stores the shipping it used; total = goods + tax + charge. App: POST /api/orders/1/invoice returns netCents 10000, taxCents 2000, totalCents 12000, shippingCents 0. src/invoices/store.ts INSERT stores totals.shippingCents; test 'stores no shipping for goods of 100.00 net' passed."
     },
     {
       "criterion": 8,
-      "verdict": "unverified",
-      "evidence": "Spec: a payment is for the invoice total with no shipping on top. payInvoice charges invoice.totalCents (unchanged); test/invoices.test.ts 'charges the invoice total of a free-shipping invoice' (passed, test-output.txt). Not exercised on the running app: sign-in failed in this run."
+      "verdict": "met",
+      "evidence": "Spec: payment is for the invoice total, with no shipping added. App: POST /api/invoices/1/pay with tok_ok returns payment amountCents 12000, status succeeded, and invoice total 12000. src/invoices/store.ts payInvoice still charges invoice.totalCents."
     },
     {
       "criterion": 9,
-      "verdict": "unverified",
-      "evidence": "Spec: shipping carries no tax; a refund never includes shipping; returns print unchanged. The change does not touch src/returns/** (changed-files.txt). Shipping has no tax in src/pricing/totals.ts totalsOf. Refund and returns print were not exercised on the running app: sign-in failed in this run."
+      "verdict": "met",
+      "evidence": "Spec: shipping carries no tax; refunds never include shipping; returns print unchanged. App: POST /api/orders/1/returns gives refundCents 12000 (price 100.00 + tax 20.00). Order 1 has no shipping, so this does not separate shipping from goods. GET /returns/1/print shows no Shipping row. src/returns/** is not in changed-files.txt; test/returns-print.test.ts passed."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "Spec: README.md and docs/api.md describe the rule and the 100.00 threshold, and the invoice example shows shipping. README.md line 10 of the diff states goods of 100.00 or more net ship free and that an invoiced order keeps its saved shipping. docs/api.md line 231 shows \"shippingCents\": 750 (answer to d-1). test/docs.test.ts passed (test-output.txt)."
+      "evidence": "Spec: README.md and docs/api.md describe the rule and the threshold; the invoice example shows the shipping field. README.md (diff line 10) states the rule and the 100.00 threshold; docs/api.md invoice example has \"shippingCents\": 750 (line 231). The owner answered d-1 to keep shippingCents. test/docs.test.ts passed."
     },
     {
       "criterion": 11,
       "verdict": "unverified",
-      "evidence": "Spec: an invoiced order shows its saved shipping on the order page, the HTML list (incl. sort) and the CSV, total = invoice total, printed invoice matches. src/orders/store.ts invoiceShippingByOrder and src/orders/routes.ts use it; test/free-shipping.test.ts 'shows the 7.50 saved with the invoice everywhere' and 'sorts the invoiced order by the 7.50 saved with its invoice' (passed). Not exercised on the running app: sign-in failed in this run."
+      "evidence": "Spec: an invoiced order shows its saved shipping on the order page, the HTML list (including sort) and the CSV, total = invoice total. App, invoiced order 1 (stored 0): GET /orders/1 Shipping 0.00, Total 120.00; list 120.00; CSV 120.00; print 0.00. The pre-change 7.50 case cannot be created on this database; it is covered by test/free-shipping.test.ts (passed). A person must check that case."
     }
   ]
 }
