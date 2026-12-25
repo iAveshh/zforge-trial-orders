@@ -1,0 +1,66 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:35:32.635Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict APPROVE. Nit applied: the spec now says ordersPage gains the active status and sort key parameters and that its callers are updated. Also reworded the tier sentence in Risks and rollback to cite the run prompt's medium tier and the touched files.",
+    "at": "2026-12-25T08:35:52.538Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:41:18.927Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, all addressed in the plan: one commit rule for Tasks 2 and 3 removed (each commit green, Task 2 passes undefined status); Task 4 marked as characterisation, not a red step; test helpers named (startApp, newProduct, placedOrder, access-customer setup); the All link is always a link; ordersPage caller confirmed as src/orders/routes.ts only and OrderSummary.status typed Status.",
+    "at": "2026-12-25T08:42:01.577Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:48:46.878Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS. Applied: the customer fixture is now named (access-customer setup, two orders for the customer plus one for another, with the expected rows); the AC5 test checks total order; order rows are identified by href=/orders/<id> instead of #<id>; Task 4 is stated as an explicit characterisation exception. Not applied: removing scripts/install.sh from the header, because it is the configured stack.installCommand, which the rules allow; the revision feedback is applied as before.",
+    "at": "2026-12-25T08:49:23.471Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:07:57.995Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. The change meets acceptance criteria 1 to 7 of the spec; customer scope runs before the status filter; the API and CSV are untouched; the status values come only from the fixed STATUSES list. Test output shows 87 files and 1315 tests passing, the typecheck and the build passing. No blocking concern.",
+    "at": "2026-12-25T09:08:33.487Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Recorded test run passed (1315 tests, build exit 0). Every acceptance criterion has a passing test; customer scope applied before the status filter; API and CSV untouched; no clash with merged tickets (City and Lines columns present). review.md and security.md show no finding. Nit in test formatting left open, not blocking.",
+    "at": "2026-12-25T12:26:27.402Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Deploy risk is low: a read-only list route and a pure helper, customer scope applied before the status filter, API and CSV untouched, rollback is a revert with no data written. Evidence verify passed. The uncommitted evidence files are this run's own output, which the workflow persists after the run, so they are not a defect.",
+    "at": "2026-12-25T12:26:51.510Z"
+  }
+]

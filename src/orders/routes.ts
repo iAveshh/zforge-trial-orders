@@ -7,6 +7,7 @@ import { orderTotals } from '../pricing/totals.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
+import { filterByStatus, parseStatusFilter } from './filter.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
 import { parseSort, sortOrders } from './sort.js';
@@ -96,7 +97,9 @@ export const orderRoutes: Route[] = [
     customerAllowed: true,
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
-      const orders = await listOrders(pool, customerOf(account));
+      const status = parseStatusFilter(query);
+      // The customer scope applies first, so a customer only ever sees its own orders.
+      const orders = filterByStatus(await listOrders(pool, customerOf(account)), status);
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       const rows = orders.map((order) => {
@@ -108,7 +111,7 @@ export const orderRoutes: Route[] = [
           customerCity: cities.get(order.customerId) ?? '',
         };
       });
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
+      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account), status, sort) };
     },
   },
   {
