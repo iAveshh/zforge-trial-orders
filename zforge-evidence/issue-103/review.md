@@ -1,34 +1,24 @@
-# Review
+# Review of issue-103 (request log)
 
-## Scope
-
-Diff of issue-103 against the commit before `ce7dce0` (the first issue-103 commit): `package.json`, `package-lock.json`, `src/app.ts`, `src/http/request-log.ts`, `test/helpers/app.ts`, `test/request-log.test.ts`, `test/request-logging.test.ts`. Includes the fix commit 7f298b6.
+Reviewed the diff against `main` (src/app.ts, src/http/request-log.ts, package.json, package-lock.json, test/helpers/app.ts, test/request-log.test.ts, test/request-logging.test.ts) against spec.md and plan.md.
 
 ## Spec compliance
 
-- AC1 (one line per answered request, four fields): `src/app.ts` writes one line on the response `close` event through `logRequest`; covered by `test/request-logging.test.ts` "writes one line per request with the four fields and no query string".
-- AC2 (no line for `GET /health`): the early return in `src/app.ts`; covered by "writes no line for GET /health".
-- AC3 (no query string, body, header, cookie or unmatched text): `formatRequestLine` in `src/http/request-log.ts` builds the line from four fields only; covered by "leaves the cookie, a header and the body out of the line" and "logs an unmatched URL as (unmatched) without its typed text".
-- AC4 (error responses): covered by "logs an error response once with its status".
-- AC5 (client abort): covered by "logs a client that aborts mid-request exactly once".
-- AC6 (refusals before the handler): covered by the foreign-origin, oversized-body, wrong-type-body and no-session tests in `test/request-logging.test.ts`.
-- AC7 (pino pinned, lock file, tests): `package.json` has `"pino": "10.4.0"` with no range operator; `package-lock.json` records 10.4.0 with its integrity hash. The suite passes.
+- AC1 (one line per answered request, method, path without query, status, whole-millisecond duration): met. The line is written once on the response `close` event in `src/app.ts`; `formatRequestLine` rounds `ms` with `Math.round`.
+- AC2 (no line for GET /health): met. The `close` handler returns early for `GET` and `/health`.
+- AC3 (no query string, body, header, cookie, session or unmatched text): met. The line has only the four fields; the router's `:id` rule (`^[1-9]\d{0,9}$`, `src/http/router.ts`) keeps matched paths free of text.
+- AC4 (error responses logged once with their status): met. Logging is on `close`, so every response path writes one line.
+- AC5 (client abandons the request, one line): met. The `close` event also fires on abort.
+- AC6 (refused requests logged once with the matched path or `(unmatched)`): met. `findRoute` now runs before the origin, body and session checks, and its result decides the logged path.
+- AC7 (pino pinned with no `^` or `~`, lock file matches, tests cover AC1 to AC6): met for the pin and the lock (`pino` 10.4.0 in package.json and in the root entry of package-lock.json). The Node `>=22` compatibility statement is not verified here; see security.md and pr.md.
 
-The `findRoute` call moved earlier, before the session and origin checks, as the spec requires; the routing result is unchanged.
+## Correctness and code quality
+
+- The `findRoute` move is a pure lookup, so routing and refusals are unchanged. The existing access tests still pass in the test output.
+- The test helper passes a silent logger ahead of the caller's options, so a test-supplied logger wins.
+- No dead code found. `createRequestLogger` takes an optional destination; the app calls it with none, and the tests use it through the helper.
+- No unrelated changes found in the diff.
 
 ## Findings
 
-| # | Finding | Resolution |
-|---|---------|------------|
-| 1 | `src/app.ts` logged `found.route.path`, the route pattern (`/api/orders/:id/lines`), not the real path. The spec (Design, Assumptions) and its Alternatives require the real path. Found by the pre-done reviewer. | Fixed in 7f298b6: the line now logs `path` when a route matched, and `(unmatched)` otherwise. Added "logs the real path of a matched route with an :id, not its pattern" (`POST /api/orders/123/lines` logs `/api/orders/123/lines`, and no `:id` appears). The suite passes (1316 tests) and `npm run build` passes. |
-| 2 | Unused optional `destination` parameter in `createRequestLogger` | Open (nit). No caller passes it; it does not affect behaviour. |
-
-## Correctness
-
-- A matched path is logged as requested. An `:id` only matches a positive whole number (`findRoute`, up to `MAX_ID`), so no free text is logged from a matched path.
-- `HEAD` requests have no route, so they log `HEAD` with `(unmatched)`; this matches the spec.
-- The `close` handler reads `response.statusCode` at close time, as the spec requires.
-
-## Verdict
-
-Spec met after the fix in 7f298b6; tests and build pass; one nit left open.
+No findings to fix. No open findings.

@@ -36,5 +36,17 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE. The request log now logs the real path of a matched route (fixed in the verify run: it had logged the pattern). The fix has a test, the suite and build pass, review.md and security.md describe the current code, and each acceptance criterion maps to a test in pr.md. One nit is open (an unused optional parameter in createRequestLogger). Complete and safe for human review.",
     "at": "2026-12-25T09:01:36.827Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: code and tests match the spec (1316 tests pass, build exit 0). Unverified because the registry was unreachable: pino 10.4.0 Node >=22 range and the package-lock integrity hash. Both to be confirmed by CI or a run that can reach the registry; pr.md states them as not verified.",
+    "at": "2026-12-25T09:19:37.294Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: evidence is complete (evidence verify: complete) and the change is a log line per request with no schema or deploy-config change, so rollback is a code revert. Open: pino 10.4.0 Node >=22 range and lock integrity hashes are unverified because the registry was unreachable; CI npm ci is the first check. Evidence files are persisted by the workflow.",
+    "at": "2026-12-25T09:20:10.933Z"
   }
 ]

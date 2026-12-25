@@ -1,41 +1,47 @@
-# Log one line per request
+# Write a log line for each request
 
 ## Why
 
-When a request fails, the application leaves no record of what was asked. Operators cannot see which method and path were called, what status came back, or how long it took.
+When a request fails, the application left no record of what was asked. Operators could not see which method and path were called, what status came back, or how long it took. This change writes one log line per answered request, so that failures can be traced.
 
 ## What changed
 
-- Every HTTP request the application answers now writes one info-level JSON line to standard output through the `pino` package. The line has four fields: `method`, `path`, `status` and `ms` (duration in whole milliseconds).
-- `path` is the request path without the query string when a route matched, including a request refused before its handler runs (a foreign-origin POST, a refused body, or a request without a session). A path that matches no route is logged as `(unmatched)`, so no text the user typed in an unknown path reaches the log. `method` is logged as `(other)` when it is not one of the standard methods.
-- `GET /health` writes no line, so health probes do not flood the log.
-- The line is written when the response closes, so an error response, a refusal and a client that abandons its request each write exactly one line with the status recorded at that point.
-- The logger is an option of `createApp` (`logger`); the test helper passes a silent logger unless a test supplies its own.
-- New runtime dependency: `pino` pinned to exactly `10.4.0` in `package.json`, with the same version and its integrity hash recorded in `package-lock.json`. pino 10.4.0 declares no Node `engines` field of its own; this project declares `>=22`, and the test suite and build pass on the project's Node.
+- A new module, `src/http/request-log.ts`, builds one `pino` logger at level `info` (standard output, pino's default destination) and writes a line from four fields: `method`, `path`, `status` and `ms`.
+- `src/app.ts` routes each request once, before any refusal check, and writes its line when the response closes. So an error response, a refusal (foreign origin, refused body, no session) and a client that abandons the request each write exactly one line.
+- The logged `path` is the real path without the query string, but only when a route matched. An unmatched URL is logged as `(unmatched)`, and a method outside the seven standard ones as `(other)`. A matched path holds no free text, because an `:id` only matches a positive whole number.
+- `GET /health` is not logged, so health probes do not flood the log.
+- `AppOptions` takes an optional `logger`. The test helper passes a silent logger unless a test supplies its own, so test output stays readable.
+- `pino` 10.4.0 is added as a runtime dependency, pinned exactly in `package.json`, with `package-lock.json` recording the same version.
 
 ## How verified
 
-- `bash scripts/test.sh` (type check and the full test suite): passed.
-- `npm run build`: passed.
-- Tests added in `test/request-logging.test.ts` and `test/request-log.test.ts`, one per acceptance criterion below.
 - AC1: test/request-logging.test.ts "writes one line per request with the four fields and no query string" - passed
 - AC2: test/request-logging.test.ts "writes no line for GET /health" - passed
 - AC3: test/request-logging.test.ts "leaves the cookie, a header and the body out of the line" and "logs an unmatched URL as (unmatched) without its typed text" - passed
 - AC4: test/request-logging.test.ts "logs an error response once with its status" - passed
 - AC5: test/request-logging.test.ts "logs a client that aborts mid-request exactly once" - passed
 - AC6: test/request-logging.test.ts "logs a foreign-origin POST once with its matched path", "logs an oversized body once with its matched path", "logs a body of the wrong type once with its matched path" and "logs a request without a session once with its matched path" - passed
-- AC7: package.json and package-lock.json pin pino 10.4.0 with no range operator; `bash scripts/test.sh` passes - passed
+- AC7: `package.json` and `package-lock.json` both pin `pino` 10.4.0, read by hand; the test script passed; the Node `>=22` compatibility of pino 10.4.0 was not checked - not verified
 
-Not verified: no manual check of the running server's standard-output log. The deploy stage runs the application against a temporary database, and the log lines are not inspected there.
+Commands run: `bash scripts/test.sh` (typecheck, the full test suite) and `npm run build`. Both passed.
+
+Also covered by unit tests in test/request-log.test.ts: the four-field line, no extra fields, rounding of `ms`, the seven standard methods, `(other)` and `(unmatched)`.
+
+Not verified:
+- pino 10.4.0's Node `>=22` compatibility. The installed `pino` package declares no `engines` field, and `thread-stream` 4.2.1 requires Node `>=20`. The registry could not be reached in this run, so neither was checked against the registry.
+- The `sha512` integrity values recorded in `package-lock.json` for pino and its dependencies. They were not checked against the registry; `npm ci` in CI is the first check.
+- A live server run with real traffic and its output on standard output. Only the automated tests were run.
 
 ## Risk and rollback
 
-- Matched paths are logged as requested, for example `/api/orders/123/lines`. The only parameter in a route is `:id`, which matches a positive whole number only, so a matched path holds digits and no free text.
-- A new runtime dependency adds supply-chain surface. It is pinned exactly in both files.
-- Log volume grows with traffic. Rollback: remove the logging call in `createApp`, the logging module, the logger option and the `pino` dependency with its lock entry. No data or schema changes.
+- Matched paths are logged as requested, including the `:id` the user typed (a positive whole number). The ticket asks for the real path, so this is accepted.
+- Refused requests are logged with their matched path. This contains no body, header or cookie value.
+- A new runtime dependency adds supply-chain surface: `pino` and eleven transitive packages.
+- Log volume grows with traffic. Rollback: remove the logging call in `createApp`, the logging module, the logger option and the `pino` dependency with its lock entries. No data or schema changes, and no deploy configuration changes.
 
 ## Out of scope
 
-- Log files, rotation, and shipping logs anywhere (standard output only).
-- Request bodies, query strings, headers, cookies and session values in the log.
-- Route templates in the log, correlation ids, and metrics.
+- Writing log files, rotation, or shipping logs anywhere. Lines go to standard output only.
+- Logging request bodies, query strings, headers, cookies or session values.
+- Changing responses, status codes or routes.
+- Request tracing, correlation ids and metrics.
