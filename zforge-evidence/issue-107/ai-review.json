@@ -1,25 +1,10 @@
 {
-  "round": 7,
-  "codeSig": "f4e3b0b5fef58d0d1433115f6bbab6fff3c0130c42fc71ee3b21669c2f6907b6",
-  "at": "2026-12-25T14:58:45.270Z",
+  "round": 8,
+  "codeSig": "9b7e51e33a33216d37317b931790583a16aee83a264b28c6f2b4f6e76049055d",
+  "at": "2026-12-25T16:10:10.043Z",
   "depth": "balanced",
   "restarts": 1,
-  "findings": [
-    {
-      "id": "f-2",
-      "severity": "low",
-      "file": "src/shared/text.ts",
-      "title": "Short code can hold a non-capital character for some letters",
-      "body": "shortCode uppercases the first character of each word with toUpperCase(). For some lowercase letters that gives more than one character, and the extra one is not a capital letter. For example U+0149 (n with apostrophe) uppercases to U+02BC followed by N (Unicode SpecialCasing). The spec (criterion 6) says the derived code contains only capital letters and digits. HTML escaping still protects the page, so this is not a markup hole; it only breaks the stated invariant for such names. This was reasoned from Unicode case mapping, not run here. Possible f​ix: accept the Unicode output and say so in the helper's comment, or restrict the initial to A-Z and 0-9 (a decision for the owner if non-Latin names should keep their letters).",
-      "status": "accepted",
-      "evidence": "src/shared/text.ts:19: .map((word) => [...word][0]!.toUpperCase()); spec.md criterion 6: \"the derived code itself contains only capital letters and digits\".",
-      "closedAt": "2026-12-25T11:52:24.732Z",
-      "line": 19,
-      "raisedRound": 4,
-      "closedRound": 4,
-      "closedBy": "reply"
-    }
-  ],
+  "findings": [],
   "bodyOnly": [
     {
       "id": "d-1",
@@ -43,6 +28,28 @@
       "raisedRound": 6
     },
     {
+      "id": "criteria-unverified",
+      "severity": "high",
+      "file": "PR description",
+      "title": "Acceptance criteria without a verdict",
+      "status": "open",
+      "body": "The spec lists 9 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: Spec: Name, Email, Address cells, add-customer form and price-list form render as before; existing assertions in test/customer-page.test.ts unchanged. Rendering checked live: GET /customers keeps name",
+      "raisedRound": 8
+    },
+    {
+      "id": "f-2",
+      "severity": "low",
+      "file": "src/shared/text.ts",
+      "title": "Short code can hold a non-capital character for some letters",
+      "body": "shortCode uppercases the first character of each word with toUpperCase(). For some lowercase letters that gives more than one character, and the extra one is not a capital letter. For example U+0149 (n with apostrophe) uppercases to U+02BC followed by N (Unicode SpecialCasing). The spec (criterion 6) says the derived code contains only capital letters and digits. HTML escaping still protects the page, so this is not a markup hole; it only breaks the stated invariant for such names. This was reasoned from Unicode case mapping, not run here. Possible f​ix: accept the Unicode output and say so in the helper's comment, or restrict the initial to A-Z and 0-9 (a decision for the owner if non-Latin names should keep their letters).",
+      "status": "fixed",
+      "evidence": "src/shared/text.ts:19: .map((word) => [...word][0]!.toUpperCase()); spec.md criterion 6: \"the derived code itself contains only capital letters and digits\".",
+      "closedAt": "2026-12-25T11:52:24.732Z",
+      "raisedRound": 4,
+      "closedRound": 4,
+      "closedBy": "reply"
+    },
+    {
       "id": "f-1",
       "severity": "low",
       "file": "PR description",
@@ -57,10 +64,10 @@
     }
   ],
   "e2e": {
-    "passed": 8,
+    "passed": 7,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -156,53 +163,70 @@
         "low": 0,
         "decision": 2
       }
+    },
+    {
+      "round": 8,
+      "codeSig": "9b7e51e33a33216d37317b931790583a16aee83a264b28c6f2b4f6e76049055d",
+      "at": "2026-12-25T16:10:10.043Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires header cells Name, Short, Email, Address in order. Code: routes.ts:33-36 thead is Name, Short, Email, Address. review http GET /customers (admin) 200 shows the same header order; test 'shows the header cells ... in that order' passed (27 tests in customer-page.test.ts, test-output.txt)."
+      "evidence": "Spec: header cells Name, Short, Email, Address in order. routes.ts:33-36 has them in that order; review http GET /customers (admin) 200 shows &lt;th>Name&lt;/th>&lt;th>Short&lt;/th>&lt;th>Email&lt;/th>&lt;th>Address&lt;/th>; test 'shows the header cells Name, Short, Email, Address in that order' in test-output.txt passed."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires Short cell = shortCode(name). routes.ts:43 renders ${shortCode(customer.name)} in td.short. Live GET /customers rows: 'Review customer'=RC, 'Harbour Hardware'=HH, 'Hot Hub'=HH, '&lt;i>Ann&lt;/i> & \"Co\"'=IAIC, '!!!'=empty; each matches shortCode of its name (text.ts:15-21). Test 'shows the code of shortCode(name) for each customer' passed."
+      "evidence": "Spec: Short cell = shortCode(name). routes.ts:43 renders shortCode(customer.name). Live GET /customers: '!!!'=empty, 'Harbour Hardware'=HH, 'Hot Hub'=HH, '&lt;i>Ann&lt;/i> & \"Co\"'=IAIC, 'Review customer'=RC; each matches the helper (text.ts:15-21)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires 'Harbour Hardware' to show HH. review http POST /api/customers 201 (id 2), then GET /customers shows &lt;td class=\"short\">HH&lt;/td> on the row of /customers/2. Test 'shows HH for Harbour Hardware' passed."
+      "evidence": "Spec: 'Harbour Hardware' shows HH. review http POST /api/customers created id 2 (201); GET /customers shows &lt;td class=\"short\">HH&lt;/td> on the row of /customers/2."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires two customers with the same code to both show it. Live: 'Harbour Hardware' (id 2) and 'Hot Hub' (id 3) both show HH on GET /customers. No uniqueness logic in routes.ts or text.ts. Test 'shows the same code for two customers...' passed."
+      "evidence": "Spec: two customers with the same code both show it. Live: 'Harbour Hardware' (id 2) and 'Hot Hub' (id 5, POST 201) both show HH on GET /customers. No uniqueness logic in routes.ts or text.ts."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires an empty Short cell and a rendering page for a name without letters or digits. Live: '!!!' (id 4, POST 201) gives &lt;td class=\"short\">&lt;/td>; GET /customers 200. Test 'shows an empty Short cell for a name with no letters or digits' passed, asserting status 200."
+      "evidence": "Spec: name with no letters or digits gives empty Short cell, page renders. Live '!!!' (id 4, POST 201): &lt;td class=\"short\">&lt;/td>; GET /customers 200."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires &lt; & \" in a name to be escaped in the Short cell, and the code to hold only capitals and digits. Live name '&lt;i>Ann&lt;/i> & \"Co\"' (id 5) renders as &lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot;; Short cell IAIC. routes.ts:43 uses the html tag. Test 'escapes a name with markup in the Short cell' passed (regex ^[A-Z0-9]*$). Non-ASCII caveat is the c​losed f-2."
+      "evidence": "Spec: &lt;, & or \" escaped in Short cell; code only capitals and digits. Live name '&lt;i>Ann&lt;/i> & \"Co\"' (id 3) renders as &lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot; in the name cell; Short cell IAIC. routes.ts:43 uses the html tag. Test 'escapes a name with markup in the Short cell' asserts ^[A-Z0-9]*$ and passed. The non-ASCII case is c​losed as f-2 (accepted)."
     },
     {
       "criterion": 7,
-      "verdict": "met",
-      "evidence": "Requires Name, Email, Address cells, the add-customer form and the price-list form unchanged, and the existing assertions unchanged. Live GET /customers keeps name links, email, address and the 'Add a customer' form. GET /customers/1 (200) keeps the 'Save price list' form. diff.patch adds only the Short th and td in routes.ts; test/customer-page.test.ts only adds lines."
+      "verdict": "unverified",
+      "evidence": "Spec: Name, Email, Address cells, add-customer form and price-list form render as before; existing assertions in test/customer-page.test.ts unchanged. Rendering checked live: GET /customers keeps name links, email, address and the Add a customer form; GET /customers/1 keeps the Save price list form. NOT verified: zforge-work/review/diff.patch and zforge-work/changed-files.txt were empty, so the existing assertions cannot be compared with the default branch here."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Requires GET /api/customers unchanged. review http GET /api/customers (admin) 200 returns the usual customer fields with no short key. The /api/customers handler (routes.ts:127-129) and listCustomers are not in the diff. Test 'keeps the API shape' passed."
+      "evidence": "Spec: GET /api/customers unchanged. review http GET /api/customers (admin) 200 returns the customer fields with no short key; the /api/customers handler (routes.ts:127-129) is not changed per the code read; test 'keeps the API shape: no short key' passed in test-output.txt."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Requires bash scripts/test.sh and npm run build to pass. zforge-evidence/issue-107/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: Test Files 99 passed (99), Tests 1431 passed (1431)."
+      "evidence": "Spec: bash scripts/test.sh and npm run build pass. zforge-evidence/issue-107/test-output.txt: 109 test files passed, 1584 tests passed, exit 0; npm run build exit 0 in the same file."
     }
   ]
 }

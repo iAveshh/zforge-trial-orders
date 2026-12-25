@@ -1,17 +1,21 @@
-# End to end: issue-107 (PR 117)
+# End to end review, issue-107 (PR 117)
 
-App: http://127.0.0.1:3000 (started by zforge; the app log shows it running). Requests were sent with `review http` using the admin session cookie from `zforge-work/e2e/app.log`. Test customers were added through `POST /api/customers` in the review database (thrown away after the run): ids 2 (Harbour Hardware), 3 (Hot Hub), 4 (!!!), 5 (<i>Ann</i> & "Co").
+App at http://127.0.0.1:3000 (ready at /health). Checks sent with `review http` (api) using the admin session Cookie from app.log. Test customers were created in the review database only.
 
-- AC1 (header order Name, Short, Email, Address): pass. `GET /customers` 200; thead is Name, Short, Email, Address.
-- AC2 (Short cell = shortCode(name)): pass. Rows: Review customer=RC, Harbour Hardware=HH, Hot Hub=HH, <i>Ann</i> & "Co"=IAIC, !!!=empty.
-- AC3 (Harbour Hardware shows HH): pass. Row of /customers/2 shows HH.
-- AC4 (same code for two customers): pass. Harbour Hardware and Hot Hub both show HH.
-- AC5 (empty Short cell, page renders): pass. "!!!" row shows an empty cell; page 200.
-- AC6 (markup escaped in Short cell): pass. Name rendered as &lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot;; Short cell IAIC, capitals only.
-- AC7 (other cells, add form and price-list form unchanged): pass. Name, email and address cells present; `GET /customers/1` 200 shows the "Save price list" form; add-customer form present.
-- AC8 (GET /api/customers unchanged): pass. `GET /api/customers` 200, no short key.
-- AC9 (test and build pass): checked from the trusted run, not from the app. test-result.json exit 0 for `bash scripts/test.sh && npm run build`.
+| Criterion | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | GET /customers, header cells | pass | Name, Short, Email, Address in order (response body) |
+| 2 | GET /customers, Short cell of each row | pass | !!! empty; Harbour Hardware HH; Hot Hub HH; <i>Ann</i> & "Co" IAIC; Review customer RC |
+| 3 | POST /api/customers "Harbour Hardware" then GET /customers | pass | id 2 (201); row shows HH |
+| 4 | "Harbour Hardware" and "Hot Hub" | pass | both rows show HH |
+| 5 | POST /api/customers "!!!" then GET /customers | pass | id 4 (201); empty Short cell; page 200 |
+| 6 | POST /api/customers "<i>Ann</i> & \"Co\"" then GET /customers | pass | name escaped (&lt;i&gt; &amp; &quot;); Short IAIC |
+| 7 | GET /customers and GET /customers/1 | partly checked | Name, Email, Address, Add a customer form and Save price list form render. Existing test assertions not compared: diff empty, see criteria |
+| 8 | GET /api/customers | pass | 200, no short key |
+| 9 | Not an e2e check | see test-output.txt | tests and build exit 0 |
 
-Screenshots: `review-e2e-1.png` and `review-e2e-2.png` were taken with the browser, but the browser was not signed in, so both show the sign-in page, not the customers table. They are not evidence for the criteria. The checks above come from the API responses.
+Screenshot: `review-e2e-1.png` was taken of `/customers` without a session, so it shows the sign-in page, not the table. It is not evidence for the table; the HTML responses above are.
 
-Command: none set in `zforge.yaml`.
+Not exercised: the browser view of the new column (visual layout).
+
+Counts: 7 passed, 0 failed.
