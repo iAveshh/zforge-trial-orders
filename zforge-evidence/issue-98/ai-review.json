@@ -1,7 +1,7 @@
 {
-  "round": 3,
-  "codeSig": "ba9f2e88d4854113570350c41463fc2a15391f07466600e0c17b78bd4103600a",
-  "at": "2026-12-25T09:28:14.064Z",
+  "round": 4,
+  "codeSig": "f7e2079309fb5eaeb093a3b12dafe269cdd57889d8338a7fccd9843ce303aaf2",
+  "at": "2026-12-25T11:55:04.286Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -26,6 +26,28 @@
       "status": "open",
       "evidence": "spec.md, Open questions section: \"- None\". The run prompt's Review facts say the spec lists 1 open question.",
       "raisedRound": 1
+    },
+    {
+      "id": "f-5",
+      "severity": "medium",
+      "file": "PR description",
+      "title": "Delivery note work is in the diff but not in the spec or the PR description",
+      "body": "The diff adds a delivery note feature that is outside this ticket: db/migrations/019_delivery_note.sql, deliveryNote in src/orders/input.ts (readNewOrder), src/orders/store.ts (createOrder, getOrder), src/orders/routes.ts, src/orders/pages.ts (form input and order page line), docs/api.md, and test/delivery-note-migration.test.ts. The spec (non-goals and goals) does not mention it, and the 'What changed' section of pr.md lists only the source. The ticket asks only for source. Either remove the delivery note work from this branch, or name it in pr.md and the spec, with its own acceptance criteria.",
+      "status": "open",
+      "suggestion": "Remove the delivery-note changes from this branch if they belong to another ticket; otherwise add a bullet for them to pr.md's 'What changed' and a matching section to the spec.",
+      "evidence": "zforge-work/review/diff.patch: 'db/migrations/019_delivery_note.sql' new file, and '+  deliveryNote: readText(fields, 'deliveryNote', 'Delivery note', { max: 200, optional: true }) || null,' in src/orders/input.ts. zforge-evidence/issue-98/pr.md 'What changed' has six bullets, none about a delivery note.",
+      "raisedRound": 4
+    },
+    {
+      "id": "f-6",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Accept the migration renumbering from 017 to 020",
+      "body": "On zforge-evidence/issue-98/spec.md (not a file this change touches):\n\nThe spec names db/migrations/017_order_source.sql (Design, Tests and criterion 7: 'before migration 017'). The code uses db/migrations/020_order_source.sql, because 017 is taken by the discount-code column and 019 by the delivery note. The pull request description says so. Options: A, accept 020 and have the spec updated to name 020 in the Design and criterion 7 (the code stays as it is); B, keep the spec's 017 by renumbering the migrations already on the branch (019 and the discount code's 017), which would change migration files. A person decides; the builder does not act on this.",
+      "status": "open",
+      "outside": true,
+      "evidence": "Spec Design: 'A new migration db/migrations/017_order_source.sql'. Changed files: db/migrations/020_order_source.sql. db/migrations already holds 017 (discount code) and 019 (delivery note), per zforge-work/changed-files.txt and the diff.",
+      "raisedRound": 4
     },
     {
       "id": "f-2",
@@ -71,10 +93,10 @@
     }
   ],
   "e2e": {
-    "passed": 14,
+    "passed": 16,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -124,43 +146,60 @@
         "low": 0,
         "decision": 2
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "f7e2079309fb5eaeb093a3b12dafe269cdd57889d8338a7fccd9843ce303aaf2",
+      "at": "2026-12-25T11:55:04.286Z",
+      "open": [
+        "PR description\u0000Delivery note work is in the diff but not in the spec or the PR description"
+      ],
+      "serious": [
+        "PR description\u0000Delivery note work is in the diff but not in the spec or the PR description"
+      ],
+      "counts": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "decision": 3
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: POST /api/orders with source phone, email or web creates that order with it. Code: readSource (src/orders/input.ts) accepts the three values; createOrder inserts $3 (src/orders/store.ts). Live: POST /api/orders source email (staff) -> 201 \"source\":\"email\" (order 1). phone and web: test 'keeps the source %s that the API call names' in test/orders.test.ts, file passed in test-output.txt."
+      "evidence": "Spec: POST /api/orders with source phone, email or web creates that order with it. Live: POST /api/orders source 'email' as staff -> 201, \"source\":\"email\" (order 1). Phone and web: test 'keeps the source %s that the API call names' in test/orders.test.ts passed (zforge-evidence/issue-98/test-output.txt, 1380 passed). Form post source=web -> 303 /orders/4, shown as web."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: no source, or null, creates phone. Live: POST without source -> 201 \"source\":\"phone\" (order 2); POST with source null -> 201 \"source\":\"phone\" (order 3). Test 'is phone when the API call leaves it out or sends null' in test/orders.test.ts passed."
+      "evidence": "Spec: no source, or null, creates phone. Live: POST without source -> 201 \"source\":\"phone\" (order 2); POST with source null -> 201 \"source\":\"phone\" (order 3). Test 'is phone when the API call leaves it out or sends null' passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: '', another letter case, a number or another word -> 400 invalid_input, no order. Live: source \"\" -> 400 {\"error\":{\"code\":\"invalid_input\"}}; source 1 -> same 400; source \"Phone\" and \"fax\" -> same 400 (earlier round). GET /api/orders afterwards lists exactly orders 1-3. Test 'refuses %s as a source' in test/orders.test.ts passed."
+      "evidence": "Spec: '', another letter case, a number or another word -> 400 invalid_input, no order. Live as staff: source \"\" -> 400 invalid_input; source \"Phone\" -> 400 invalid_input; source 1 -> 400 invalid_input; each with message 'Source must be one of phone, email, web'. GET /api/orders afterwards lists only orders 1-3. Test 'refuses %s as a source' passed."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: select with phone, email, web, phone selected; chosen source creates the order; unoffered source gives the error page, no order. Live: GET /orders/new (staff) HTML has &lt;select name=\"source\"> with &lt;option value=\"phone\" selected>, email, web. POST /orders form source=web -> 303 /orders/4, shown with source web. source=fax -> 400 data-code invalid_input \"Source must be one of phone, email, web\"; order list unchanged. Screenshots are unsigned (sign-in page) and are not used as evidence."
+      "evidence": "Spec: form select with phone, email, web, phone selected; chosen source creates the order; unoffered source gives the error page and no order. Live: GET /orders/new (staff) has &lt;select name=\"source\"> with &lt;option value=\"phone\" selected>, email and web. POST /orders form source=web -> 303 /orders/4, which shows web. POST /orders form source=fax -> 400, &lt;p data-code=\"invalid_input\">Source must be one of phone, email, web&lt;/p>; order list unchanged (orders 1-4 only)."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: GET /api/orders/:id, GET /api/orders and the create answer carry source. The owner's decision (f-3, Option B) says the detail route is not built and criterion 5 means the existing routes, so it is checked on those. Live: POST /api/orders 201 carries source (orders 1-3); GET /api/orders as staff and as customer carries source; GET /api/orders/4 -> 404. Add-line answer: no products in the review database, so covered by test 'carries the source on the answer of the add-line call and in the list' (test/orders.test.ts passed)."
+      "evidence": "Spec: GET /api/orders/:id, GET /api/orders and the create answer each carry source. The owner's answer (f-3, Option B) says the detail route is not built and criterion 5 means the existing answers, so it is checked on those. Live: POST /api/orders 201 carries source; GET /api/orders as staff and as the customer carries source (orders 1-3); add-line answer covered by test 'carries the source on the answer of the add-line call and in the list' (passed). GET /api/orders/1 -> 404 not_found, as the decision expects."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: order page shows the source for staff and for the customer of the order. Live: GET /orders/4 as staff (review-staff) -> &lt;dt>Source&lt;/dt>&lt;dd>web&lt;/dd>. GET /orders/4 as the customer who owns it (review-customer, customer 1) -> &lt;dt>Source&lt;/dt>&lt;dd>web&lt;/dd>. Test 'shows the source to staff and to the customer of the order' in test/order-page-source.test.ts passed."
+      "evidence": "Spec: the order page shows the source for staff and for the owning customer. Live: GET /orders/1 as staff -> &lt;dt>Source&lt;/dt>&lt;dd>email&lt;/dd>; GET /orders/1 as the owning customer (review-customer, customer 1) -> &lt;dt>Source&lt;/dt>&lt;dd>email&lt;/dd>; GET /orders/4 as both -> &lt;dd>web&lt;/dd>. Test 'shows the source to staff and to the customer of the order' passed."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: an order from before migration 017 reads source phone. db/migrations/017_order_source.sql adds NOT NULL DEFAULT 'phone'. Test 'gives an existing order the source phone, and refuses any other spelling' in test/order-source-migration.test.ts passed (test-output.txt; test-result.json exitCode 0). Not checked on the review app, whose database was created fresh."
+      "evidence": "Spec: an order from before the migration reads source phone. db/migrations/020_order_source.sql adds NOT NULL DEFAULT 'phone' (the number differs from the spec, see f-6). Test 'gives an existing order the source phone, and refuses any other spelling' in test/order-source-migration.test.ts passed (test-output.txt; test-result.json exitCode 0). The review database was created fresh, so no pre-existing order was checked live."
     }
   ],
   "dismissReadTo": 8062152148
