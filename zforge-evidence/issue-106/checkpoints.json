@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:58:32.407Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict APPROVE. Confirmed shortCode is referenced only at its definition and in its test file, and no public entry point re-exports it. Minor note: the three shortCode assertions sit in one block, so the build step must confirm the block holds only shortCode assertions before deleting it. No spec change made.",
+    "at": "2026-12-25T07:58:43.760Z"
+  }
+]
