@@ -1,13 +1,13 @@
 {
-  "round": 2,
-  "codeSig": "82e610847e10e645cec128173cee31e22acaf6a1967b25cbe362ba36c053e8aa",
-  "at": "2026-12-25T10:43:38.230Z",
+  "round": 3,
+  "codeSig": "449af43f91319815d2bc8cc31edcea58f464f083a25aa22ebd09fbc697378d67",
+  "at": "2026-12-25T10:59:59.060Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
   "bodyOnly": [],
   "e2e": {
-    "passed": 3,
+    "passed": 5,
     "failed": 0
   },
   "green": true,
@@ -37,6 +37,19 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "449af43f91319815d2bc8cc31edcea58f464f083a25aa22ebd09fbc697378d67",
+      "at": "2026-12-25T10:59:59.060Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
@@ -48,12 +61,12 @@
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: an order with a line has net = lines + 7.50 shipping, total = net + per-line tax (half up). Checked: draft 2 with REV-2 at 10.00, qty 1, 20% tax; GET /orders/2 shows Net with shipping 17.50, Tax 2.00, Total 19.50; unit tests in test/totals.test.ts ('adds shipping once to an order with one line', expects 1750/200/1950) and test-output.txt shows them passing."
+      "evidence": "Spec: an order with a line has net = lines + 7.50 shipping, total = net + per-line tax (half up). Checked: POST /api/orders/1/lines (201) added REV-1 at 10.00, qty 1, 20% tax; GET /orders/1 shows Net with shipping 17.50, Tax 2.00, Total 19.50; GET /api/orders.csv row '1,...,draft,...,19.50'. Unit test test/totals.test.ts 'adds shipping once to an order with one line' expects 1750/200/1950."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: page, CSV and invoice figures for orders with lines are unchanged. Checked: after POST /api/orders/2/place and POST /api/orders/2/invoice (201, INV-2026-00001: netCents 1750, taxCents 200, totalCents 1950), GET /api/orders.csv row '2,...,placed,2026-12-25,2026-12-30,19.50' equals the invoice total. Invoice store (src/invoices/store.ts) and invoice-service/ are not in the diff."
+      "evidence": "Spec: page, CSV and invoice figures for orders with lines are unchanged. Checked: POST /api/orders/1/place (200) then POST /api/orders/1/invoice (201, INV-2026-00001: netCents 1750, taxCents 200, totalCents 1950); GET /api/orders.csv row '1,...,placed,2026-12-25,2026-12-30,19.50' equals the invoice total. src/invoices/store.ts:76 still writes SHIPPING_CENTS for invoices, which only placed orders (always with lines) reach."
     }
   ]
 }
