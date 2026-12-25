@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { Writable } from 'node:stream';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -188,18 +189,29 @@ describe('the request log', () => {
   });
 
   it('writes no request line to standard output when the test helper gives no logger', async () => {
+    // pino writes to file descriptor 1 through fs (sonic-boom), not process.stdout, so spy on fs.
     const written: string[] = [];
-    const spy = vi.spyOn(process.stdout, 'write').mockImplementation((chunk: string | Uint8Array) => {
-      written.push(String(chunk));
-      return true;
-    });
+    const record = (fd: unknown, chunk: unknown) => {
+      if (fd === 1) written.push(String(chunk));
+    };
+    const spies = [
+      vi.spyOn(fs, 'write').mockImplementation(((fd: number, chunk: unknown, ...rest: unknown[]) => {
+        record(fd, chunk);
+        const callback = rest.find((arg) => typeof arg === 'function') as ((...args: unknown[]) => void) | undefined;
+        callback?.(null, 0, chunk);
+      }) as unknown as typeof fs.write),
+      vi.spyOn(fs, 'writeSync').mockImplementation(((fd: number, chunk: unknown) => {
+        record(fd, chunk);
+        return typeof chunk === 'string' ? Buffer.byteLength(chunk) : (chunk as Uint8Array).length;
+      }) as unknown as typeof fs.writeSync),
+    ];
     try {
       const app = await startApp();
       apps.push(app);
       await app.get('/api/me');
       await settle();
     } finally {
-      spy.mockRestore();
+      for (const spy of spies) spy.mockRestore();
     }
     expect(written.filter((text) => text.includes('"msg":"request"'))).toHaveLength(0);
   });
