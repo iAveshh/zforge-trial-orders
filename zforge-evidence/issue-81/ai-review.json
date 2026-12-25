@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "4b7005047255a7fa3313bd72bfd09dbd0a252fefb6856bc968bbe3b355a3ad66",
-  "at": "2026-12-25T06:51:02.471Z",
+  "round": 2,
+  "codeSig": "d1dd08f6ac8cde71b6514ad8f783bf72a6b8edd9587df4b9b9491e0bec406007",
+  "at": "2026-12-25T07:14:34.399Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -24,38 +24,51 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "d1dd08f6ac8cde71b6514ad8f783bf72a6b8edd9587df4b9b9491e0bec406007",
+      "at": "2026-12-25T07:14:34.399Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: one &lt;p class=\"count\">N warehouses&lt;/p> after &lt;h1>Warehouses&lt;/h1>, before &lt;div class=\"table\">. Code: src/warehouses/pages.ts:10-11 puts the paragraph first in the body, before the table div. Trusted test output (zforge-evidence/issue-81/test-output.txt, test/warehouses-page.test.ts 'shows the count paragraph once...') passed. No live signed-in request; see e2e.md."
+      "evidence": "Spec: one &lt;p class=\"count\">N warehouses&lt;/p> after &lt;h1>Warehouses&lt;/h1> and before &lt;div class=\"table\">. Code: src/warehouses/pages.ts:10 puts the paragraph first in the body, before the table div at :12. Test 'shows the count paragraph once, between the heading and the table...' passed in zforge-evidence/issue-81/test-output.txt. Live page not read: /warehouses returns 303 to /sign-in without a session (see e2e.md)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: 1 warehouse reads '1 warehouse'. Code: src/warehouses/pages.ts:7 uses the singular for length 1. Test 'reads 1 warehouse with exactly one warehouse (AC2)' passed in test-output.txt."
+      "evidence": "Spec: one warehouse reads '1 warehouse'. Code: src/warehouses/pages.ts:7 uses the singular when length is 1. Test 'reads 1 warehouse with exactly one warehouse (AC2)' in test/warehouses-page.test.ts:195 passed in test-output.txt."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: 0 warehouses reads '0 warehouses'. Code: src/warehouses/pages.ts:7 gives '0 warehouses' for length 0. Test 'reads 0 warehouses with no warehouses (AC3)' (warehousesPage([])) passed in test-output.txt."
+      "evidence": "Spec: no warehouses reads '0 warehouses'. Code: src/warehouses/pages.ts:7 takes the plural branch for length 0. Test 'reads 0 warehouses with no warehouses (AC3)' in test/warehouses-page.test.ts:203 calls warehousesPage([]) and passed in test-output.txt."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: the number equals the table body rows. Code: src/warehouses/pages.ts:7 and :15 both use the same warehouses array. Test 'shows the count paragraph once...(AC1, AC4)' compares the number with listedWarehouses(page).length; passed in test-output.txt."
+      "evidence": "Spec: the number equals the table body rows. Code: pages.ts:7 and :17 both read the same warehouses array. Test at test/warehouses-page.test.ts:160-169 compares the number with listedWarehouses(page).length and passed in test-output.txt."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: other pages, API and existing tests unchanged. The diff (zforge-work/review/diff.patch) touches only src/warehouses/pages.ts and test/warehouses-page.test.ts. Trusted run: 84 test files and 1285 tests passed, exit 0 (test-result.json, test-output.txt)."
+      "evidence": "Spec: other pages, API and existing tests unchanged. diff.patch and changed-files.txt touch only src/warehouses/pages.ts and test/warehouses-page.test.ts; no existing test edited. Trusted run: test-result.json exitCode 0 for 'bash scripts/test.sh && npm run build'; test-output.txt shows 84 files, 1287 tests passed, build exit 0."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: count through the escaping html template, no new form or link. src/warehouses/pages.ts:10 interpolates ${count} inside html`...`. The added lines contain no form, input or anchor (diff.patch lines 9-14)."
+      "evidence": "Spec: count through the escaping template, no new form or link. pages.ts:10 interpolates ${count} inside html`...`. The diff adds only a &lt;p> line; no form, input or anchor is added (diff.patch lines 9-14)."
     }
   ]
 }
