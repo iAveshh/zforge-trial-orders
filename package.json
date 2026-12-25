@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "csv-stringify": "6.9.0",
     "pg": "8.23.1"
   },
   "devDependencies": {

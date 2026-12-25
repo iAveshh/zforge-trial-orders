@@ -1,9 +1,9 @@
 import { assertOrderOf, isCustomer } from '../accounts/access.js';
-import { listCustomers } from '../customers/store.js';
+import { citiesOf, listCustomers } from '../customers/store.js';
 import { listEmailsOfOrder } from '../emails/store.js';
 import { formWhole, type Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
-import { orderTotals } from '../pricing/price.js';
+import { orderTotals } from '../pricing/totals.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
@@ -25,8 +25,8 @@ import {
 } from './store.js';
 
 function create({ pool, fields }: Context, read: Fields = fields): Promise<Order> {
-  const { customerId, note } = readNewOrder(read);
-  return createOrder(pool, customerId, note);
+  const { customerId, note, discountCode } = readNewOrder(read);
+  return createOrder(pool, customerId, note, discountCode);
 }
 
 function add({ pool, id, fields }: Context, read: Fields = fields): Promise<Order> {
@@ -101,8 +101,22 @@ export const orderRoutes: Route[] = [
       // The customer scope applies first, so a customer only ever sees its own orders.
       const orders = filterByStatus(await listOrders(pool, customerOf(account)), status);
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
+<<<<<<< fc62c5dfc562167ddbc5aa4b68085e5a213d9ce9
       const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
       return { page: ordersPage(sortOrders(rows, sort), isCustomer(account), status, sort) };
+=======
+      const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
+      const rows = orders.map((order) => {
+        const orderLines = lines.get(order.id) ?? [];
+        return {
+          ...order,
+          totals: orderTotals(orderLines),
+          lineCount: orderLines.length,
+          customerCity: cities.get(order.customerId) ?? '',
+        };
+      });
+      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
+>>>>>>> 3002afb50ca6db39d188b12c58b6655a597d7c20
     },
   },
   {

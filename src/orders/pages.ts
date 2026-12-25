@@ -1,12 +1,13 @@
 import type { Customer } from '../customers/store.js';
 import type { EmailRow } from '../emails/store.js';
 import type { Product } from '../products/store.js';
-import type { Totals } from '../pricing/price.js';
+import type { Totals } from '../pricing/totals.js';
 import type { ReturnRecord } from '../returns/store.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import type { Order } from './store.js';
+<<<<<<< fc62c5dfc562167ddbc5aa4b68085e5a213d9ce9
 import type { ListedOrder, SortKey } from './sort.js';
 import { STATUSES, type Status } from './status.js';
 
@@ -41,6 +42,14 @@ export function ordersPage(
   status: Status | undefined,
   sort: SortKey,
 ): Html {
+=======
+import type { ListedOrderRow } from './sort.js';
+
+const day = (date: Date) => date.toISOString().slice(0, 10);
+
+/** The list of orders. A customer's list has no "New order" link: a customer creates nothing. */
+export function ordersPage(orders: ListedOrderRow[], customerView = false): Html {
+>>>>>>> 3002afb50ca6db39d188b12c58b6655a597d7c20
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
@@ -50,11 +59,21 @@ export function ordersPage(
           <thead>
             <tr>
               <th>Order</th>
+<<<<<<< fc62c5dfc562167ddbc5aa4b68085e5a213d9ce9
               <th><a href="${listHref('customer', status)}">Customer</a></th>
+=======
+              <th><a href="/orders?sort=customer">Customer</a></th>
+              <th>City</th>
+>>>>>>> 3002afb50ca6db39d188b12c58b6655a597d7c20
               <th>Status</th>
               <th><a href="${listHref('date', status)}">Created</a></th>
               <th>Delivery</th>
+<<<<<<< fc62c5dfc562167ddbc5aa4b68085e5a213d9ce9
               <th class="number"><a href="${listHref('total', status)}">Total</a></th>
+=======
+              <th class="number">Lines</th>
+              <th class="number"><a href="/orders?sort=total">Total</a></th>
+>>>>>>> 3002afb50ca6db39d188b12c58b6655a597d7c20
             </tr>
           </thead>
           <tbody>
@@ -62,9 +81,11 @@ export function ordersPage(
               (order) => html`<tr>
                 <td><a href="/orders/${order.id}">#${order.id}</a></td>
                 <td class="name">${order.customerName}</td>
+                <td>${order.customerCity}</td>
                 <td>${order.status}</td>
                 <td>${day(order.createdAt)}</td>
                 <td>${order.deliveryDate}</td>
+                <td class="number">${order.lineCount}</td>
                 <td class="number">${formatCents(order.totals.totalCents)}</td>
               </tr>`,
             )}
@@ -88,6 +109,7 @@ export function newOrderPage(customers: Customer[]): Html {
         </select>
       </label>
       <label>Note <textarea name="note" maxlength="500" rows="3"></textarea></label>
+      <label>Discount code <input name="discountCode" maxlength="20" /></label>
       <button>Create order</button>
     </form>`,
   );
@@ -283,6 +305,9 @@ export function orderPage(
         ${order.note &&
         html`<dt>Note</dt>
           <dd>${order.note}</dd>`}
+        ${order.discountCode &&
+        html`<dt>Discount code</dt>
+          <dd>${order.discountCode}</dd>`}
         ${order.shipment &&
         html`<dt>Carrier</dt>
           <dd>${order.shipment.carrier}</dd>
