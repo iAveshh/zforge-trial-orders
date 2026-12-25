@@ -10,12 +10,3 @@ export function parseHundredths(text: string): number {
   if (!match) return Number.NaN;
   return Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
 }
-
-/** The first letters of up to four words, in capitals: "Blue widget, large" is "BWL". */
-export function shortCode(text: string): string {
-  const words = text.match(/[\p{L}\p{N}]+/gu) ?? [];
-  return words
-    .slice(0, 4)
-    .map((word) => [...word][0]!.toUpperCase())
-    .join('');
-}
