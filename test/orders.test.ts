@@ -2,11 +2,13 @@ import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deliveryDate } from '../src/orders/delivery.js';
 import { readNewOrder } from '../src/orders/input.js';
-import { createOrder, getOrder, listLinesOf } from '../src/orders/store.js';
+import { createOrder, getOrder, listLinesOf, listOrders } from '../src/orders/store.js';
 import { formatCents } from '../src/shared/text.js';
 import { send } from './helpers/access.js';
 import { adminSession, startApp, type TestApp } from './helpers/app.js';
 import { startInvoiceService, type Running } from './helpers/invoice-service.js';
+import { hashPassword } from '../src/accounts/passwords.js';
+import { createAccount, createSession } from '../src/accounts/store.js';
 import { CUSTOMER } from './helpers/fixtures.js';
 import { mainStockOf, newOrder, newProduct, placedOrder, SHIPMENT, stockOf } from './helpers/orders.js';
 
@@ -706,5 +708,147 @@ describe('order list sorting', () => {
         expect.objectContaining({ id, customerName, status: 'draft', note: '', deliveryDate: null }),
       ),
     );
+  });
+});
+
+describe('order list customer search', () => {
+  const NAMES = [
+    'Miller & Sons',
+    'Ann Mill',
+    'Smith',
+    '100% Pure',
+    '1000 Pure',
+    'a_b Ltd',
+    'axb Ltd',
+    'C:\\Back\\slash',
+    "O'Neil",
+  ] as const;
+  // One order per customer created in this block; the database is shared, so other customers may match too.
+  const customerIds = new Map<string, number>();
+  const orderIds = new Map<string, number>();
+  beforeAll(async () => {
+    for (const name of NAMES) {
+      const customer = (await app.post('/api/customers', { ...CUSTOMER, name })).json;
+      const order = (await app.post('/api/orders', { customerId: customer.id, note: '' })).json;
+      customerIds.set(name, customer.id);
+      orderIds.set(name, order.id);
+    }
+  });
+
+  /** The ids of the orders of this block that the search returns, in the order listed. */
+  async function found(nameContains?: string, customerId?: number): Promise<string[]> {
+    const rows = await listOrders(app.db.pool, customerId, nameContains);
+    const mine = new Map([...orderIds].map(([name, id]) => [id, name]));
+    return rows.map((row) => mine.get(row.id)).filter((name): name is string => name !== undefined);
+  }
+
+  it('finds the customers whose name contains the text, ignoring letter case', async () => {
+    for (const text of ['mill', 'MILL', 'Mill']) {
+      expect((await found(text)).sort()).toEqual(['Ann Mill', 'Miller & Sons']);
+    }
+  });
+
+  it('matches a literal percent sign, underscore and backslash', async () => {
+    expect(await found('100%')).toEqual(['100% Pure']);
+    expect(await found('a_b')).toEqual(['a_b Ltd']);
+    expect(await found('\\')).toEqual(['C:\\Back\\slash']);
+  });
+
+  it('matches a name with an apostrophe as text', async () => {
+    expect(await found("o'neil")).toEqual(["O'Neil"]);
+  });
+
+  it('keeps the search in each sort link, escaped', async () => {
+    const page = (await app.get('/orders?customer=Miller%20%26%20Sons')).text;
+    expect(page).toContain('href="/orders?sort=customer&amp;customer=Miller%20%26%20Sons"');
+    expect(page).toContain('href="/orders?sort=date&amp;customer=Miller%20%26%20Sons"');
+    expect(page).toContain('href="/orders?sort=total&amp;customer=Miller%20%26%20Sons"');
+  });
+
+  it('keeps the search when the list is sorted', async () => {
+    const page = (await app.get('/orders?sort=total&customer=mill')).text;
+    expect(pageIds(page).sort()).toEqual(['Ann Mill', 'Miller & Sons']);
+    expect(page).toContain('href="/orders?sort=total&amp;customer=mill"');
+  });
+
+  it('keeps the search text unchanged in the form when it has no spaces', async () => {
+    expect((await app.get('/orders?customer=Smith')).text).toContain('value="Smith">');
+  });
+
+  // Not a failing-first test: the API and the CSV already ignore the query. It guards against a regression.
+  it('leaves the API list and the CSV export whole under a customer search', async () => {
+    const api = (await app.get('/api/orders?customer=mill')).json.orders.map((order: { id: number }) => order.id);
+    expect(api).toEqual(expect.arrayContaining([...orderIds.values()]));
+    const csv = (await app.get('/api/orders.csv?customer=mill')).text;
+    expect(csv).toContain('Smith');
+    expect(csv).toContain('Miller');
+  });
+
+  it('keeps only the orders of the customer id when both are given', async () => {
+    const miller = customerIds.get('Miller & Sons');
+    const smith = customerIds.get('Smith');
+    expect(await found('mill', miller)).toEqual(['Miller & Sons']);
+    expect(await found('mill', smith)).toEqual([]);
+  });
+
+  it('returns every order when there is no search text', async () => {
+    const all = await found();
+    expect(all.sort()).toEqual([...NAMES].sort());
+    expect((await found('')).sort()).toEqual([...NAMES].sort());
+  });
+
+  /** The ids of the orders of this block that a list page shows, in the order listed. */
+  function pageIds(text: string): string[] {
+    const mine = new Map([...orderIds].map(([name, id]) => [id, name]));
+    const shown = [...text.matchAll(/<td><a href="\/orders\/(\d+)">#\d+<\/a><\/td>/g)].map((match) => Number(match[1]));
+    return shown.map((id) => mine.get(id)).filter((name): name is string => name !== undefined);
+  }
+
+  it('shows only the matching orders on the staff list', async () => {
+    const page = (await app.get('/orders?customer=mill')).text;
+    expect(pageIds(page).sort()).toEqual(['Ann Mill', 'Miller & Sons']);
+  });
+
+  it('shows the full list for an empty or spaces-only search', async () => {
+    for (const path of ['/orders?customer=', '/orders?customer=%20%20']) {
+      expect(pageIds((await app.get(path)).text).sort()).toEqual([...NAMES].sort());
+    }
+  });
+
+  it('uses the first customer value when the parameter is repeated', async () => {
+    const page = (await app.get('/orders?customer=mill&customer=smith')).text;
+    expect(pageIds(page).sort()).toEqual(['Ann Mill', 'Miller & Sons']);
+  });
+
+  it('shows the trimmed search text in the search field, escaped', async () => {
+    const page = (await app.get('/orders?customer=%20%20Mill%20')).text;
+    expect(page).toContain('<input name="customer" maxlength="100" value="Mill">');
+    const quoted = (await app.get('/orders?customer=%22%3C%26')).text;
+    expect(quoted).toContain('value="&quot;&lt;&amp;"');
+  });
+
+  it('answers a search with a NUL character with an empty list, not a server error', async () => {
+    const page = await app.get('/orders?customer=%00');
+    expect(page.status).toBe(200);
+    expect(pageIds(page.text)).toEqual([]);
+    const mixed = await app.get('/orders?customer=mill%00');
+    expect(mixed.status).toBe(200);
+    expect(pageIds(mixed.text)).toEqual([]);
+  });
+
+  it('keeps a customer account to its own orders under a search', async () => {
+    const ann = customerIds.get('Ann Mill')!;
+    const email = 'search-ann-mill@example.com';
+    const accountId = await createAccount(app.db.pool, email, await hashPassword('customer-secret'), 'customer', ann);
+    const token = await createSession(app.db.pool, accountId);
+
+    const other = await send(app, 'GET', '/orders?customer=Miller', token);
+    expect(other.status).toBe(200);
+    expect(pageIds(other.text)).toEqual([]);
+
+    const own = await send(app, 'GET', '/orders?customer=mill', token);
+    expect(own.status).toBe(200);
+    expect(pageIds(own.text)).toEqual(['Ann Mill']);
+    expect(own.text).toContain('<input name="customer" maxlength="100" value="mill">');
   });
 });

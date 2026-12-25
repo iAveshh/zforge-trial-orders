@@ -11,6 +11,7 @@ import { filterByStatus, parseStatusFilter } from './filter.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
 import { lastPage, pageOf, parsePage } from './paging.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
+import { parseCustomerSearch } from './search.js';
 import { parseSort, sortOrders } from './sort.js';
 import { countByStatus } from './status.js';
 import {
@@ -102,11 +103,14 @@ export const orderRoutes: Route[] = [
       const sort = parseSort(query);
       const page = parsePage(query);
       const status = parseStatusFilter(query);
+      const search = parseCustomerSearch(query);
       // The customer scope applies first, so a customer only ever sees its own orders. The counts cover all of them,
-      // before the status filter, the rows and the sort.
+      // before the search, the status filter, the rows and the sort.
       const scoped = await listOrders(pool, customerOf(account));
       const counts = countByStatus(scoped);
-      const orders = filterByStatus(scoped, status);
+      // The search narrows the orders the customer restriction already allows; it never widens them.
+      const found = search === '' ? scoped : await listOrders(pool, customerOf(account), search);
+      const orders = filterByStatus(found, status);
       const ids = orders.map((order) => order.id);
       const lines = await listLinesOf(pool, ids);
       const shipping = await invoiceShippingByOrder(pool, ids);
@@ -125,7 +129,9 @@ export const orderRoutes: Route[] = [
       const pages = lastPage(sorted.length);
       // An invalid page shows no rows; a page past the last one slices to nothing.
       const shown = page === null ? [] : pageOf(sorted, page);
-      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status, counts) };
+      return {
+        page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status, counts, search),
+      };
     },
   },
   {

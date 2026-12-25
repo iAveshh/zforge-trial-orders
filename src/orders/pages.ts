@@ -46,29 +46,36 @@ function pagingLinks({ page, lastPage: last, query }: Paging): Html | undefined 
 
 const capitalised = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
-/** A sort link of the list; the active status stays in it. */
-function listHref(sort: SortKey, status: Status | undefined): string {
-  return `/orders?sort=${sort}${status === undefined ? '' : `&status=${status}`}`;
+/**
+ * The address of the list with the parameters that are set: the sort, the status and the customer search. The search
+ * is URL-encoded, so `Miller & Sons` stays one value. The template escapes the `&` between the parameters.
+ */
+function listHref(sort: SortKey | undefined, status: Status | undefined, search: string): string {
+  const params: string[] = [];
+  if (sort !== undefined) params.push(`sort=${sort}`);
+  if (status !== undefined) params.push(`status=${status}`);
+  if (search !== '') params.push(`customer=${encodeURIComponent(search)}`);
+  return params.length === 0 ? '/orders' : `/orders?${params.join('&')}`;
 }
 
 /**
  * The status links above the list. With no filter, All is plain text; with a filter, All is a link and the active
- * status is plain text.
+ * status is plain text. The links keep the customer search.
  */
-function statusLinks(status: Status | undefined): Html {
-  const all = status === undefined ? 'All' : html`<a href="/orders">All</a>`;
+function statusLinks(status: Status | undefined, search: string): Html {
+  const all = status === undefined ? 'All' : html`<a href="${listHref(undefined, undefined, search)}">All</a>`;
   return html`<p class="statuses">${all}${STATUSES.map(
     (value) =>
-      html` ${value === status ? capitalised(value) : html`<a href="/orders?status=${value}">${capitalised(value)}</a>`}`,
+      html` ${value === status ? capitalised(value) : html`<a href="${listHref(undefined, value, search)}">${capitalised(value)}</a>`}`,
   )}</p>`;
 }
 
 /**
- * The list of orders, filtered by `status` when one is given (the rows are already filtered by the route).
- * A customer's list has no "New order" link: a customer creates nothing. With `paging` the rows are shown only for a
- * valid page up to the last one, and the page links follow the table; without it every row of `orders` is shown.
- * With `counts` (taken by the route from all orders the viewer may see) the count of each status is shown above the
- * table.
+ * The list of orders, with the customer search field, holding the search text, and the status links above it.
+ * The rows are already filtered by the route. With `paging` the rows are shown only for a valid page up to the last
+ * one, and the page links follow the table; without it every row of `orders` is shown. With `counts` (taken by the
+ * route from all orders the viewer may see) the count of each status is shown above the table. A customer's list has
+ * no "New order" link: a customer creates nothing.
  */
 export function ordersPage(
   orders: ListedOrderRow[],
@@ -76,12 +83,18 @@ export function ordersPage(
   paging?: Paging,
   status?: Status,
   counts?: Record<Status, number>,
+  search = '',
 ): Html {
   const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
-      ${statusLinks(status)}
+      <form method="get" action="/orders">
+        ${status !== undefined && html`<input type="hidden" name="status" value="${status}">`}
+        <label>Customer <input name="customer" maxlength="100" value="${search}"></label>
+        <button>Search</button>
+      </form>
+      ${statusLinks(status, search)}
       ${counts &&
       html`<p>${STATUSES.map((value, index) => html`${index > 0 ? ', ' : ''}${counts[value]} ${value}`)}</p>`}
       <div class="table">
@@ -89,13 +102,13 @@ export function ordersPage(
           <thead>
             <tr>
               <th>Order</th>
-              <th><a href="${listHref('customer', status)}">Customer</a></th>
+              <th><a href="${listHref('customer', status, search)}">Customer</a></th>
               <th>City</th>
               <th>Status</th>
-              <th><a href="${listHref('date', status)}">Created</a></th>
+              <th><a href="${listHref('date', status, search)}">Created</a></th>
               <th>Delivery</th>
               <th class="number">Lines</th>
-              <th class="number"><a href="${listHref('total', status)}">Total</a></th>
+              <th class="number"><a href="${listHref('total', status, search)}">Total</a></th>
             </tr>
           </thead>
           <tbody>
