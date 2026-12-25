@@ -39,6 +39,53 @@ describe('price list page', () => {
   });
 });
 
+describe('price list count', () => {
+  it('says how many price lists there are, between the heading and the table', async () => {
+    await createList('Count A');
+    await createList('Count B');
+    const total = (await app.get('/api/price-lists')).json.priceLists.length;
+    const response = await app.get('/price-lists');
+    expect(response.text).toContain(`<p>${total} price lists</p>`);
+    expect(response.text.indexOf(`<p>${total} price lists</p>`)).toBeLessThan(response.text.indexOf('<table>'));
+  });
+
+  it('counts one row in the table for each price list', async () => {
+    const total = (await app.get('/api/price-lists')).json.priceLists.length;
+    const response = await app.get('/price-lists');
+    const rows = response.text.split('<tbody>')[1].split('</tbody>')[0].split('<tr>').length - 1;
+    expect(rows).toBe(total);
+  });
+});
+
+describe('price list count with zero or one list', () => {
+  it('says there are 0 price lists and shows no table when there are none', async () => {
+    const own = await startApp();
+    try {
+      const response = await own.get('/price-lists');
+      expect(response.text).toContain('<p>0 price lists</p>');
+      expect(response.text).toContain('There are no price lists yet.');
+      expect(response.text).not.toContain('<table>');
+      expect((await own.get('/api/price-lists')).json.priceLists).toHaveLength(0);
+    } finally {
+      await own.stop();
+    }
+  });
+
+  it('says 1 price list, not 1 price lists, when there is one', async () => {
+    const own = await startApp();
+    try {
+      await own.form('/price-lists', { name: 'Only One' });
+      const response = await own.get('/price-lists');
+      expect(response.text).toContain('<p>1 price list</p>');
+      expect(response.text).not.toContain('1 price lists');
+      expect((await own.get('/api/price-lists')).json.priceLists).toHaveLength(1);
+      expect(response.text).toContain('<table>');
+    } finally {
+      await own.stop();
+    }
+  });
+});
+
 describe('adding a price list from the form', () => {
   it('adds the list and goes back to the price lists', async () => {
     const response = await app.form('/price-lists', { name: 'Trade Form' });
