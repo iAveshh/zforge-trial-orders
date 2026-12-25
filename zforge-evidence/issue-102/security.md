@@ -1,14 +1,12 @@
-# Security review
+Scan performed: yes. Manual read of `git diff main...HEAD` for issue-102, by the verify agent.
 
-scan performed
+Diff examined: `src/pricing/totals.ts`, `src/pricing/price.ts` (a comment), tests in `test/orders.test.ts`, `test/orders-csv.test.ts`, `test/totals.test.ts`, and the docs lines in `README.md` and `docs/api.md`. The change is pure integer arithmetic on line counts.
 
-Reviewed the diff against origin/main by reading it: src/pricing/totals.ts, src/pricing/price.ts, README.md, docs/api.md, and the test files test/totals.test.ts, test/orders.test.ts and test/orders-csv.test.ts.
+- Injection (SQL, HTML, CSV, command): none. No query, template, CSV writer or shell call is added or changed. The only code change is one conditional on `lines.length`.
+- Authorization and authentication: unchanged. No route, session, role or gate check is touched.
+- Secrets in code or logs: none. The diff adds no token, password, key or environment value, and adds no logging.
+- Dependency changes: none. `package.json`, the lock file and `invoice-service/` are not in the diff.
+- Unsafe deserialization or command execution: none added.
+- Money integrity: an empty order now totals 0, and an order with lines keeps its totals (tests in `test/totals.test.ts` and `test/orders-csv.test.ts`).
 
-- Injection (SQL, shell, HTML, CSV): no new input is read and no query, shell command or template is added. The only code change is a conditional on the line count of an already-loaded order. The CSV and page output paths are unchanged apart from the numeric value (0 instead of 750 for an order without lines). Result: no issue.
-- Authorization and authentication: no route, middleware, session or role check is touched. Result: no change in access.
-- Secrets in code or logs: no secret, token or environment value is added, printed or logged. The test additions assert only amounts. Result: no issue.
-- Dependency changes: package.json and lock files are not in the diff. Result: no change.
-- Unsafe deserialization or command execution: none added. Result: no issue.
-- Data integrity: invoices store their own totals and are not recalculated; placed and shipped orders always have lines, so their totals are unchanged. Result: no issue.
-
-Open note (not a vulnerability): src/invoices/store.ts sends `SHIPPING_CENTS` unconditionally to the invoice service. It is unreachable with this change, because an order without lines cannot be placed or invoiced (see review.md).
+Result: no finding.

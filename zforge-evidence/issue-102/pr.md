@@ -13,13 +13,13 @@ An order with no lines was priced with the flat 7.50 shipping charge, so a new e
 
 ## How verified
 
-- `bash scripts/test.sh` (typecheck, the vitest suite and the second test suite): passed.
+- `bash scripts/test.sh` (typecheck, the vitest suite and the invoice service tests): passed.
 - `npm run build`: passed.
 - AC1: test/orders.test.ts - shows 0.00 net, tax and total for a draft with no lines, with no shipping - passed
 - AC1: test/totals.test.ts - charges no shipping and no tax on an order without lines - passed
-- AC1: test/orders-csv.test.ts - writes each total with shipping, and the invoice total for an invoiced order (draft row 0.00) - passed
+- AC1: test/orders-csv.test.ts - writes each total with shipping, and the invoice total for an invoiced order (the draft row is 0.00) - passed
 - AC2: test/totals.test.ts - adds shipping once to an order with one line - passed
-- AC2: test/orders-csv.test.ts - has one row per order, newest first, with the totals (placed order 1950) - passed
+- AC2: test/orders-csv.test.ts - has one row per order, newest first, with the totals (the placed order is 1950) - passed
 - AC3: test/orders.test.ts - rounds the tax half up, to the cent; test/invoices.test.ts (existing tests, unchanged) - passed
 
 Not verified: no manual check in a browser or against a live database with existing draft orders. The page and CSV behaviour is covered by the automated tests above.

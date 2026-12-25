@@ -38,9 +38,15 @@
     "at": "2026-12-25T10:40:39.588Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change matches the spec (empty order totals 0.00, lined orders unchanged); tests and build passed (1309 vitest tests, build exit 0); review.md and security.md show no defect. Open notes: AC tests are in test/totals.test.ts rather than test/price.test.ts (nit); invoice store adds shipping unconditionally, unreachable for empty orders.",
+    "at": "2026-12-25T10:56:59.917Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking: the change is one conditional in orderTotals with no migration and reverts cleanly; placed and shipped orders always have lines, so their totals do not change; the visible change (empty drafts show 0.00, CSV total for those rows) is disclosed in pr.md; the invoice store's unconditional shipping constant is unreachable (placing rejects no_lines; no route deletes lines). Test counts differ between the recorded run (1299) and the rerun (1309) because the rerun covers more files; the workflow reruns tests after this run. Evidence verify passed. Nothing here is risky or irreversible for the deploy.",
-    "at": "2026-12-25T10:40:58.593Z"
+    "summary": "APPROVE: evidence is complete (evidence verify passed); the change is integer arithmetic only (shipping added only for orders with lines), with tests for the zero-line, one-line, page and CSV cases; the sandbox deploy has no migration, and rollback is a plain revert. Notes: orderTotals is in totals.ts, not price.ts as the spec says (nit); the invoice store's unconditional shipping is unreachable for empty orders.",
+    "at": "2026-12-25T10:57:20.671Z"
   }
 ]
