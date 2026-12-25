@@ -19,6 +19,15 @@ describe('totals', () => {
     expect(lineTaxCents(line)).toBe(119);
   });
 
+  it('charges no shipping and no tax on an order without lines', () => {
+    expect(orderTotals([])).toEqual({ netCents: 0, taxCents: 0, totalCents: 0 });
+  });
+
+  it('adds shipping once to an order with one line', () => {
+    const totals = orderTotals([{ quantity: 1, unitPriceCents: 1000, taxRate: 2000 }]);
+    expect(totals).toEqual({ netCents: 1750, taxCents: 200, totalCents: 1950 });
+  });
+
   it.each(shared.cases)('$name', ({ lines, expected }) => {
     const totals = orderTotals(
       lines.map((line) => ({ quantity: line.quantity, unitPriceCents: line.unit_price_cents, taxRate: line.tax_rate })),

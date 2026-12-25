@@ -26,7 +26,8 @@ export function lineTaxCents(line: PricedLine): number {
 
 /** Each line's tax is rounded before the lines are added. */
 export function orderTotals(lines: PricedLine[]): Totals {
-  const netCents = lines.reduce((sum, line) => sum + lineNetCents(line), SHIPPING_CENTS);
+  const shipping = lines.length > 0 ? SHIPPING_CENTS : 0;
+  const netCents = lines.reduce((sum, line) => sum + lineNetCents(line), shipping);
   const taxCents = lines.reduce((sum, line) => sum + lineTaxCents(line), 0);
   return { netCents, taxCents, totalCents: netCents + taxCents };
 }
