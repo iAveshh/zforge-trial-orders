@@ -31,7 +31,7 @@ function copyUpTo(last: number): void {
   }
 }
 
-/** A customer and one placed order, as they were before migration 017. */
+/** A customer and one placed order, as they were before migration 019. */
 async function seedPlacedOrder(): Promise<number> {
   await db.pool.query(
     `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country)
@@ -44,14 +44,14 @@ async function seedPlacedOrder(): Promise<number> {
   return result.rows[0].id;
 }
 
-describe('migration 017 delivery_note', () => {
+describe('migration 019 delivery_note', () => {
   it('adds a nullable delivery_note column of at most 200 characters, and leaves existing orders null', async () => {
-    copyUpTo(16);
+    copyUpTo(18);
     await migrate(db.pool, folder);
     const orderId = await seedPlacedOrder();
 
-    copyUpTo(17);
-    expect(await migrate(db.pool, folder)).toEqual(['017_delivery_note.sql']);
+    copyUpTo(19);
+    expect(await migrate(db.pool, folder)).toEqual(['019_delivery_note.sql']);
 
     const column = (
       await db.pool.query(
@@ -67,7 +67,7 @@ describe('migration 017 delivery_note', () => {
   });
 
   it('refuses a delivery note of 201 characters and accepts one of 200', async () => {
-    copyUpTo(17);
+    copyUpTo(19);
     await migrate(db.pool, folder);
     const orderId = await seedPlacedOrder();
 

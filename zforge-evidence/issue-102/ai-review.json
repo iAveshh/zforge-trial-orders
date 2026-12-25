@@ -1,0 +1,72 @@
+{
+  "round": 3,
+  "codeSig": "449af43f91319815d2bc8cc31edcea58f464f083a25aa22ebd09fbc697378d67",
+  "at": "2026-12-25T10:59:59.060Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 5,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "4221675283af15102b51c5f55c9d02283e60113f6aa75b3ef395abbeceb4df5e",
+      "at": "2026-12-25T08:20:21.725Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "82e610847e10e645cec128173cee31e22acaf6a1967b25cbe362ba36c053e8aa",
+      "at": "2026-12-25T10:43:38.230Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "449af43f91319815d2bc8cc31edcea58f464f083a25aa22ebd09fbc697378d67",
+      "at": "2026-12-25T10:59:59.060Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: an order with no lines has net, tax and total 0.00, no shipping, on the order page and in the CSV. Checked: POST /api/orders (201) created empty draft 1; GET /api/orders.csv row '1,Review customer,draft,2026-12-25,,0.00'; GET /orders/1 shows Net with shipping 0.00, Tax 0.00, Total 0.00 and no 7.50. src/pricing/totals.ts:29 adds SHIPPING_CENTS only when lines.length > 0."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: an order with a line has net = lines + 7.50 shipping, total = net + per-line tax (half up). Checked: POST /api/orders/1/lines (201) added REV-1 at 10.00, qty 1, 20% tax; GET /orders/1 shows Net with shipping 17.50, Tax 2.00, Total 19.50; GET /api/orders.csv row '1,...,draft,...,19.50'. Unit test test/totals.test.ts 'adds shipping once to an order with one line' expects 1750/200/1950."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: page, CSV and invoice figures for orders with lines are unchanged. Checked: POST /api/orders/1/place (200) then POST /api/orders/1/invoice (201, INV-2026-00001: netCents 1750, taxCents 200, totalCents 1950); GET /api/orders.csv row '1,...,placed,2026-12-25,2026-12-30,19.50' equals the invoice total. src/invoices/store.ts:76 still writes SHIPPING_CENTS for invoices, which only placed orders (always with lines) reach."
+    }
+  ]
+}
