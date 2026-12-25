@@ -1,17 +1,14 @@
-# Security review
+# Security review of issue-50 (high tier)
 
-Scan performed: the diff of `git diff main...HEAD` (src, db migration, docs, README, tests) was read by hand in this run, against the items below. No `/security-review` was run.
+Scan performed: yes. I read `git diff main...HEAD` myself. `/security-review` was not run.
 
-- Injection (SQL): every new query takes its values as parameters (`$1`, `$2`, `$3`). The one text with a fixed value, `ACTIVE_ADMINS_LOCK` (`src/accounts/service.ts`), is a constant with no input. The `createSession` insert is parameterized, including the `FOR SHARE` subquery. Result: no injection path found.
-- Injection (HTML/XSS): the admin page and its forms are built with the `html` template (`src/web/html.ts`), which escapes values. The test "shows an email with < and & escaped" covers it. Form values are not reflected into the page except through that template. Result: no finding.
-- Access control: each of the three new routes checks `account?.role !== 'admin'` first and answers 403 `not_allowed` before any field is read. `setAccountActive` and `createAccountAs` check the role again in the service, and the switch re-checks the caller as an active admin under the lock. The signed-out path is answered by the existing gate in `src/app.ts`, which the diff does not change; `OPEN_ROUTES` is unchanged. Tests cover staff, customer and signed-out callers on all three routes. Result: no finding.
-- Authentication: a switched-off account answers exactly like a wrong password (`wrong_credentials`, same log line), with the dummy-hash path kept for an unknown email, so the sign-in page does not reveal whether an email exists or is off. A switch-off deletes the account's sessions and the lookup filters `accounts.active`, so a session ends on its next request. Result: no finding.
-- Session tokens: only the SHA-256 of a token is stored (`hashToken`, unchanged). The session cookie attributes are unchanged. Result: no finding.
-- Secrets in code or logs: the diff adds no secret, token or environment value. The new log lines are `wrong credentials` and `signed in` (no email, password or token). The listing selects no `password_hash`; the page shows email, role, customer id and on/off. The tests "never logs or returns the password or its stored hash, on a 201 or a 409" and "logs no email, password or token" cover this. Result: no finding.
-- Cross-site requests: the two new POST forms rely on the existing `Origin` check in `src/app.ts` (unchanged) and on the `SameSite=Lax` session cookie, as the spec states. Redirects go to a fixed path (`/admin/accounts`), not a value from the request, so there is no open redirect. Result: no finding.
-- Input handling: the customer id is read with `formWhole` (`src/http/input.ts`); a blank field is left out and any other non-whole value is refused by the service with 400 `invalid_input`. The switch value is accepted only as `on` or `off`. Result: no finding.
-- Dependency changes: none. `package.json` and the lock file are not in the diff. Result: no finding.
-- Unsafe deserialization or command execution: none in the diff. Result: no finding.
-- Race conditions on the admin role: a switch of the last active admin is prevented by the caller re-check under the lock; two admins switching each other off at once leave one active admin (test "lets exactly one of two admins switch the other off when they do it at the same time"). An admin switched off during an account add creates nothing (test "creates nothing when the caller is switched off while the password is being hashed"). Result: no finding.
+- Injection: every new query is parameterised (`$1`, `$2`, ...). The `ACTIVE_ADMINS_LOCK` text is a constant. The HTML is built with the `html` template, which escapes values. The only redirect target is the fixed path `/admin/accounts`. Result: no injection found.
+- Access rule: the role check comes first in each of the three new routes, and again in the service. Staff and customer sessions get 403 not_allowed. Result: met.
+- Authentication: a switched-off account is refused at sign-in with the same `wrong_credentials` answer, and its sessions are filtered out of `findSessionAccount` and deleted at switch-off. The new routes are not in `OPEN_ROUTES`. Result: met.
+- CSRF: the existing `isForeign` check in `src/app.ts` refuses a POST whose `Origin` names another host. It does not change in this diff. A request with no `Origin` header is allowed by that check (existing behaviour); the session cookie stays `SameSite=Lax`. Result: no new cross-site surface added.
+- Secrets in code or logs: the diff adds no secret, token or environment value. The new log lines are `wrong credentials` and `signed in`, which carry no email, password or token. `listAccounts` never selects the password hash. Result: none found.
+- Dependencies: `package.json` and the lock file are not in the diff. Result: no dependency change.
+- Unsafe deserialization or command execution: none added. Form values are read with the existing `formWhole` helper and checked by the service. Result: none found.
+- Account enumeration: the switched-off and wrong-password answers are identical, and the dummy hash keeps the timing the same. Result: none found.
 
-Result: no security finding in this change. The open nit in `review.md` (a stale test title) is not a security issue.
+Conclusion: no security finding in this change.

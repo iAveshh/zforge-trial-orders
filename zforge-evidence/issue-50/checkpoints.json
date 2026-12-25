@@ -62,9 +62,29 @@
     "at": "2026-12-25T05:49:48.315Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T06:00:42.860Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. The source matches spec criteria 1-17 on the points checked; tests (1279) and build passed; the evidence files are complete. Non-blocking nits only.",
+    "at": "2026-12-25T06:01:31.568Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T06:01:44.574Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not a stop. Migration 016 is additive (default true), so no account is switched off at deploy. Switch-off deletes sessions, which is documented. Rollback now says code and column roll back together (pr.md updated, evidence verified complete). Open: the human gate (ai-review green false for criteria 1-10, 12-15; no manual browser check) must be cleared before the protected deploy. Evidence files written this run are not committed by this run; the workflow persists them.",
-    "at": "2026-12-25T05:50:19.546Z"
+    "summary": "CONCERNS, not blocking. The sandbox deploy is low risk: migration 016 is additive with a default and rewrites no rows, and the deploy uses a temporary database. Open items for the approver: the AI-review gate for criteria 1-10 and 12-15 is for a person to clear, and no person has checked the page by hand in a browser. Tests (1279) and build passed.",
+    "at": "2026-12-25T06:01:59.194Z"
   }
 ]
