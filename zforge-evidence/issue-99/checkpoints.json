@@ -30,5 +30,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS with five points. Changed: Task 1 now also passes the computed shipping to the invoice service (store.ts serviceRequest); the fixture largest case total_cents is corrected; Task 3's Python test is marked a guard that passes already; Task 5 gets a failing doc test; file paths are exact (test/invoices.test.ts for payments, new test/free-shipping.test.ts for orders).",
     "at": "2026-12-25T08:12:18.772Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:19:09.498Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS: migration test needed a pre-017 state; printableInvoice in Task 1 was unspecified; the interim commit window; toEqual on the extra key; name clash shippingCents. Applied: the pre-017 migration test uses a temp copy of 001-016; Task 1 passes the rule charge to printableInvoice until Task 2; the window is noted as unreleased since the PR merges whole; toEqual includes shippingCents; the function is renamed shippingChargeCents; getOrder field is named.",
+    "at": "2026-12-25T08:20:31.791Z"
   }
 ]
