@@ -1,0 +1,70 @@
+{
+  "round": 1,
+  "codeSig": "2db6156b98cb350afb588fbfb7456a1af5ed84b0deafffe3fb3a3246adcdae66",
+  "at": "2026-12-25T06:51:05.679Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "criteria-unverified",
+      "severity": "high",
+      "file": "PR description",
+      "title": "Acceptance criteria without a verdict",
+      "status": "open",
+      "body": "The spec lists 5 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criteria 1, 2, 3, 4:\n\n- Criterion 1: Spec: the sentence appears as text on /warehouses. Code: src/warehouses/pages.ts:9 adds &lt;p>Click a name to see the stock of a warehouse.&lt;/p> as the first content element. Test: test/warehouses-p\n- Criterion 2: Spec: sentence after &lt;h1>Warehouses&lt;/h1> and before &lt;div class=\"table\">. Code: src/web/layout.ts:64-65 renders &lt;h1>${title}&lt;/h1> then the content; src/warehouses/pages.ts:9-10 puts the\n- Criterion 3: Spec: headers stay Name and City, names stay links to /warehouses/&lt;id>. Code: src/warehouses/pages.ts:12 header cells Name and City; line 15 links &lt;a href=\"/warehouses/${w.id}\">. Test: test/ware\n- Criterion 4: Spec: sentence absent from /products and /warehouses/&lt;id>. Code: the sentence is only in warehousesPage (src/warehouses/pages.ts:9); warehousePage (lines 43-78) does not contain it. Test: test/ware",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 0,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "2db6156b98cb350afb588fbfb7456a1af5ed84b0deafffe3fb3a3246adcdae66",
+      "at": "2026-12-25T06:51:05.679Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "unverified",
+      "evidence": "Spec: the sentence appears as text on /warehouses. Code: src/warehouses/pages.ts:9 adds &lt;p>Click a name to see the stock of a warehouse.&lt;/p> as the first content element. Test: test/warehouses-page.test.ts:159-172 (toContain on /warehouses), reported in test-output.txt as part of the passing file. App: review http GET /warehouses and review screenshot /warehouses both redirected to /sign-in (303, review-e2e-1.png shows the sign-in page), so the page was not seen running; the session cookies in the app log were not sent, because the review rules forbid tokens in requests."
+    },
+    {
+      "criterion": 2,
+      "verdict": "unverified",
+      "evidence": "Spec: sentence after &lt;h1>Warehouses&lt;/h1> and before &lt;div class=\"table\">. Code: src/web/layout.ts:64-65 renders &lt;h1>${title}&lt;/h1> then the content; src/warehouses/pages.ts:9-10 puts the &lt;p> before &lt;div class=\"table\">. Test: test/warehouses-page.test.ts:163-164 index checks. App: not reached, /warehouses redirects to /sign-in (review-e2e-1.png); see criterion 1."
+    },
+    {
+      "criterion": 3,
+      "verdict": "unverified",
+      "evidence": "Spec: headers stay Name and City, names stay links to /warehouses/&lt;id>. Code: src/warehouses/pages.ts:12 header cells Name and City; line 15 links &lt;a href=\"/warehouses/${w.id}\">. Test: test/warehouses-page.test.ts:165-168 and the existing test at :100-107. App: not reached (sign-in redirect); see criterion 1."
+    },
+    {
+      "criterion": 4,
+      "verdict": "unverified",
+      "evidence": "Spec: sentence absent from /products and /warehouses/&lt;id>. Code: the sentence is only in warehousesPage (src/warehouses/pages.ts:9); warehousePage (lines 43-78) does not contain it. Test: test/warehouses-page.test.ts:169-171. App: not reached; /products and /warehouses/&lt;id> were not requested because the sign-in redirect applies to them too."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "zforge-evidence/issue-82/test-output.txt: bash scripts/test.sh exit 0, 84 test files and 1281 tests passed, including test/warehouses-page.test.ts (30 tests); npm run build exit 0 (tsc -p tsconfig.build.json)."
+    }
+  ]
+}
