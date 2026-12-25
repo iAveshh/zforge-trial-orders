@@ -2,20 +2,20 @@
 
 ## Why
 
-When a request fails, nothing records what was asked, which status came back or how long it took. Each request should leave one log line with the `pino` package.
+When a request fails, the application leaves no record of what was asked, so operators cannot see the method, path, status and duration of a request.
 
 ## What changed
 
-Planned, not built yet: add `pino` as a dependency; add a small request-log module; write one line per answered request (method, path without the query string, status, milliseconds) when the response finishes; skip `GET /health`; tests cover the four fields, the absence of query, body, header, cookie and session values, and the error-response case.
+Planned, not built yet: `pino` is added as a pinned runtime dependency; one request-log module writes one JSON line per answered request (method, path before `?`, status, milliseconds); `GET /health` is not logged; requests refused before routing are logged with their matched route path, or `(unmatched)`; the test helper passes a silent logger by default.
 
 ## How verified
 
-Not built yet. The plan is to run `bash scripts/test.sh` with tests for acceptance criteria AC1 to AC6, then `npm run build`, and to check the emitted lines against the spec.
+Not built yet. The plan is to run `bash scripts/test.sh` with tests for the one-line-per-request rule, the query string, the `/health` skip, absent cookie, header and body values, `(unmatched)` and `(other)`, error statuses, abandoned requests and refused requests.
 
 ## Risk and rollback
 
-Medium tier. Adds one runtime dependency (`pino`, pinned). Rollback: remove the logging call and the dependency; no data or schema changes.
+Medium tier. Logs grow with traffic; a new dependency adds supply-chain surface, pinned exactly. Rollback: remove the logging call, the logging module and the `pino` dependency. No data or schema changes.
 
 ## Out of scope
 
-Log files, log shipping or rotation, request bodies, headers, cookies, query strings, response changes, tracing and metrics.
+Log files, log rotation, log shipping, request bodies, headers, cookies, query strings, tracing and metrics.

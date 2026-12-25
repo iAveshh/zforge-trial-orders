@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer: CONCERNS. Changed: unmatched URLs and unusual methods no longer logged raw ((unmatched), (other)); logging moved to response close so aborted requests get one line; logger option added to AppOptions for tests; criteria 5 and 6 added for these cases.",
     "at": "2026-12-25T08:22:50.508Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:30:40.778Z",
+    "advisorError": "No advisor tool is available in this harness (advisor is disabled in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: wording of refused-before-routing, foreign-origin test, abandoned-request test, HEAD /health, exact pino version check, helper logger order, ms unit. Applied all except naming the exact pino version, which needs a registry lookup not available here; criterion 7 now checks it at build time.",
+    "at": "2026-12-25T08:31:30.710Z"
   }
 ]
