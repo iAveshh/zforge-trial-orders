@@ -100,14 +100,6 @@ export const orderRoutes: Route[] = [
       const page = parsePage(query);
       const orders = await listOrders(pool, customerOf(account));
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
-<<<<<<< 52a0542c34aeb498d246fd5db007b27d2b8ef13a
-      const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
-      const sorted = sortOrders(rows, sort);
-      const pages = lastPage(sorted.length);
-      // An invalid page shows no rows; a page past the last one slices to nothing.
-      const shown = page === null ? [] : pageOf(sorted, page);
-      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }) };
-=======
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       const rows = orders.map((order) => {
         const orderLines = lines.get(order.id) ?? [];
@@ -118,8 +110,11 @@ export const orderRoutes: Route[] = [
           customerCity: cities.get(order.customerId) ?? '',
         };
       });
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
->>>>>>> 3002afb50ca6db39d188b12c58b6655a597d7c20
+      const sorted = sortOrders(rows, sort);
+      const pages = lastPage(sorted.length);
+      // An invalid page shows no rows; a page past the last one slices to nothing.
+      const shown = page === null ? [] : pageOf(sorted, page);
+      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }) };
     },
   },
   {

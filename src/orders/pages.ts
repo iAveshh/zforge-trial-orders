@@ -11,7 +11,6 @@ import type { ListedOrderRow } from './sort.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
-<<<<<<< 52a0542c34aeb498d246fd5db007b27d2b8ef13a
 /**
  * The page of the order list: `page` is the page shown (null: a page value that is not valid), `lastPage` the number
  * of the last page, and `query` the parameters of the request, which the page links keep.
@@ -49,12 +48,8 @@ function pagingLinks({ page, lastPage: last, query }: Paging): Html | undefined 
  * are shown only for a valid page up to the last one, and the page links follow the table; without it every row
  * of `orders` is shown.
  */
-export function ordersPage(orders: ListedOrder[], customerView = false, paging?: Paging): Html {
+export function ordersPage(orders: ListedOrderRow[], customerView = false, paging?: Paging): Html {
   const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
-=======
-/** The list of orders. A customer's list has no "New order" link: a customer creates nothing. */
-export function ordersPage(orders: ListedOrderRow[], customerView = false): Html {
->>>>>>> 3002afb50ca6db39d188b12c58b6655a597d7c20
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
