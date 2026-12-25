@@ -1,0 +1,52 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:51:27.169Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS. Changed: empty-order case kept out of the shared fixture (Python test runs all shared cases with 750 shipping; empty orders never reach the invoice service); invoice wording corrected; docs/api.md line and README line both updated; test references made exact; risks now cite that placing rejects empty orders; contradictory open question removed.",
+    "at": "2026-12-25T07:52:07.973Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:00:01.313Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)."
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS: the tree was red after the pricing change, line 241 was left undecided, the order-page check for AC1 was missing, and the empty-order search result was unclear. Changed the plan: pricing change and its tests are one green commit; the CSV line 241 expectation is set to 0.00 (row 2 is the draft from the QUOTED fixture with no lines); a page-level test for an empty draft is added; the orders.test.ts search result is stated.",
+    "at": "2026-12-25T08:00:42.101Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change does what the spec asks (orderTotals adds shipping only for orders with lines); AC1 to AC3 are covered; tests and build exit 0 (1299 passed); review.md and security.md have no open findings. Nit for the human: src/invoices/store.ts sends SHIPPING_CENTS to the invoice service unconditionally; unreachable today because an empty order cannot be placed or invoiced.",
+    "at": "2026-12-25T08:17:30.654Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking, all checked: the rerun of the test command passes (86 files, 1309 tests; second suite 43 passed); the new unit tests are in the passing run; no route deletes order lines and placing rejects an order with no lines, so the invoice store's unconditional shipping constant is unreachable (noted as open in review.md); spec and plan name price.ts where the change is in totals.ts (placement deviation recorded in review.md); pr.md AC lines match the tests. Change is complete and safe for human review.",
+    "at": "2026-12-25T10:40:39.588Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change matches the spec (empty order totals 0.00, lined orders unchanged); tests and build passed (1309 vitest tests, build exit 0); review.md and security.md show no defect. Open notes: AC tests are in test/totals.test.ts rather than test/price.test.ts (nit); invoice store adds shipping unconditionally, unreachable for empty orders.",
+    "at": "2026-12-25T10:56:59.917Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete (evidence verify passed); the change is integer arithmetic only (shipping added only for orders with lines), with tests for the zero-line, one-line, page and CSV cases; the sandbox deploy has no migration, and rollback is a plain revert. Notes: orderTotals is in totals.ts, not price.ts as the spec says (nit); the invoice store's unconditional shipping is unreachable for empty orders.",
+    "at": "2026-12-25T10:57:20.671Z"
+  }
+]
