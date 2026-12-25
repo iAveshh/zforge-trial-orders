@@ -1,21 +1,17 @@
-# End to end review, issue-89
+# End to end review: issue-89 (PR 121)
 
-App: http://127.0.0.1:3000 (started by zforge; ready). Requests sent with `node .zforge/zforge.mjs review http` (api) and `review screenshot` (browser). Signed in with the admin and customer Cookie headers from the app log. Test data was created through the API on the review database: customer 1 (Review customer) with orders #1 draft, #2 placed, #3 shipped, #4 cancelled, #5 placed with 3 pieces; customer 2 with order #6 draft.
+The app ran at http://127.0.0.1:3000. Requests went through `review http` (api) with a signed-in session from the app log (admin, and the customer account). The app's database had no orders when the review began, so the review created seed data through the API on that throwaway database: product REV-1, customers 2 (Harbour Hardware) and 1 (existing review customer), and orders #1 draft, #2 and #3 placed, #4 shipped, #5 cancelled, #6 draft for customer 1.
 
-## Criteria
+`review screenshot` (browser) was run for `/orders?status=placed`; it had no session and shows the sign-in page (`review-e2e-1.png`), so it proves nothing about the list. The page checks below are from the HTTP responses.
 
-1. Status filters show only their rows: PASS. Admin: `/orders?status=placed` lists #5, #2; `draft` lists #1; `shipped` lists #3; `cancelled` lists #4.
-2. Links above the list: PASS. `/orders` shows All (plain), Draft, Placed, Shipped, Cancelled as links. On a filtered page All is a link and the active status is plain text.
-3. No status shows every order: PASS. `/orders` lists #5, #4, #3, #2, #1.
-4. Unknown status shows every order: PASS. `/orders?status=unknown` lists #5 to #1. The repeated-status case could not be sent (the command refuses `&`); it is covered by the trusted test.
-5. Status and sort combine: NOT EXERCISED. The request `/orders?status=placed&sort=total` needs `&`, which the review command refuses. The filtered page's sort links keep `status=placed` (PASS for that part). The combined request needs a person's check; the criterion is `unverified`.
-6. Customer scope: PASS. Customer account: `/orders?status=placed` lists #5, #2 and no New order link. `/orders?status=draft` lists #1 only, not customer 2's #6.
-7. API and CSV unchanged: PASS. `/api/orders` and `/api/orders?status=placed` return the same body (five orders). `/api/orders.csv` and `/api/orders.csv?status=placed` return the same CSV.
+## Criterion by criterion
 
-## Screenshots
+1. Status filter shows only that status. **Pass.** GET /orders?status=placed → #3, #2; draft → #1; shipped → #4; cancelled → #5 (api, 200 each).
+2. Links above the list (All, Draft, Placed, Shipped, Cancelled). **Pass.** The status row is present on every filtered and unfiltered page; the active status is plain text; All is plain text on the unfiltered page (see decision d-all-link-plain-when-unfiltered).
+3. No status shows every order. **Pass.** GET /orders lists #5 to #1 (before #6 was added).
+4. Unknown status shows every order. **Pass.** GET /orders?status=unknown lists #5 to #1. A repeated status cannot be sent (it needs `&`); covered by unit and trusted tests.
+5. Status and sort combine; sort links keep status. **Not exercised end to end (unverified).** The combined request `/orders?status=placed&sort=total` needs `&`, which the review command refuses. The sort links on the filtered page were checked and carry `status=placed` (api response for GET /orders?status=placed). The ordering is covered by the trusted test only.
+6. Customer sees only its own filtered orders, no New order. **Pass.** The customer account GET /orders?status=draft lists only #6 (its own), not #1 (customer 2's), and has no "New order".
+7. API and CSV unchanged with or without status. **Pass.** GET /api/orders?status=placed returns the same six orders as GET /api/orders. GET /api/orders.csv?status=placed and GET /api/orders.csv are identical.
 
-- `review-e2e-1.png`: `/orders?status=placed` as the browser sees it. It shows the Sign in page, because the browser is not signed in. The list layout was therefore not checked visually; the HTML checks above cover the markup.
-
-## Totals
-
-Passed: 11 checks. Failed: 0. Not exercised: criterion 5 (combined request).
+Counts: 11 passed (4 status checks, unfiltered list, unknown status, customer view, API with status, CSV with status, CSV without status), 0 failed, 1 criterion not exercised end to end (5).

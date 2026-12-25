@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "977c3f139f6d7209cd02740cc0c23270134140968a75406b1921ee83d904b53b",
-  "at": "2026-12-25T09:13:33.323Z",
+  "at": "2026-12-25T09:30:37.554Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -13,17 +13,27 @@
       "title": "Should the CSV export follow the status filter?",
       "body": "On zforge-evidence/issue-89/spec.md:62 (not a file this change touches):\n\nOpen question from the spec: should the CSV export (/api/orders.csv, linked as 'Download CSV' on the list) follow the status filter when the list is filtered? The spec assumes no for this change, because the ticket puts the API out of scope and the export downloads all orders. The change keeps the CSV unfiltered: /api/orders.csv?status=placed returns every order, the same as with no parameter. Options: (a) keep the CSV unfiltered, as built, and leave filtered export to a follow-up; (b) make the list's CSV link carry the active status, so a filtered page exports only that status. Option (b) changes the API's behaviour for the link and needs a person's decision, so the builder does not act on it.",
       "status": "open",
-      "evidence": "Spec line 62: 'Assumed no for this change, since the ticket puts the API out of scope'. Review request GET /api/orders.csv?status=placed returned all five orders, identical to GET /api/orders.csv.",
       "outside": true,
+      "evidence": "Spec line 62: 'Assumed no for this change, since the ticket puts the API out of scope'. Review request GET /api/orders.csv?status=placed returned all five orders, identical to GET /api/orders.csv.",
       "raisedRound": 1
+    },
+    {
+      "id": "d-all-link-plain-when-unfiltered",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the All link be a link on the unfiltered list?",
+      "body": "Spec acceptance criterion 2 says the list has links labelled All, Draft, Placed, Shipped and Cancelled, and that the All link goes to /orders. The change renders All as plain text on /orders with no status (the active choice), and as a link on a filtered page. The spec's Design section only says the active filter is plain text, which can be read either way for the unfiltered page. Options: (a) keep as built: All is plain text when no filter is set, so every label on /orders is consistent with the active-item rule; (b) always render All as a link to /orders, which matches criterion 2 literally. The builder does not act on this; a person decides.",
+      "status": "open",
+      "evidence": "Review request GET /orders (signed in) returns: &lt;p class=\"statuses\">All &lt;a href=\"/orders?status=draft\">Draft&lt;/a> ... on the unfiltered page. src/orders/pages.ts statusLinks(): 'const all = status === undefined ? \"All\" : html`&lt;a href=\"/orders\">All&lt;/a>`'. Spec line 38: 'the All link goes to /orders'.",
+      "raisedRound": 2
     },
     {
       "id": "criteria-unverified",
       "severity": "high",
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
-      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 5:\n\n- Criterion 5: Requires /orders?status=placed&sort=total to show only placed orders in total order, with sort links keeping status=placed. The combined request needs '&', which the review command refuses, so it was",
       "status": "open",
+      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 5:\n\n- Criterion 5: Spec: /orders?status=placed&sort=total shows only placed orders in total order, and column sort links keep status=placed. The combined request needs '&' in the path, which the review command refuses,",
       "raisedRound": 1
     }
   ],
@@ -49,43 +59,60 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "977c3f139f6d7209cd02740cc0c23270134140968a75406b1921ee83d904b53b",
+      "at": "2026-12-25T09:30:37.554Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires each status filter to show only its rows. Admin GET /orders?status=placed listed #​5 and #​2 only; draft listed #​1 only; shipped listed #​3 only; cancelled listed #​4 only. Trusted test 'shows only the &lt;status> orders (criterion 1)' passed."
+      "evidence": "Spec: /orders?status=&lt;s> shows only rows of status s. Seeded orders #​1 draft, #​2 and #​3 placed, #​4 shipped, #​5 cancelled. GET /orders?status=placed listed #​3,#​2 only; draft listed #​1 only; shipped listed #​4 only; cancelled listed #​5 only (review http, signed in, 200 each). Trusted test 'shows only the &lt;status> orders (criterion 1)' passed."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires All, Draft, Placed, Shipped, Cancelled links. HTML of /orders: 'All' plain, Draft/Placed/Shipped/Cancelled as &lt;a href=\"/orders?status=&lt;s>\">. On /orders?status=placed: &lt;a href=\"/orders\">All&lt;/a>, Placed plain, others linked. src/orders/pages.ts:26-31 builds these from STATUSES."
+      "evidence": "Spec: links All, Draft, Placed, Shipped, Cancelled above the list; status links go to /orders?status=&lt;s>; All goes to /orders. Response of GET /orders?status=placed has &lt;p class=\"statuses\">&lt;a href=\"/orders\">All&lt;/a> &lt;a href=\"/orders?status=draft\">Draft&lt;/a> Placed &lt;a href=\"/orders?status=shipped\">Shipped&lt;/a> &lt;a href=\"/orders?status=cancelled\">Cancelled&lt;/a>&lt;/p>. On unfiltered GET /orders All is plain text (see decision d-all-link-plain-when-unfiltered). src/orders/pages.ts statusLinks()."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires /orders with no status to show all orders. GET /orders listed #​5, #​4, #​3, #​2, #​1, the same five orders as the API. Trusted test 'lists all four orders with no status (criterion 3)' passed."
+      "evidence": "Spec: /orders with no status shows every order. GET /orders (signed in, before order #​6 was added) listed #​5,#​4,#​3,#​2,#​1, all five seeded orders. Trusted test 'lists all four orders with no status (criterion 3)' passed."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires unknown status values to show all orders. GET /orders?status=unknown listed all five orders (e2e). Repeated status is refused by the review command ('&' cannot be sent); it is covered by test/filter.test.ts (parseStatusFilter returns undefined for a repeated status) and by the trusted test 'lists all four orders for an unknown status or a repeated status (criterion 4)', which passed."
+      "evidence": "Spec: unknown status shows every order. GET /orders?status=unknown listed all five seeded orders (#​1 to #​5). A repeated status cannot be sent by the review command (it needs '&'); covered by test/filter.test.ts (repeated status gives undefined) and trusted test 'lists all four orders for an unknown status or a repeated status (criterion 4)', passed."
     },
     {
       "criterion": 5,
       "verdict": "unverified",
-      "evidence": "Requires /orders?status=placed&sort=total to show only placed orders in total order, with sort links keeping status=placed. The combined request needs '&', which the review command refuses, so it was not sent. Checked: the filtered page's sort links contain sort=customer|date|total&amp;status=placed (src/orders/pages.ts:18-20). Trusted test 'combines the status with the sort ... (criterion 5)' passed. A person should confirm the combined request."
+      "evidence": "Spec: /orders?status=placed&sort=total shows only placed orders in total order, and column sort links keep status=placed. The combined request needs '&' in the path, which the review command refuses, so the combined order could not be sent. Checked: the filtered page's sort links are sort=customer|date|total&amp;status=placed (GET /orders?status=placed response). Trusted test 'combines the status with the sort ... (criterion 5)' passed. A person should confirm the combined request."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires a customer's filtered view to show only its own orders, with no New order link. Customer account GET /orders?status=placed listed #​5 and #​2 without New order. GET /orders?status=draft as the customer listed only #​1, not #​6 (customer 2's draft). Trusted test passed."
+      "evidence": "Spec: a customer's /orders?status=&lt;s> shows only its own orders with that status, and no New order link. Customer account (customer 1) GET /orders?status=draft listed only #​6 (its own draft), not #​1 (customer 2's draft); no 'New order' in the body; status links shown. src/orders/routes.ts line 101-102: customerOf scope applied before filterByStatus."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires the API and CSV unchanged with or without status. GET /api/orders and GET /api/orders?status=placed returned the same five-order body; GET /api/orders.csv and /api/orders.csv?status=placed returned the same CSV. src/orders/routes.ts API handlers unchanged. Trusted test passed."
+      "evidence": "Spec: GET /api/orders and GET /api/orders.csv unchanged with or without status. GET /api/orders?status=placed returned all six orders as JSON, the same as GET /api/orders. GET /api/orders.csv?status=placed and GET /api/orders.csv returned the same six-row CSV. src/orders/routes.ts API handlers not in the diff."
     }
   ],
   "dismissReadTo": 8062067223
