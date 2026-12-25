@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer: CONCERNS (wording/consistency). Changed: criterion 1 excludes open routes (covered by 2); open sign-in/sign-out POSTs answer as for anyone, so criterion 6 excludes them; unknown paths and methods for a customer answer 403 not_allowed (criterion 7); list route GET /api/orders/:id/returns uses Order not found; body checks and foreign Origin rule stated for any request with a body or changing method (criterion 11).",
     "at": "2026-12-25T01:30:19.157Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T01:36:06.211Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: invoices in the API (goal 3 vs no invoice API in Design 5); foreign Origin scope (Design 1 every method vs criterion 11 POST only); no page test that /orders shows only own orders; vague oracles in criteria 2, 5, 7, 10; /api without slash and redirect status for GET / unstated. Revision left these unchanged: the feedback says everything except the three listed corrections is right and must stay. The three corrections were applied; the concerns are reported to the requester in the final output.",
+    "at": "2026-12-25T01:36:41.227Z"
   }
 ]
