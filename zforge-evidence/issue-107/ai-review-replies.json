@@ -2,5 +2,9 @@
   "f-1": {
     "text": "The helper and its test are added on this branch on purpose: main does not have shortCode, so the change needs it, and pr.md discloses the addition. The spec's Design note (that shortCode already exists and test/text.test.ts is unchanged) is out of date, and the code is correct as it is. Leaving the code unchanged.",
     "at": "2026-12-25T11:49:56.098Z"
+  },
+  "f-2": {
+    "text": "Left as it is. shortCode keeps the Unicode capital of each word's first letter, so accented and non-Latin names keep their initials (for example Émile gives É). Restricting the initial to A-Z and 0-9 would drop those initials, which is a product choice for the owner, as the finding itself says. The only effect is on the capital-letters-and-digits wording of spec criterion 6 for such names. HTML escaping is unaffected: the code is built from letters and digits and rendered with the escaping html tag, so the page stays safe.",
+    "at": "2026-12-25T11:52:18.070Z"
   }
 }
