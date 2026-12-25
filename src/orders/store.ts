@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { insertEmail } from '../emails/store.js';
 import { conflict, notFound } from '../http/errors.js';
-import { orderTotals, type PricedLine } from '../pricing/price.js';
+import { orderTotals, type PricedLine } from '../pricing/totals.js';
 import { deliveryDate } from './delivery.js';
 import { placedEmail, shippedEmail } from './emails.js';
 import { escapeLike } from './search.js';
@@ -15,6 +15,8 @@ export interface OrderSummary {
   status: Status;
   deliveryDate: string | null;
   note: string;
+  /** The discount code given when the order was made; null when there is none (also for older orders). */
+  discountCode: string | null;
   createdAt: Date;
   placedAt: Date | null;
   /** The warehouse the order ships from; null until the order is placed. */
@@ -52,7 +54,8 @@ export interface Order extends OrderSummary {
 type Queryable = pg.Pool | pg.PoolClient;
 
 const SUMMARY = `SELECT o.id, o.customer_id AS "customerId", c.name AS "customerName", o.status,
-    o.delivery_date AS "deliveryDate", o.note, o.created_at AS "createdAt", o.placed_at AS "placedAt",
+    o.delivery_date AS "deliveryDate", o.note, o.discount_code AS "discountCode", o.created_at AS "createdAt",
+    o.placed_at AS "placedAt",
     o.warehouse_id AS "warehouseId", w.name AS "warehouseName"
   FROM orders o JOIN customers c ON c.id = o.customer_id LEFT JOIN warehouses w ON w.id = o.warehouse_id`;
 
@@ -147,10 +150,15 @@ export async function getOrder(db: Queryable, id: number): Promise<Order> {
   };
 }
 
-export async function createOrder(pool: pg.Pool, customerId: number, note: string): Promise<Order> {
+export async function createOrder(
+  pool: pg.Pool,
+  customerId: number,
+  note: string,
+  discountCode: string | null = null,
+): Promise<Order> {
   const result = await pool.query(
-    'INSERT INTO orders (customer_id, note) SELECT id, $2 FROM customers WHERE id = $1 RETURNING id',
-    [customerId, note],
+    'INSERT INTO orders (customer_id, note, discount_code) SELECT id, $2, $3 FROM customers WHERE id = $1 RETURNING id',
+    [customerId, note, discountCode || null],
   );
   if (!result.rows[0]) throw notFound('Customer');
   return getOrder(pool, result.rows[0].id);

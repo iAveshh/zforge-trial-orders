@@ -1,16 +1,18 @@
 import type { Customer } from '../customers/store.js';
 import type { EmailRow } from '../emails/store.js';
 import type { Product } from '../products/store.js';
-import type { Totals } from '../pricing/price.js';
+import type { Totals } from '../pricing/totals.js';
 import type { ReturnRecord } from '../returns/store.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import type { Order } from './store.js';
-import type { ListedOrder } from './sort.js';
+import type { ListedOrderRow, SortKey } from './sort.js';
+import { STATUSES, type Status } from './status.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
+<<<<<<< 6ed43ebc8a4913ab3ce0832c142cec408ff86e03
 /**
  * A sort link of the list. It keeps the customer search when there is one. A plain string, not Html: the template
  * escapes it, so the `&` between the parameters is written as `&amp;`.
@@ -31,16 +33,61 @@ export function ordersPage(orders: ListedOrder[], customerView = false, search =
         <label>Customer <input name="customer" maxlength="100" value="${search}"></label>
         <button>Search</button>
       </form>
+=======
+const capitalised = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
+/** A sort link of the list; the active status stays in it. */
+function listHref(sort: SortKey, status: Status | undefined): string {
+  return `/orders?sort=${sort}${status === undefined ? '' : `&status=${status}`}`;
+}
+
+/**
+ * The status links above the list. With no filter, All is plain text; with a filter, All is a link and the active
+ * status is plain text.
+ */
+function statusLinks(status: Status | undefined): Html {
+  const all = status === undefined ? 'All' : html`<a href="/orders">All</a>`;
+  return html`<p class="statuses">${all}${STATUSES.map(
+    (value) =>
+      html` ${value === status ? capitalised(value) : html`<a href="/orders?status=${value}">${capitalised(value)}</a>`}`,
+  )}</p>`;
+}
+
+/**
+ * The list of orders, filtered by `status` when one is given (the rows are already filtered by the route).
+ * A customer's list has no "New order" link: a customer creates nothing.
+ */
+export function ordersPage(
+  orders: ListedOrderRow[],
+  customerView: boolean,
+  status: Status | undefined,
+  sort: SortKey,
+): Html {
+  return layout(
+    'Orders',
+    html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
+      ${statusLinks(status)}
+>>>>>>> e0e8ebfcfeb40e8720187d8def2c8fae98477c50
       <div class="table">
         <table>
           <thead>
             <tr>
               <th>Order</th>
+<<<<<<< 6ed43ebc8a4913ab3ce0832c142cec408ff86e03
               <th><a href="${sortHref('customer', search)}">Customer</a></th>
               <th>Status</th>
               <th><a href="${sortHref('date', search)}">Created</a></th>
               <th>Delivery</th>
               <th class="number"><a href="${sortHref('total', search)}">Total</a></th>
+=======
+              <th><a href="${listHref('customer', status)}">Customer</a></th>
+              <th>City</th>
+              <th>Status</th>
+              <th><a href="${listHref('date', status)}">Created</a></th>
+              <th>Delivery</th>
+              <th class="number">Lines</th>
+              <th class="number"><a href="${listHref('total', status)}">Total</a></th>
+>>>>>>> e0e8ebfcfeb40e8720187d8def2c8fae98477c50
             </tr>
           </thead>
           <tbody>
@@ -48,9 +95,11 @@ export function ordersPage(orders: ListedOrder[], customerView = false, search =
               (order) => html`<tr>
                 <td><a href="/orders/${order.id}">#${order.id}</a></td>
                 <td class="name">${order.customerName}</td>
+                <td>${order.customerCity}</td>
                 <td>${order.status}</td>
                 <td>${day(order.createdAt)}</td>
                 <td>${order.deliveryDate}</td>
+                <td class="number">${order.lineCount}</td>
                 <td class="number">${formatCents(order.totals.totalCents)}</td>
               </tr>`,
             )}
@@ -74,6 +123,7 @@ export function newOrderPage(customers: Customer[]): Html {
         </select>
       </label>
       <label>Note <textarea name="note" maxlength="500" rows="3"></textarea></label>
+      <label>Discount code <input name="discountCode" maxlength="20" /></label>
       <button>Create order</button>
     </form>`,
   );
@@ -269,6 +319,9 @@ export function orderPage(
         ${order.note &&
         html`<dt>Note</dt>
           <dd>${order.note}</dd>`}
+        ${order.discountCode &&
+        html`<dt>Discount code</dt>
+          <dd>${order.discountCode}</dd>`}
         ${order.shipment &&
         html`<dt>Carrier</dt>
           <dd>${order.shipment.carrier}</dd>

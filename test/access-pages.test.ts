@@ -50,6 +50,7 @@ describe('the customer view of the pages (criteria 5 and 8)', () => {
     expect(answer.text).not.toContain('name="productId"');
     expect(answer.text).toContain(`href="/orders/${a.shipped}"`);
     expect(answer.text).not.toContain(`href="/orders/${b.shipped}"`);
+    expect(answer.text).toContain('<th class="number">Lines</th>');
     expect(answer.text).toContain(CUSTOMER_NAV);
   });
 
