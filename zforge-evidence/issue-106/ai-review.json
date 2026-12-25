@@ -1,0 +1,73 @@
+{
+  "round": 1,
+  "codeSig": "711b8413d2b01303632dc09bda16e0f96ea4ba03cf9959a0c0182e1b2efb9c2e",
+  "at": "2026-12-25T08:31:28.173Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "decision-public-reexport",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Confirm that no public entry point re-exports shortCode",
+      "body": "On zforge-evidence/issue-106/spec.md (not a file this change touches):\n\nOpen question from the spec (Open questions): if a public re-export of shortCode exists, the change should be reconsidered with the requester. The review found no re-export: the only references to shortCode outside the evidence folder were its definition, which is being deleted, and its test, which is being deleted. Question: does a person accept that shortCode is internal and the deletion can go ahead? Options: (a) accept, and the change stands as it is; (b) if the package has a public entry point or consumer outside this repository that imports shortCode, stop and reconsider the change with the requester.",
+      "status": "open",
+      "outside": true,
+      "evidence": "Repository search for shortCode (excluding node_modules and .git) matches only zforge-evidence/issue-106/* and nothing in src/ or test/ after the change. src/shared/text.ts now defines only formatCents and parseHundredths.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 1,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "711b8413d2b01303632dc09bda16e0f96ea4ba03cf9959a0c0182e1b2efb9c2e",
+      "at": "2026-12-25T08:31:28.173Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec requires shortCode not defined or exported in src/shared/text.ts. The file (12 lines) defines only formatCents and parseHundredths; diff removes the shortCode function and doc comment (diff.patch hunk @​@​ -10,12 +10,3 @​@​). Repository search finds no shortCode in src/."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec requires shortCode tests and import gone from test/text.test.ts and no import anywhere. test/text.test.ts line 2 imports only formatCents, parseHundredths; the 'makes a short code' test block is removed (diff hunk @​@​ -10,10 +10,4 @​@​). Repository search finds no shortCode in test/."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec requires no shortCode references outside evidence and work folders. Repository-wide search (excluding node_modules and .git) matches only zforge-evidence/issue-106/ files (spec, plan, pr.md, ticket, review/security notes, checkpoints)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec requires remaining tests pass with bash scripts/test.sh. zforge-evidence/issue-106/test-output.txt: 84 test files, 1294 tests passed, exit 0; test/text.test.ts 2 tests passed; test-result.json exitCode 0."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec requires npm run build to succeed. test-result.json command 'bash scripts/test.sh && npm run build' has exitCode 0; test-output.txt ends with '$ npm run build' and '[exit 0]'."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec requires only src/shared/text.ts and test/text.test.ts changed (evidence excepted). zforge-work/changed-files.txt lists exactly src/shared/text.ts and test/text.test.ts."
+    }
+  ]
+}
