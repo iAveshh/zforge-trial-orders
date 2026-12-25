@@ -1,0 +1,59 @@
+{
+  "round": 1,
+  "codeSig": "a1243c5d62d841ce892ee270c091a1ca12d3f4290938919c508a30d7f26e3d93",
+  "at": "2026-12-25T08:46:50.319Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "src/orders/pages.ts",
+      "title": "Who may see the delivery note, and how long it is kept",
+      "body": "The delivery note is free text that staff type and that is stored on the order row with no deletion path. The order page shows it under 'Delivery note' to anyone who can open that page. The spec only assumes the customer sees it on their own order page ('Assumptions', second bullet), so this is not settled. Questions for a person: (a) Should the customer see the delivery note on their own order page (current code and assumption), or should only staff see it? (b) Is it acceptable that the note stays on the order for as long as the order is kept, with no clearing after creation (the spec's non-goal)? Staff may write access codes or other personal details in it, so these choices matter. Options: 1) staff only; 2) staff and the customer on their own order (current); 3) staff only, and a later change to clear the note. Answer on the pull request.",
+      "status": "open",
+      "suggestion": "Answer the question on the pull request; the builder does not act on a decision.",
+      "evidence": "src/orders/pages.ts:258 `${order.deliveryNote &&` renders `&lt;dt>Delivery note&lt;/dt>` in the shared orderPage. Spec 'Assumptions': 'The delivery note is visible on the order page in the customer view too, since the page is shared'. Spec 'Non-goals': 'Changing or clearing the delivery note of an existing order.' Stored as text in orders.delivery_note (db/migrations/017_delivery_note.sql), 200-character limit only.",
+      "line": 258,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 7,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "a1243c5d62d841ce892ee270c091a1ca12d3f4290938919c508a30d7f26e3d93",
+      "at": "2026-12-25T08:46:50.319Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: form and POST /api/orders take optional deliveryNote up to 200 chars. Checked: GET /orders/new shows &lt;input name=\"deliveryNote\" maxlength=\"200\"> (review-e2e-2.png). POST /api/orders with ~200 chars: 201; ~400 chars: 400 'Delivery note is too long (at most 200 characters)'; padded text saved trimmed (order 1); empty -> null. Exact 200/201 boundary: test 'accepts a delivery note of 200 characters and refuses one of 201' (test/orders.test.ts), trusted run exit 0."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: API order has deliveryNote or null; page shows it under 'Delivery note'. Checked: POST /api/orders response has deliveryNote (order 4 and order 1, null when absent). GET /orders/1 shows &lt;dt>Delivery note&lt;/dt>&lt;dd>Side gate, &lt;b&gt;bell&lt;/b&gt; broken&lt;/dd> (escaped; review-e2e-1.png). No GET single-order route exists; the single-order response is the create/action response (src/orders/routes.ts), so it was read there."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: orders created before the change have deliveryNote null. Checked code: migration 017 adds a nullable column with no default and no backfill (db/migrations/017_delivery_note.sql); getOrder returns the stored value. No pre-change order exists in this running instance, so checked by test 'adds a nullable delivery_note column ... leaves existing orders null' (test/delivery-note-migration.test.ts), trusted run exit 0."
+    }
+  ]
+}
