@@ -381,10 +381,12 @@ evidence_times() {
   TICKET_CHANGED_AT=""
   CI_COMMITS=""
   CI_ROUNDS=0
+  TIP_SHA=""
   fresh_repo
   own="$(own_sha)" || return 1
   if [ -n "$own" ]; then
     fgit fetch -q --no-tags "$ORIGIN_URL" "+refs/heads/zforge/$ID:refs/remotes/tip" || return 1
+    TIP_SHA="$(fgit rev-parse refs/remotes/tip)" || return 1
     base_full || return 1
     TICKET_SNAP="$(ticket_snap)"
     if [ -n "$TICKET_SNAP" ] && [[ "${ZFORGE_TICKET_SIG:-}" =~ ^[0-9a-f]{64}$ ]] && [ "$TICKET_SNAP" != "$ZFORGE_TICKET_SIG" ]; then TICKET_DIFF=1; fi
@@ -398,6 +400,8 @@ evidence_times() {
       CODE_OK=yes
       VERIFIED_AT="$(verified_since "$TIP_CODE")"
     fi
+    # A turn of the merge line with changed code (NEEDS_VERIFY): only this job's own verification counts.
+    if [ -n "${NEEDS_VERIFY:-}" ] && [ "$TIP_CODE" != "${OWN_VERIFIED:-}" ]; then CODE_OK=no; VERIFIED_AT=""; fi
     review_commits
     # The client's CI (ZFORGE_CI=1): the commits whose checks count, and the fix rounds spent.
     if [ "${ZFORGE_CI:-}" = 1 ] && [ "$CODE_OK" = yes ]; then
@@ -544,14 +548,14 @@ persist_evidence() {
   fgit cat-file -e "$ref^{commit}" 2> /dev/null || fgit fetch -q --no-tags "$ORIGIN_URL" "$ref" 2> /dev/null || { ref="$base"; lost=1; }
   # The Zforge-Verified-Code trailer (the durable verification record): verify records TESTED_SIG only when its
   # trusted tests passed on a work tree whose code equals the code persisted here; build never records (review.md is
-  # produced at verify); every other stage carries the pre-run record forward only while the code is unchanged.
+  # produced at verify), nor does a solved merge (resolve); every other stage carries the pre-run record forward only while the code is unchanged.
   bsig="$(code_sig "$base")" || return 1
   case "$stage" in
     verify)
       vcode=none
       if [ -n "$TESTED_SIG" ] && [ "$TESTED_SIG" = "$bsig" ]; then vcode="$bsig"; fi
       ;;
-    build) vcode=none ;;
+    build | resolve) vcode=none ;;
     *)
       vcode="$(verified_trailer "$ref")"
       [ "$vcode" = "$bsig" ] || vcode=none
@@ -1128,7 +1132,15 @@ remote_check() {
   if [ -n "$tip" ]; then
     fetch_base || OWN_BAD=1
     if fgit fetch -q --no-tags "$ORIGIN_URL" "+refs/heads/zforge/$ID:refs/remotes/tip"; then
-      fgit diff --quiet "$BASE_SHA" refs/remotes/tip -- "${PROTECTED[@]}" || OWN_BAD=1
+      # RESOLVING: until the builder pushes its solution, the branch is the one of before the turn's merge and lacks what
+      # the default branch changed. That is no violation, also with a person's push on it, while no protected file moved
+      # since the run began (resolve_check refuses such a tip anyway, turnScope any protected difference). Only git's
+      # "no ancestor" (exit 1) counts: after any other failure the files are compared.
+      local main_in=0
+      if [ -n "${RESOLVING:-}" ] && base_full; then fgit merge-base --is-ancestor "$BASE_SHA" refs/remotes/tip || main_in=$?; fi
+      if [ "$main_in" -ne 1 ] || ! fgit diff --quiet "$PRE_REMOTE_TIP" refs/remotes/tip -- "${PROTECTED[@]}"; then
+        fgit diff --quiet "$BASE_SHA" refs/remotes/tip -- "${PROTECTED[@]}" || OWN_BAD=1
+      fi
       # The own branch only moves forward: a rewrite could drop trusted evidence commits (spec/plan timestamps).
       if [ -n "$PRE_REMOTE_TIP" ] && ! fgit merge-base --is-ancestor "$PRE_REMOTE_TIP" refs/remotes/tip 2> /dev/null; then OWN_BAD=1; fi
     else
