@@ -32,16 +32,15 @@
     "at": "2026-12-25T09:22:57.195Z"
   },
   {
-    "id": "pre-deploy",
-    "source": "advisor",
-    "summary": "",
-    "at": "2026-12-25T09:23:00.860Z",
-    "advisorError": "No advisor tool is available on this harness"
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all nine acceptance criteria met in the code; search is ANDed with the customer restriction; SQL is parameterised with an explicit ESCAPE; HTML and URL escaping hold. Open minor: the search form drops an active sort (spec silent, AC6 met). Test run 1328 passed, build exit 0.",
+    "at": "2026-12-25T13:11:28.640Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not STOP, and not blocking. The change is read-only at the query level: no migration, no schema change, rollback is a revert. Spec criteria map to named tests; SQL is parameterised and ANDed with the customer restriction. Test-result evidence predates the test-only commit 1b6fce5, which was re-tested on that head; the workflow reruns tests after the verify run. Minor: a leading-wildcard ILIKE scans the joined tables; acceptable at current scale.",
-    "at": "2026-12-25T09:23:43.817Z"
+    "summary": "CONCERNS, not blocking: evidence complete (evidence verify passes; test output shows 1328 passed and build exit 0 from the workflow run). Deploy is a sandbox with a generated database name; the change adds no migration, schema change or dependency. Residual, not from this change: scripts/deploy-sandbox.mjs does not check that DATABASE_URL points to a non-production server, so the sandbox claim depends on that environment setting; the invoice service is Python and this change adds no Python package.",
+    "at": "2026-12-25T13:11:56.847Z"
   }
 ]
