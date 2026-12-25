@@ -1,4 +1,4 @@
-import type { Totals } from '../pricing/price.js';
+import type { Totals } from '../pricing/totals.js';
 import type { OrderSummary } from './store.js';
 
 export type SortKey = 'date' | 'customer' | 'total';
