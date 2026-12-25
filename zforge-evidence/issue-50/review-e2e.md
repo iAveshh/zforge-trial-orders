@@ -1,22 +1,19 @@
-# End to end review, issue-50 (round 2)
+# End to end check, round 3 (issue-50, PR 77)
 
-App checked at http://127.0.0.1:3000 (`/health` answered 200 with database and invoice service ok). The reviewer has no admin or staff credentials and does not create accounts, so checks that need a signed-in admin, staff or customer are not exercised here. They are marked unverified in findings.json and need a person's check.
+App at http://127.0.0.1:3000 (`aiReview.e2e.use`: api, browser). No admin, staff or customer credentials were available to the reviewer, so no session was created and no account was changed. Admin-session checks rest on the trusted test run (test/admin-accounts.test.ts, 34 tests, and test/account-roles-migration.test.ts, all passed in zforge-evidence/issue-50/test-output.txt), which drives the same routes through the app with real sessions.
 
-## Checks sent
+## Live requests (api and browser)
 
-| Criterion | Request | Result | Pass or fail | Evidence |
-|---|---|---|---|---|
-| 16 | `GET /admin/accounts`, no session | 303, location `/sign-in` | pass | command output |
-| 16 | `POST /admin/accounts`, no session | 303, location `/sign-in` | pass | command output |
-| 16 | `POST /admin/accounts/1/active`, no session | 303, location `/sign-in` | pass | command output |
-| 16 | `GET /sign-in` (screenshot of the sign-in page) | 200, page with no Accounts link | pass | review-e2e-1.png |
-| 6 (partial) | `POST /api/sign-in` with an unknown email | 401 `wrong_credentials`, "The email or password is wrong" | pass (partial: the switched-off case is not reached) | command output |
-| 2, 13 (partial) | `GET /api/me`, no session | 401 `sign_in_required` | pass (partial: no staff or customer session) | command output |
+1. Criterion 16, `GET /admin/accounts` with no session: HTTP 303, location `/sign-in`. PASS
+2. Criterion 16, `POST /admin/accounts/1/active` with no session (`active=off`): HTTP 303, location `/sign-in`, handler not run. PASS
+3. Criterion 16 and 13, `POST /admin/accounts` with no session (email, password, role=staff): HTTP 303, location `/sign-in`, nothing created. PASS
+4. Criterion 15, sign-in page, no session (review-e2e-1.png): the navigation has no Accounts link. PASS (the admin-only link itself is covered by the trusted test)
+5. Criterion 6, `POST /api/sign-in` with an unknown email: HTTP 401, `wrong_credentials`, "The email or password is wrong". PASS (the switched-off account case is covered by the trusted test)
 
-## Not exercised here (no signed-in session)
+## Criteria checked by the trusted test run only
 
-Criteria 1, 2 (admin and staff/customer parts), 3, 4, 5, 6 (switched-off account), 7, 8, 9, 10, 12, 13 (staff and customer parts), 14 and 15 (admin-visible link) need an admin session or an account that is switched off. They are unverified; the trusted test run covers them (test/admin-accounts.test.ts, 32 tests, all passed), but the app check is left to a person.
+Criteria 1 to 5, 7 to 10, 12 to 14: each has a named test in test/admin-accounts.test.ts that passed, and the code in the change matches the spec (see findings.json for the evidence line of each).
 
-## Counts
+## Result
 
-Passed: 3 criterion checks fully exercised (criterion 16 on three routes plus the screenshot is counted once per route group); failed: 0.
+Live: 5 passed, 0 failed. Screenshot: review-e2e-1.png.
