@@ -2,27 +2,38 @@
 
 ## Why
 
-The shop does not know how many orders come by phone, by e-mail or through the web. Each order needs a source so that this can be counted.
+The shop does not know how many orders come by phone, by e-mail or through the web. Each order now carries a source so that this can be counted later.
 
 ## What changed
 
-Planned, not built yet:
-
-- A migration adds `orders.source`, with the values `phone`, `email` or `web` and the default `phone`.
-- `POST /api/orders` and the new-order form accept `source`. Without it the source is `phone`; any other value gives 400 `invalid_input`.
-- The order in the API and the order page show the source.
-- `docs/api.md` documents the field.
+- A migration adds `orders.source`, with the values `phone`, `email` or `web` and the default `phone`. Existing orders read `phone`.
+- `POST /api/orders` accepts `source`. When it is left out or `null`, the source is `phone`. Any other value, including an empty string or a value of another letter case, is refused with 400 `invalid_input` and no order is created.
+- The new-order form has a source select with `phone` selected by default. A source outside the three values gets the error page and no order is created.
+- The order in the API (detail, list and the answer of the create and add-line calls) carries `source`.
+- The order page shows the source. Staff see it, and so does the customer of that order. Other customers still get the same 404 as for an unknown order.
+- `docs/api.md` documents the field and its default.
 
 ## How verified
 
-Not built yet. The plan is to test the default, each valid value and a refused value through the API and the form, to check that an order from before the migration reads `phone`, and to run `bash scripts/test.sh` and `npm run build`.
+- Automated tests: `bash scripts/test.sh` (type check and the whole test suite) and `npm run build` both passed on this branch.
+- New tests: API default, each valid value and each refused value (`test/orders.test.ts`); the form select, the form post and the error page (`test/order-page-source.test.ts`); the order page for staff and the owning customer (`test/order-page-source.test.ts`); the migration of an existing order (`test/order-source-migration.test.ts`).
+- Acceptance criteria:
+- AC1: `test/orders.test.ts`, "keeps the source %s that the API call names" - passed
+- AC2: `test/orders.test.ts`, "is phone when the API call leaves it out or sends null" - passed
+- AC3: `test/orders.test.ts`, "refuses %s as a source, with 400 and no order" - passed
+- AC4: `test/order-page-source.test.ts`, "offers phone, email and web in the new-order form" and "creates an order with the source that the form names" and "answers the error page and creates no order for a form source that is not offered" - passed
+- AC5: `test/orders.test.ts`, "is phone when the API call leaves it out or sends null" (the create answer) and "carries the source on the answer of the add-line call and in the list" (the add-line answer and the list) - passed. `GET /api/orders/:id` reads through the same query but has no direct assertion.
+- AC6: `test/order-page-source.test.ts`, "shows the source to staff and to the customer of the order" - passed
+- AC7: `test/order-source-migration.test.ts`, "gives an existing order the source phone, and refuses any other spelling" - passed
+- Not verified: no manual check in a browser. No direct test of `GET /api/orders/:id` for the `source` field.
 
 ## Risk and rollback
 
-The change adds one column with a default and changes the order-creation input. Clients that do not send `source` keep working. Rollback: revert the code; the column can stay in place.
+The change adds one column with a default and one new input to order creation. Clients that do not send `source` keep working, and clients that read orders get one new field. Rollback: revert the code. The column can stay in place, or be dropped in a later migration; dropping it loses only the source values.
 
 ## Out of scope
 
 - A report or count of orders by source.
-- Changing the source of an existing order.
+- Changing the source of an order after it is created.
 - Any change to the CSV export of orders.
+- Any change to prices, stock, invoices or returns.

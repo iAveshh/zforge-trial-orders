@@ -37,5 +37,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS on the revised plan. Applied: correct task numbers in the summary; criterion 3 now covers a JSON number and a boolean; criterion map fixed (criterion 1 to Tasks 2 and 4); existing key-list and fixture tests moved before the implementation step; test-first exceptions stated for Tasks 3 and 6; database variables reduced to ZFORGE_DB_URL. Not changed: the spec still names GET /api/orders/:id in criterion 5 (the revision asked not to build it), flagged in the plan for the approver.",
     "at": "2026-12-25T08:21:16.517Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all seven acceptance criteria have a matching change and test; the test run passed (1322 tests, build exit 0); review.md and security.md match the diff with no findings. Criterion 5 covers GET /api/orders/:id only through the shared query, not by a direct assertion, which is not a blocker.",
+    "at": "2026-12-25T08:45:24.055Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete; the migration is additive (constant default, no index) and the code rollback is safe. Note: during a code rollback, new orders are stored as phone.",
+    "at": "2026-12-25T08:45:56.871Z"
   }
 ]
