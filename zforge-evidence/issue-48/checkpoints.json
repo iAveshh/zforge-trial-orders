@@ -37,5 +37,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS. Changes: role and customer rules moved into the service layer; the migration, store and first-admin changes merged into one commit so each commit stays green; field check order follows the spec (role, customerId, email and password); task count 7; file paths checked against the repository.",
     "at": "2026-12-25T00:20:59.337Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS: some negative criteria (AC1, AC2, AC3, AC12) had no named test, placeholders in the column list, route name and Calls column, and a concurrent customer delete was unaddressed. Changed: named negative cases for AC1-3 and AC12 at service and HTTP level; exact column list; createAccountAs named; customer FK race (23503) mapped to invalid_input; Calls column spelled out per row. Reviewer checked counts (6 tasks), coverage table, commands and spec check order: consistent.",
+    "at": "2026-12-25T00:30:08.125Z"
   }
 ]
