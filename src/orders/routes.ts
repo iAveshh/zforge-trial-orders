@@ -7,6 +7,7 @@ import { orderTotals } from '../pricing/price.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
+import { parseStatusFilter } from './filter.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
 import { parseSort, sortOrders } from './sort.js';
@@ -96,10 +97,11 @@ export const orderRoutes: Route[] = [
     customerAllowed: true,
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
+      const status = parseStatusFilter(query);
       const orders = await listOrders(pool, customerOf(account));
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
       const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
+      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account), status, sort) };
     },
   },
   {
