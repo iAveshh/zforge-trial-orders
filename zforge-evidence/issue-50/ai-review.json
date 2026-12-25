@@ -3,18 +3,18 @@
   "codeSig": "59f3685a9879b87239e9c2d353f83bc8893d97d479c40a617e3e9c5d7ef229c3",
   "at": "2026-12-25T04:59:57.597Z",
   "depth": "balanced",
-  "restarts": 0,
+  "restarts": 1,
   "findings": [
     {
       "id": "f-1",
       "severity": "low",
       "file": "src/accounts/pages.ts",
+      "line": 41,
       "title": "Admin's own row offers a switch-off that is always refused",
       "body": "The accounts page shows a 'Switch off' button on every row, including the signed-in admin's own row. The server refuses that switch (src/accounts/service.ts:90, 403 not_allowed, as spec criterion 9 requires), so the button on the viewer's own row always fails. The refusal is correct; the offer is not. Hiding the form on the viewer's own row (pass the viewer's id into adminAccountsPage) would match the rule the page enforces.",
-      "status": "open",
       "suggestion": "Render the switch form only when account.id !== the viewer's id; keep the server-side refusal unchanged.",
+      "status": "open",
       "evidence": "src/accounts/pages.ts:41: &lt;button name=\"active\" value=\"${account.active ? 'off' : 'on'}\" type=\"submit\">; src/accounts/service.ts:90: if (id === caller.id) throw new AppError(403, 'not_allowed', 'An admin cannot switch off their own account');",
-      "line": 41,
       "raisedRound": 1
     }
   ],
@@ -24,8 +24,8 @@
       "severity": "high",
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
-      "status": "open",
       "body": "The spec lists 17 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criteria 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15:\n\n- Criterion 1: Needs an admin session; the reviewer has no admin credentials, so GET /admin/accounts was not answered here. Code: listAccounts selects id, email, role, customer_id, active and no hash (src/accounts/s\n- Criterion 2: Admin 200 and staff/customer 403 need sessions of each role, not available to the reviewer. Signed-out GET /admin/accounts answers 303 /sign-in. Code: routes.ts:30 refuses non-admin with 403 not_allow\n- Criterion 3: Add form success needs an admin session. Code: routes.ts:63-73 calls createAccountAs then redirects to /admin/accounts. Trusted test 'creates an account from the form and redirects...' passed. Not exe\n- Criterion 4: Needs an admin session to compare the form with POST /api/accounts. Code: both routes call createAccountAs (service.ts:124-143); formCustomerId (routes.ts:13-16) passes filled values on, so admin/staf\n- Criterion 5: Switch needs an admin session. Code: routes.ts:76-84 and service.ts:81-101; redirect to /admin/accounts. Trusted test 'switches an account off and on from the form' passed. Not exercised end to end.\n- Criterion 6: Needs an account that is switched off, and the reviewer has no admin credentials to create one. Code: service.ts:59 '!account.active' gives wrongCredentials. Unknown-email sign-in over POST /api/sign-\n- Criterion 7: Needs a switched-off account with a live session. Code: store.ts:113-127 lookup requires accounts.active; service.ts:98 deletes sessions on switch-off. Trusted test 'signs a switched-off account out..\n- Criterion 8: Needs an admin session to switch an account off and on. Code: service.ts:98 deletes sessions on switc",
+      "status": "open",
       "raisedRound": 1
     }
   ],
