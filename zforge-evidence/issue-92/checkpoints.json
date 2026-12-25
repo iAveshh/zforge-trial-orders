@@ -39,16 +39,15 @@
     "at": "2026-12-25T09:05:25.290Z"
   },
   {
-    "id": "pre-deploy",
-    "source": "advisor",
-    "summary": "",
-    "at": "2026-12-25T09:05:34.635Z",
-    "advisorError": "No advisor tool is available in this harness"
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: each acceptance criterion has a test that asserts it; the Overdue mark is a fixed literal inside the escaping html template (false renders empty); the date comparison is sound because DATE maps to text and placed-only excludes cancelled; review.md and security.md match the diff. The routes.ts default-argument deviation does not change behaviour and is recorded as an open nit.",
+    "at": "2026-12-25T13:41:33.155Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence complete; diff matches spec; tests and build passed; sandbox deploy uses a temporary database and leaves nothing behind; no schema change or data write. Non-blocking: refused egress to the agent log host is reported in network.json.",
-    "at": "2026-12-25T09:05:59.909Z"
+    "summary": "CONCERNS, not blocking: the change renders one display-only word, writes no data and reverts cleanly, and the code review found no correctness or security problem. Concerns to record: the uncommitted evidence edits must be the verified versions; spec.md Design still says routes.ts passes today, while the code uses the default (no behaviour change); network.json records refused calls to pypi.org and files.pythonhosted.org in the deps step, which the tests did not depend on.",
+    "at": "2026-12-25T13:42:03.866Z"
   }
 ]
