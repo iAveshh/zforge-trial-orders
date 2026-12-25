@@ -71,27 +71,17 @@ function statusLinks(status: Status | undefined, search: string): Html {
 }
 
 /**
-<<<<<<< 11e7280d30117833b94f8c26030a31c38d143067
  * The list of orders, with the customer search field above it holding the search text, and the status links. The
- * rows are already filtered by the route. A customer's list has no "New order" link: a customer creates nothing.
- */
-export function ordersPage(
-  orders: ListedOrderRow[],
-  customerView: boolean,
-  status: Status | undefined,
-  sort: SortKey,
-  search = '',
-=======
- * The list of orders, filtered by `status` when one is given (the rows are already filtered by the route).
- * A customer's list has no "New order" link: a customer creates nothing. With `paging` the rows are shown only for a
- * valid page up to the last one, and the page links follow the table; without it every row of `orders` is shown.
+ * rows are already filtered by the route. With `paging` the rows are shown only for a valid page up to the last one,
+ * and the page links follow the table; without it every row of `orders` is shown. A customer's list has no "New
+ * order" link: a customer creates nothing.
  */
 export function ordersPage(
   orders: ListedOrderRow[],
   customerView = false,
   paging?: Paging,
   status?: Status,
->>>>>>> 59fea3b3b1b59d02b2f11f89c41a7920c7241910
+  search = '',
 ): Html {
   const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
   return layout(

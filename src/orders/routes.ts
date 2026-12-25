@@ -116,15 +116,13 @@ export const orderRoutes: Route[] = [
           customerCity: cities.get(order.customerId) ?? '',
         };
       });
-<<<<<<< 11e7280d30117833b94f8c26030a31c38d143067
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account), status, sort, search) };
-=======
       const sorted = sortOrders(rows, sort);
       const pages = lastPage(sorted.length);
       // An invalid page shows no rows; a page past the last one slices to nothing.
       const shown = page === null ? [] : pageOf(sorted, page);
-      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status) };
->>>>>>> 59fea3b3b1b59d02b2f11f89c41a7920c7241910
+      return {
+        page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status, search),
+      };
     },
   },
   {
