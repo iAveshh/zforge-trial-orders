@@ -1,9 +1,10 @@
 import { assertOrderOf, isCustomer } from '../accounts/access.js';
 import { listCustomers } from '../customers/store.js';
 import { listEmailsOfOrder } from '../emails/store.js';
+import { invoiceShippingCents } from '../invoices/store.js';
 import { formWhole, type Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
-import { orderTotals } from '../pricing/price.js';
+import { orderTotals, shippingCents } from '../pricing/price.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
@@ -15,6 +16,7 @@ import {
   cancelOrder,
   createOrder,
   getOrder,
+  listInvoiceTotalsOf,
   listLinesOf,
   listOrderExport,
   listOrders,
@@ -98,7 +100,12 @@ export const orderRoutes: Route[] = [
       const sort = parseSort(query);
       const orders = await listOrders(pool, customerOf(account));
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
-      const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
+      const invoices = await listInvoiceTotalsOf(pool, orders.map((order) => order.id));
+      // An invoiced order shows its invoice's totals; any other order shows the totals of its lines.
+      const rows = orders.map((order) => ({
+        ...order,
+        totals: invoices.get(order.id) ?? orderTotals(lines.get(order.id) ?? []),
+      }));
       return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
     },
   },
@@ -115,11 +122,15 @@ export const orderRoutes: Route[] = [
       await assertOrderOf(pool, account, id);
       const order = await getOrder(pool, id);
       const returns = await listReturnRows(pool, id);
+      // An invoiced order shows its invoice's totals and shipping, so an invoice made before the heavy rate keeps them.
+      const invoice = (await listInvoiceTotalsOf(pool, [id])).get(id);
+      const totals = invoice ?? orderTotals(order.lines);
+      const shipping = invoice ? invoiceShippingCents(invoice, order.lines) : shippingCents(order.lines);
       // A customer's view has no product list and no e-mail section.
       const staff = isCustomer(account)
         ? undefined
         : { products: await listProducts(pool), emails: await listEmailsOfOrder(pool, id) };
-      return { page: orderPage(order, orderTotals(order.lines), returns, staff) };
+      return { page: orderPage(order, totals, shipping, returns, staff) };
     },
   },
   {

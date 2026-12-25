@@ -68,9 +68,13 @@ export interface OrderExportRow extends OrderSummary {
   totalCents: number;
 }
 
-/** Every order with its total, newest first. The total is computed from the stored lines, not read from invoices. */
+/**
+ * Every order with its total, newest first. An invoiced order's total is its invoice's total, so the export
+ * matches what the customer was charged; any other order's total is computed from its stored lines.
+ */
 export async function listOrderExport(pool: pg.Pool, customerId?: number): Promise<OrderExportRow[]> {
   const summaries = await listOrders(pool, customerId);
+  const invoices = await listInvoiceTotalsOf(pool, summaries.map((order) => order.id));
   const lineRows: (WeighedLine & { orderId: number })[] = (
     await pool.query(`SELECT l.order_id AS "orderId", l.quantity, l.unit_price_cents AS "unitPriceCents",
         l.tax_rate AS "taxRate", p.weight_grams AS "weightGrams"
@@ -84,7 +88,7 @@ export async function listOrderExport(pool: pg.Pool, customerId?: number): Promi
   }
   return summaries.map((order) => ({
     ...order,
-    totalCents: orderTotals(linesByOrder.get(order.id) ?? []).totalCents,
+    totalCents: invoices.get(order.id)?.totalCents ?? orderTotals(linesByOrder.get(order.id) ?? []).totalCents,
   }));
 }
 

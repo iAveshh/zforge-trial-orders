@@ -230,6 +230,7 @@ export interface StaffParts {
 export function orderPage(
   order: Order,
   totals: Totals,
+  shipping: number,
   returns: ReturnRecord[],
   staff: StaffParts | undefined,
 ): Html {
@@ -285,6 +286,8 @@ export function orderPage(
       <dl>
         <dt>Net, with shipping</dt>
         <dd>${formatCents(totals.netCents)}</dd>
+        <dt>Shipping</dt>
+        <dd>${formatCents(shipping)}</dd>
         <dt>Tax</dt>
         <dd>${formatCents(totals.taxCents)}</dd>
         <dt>Total</dt>
