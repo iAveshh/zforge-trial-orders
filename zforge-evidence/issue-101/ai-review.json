@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "34a4dc17a8265aa339e3d21797e45f49ae3b4366ce847ba387b86dc602a38420",
-  "at": "2026-12-25T08:15:48.023Z",
+  "at": "2026-12-25T08:22:25.610Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -19,15 +19,28 @@
     }
   ],
   "e2e": {
-    "passed": 3,
+    "passed": 4,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "34a4dc17a8265aa339e3d21797e45f49ae3b4366ce847ba387b86dc602a38420",
       "at": "2026-12-25T08:15:48.023Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "34a4dc17a8265aa339e3d21797e45f49ae3b4366ce847ba387b86dc602a38420",
+      "at": "2026-12-25T08:22:25.610Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -42,32 +55,32 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec requires totals.ts to export lineNetCents, lineTaxCents, orderTotals, PricedLine, Totals and price.ts to export only SHIPPING_CENTS. src/pricing/totals.ts exports all five (lines 4-32); src/pricing/price.ts line 2 is the only export."
+      "evidence": "Spec: totals.ts exports lineNetCents, lineTaxCents, orderTotals, PricedLine, Totals; price.ts exports only SHIPPING_CENTS. src/pricing/totals.ts:4-32 exports all five; src/pricing/price.ts:2 is its only export (both files read in full)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec requires unchanged bodies and tests passing unchanged. diff.patch removed lines 18-34 of price.ts and added the same bodies in totals.ts (lines 16-32), differing only in the SHIPPING_CENTS import. test-output.txt: test/totals.test.ts 10 tests passed, including 'computes one line' and the shared cases."
+      "evidence": "Spec: same bodies and tax rounding, existing tests pass apart from location and imports. diff.patch: the removed price.ts bodies and totals.ts:16-32 are identical (BigInt, +5000n, /10000n, per-line rounding, same summation). test-output.txt: test/totals.test.ts 10 tests passed, incl. 'computes one line' and the shared cases."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Grep of src/, test/, scripts/ for pricing/price.js and pricing/totals.js: the only price.js imports are SHIPPING_CENTS in src/invoices/store.ts:8 and test/price.test.ts:3. All other moved-name imports use totals.js. No script imports price.js."
+      "evidence": "Spec: no import of a moved name from price.ts; only SHIPPING_CENTS may come from it. Repo grep for pricing/price imports: src/invoices/store.ts:8 and test/price.test.ts:3, both SHIPPING_CENTS only. All other moved-name imports use totals.js (diff.patch). No script imports price.js."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "test-result.json: 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 85 test files and 1295 tests passed, 0 failed. Moved tests sit in test/totals.test.ts (10 tests); diff shows them moved with identical content, not removed."
+      "evidence": "Spec: bash scripts/test.sh passes; no test removed or weakened; moved tests in test/totals.test.ts. test-result.json: 'bash scripts/test.sh && npm run build' exit 0. test-output.txt: 85 files, 1295 tests passed, 0 failed. test/totals.test.ts holds the 10 moved tests with the same bodies (diff.patch)."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "test-output.txt ends with '$ npm run build' and '[exit 0]' (tsc -p tsconfig.build.json). test-result.json exitCode 0 covers the build command."
+      "evidence": "Spec: npm run build passes. test-output.txt ends with '$ npm run build', 'tsc -p tsconfig.build.json' and [exit 0]; test-result.json exitCode 0 for the build command."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "No visible change: the moved code is unchanged and the page, CSV, invoice, returns and refund tests (orders-csv, orders, returns-refund, returns-print, invoices) pass with no changed expected values (test-output.txt). End to end: GET /api/orders.csv returned 200 with the header row; GET /api/orders returned 200. The review database holds no orders, so totals were not compared through the running app."
+      "evidence": "Spec: pages, CSV, invoices, returns and refunds show the same values. Moved bodies are unchanged; orders-csv, orders, returns-refund, returns-print and invoices tests pass with unchanged expectations (test-output.txt). App: GET /api/orders 200 {\"orders\":[]}; GET /api/orders.csv 200 with the header row. The database is empty, so totals were not compared in the running app."
     }
   ]
 }
