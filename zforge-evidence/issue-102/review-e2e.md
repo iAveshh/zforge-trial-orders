@@ -1,23 +1,24 @@
-# End to end review, issue-102 (PR 108)
+# End to end checks: issue-102 (PR 108)
 
-The app ran at http://127.0.0.1:3000 (health URL from zforge.yaml). Requests were sent with the admin Cookie from zforge-work/e2e/app.log. Test data created in the throwaway database: customer 1, product REV-1 (id 1), order 1 (empty draft), order 2 (one line, placed, invoiced as INV-2026-00001).
+The app was running at http://127.0.0.1:3000 (the `aiReview.e2e.ready` URL). Requests were sent with the admin Cookie header from `zforge-work/e2e/app.log`. The shared test database is thrown away after the review.
 
-## Criterion 1: empty order costs 0.00, no shipping (pass)
+## Criterion 1: an order without lines is 0.00, with no shipping (pass)
 
-- `POST /api/orders` with `{"customerId":1}` returned 201, order 1 with no lines.
-- `GET /api/orders.csv` returned the row `1,Review customer,draft,2026-12-25,,0.00`.
-- `GET /orders/1` returned Net, with shipping 0.00; Tax 0.00; Total 0.00; no 7.50 on the page.
-- Screenshot `review-e2e-1.png` was taken of `/orders/1` but the browser was not signed in, so it shows the sign-in page. It does not show the order page and is not used as evidence.
+- `POST /api/orders` (customer 1): 201, empty draft order 1.
+- `GET /api/orders.csv`: `1,Review customer,draft,2026-12-25,,0.00`.
+- `GET /orders/1` (API, HTML): Net with shipping 0.00, Tax 0.00, Total 0.00, no lines, no 7.50.
+- Screenshot `review-e2e-1.png`: the browser had no session, so it shows the sign-in page, not the order. The figures above come from the signed-in API response, so this screenshot does not check criterion 1.
 
-## Criterion 2: an order with a line keeps today's totals (pass)
+## Criterion 2: an order with a line keeps its totals (pass)
 
-- Order 2 with one line (REV-1, 10.00, tax 20%): `GET /orders/2` showed Net with shipping 17.50, Tax 2.00, Total 19.50.
-- Order 2 placed, then `POST /api/orders/2/invoice` returned netCents 1750, taxCents 200, totalCents 1950.
+- `POST /api/orders` (order 2), `POST /api/orders/2/lines` (REV-2, quantity 1, unit 10.00, tax 20%).
+- `GET /orders/2` (API, HTML): Net with shipping 17.50, Tax 2.00, Total 19.50.
+- Screenshot `review-e2e-2.png`: the same sign-in page as `review-e2e-1.png`; it does not check criterion 2.
 
-## Criterion 3: page, CSV and invoice figures for orders with lines unchanged (pass)
+## Criterion 3: page, CSV and invoice figures for orders with lines are unchanged (pass)
 
-- `GET /api/orders.csv` after placing order 2: `2,Review customer,placed,2026-12-25,2026-12-30,19.50`, equal to the invoice total of 1950.
+- `POST /api/orders/2/place`: 200, warehouse Main, delivery 2026-12-30.
+- `POST /api/orders/2/invoice`: 201, INV-2026-00001, net 1750, tax 200, total 1950.
+- `GET /api/orders.csv`: `2,Review customer,placed,2026-12-25,2026-12-30,19.50`, which equals the invoice total.
 
-## Not exercised
-
-- The order page was checked as HTML from the API, not in the browser, so no page screenshot shows the figures.
+Totals: 3 passed, 0 failed.
