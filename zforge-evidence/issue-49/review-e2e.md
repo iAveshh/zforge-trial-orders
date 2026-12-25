@@ -1,38 +1,22 @@
-# End to end review: issue-49 (PR 76)
+# End to end check: issue-49 (round 2, ai-review)
 
-App checked at http://127.0.0.1:3000 (`aiReview.e2e.ready`). The app had started (`zforge-work/e2e/app.log`). No `aiReview.e2e.command` is set. No session credentials are available to this review, and the review commands send no cookie, so checks that need a signed-in admin, staff or customer session were not sent live. Those criteria are checked through the trusted test run (`zforge-evidence/issue-49/test-output.txt`, all 1362 tests passed in the admin and staff projects) and by reading the code. Each is marked below.
+App at http://127.0.0.1:3000 (the `aiReview.e2e.ready` address). No `command` is set for this repository, so there was no command output to read. No customer or staff credentials are available to this review, so checks that need a signed-in session are covered by the trusted test run (test-output.txt), not by live requests.
 
-## Checks sent (api)
+## Criterion by criterion
 
-| # | Request | Result | Criterion | Pass |
-|---|---|---|---|---|
-| 1 | GET /health | 200, database ok, invoice service ok | 2 | pass |
-| 2 | GET /api/orders, no session | 401 sign_in_required | 1 | pass |
-| 3 | GET /orders, no session | 303 to /sign-in | 1 | pass |
-| 4 | HEAD /orders, no session | 303 to /sign-in | 1 | pass |
-| 5 | PUT /api/orders, no session | 401 sign_in_required | 1 | pass |
-| 6 | GET /api/nope, no session | 401 sign_in_required | 1 | pass |
-| 7 | GET /api/orders?x=1, no session | 401 sign_in_required | 1 | pass |
-| 8 | HEAD /health, no session | 303 to /sign-in (not an open spelling) | 1, 2 | pass |
-| 9 | GET /health/, no session | 303 to /sign-in (not an open spelling) | 1, 2 | pass |
-| 10 | GET /sign-in, no session | 200, sign-in form | 2 | pass |
-| 11 | POST /api/sign-out, no session | 204 | 2 | pass |
-| 12 | GET /, no session | 303 to /sign-in | 1 | pass |
-| 13 | POST /api/orders, Origin http://evil.example, no session | 403 foreign_origin | 11 | pass |
-| 14 | POST /api/orders, malformed JSON, no session | 400 invalid_input | 11 | pass |
-| 15 | GET /api/orders, unknown session cookie | 401 sign_in_required (same as no session) | 10 | pass |
+- 1 (no session redirects or 401): pass. Live: GET /orders 303 to /sign-in; HEAD /orders not sent; GET /api/orders 401 sign_in_required; POST /api/orders 401; GET /api/products 401; GET /api/me 401; HEAD /health 303 to /sign-in. Test-run evidence: 'sends every route of the real route list ... with every spelling' passed.
+- 2 (open routes): pass. Live: GET /health 200 (database ok, invoiceService ok); GET /sign-in 200 with the form (review-e2e-1.png); POST /api/sign-out 204 with no session. Test-run evidence: DB-down 503 test and sign-out session test passed.
+- 3 (admin and staff unchanged): not checked live (no staff credentials). Test-run evidence: staff project passed, 1362 tests in both projects.
+- 4 (customer lists): not checked live. Test-run evidence: 'lists only its own orders ...' passed.
+- 5 (customer objects, 404 for foreign and unknown): not checked live. Test-run evidence: access-ownership tests passed.
+- 6 (customer writes refused): not checked live. Test-run evidence: access-customer tests passed.
+- 7 (customer reads outside the list refused): not checked live. Test-run evidence: access-customer tests passed.
+- 8 (customer view of pages): not checked live; no customer screenshot. Test-run evidence: access-pages tests passed.
+- 9 (customer GET /api/me): not checked live. Test-run evidence: 'answers its own account as 200 ...' passed.
+- 10 (expired or unknown session as no session): pass. Live: GET /api/orders with an unknown session cookie 401 sign_in_required; GET /orders with it 303 to /sign-in. Test-run evidence: expired-row test passed.
+- 11 (foreign origin and body checks first): pass. Live: POST /api/orders with Origin http://evil.example and a session cookie 403 foreign_origin; POST /api/orders with a malformed JSON body and no session 400 invalid_input. Test-run evidence: 413 tests passed.
+- 12 (docs): not an end to end check; read README.md and docs/api.md against the spec. Pass.
 
-## Screenshots (browser)
+Screenshots: review-e2e-1.png (sign-in page, full page, rendered with the full navigation as the page always shows it to a signed-out visitor).
 
-- review-e2e-1.png: GET /sign-in, the open sign-in page, form shown. Criterion 2. Pass.
-- review-e2e-2.png: GET /orders with no session, shows the sign-in page after the redirect. Criterion 1. Pass.
-
-## Criteria checked without a live session
-
-- Criteria 3, 4, 5, 6, 7, 8 and 9 (admin, staff and customer answers): checked by the passing tests named in `findings.json` and by reading the code. Not sent live: no session credentials.
-- Criterion 11, oversized body (413): covered by a passing test; not sent live (110 kB body).
-- Criterion 12 (documentation): read in README.md and docs/api.md; the docs test passed.
-
-## Totals
-
-Passed: 17 (15 requests and 2 screenshots). Failed: 0.
+Counts: 4 criteria checked live and passed (1, 2, 10, 11), 0 failed. The customer-session criteria (3 to 9) rest on the trusted test run and are not counted as live passes.
