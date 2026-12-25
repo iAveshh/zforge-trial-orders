@@ -1,7 +1,7 @@
 {
-  "round": 3,
-  "codeSig": "d4c6e76b7a9a6007f038309f035793902dcfa15c93cd3a151bca662316726150",
-  "at": "2026-12-25T05:31:27.838Z",
+  "round": 4,
+  "codeSig": "d5e4453c7ded1f7d1ebf02703d2d51f3244e4c54de927164dc535f223b71cefc",
+  "at": "2026-12-25T05:54:13.073Z",
   "depth": "balanced",
   "restarts": 1,
   "findings": [
@@ -33,7 +33,7 @@
     }
   ],
   "e2e": {
-    "passed": 5,
+    "passed": 8,
     "failed": 0
   },
   "green": true,
@@ -85,93 +85,106 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "d5e4453c7ded1f7d1ebf02703d2d51f3244e4c54de927164dc535f223b71cefc",
+      "at": "2026-12-25T05:54:13.073Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: every account with email, role, customer id, on/off, no hash. Code: listAccounts (src/accounts/store.ts) selects id, email, role, customer_id, active, never password_hash; adminAccountsPage (src/accounts/pages.ts) renders them. Trusted run: test/admin-accounts.test.ts 34 passed, incl. 'lists every account ... and no password hash'."
+      "evidence": "Spec: every account with email, role, customer id, on/off, never a hash. Code: listAccounts (src/accounts/store.ts:130) selects id, email, role, customer_id, active only; adminAccountsPage (src/accounts/pages.ts:100-150) renders them. Trusted run: 'lists every account with id, email, role, customerId and active, and no password hash' passed. Not exercised live (no admin session)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: admin 200; staff and customer 403 not_allowed with no data. Code: GET /admin/accounts (src/accounts/routes.ts) throws 403 unless account.role is admin. Live: signed-out GET /admin/accounts -> 303 /sign-in. Trusted run: 'answers a staff or customer session 403 not_allowed, with no account data' passed."
+      "evidence": "Spec: admin opens the page; staff and customer get 403 not_allowed with no account data. Code: GET /admin/accounts (src/accounts/routes.ts:26-33) throws 403 not_allowed unless account.role is admin. Live: signed-out GET /admin/accounts -> 303 /sign-in. Trusted run: 'answers a staff or customer session 403 not_allowed, with no account data' passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: form adds an account; success redirects to /admin/accounts and the account is listed. Code: POST /admin/accounts (routes.ts) calls createAccountAs then redirects. Trusted run: 'creates an account from the form and redirects to the page...' passed (test/admin-accounts.test.ts)."
+      "evidence": "Spec: form adds an account; success redirects to /admin/accounts and the account is listed. Code: POST /admin/accounts (src/accounts/routes.ts:61-73) calls createAccountAs then returns redirect /admin/accounts; pages.ts:136-147 is the form. Trusted run: 'creates an account from the form and redirects to the page, for a customer and for a blank customer on staff' passed. Not exercised live (no admin session)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: form refuses what POST /api/accounts refuses, same codes, nothing created. Code: both routes call createAccountAs (src/accounts/service.ts); formCustomerId passes a filled id through, so admin/staff get 400 invalid_input. Trusted run: 'answers each refusal the way POST /api/accounts does for the same input, and creates nothing' passed."
+      "evidence": "Spec: the form refuses what POST /api/accounts refuses, same codes, nothing created. Code: both routes call createAccountAs (src/accounts/service.ts:127-156); formCustomerId (routes.ts:13-16) passes a filled id on, so admin/staff get 400 invalid_input via customerIdFor (service.ts:110-121). Trusted run: 'answers each refusal the way POST /api/accounts does for the same input, and creates nothing' passed."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: admin switches an account off and on from the page; redirect to /admin/accounts. Code: POST /admin/accounts/:id/active (routes.ts) -> setAccountActive (service.ts), then redirect. Trusted run: 'switches an account off and on from the form: 303 to the page, and the state changes' passed."
+      "evidence": "Spec: admin switches an account off and on from the page, redirect to /admin/accounts. Code: POST /admin/accounts/:id/active (routes.ts:75-84) -> setAccountActive (service.ts:83-104) -> redirect; pages.ts:43-53 gives the switch button. Trusted run: 'switches an account off and on from the form: 303 to the page, and the state changes' passed."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: off account gets wrong_credentials on both sign-in routes, same message as a wrong password. Code: signIn (service.ts) '!account.active' gives wrongCredentials(). Live: POST /api/sign-in with an unknown email -> 401 wrong_credentials, same message. Trusted run: 'answers the same wrong_credentials on both sign-in routes for an account that is switched off' and 'refuses a switched-off account with its correct password...' passed."
+      "evidence": "Spec: an off account gets wrong_credentials on both sign-in routes, same message as a wrong password. Code: signIn (service.ts:61) refuses on !account.active with the same wrongCredentials(); createSession guard (store.ts:101-110). Live: POST /api/sign-in with an unknown email -> 401 wrong_credentials, same message. Trusted run: 'refuses a switched-off account with its correct password...' and 'answers the same wrong_credentials on both sign-in routes for an account that is switched off' passed."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: request with a switched-off account's session answered as signed out on its next request. Code: findSessionAccount (store.ts) requires accounts.active; setAccountActive deletes sessions on switch-off (deleteSessionsOf). Trusted run: 'refuses a session of an account that is switched off with 401 sign_in_required on the next request' and 'signs a switched-off account out...' passed."
+      "evidence": "Spec: a request with a switched-off account's session is answered as signed out on its next request. Code: findSessionAccount (store.ts:113-127) requires accounts.active; setAccountActive deletes sessions on switch-off (service.ts:100-101). Trusted run: 'refuses a session of an account that is switched off with 401 sign_in_required on the next request' and 'signs a switched-off account out...' passed."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: switching on again does not revive earlier sessions. Code: switch-off deletes the account's sessions in the same transaction (service.ts setAccountActive). Trusted run: 'removes the sessions of an account when it is switched off, and switching it on does not revive them' passed."
+      "evidence": "Spec: switching on again does not revive earlier sessions. Code: the switch-off DELETE runs in the same transaction (service.ts:100-101); the on-switch does not touch sessions. Trusted run: 'removes the sessions of an account when it is switched off, and switching it on does not revive them' passed."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: an admin switching off their own account gets 403 not_allowed, account stays on. Code: setAccountActive refuses id === caller.id before any UPDATE; pages.ts shows no switch form on the viewer's row. Trusted run: 'refuses an admin who posts their own id, and the account stays on' passed."
+      "evidence": "Spec: an admin switching off their own account gets 403 not_allowed and it stays on. Code: service.ts:93 refuses id === caller.id before any UPDATE; pages.ts:43 shows no switch form on the viewer's own row. Live: foreign-origin check ran first on the form path. Trusted run: 'refuses an admin who posts their own id, and the account stays on' passed."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "Spec: unknown account id answers 404 and changes nothing. Code: setAccountActive locks the target row and throws notFound('Account') before the UPDATE (service.ts). Trusted run: 'answers an unknown account id 404' passed."
+      "evidence": "Spec: switch of an unknown id answers 404 and changes nothing. Code: service.ts:98-99 locks the target row and throws notFound('Account') before the UPDATE at service.ts:100. Trusted run: 'answers an unknown account id 404' passed."
     },
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "db/migrations/016_account_active.sql:1 reads 'ALTER TABLE accounts ADD COLUMN active boolean NOT NULL DEFAULT true;'. Trusted run: test/account-roles-migration.test.ts 'makes an account that existed before migration 016 active' passed."
+      "evidence": "Spec: migration 016 adds active boolean NOT NULL DEFAULT true. Code: db/migrations/016_account_active.sql:1 is 'ALTER TABLE accounts ADD COLUMN active boolean NOT NULL DEFAULT true;'. Trusted run: 'makes an account that existed before migration 016 active' passed."
     },
     {
       "criterion": 12,
       "verdict": "met",
-      "evidence": "Spec: missing or not on/off active value gives 400 invalid_input, nothing changes. Code: routes.ts throws invalid() unless fields.active is 'on' or 'off', before setAccountActive. Trusted run: 'answers a missing or unknown active value 400 invalid_input, and changes nothing' passed."
+      "evidence": "Spec: switch form answers 400 invalid_input and changes nothing when active is missing or not on/off. Code: routes.ts:80 throws invalid() before setAccountActive. Trusted run: 'answers a missing or unknown active value 400 invalid_input, and changes nothing' passed."
     },
     {
       "criterion": 13,
       "verdict": "met",
-      "evidence": "Spec: staff or customer gets 403 on the three new routes before any field check. Code: each route checks account?.role === 'admin' first (routes.ts). Live: signed-out POSTs to /admin/accounts and /admin/accounts/1/active -> 303 /sign-in, nothing changed. Trusted run: staff and customer 403-before-field tests passed."
+      "evidence": "Spec: staff or customer posting to any of the three new routes gets 403 not_allowed before any field is checked. Code: the role check is the first line of each new handler (routes.ts:64, 79, and GET at 30); customers are also refused by app.ts:192 for routes not customerAllowed. Trusted runs: staff/customer 403-before-field tests for the add and switch forms passed."
     },
     {
       "criterion": 14,
       "verdict": "met",
-      "evidence": "Spec: caller no longer an active admin under the lock gets 403 and nothing changes. Code: setAccountActive takes SWITCH_LOCK, then ACTIVE_ADMINS_LOCK (FOR UPDATE, ORDER BY id) and refuses if caller.id is not among the rows. Trusted run: 'refuses a caller that says admin but is no longer an active admin in the database, with nothing changed' passed."
+      "evidence": "Spec: caller no longer an active admin under the lock gets 403 and nothing changes. Code: service.ts:94-97 takes ACTIVE_ADMINS_LOCK (FOR UPDATE, ORDER BY id) and refuses with 403 if caller.id is not among the rows. Trusted run: 'refuses a caller that says admin but is no longer an active admin in the database, with nothing changed' passed."
     },
     {
       "criterion": 15,
       "verdict": "met",
-      "evidence": "Spec: Accounts link for admins only. Code: navigation() in src/web/layout.ts adds the link only when viewer.role is admin. Live: signed-out sign-in page has no Accounts link (review-e2e-1.png). Trusted run: 'shows the Accounts link to an admin only' passed."
+      "evidence": "Spec: the Accounts link is shown to admins only. Code: navigation() (src/web/layout.ts:30-40) adds the link only when viewer?.role === 'admin'. Live: the signed-out sign-in page has no Accounts link (review-e2e-1.png). Trusted run: 'shows the Accounts link to an admin only' passed."
     },
     {
       "criterion": 16,
       "verdict": "met",
-      "evidence": "Live, no session: GET /admin/accounts -> 303 location /sign-in; POST /admin/accounts -> 303 /sign-in; POST /admin/accounts/1/active -> 303 /sign-in. Handlers do not run; sign-in page screenshot review-e2e-1.png."
+      "evidence": "Spec: signed-out request to the three new routes gets 303 to /sign-in (page) or 401 sign_in_required (API), nothing changes. Live: GET /admin/accounts, POST /admin/accounts and POST /admin/accounts/1/active each -> 303 location /sign-in; POST /api/accounts -> 401 sign_in_required. The gate (src/app.ts:178-186) answers before any handler runs."
     },
     {
       "criterion": 17,
       "verdict": "met",
-      "evidence": "docs/api.md 'Admin accounts page' section describes the page, both posts, active values, wrong_credentials for an off account and not_allowed (diff lines 38-47). README.md line 10 says admins manage accounts at /admin/accounts and switch them off or on. Trusted run: documentation test passed."
+      "evidence": "Spec: docs/api.md and the README accounts paragraph describe the page, its two posts, the access rule, wrong_credentials for an off account and not_allowed. Read: docs/api.md 'Admin accounts page' section and the wrong_credentials rows; README.md line 10 names /admin/accounts and 'switch them off or on'. Trusted run: the documentation tests passed."
     }
   ]
 }

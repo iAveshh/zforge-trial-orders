@@ -1,19 +1,29 @@
-# End to end check, round 3 (issue-50, PR 77)
+# End to end: issue-50 (PR 77), round 4
 
-App at http://127.0.0.1:3000 (`aiReview.e2e.use`: api, browser). No admin, staff or customer credentials were available to the reviewer, so no session was created and no account was changed. Admin-session checks rest on the trusted test run (test/admin-accounts.test.ts, 34 tests, and test/account-roles-migration.test.ts, all passed in zforge-evidence/issue-50/test-output.txt), which drives the same routes through the app with real sessions.
+The app ran at http://127.0.0.1:3000. The reviewer has no admin session, so every check below is made without a session, and the admin-only criteria are judged from the code and the trusted test run (test-output.txt), not from live requests.
 
-## Live requests (api and browser)
+## Live checks (api and browser)
 
-1. Criterion 16, `GET /admin/accounts` with no session: HTTP 303, location `/sign-in`. PASS
-2. Criterion 16, `POST /admin/accounts/1/active` with no session (`active=off`): HTTP 303, location `/sign-in`, handler not run. PASS
-3. Criterion 16 and 13, `POST /admin/accounts` with no session (email, password, role=staff): HTTP 303, location `/sign-in`, nothing created. PASS
-4. Criterion 15, sign-in page, no session (review-e2e-1.png): the navigation has no Accounts link. PASS (the admin-only link itself is covered by the trusted test)
-5. Criterion 6, `POST /api/sign-in` with an unknown email: HTTP 401, `wrong_credentials`, "The email or password is wrong". PASS (the switched-off account case is covered by the trusted test)
+| # | Request or page | Expected | Result | Evidence |
+|---|---|---|---|---|
+| 1 | `GET /admin/accounts`, no session | 303 to `/sign-in` | pass (303, location /sign-in) | review http |
+| 2 | `POST /admin/accounts`, no session, form body | 303 to `/sign-in`, nothing created | pass (303, location /sign-in) | review http |
+| 3 | `POST /admin/accounts/1/active`, no session, `active=off` | 303 to `/sign-in`, nothing changed | pass (303, location /sign-in) | review http |
+| 4 | `POST /api/sign-in`, unknown email | 401 `wrong_credentials`, same message | pass (401, `wrong_credentials`) | review http |
+| 5 | `GET /api/me`, no session | 401 `sign_in_required` | pass (401, `sign_in_required`) | review http |
+| 6 | `POST /api/accounts`, no session | 401 `sign_in_required` | pass (401, `sign_in_required`) | review http |
+| 7 | `POST /admin/accounts/1/active` from a foreign Origin, no session | 403 `foreign_origin` | pass (403, `foreign_origin`) | review http |
+| 8 | Sign-in page screenshot, no session | No "Accounts" link in the navigation | pass | review-e2e-1.png |
 
-## Criteria checked by the trusted test run only
+Totals for the live checks: 8 passed, 0 failed.
 
-Criteria 1 to 5, 7 to 10, 12 to 14: each has a named test in test/admin-accounts.test.ts that passed, and the code in the change matches the spec (see findings.json for the evidence line of each).
+## Admin-only criteria, not exercised live
 
-## Result
+No admin, staff or customer session exists for the reviewer to use, so these criteria were not sent as live requests. Each was checked against the code and the trusted test run in `zforge-evidence/issue-50/test-output.txt`, where the named test passed:
 
-Live: 5 passed, 0 failed. Screenshot: review-e2e-1.png.
+- Criteria 1, 2 (admin and staff/customer answers), 3, 4, 5, 7, 8, 9, 10, 12, 13 (staff and customer), 14 and 15 (admin link): the named tests in `test/admin-accounts.test.ts` passed in the trusted run (34 tests in that file, all passed).
+- Criterion 6 (correct password for an off account): the named sign-in tests passed in the trusted run; live, only the unknown-email answer was checked.
+- Criterion 11 (migration default): the migration test passed in the trusted run; the SQL is one line in `db/migrations/016_account_active.sql`.
+- Criterion 17 (docs): read in `docs/api.md` and `README.md`; the documentation tests passed.
+
+A person who wants these seen live should sign in as an admin and check `/admin/accounts`, the add form and a switch.
