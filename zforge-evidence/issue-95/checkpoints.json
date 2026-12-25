@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS: pin exact line text and placement, make AC4 and AC5 testable, decide whether customers see the line, name the test file, signature in status.ts. Spec revised for all of these; customers see the line scoped to their own orders (open question kept for PR reply).",
     "at": "2026-12-25T08:51:45.045Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:04:40.146Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict APPROVE. Nits: the Assumptions cite the requester's revision decision (kept, it is the requester's own decision); the tier sentence in Risks is a workflow fact (kept, it is short); the design now names the listOrders result (OrderSummary[]) as the input of countByStatus, which matches src/orders/store.ts.",
+    "at": "2026-12-25T09:04:58.673Z"
   }
 ]
