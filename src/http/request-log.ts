@@ -29,9 +29,13 @@ export function formatRequestLine(record: RequestRecord): RequestLine {
   };
 }
 
-/** One info-level logger. Without a destination it writes to standard output. */
+/**
+ * One info-level logger. Without a destination it writes to standard output.
+ * `base: null` drops pino's pid and hostname, so a line holds only the spec's fields plus pino's envelope.
+ */
 export function createRequestLogger(destination?: pino.DestinationStream): pino.Logger {
-  return destination === undefined ? pino({ level: 'info' }) : pino({ level: 'info' }, destination);
+  const options: pino.LoggerOptions = { level: 'info', base: null };
+  return destination === undefined ? pino(options) : pino(options, destination);
 }
 
 export function logRequest(logger: pino.Logger, record: RequestRecord): void {

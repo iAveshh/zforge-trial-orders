@@ -28,7 +28,7 @@ describe('the request log line', () => {
   it('writes nothing else: no headers, cookies, bodies or query strings', () => {
     const { stream, lines } = memory();
     logRequest(createRequestLogger(stream), { method: 'POST', path: '/orders', status: 303, ms: 1 });
-    expect(Object.keys(lines[0]!).sort()).toEqual(['hostname', 'level', 'method', 'ms', 'msg', 'path', 'pid', 'status', 'time'].sort());
+    expect(Object.keys(lines[0]!).sort()).toEqual(['level', 'method', 'ms', 'msg', 'path', 'status', 'time']);
   });
 
   it('rounds ms to a whole number', () => {
