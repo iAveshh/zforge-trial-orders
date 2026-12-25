@@ -9,14 +9,17 @@
       "id": "f-1",
       "severity": "low",
       "file": "db/migrations/019_delivery_note.sql",
+      "line": 1,
+      "criterion": 3,
       "title": "Migration file differs from the number the spec and plan name",
       "body": "The spec (Design) and the plan (Task 1) name db/migrations/017_delivery_note.sql, but the change adds db/migrations/019_delivery_note.sql, because 017 is already used by 017_discount_code.sql. The pull request description explains the number. The migration itself is correct and the tests use 019. Suggestion: the spec and plan should be updated to 019 so the approved text matches the change; no code change is needed.",
-      "status": "open",
-      "criterion": 3,
       "suggestion": "Update the spec's Design section and the plan's Task 1 to name db/migrations/019_delivery_note.sql.",
+      "status": "accepted",
       "evidence": "zforge-evidence/issue-97/spec.md line 23 names 'db/migrations/017_delivery_note.sql'; zforge-work/review/diff.patch line 5 adds 'db/migrations/019_delivery_note.sql'; db/migrations/017_discount_code.sql exists; zforge-evidence/issue-97/pr.md line 12 explains the number.",
-      "line": 1,
-      "raisedRound": 3
+      "raisedRound": 3,
+      "closedRound": 3,
+      "closedBy": "reply",
+      "closedAt": "2026-12-25T11:35:43.163Z"
     }
   ],
   "bodyOnly": [
@@ -26,8 +29,8 @@
       "file": "src/orders/pages.ts",
       "title": "Who may see the delivery note, and how long it is kept",
       "body": "The delivery note is free text that staff type and that is stored on the order row with no deletion path. The order page shows it under 'Delivery note' to anyone who can open that page. The spec only assumes the customer sees it on their own order page ('Assumptions', second bullet), so this is not settled. Questions for a person: (a) Should the customer see the delivery note on their own order page (current code and assumption), or should only staff see it? (b) Is it acceptable that the note stays on the order for as long as the order is kept, with no clearing after creation (the spec's non-goal)? Staff may write access codes or other personal details in it, so these choices matter. Options: 1) staff only; 2) staff and the customer on their own order (current); 3) staff only, and a later change to clear the note. Answer on the pull request.",
-      "status": "open",
       "suggestion": "Answer the question on the pull request; the builder does not act on a decision.",
+      "status": "open",
       "evidence": "src/orders/pages.ts:258 `${order.deliveryNote &&` renders `&lt;dt>Delivery note&lt;/dt>` in the shared orderPage. Spec 'Assumptions': 'The delivery note is visible on the order page in the customer view too, since the page is shared'. Spec 'Non-goals': 'Changing or clearing the delivery note of an existing order.' Stored as text in orders.delivery_note (db/migrations/017_delivery_note.sql), 200-character limit only.",
       "raisedRound": 1
     }
