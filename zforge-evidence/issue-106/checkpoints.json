@@ -1,0 +1,39 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:58:32.407Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict APPROVE. Confirmed shortCode is referenced only at its definition and in its test file, and no public entry point re-exports it. Minor note: the three shortCode assertions sit in one block, so the build step must confirm the block holds only shortCode assertions before deleting it. No spec change made.",
+    "at": "2026-12-25T07:58:43.760Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict APPROVE. All six acceptance criteria map to tasks, only allowed commands are used, and each task leaves the tree green. Applied its nits: exact blank-line deletion, one identifier (#106), a repeated re-export check before the function is deleted, and a renumbering check.",
+    "at": "2026-12-25T08:10:41.686Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. All six acceptance criteria are met: shortCode and its test and import are gone from src and test, no public re-export exists, the tests (1294 passed) and build passed, and only the two expected files changed. review.md and security.md show no findings.",
+    "at": "2026-12-25T08:28:35.157Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Pure deletion of shortCode from src/shared/text.ts and its import and test block from test/text.test.ts; no remaining references or public re-export. Test run exit 0 (1294 passed) and build exit 0. review.md and security.md report no findings and map all six acceptance criteria. Merged specs of issues 101, 102, 88, 90 and 96 do not clash.",
+    "at": "2026-12-25T11:27:16.889Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Pure deletion of shortCode touching only src/shared/text.ts and test/text.test.ts; evidence verify complete; tests and build exit 0. Sandbox deploy against a temporary database, easy to roll back by reverting one commit.",
+    "at": "2026-12-25T11:27:39.303Z"
+  }
+]
