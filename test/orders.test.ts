@@ -484,7 +484,8 @@ describe('order list sorting', () => {
     }
     const page = listed((await app.get('/orders')).text).map((row) => row.id);
     const api = (await app.get('/api/orders')).json.orders.map((order: { id: number }) => order.id);
-    expect(page).toEqual(api);
+    // The page holds the first 50 orders of the same order as the API, which lists them all.
+    expect(page).toEqual(api.slice(0, 50));
   });
 
   it('shows in the Total column the total of the order page', async () => {

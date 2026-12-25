@@ -7,9 +7,12 @@ import { totalsOf } from '../pricing/totals.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
+import { filterByStatus, parseStatusFilter } from './filter.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
+import { lastPage, pageOf, parsePage } from './paging.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
 import { parseSort, sortOrders } from './sort.js';
+import { countByStatus } from './status.js';
 import {
   addLine,
   cancelOrder,
@@ -97,10 +100,21 @@ export const orderRoutes: Route[] = [
     customerAllowed: true,
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
+<<<<<<< 25784c3df781b3e7d09f3cab35dd5cb878e18c73
       const orders = await listOrders(pool, customerOf(account));
       const ids = orders.map((order) => order.id);
       const lines = await listLinesOf(pool, ids);
       const shipping = await invoiceShippingByOrder(pool, ids);
+=======
+      const page = parsePage(query);
+      const status = parseStatusFilter(query);
+      // The customer scope applies first, so a customer only ever sees its own orders. The counts cover all of them,
+      // before the status filter, the rows and the sort.
+      const scoped = await listOrders(pool, customerOf(account));
+      const counts = countByStatus(scoped);
+      const orders = filterByStatus(scoped, status);
+      const lines = await listLinesOf(pool, orders.map((order) => order.id));
+>>>>>>> d1b7ec5511974a4cfb0829f1ced6bef0d3920ffc
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       const rows = orders.map((order) => {
         const orderLines = lines.get(order.id) ?? [];
@@ -111,7 +125,11 @@ export const orderRoutes: Route[] = [
           customerCity: cities.get(order.customerId) ?? '',
         };
       });
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
+      const sorted = sortOrders(rows, sort);
+      const pages = lastPage(sorted.length);
+      // An invalid page shows no rows; a page past the last one slices to nothing.
+      const shown = page === null ? [] : pageOf(sorted, page);
+      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status, counts) };
     },
   },
   {
