@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:57:41.473Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS on the spec: SUMMARY would change the list fields and break the list test; createOrder signature and callers; readText returns empty string not null; trimming; test coverage claim was wrong. Changed: getOrder alone returns deliveryNote, list unchanged; createOrder takes an optional deliveryNote defaulting to null; readNewOrder maps empty to null; trimming stated; migration test added; verification command corrected to scripts/test.sh typecheck and npm test.",
+    "at": "2026-12-25T07:58:24.476Z"
+  }
+]
