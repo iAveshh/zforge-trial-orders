@@ -172,7 +172,7 @@ The calls below return the order with its `lines`, its `shipment`, its `invoiceI
 | `POST /api/orders` | `{ "customerId": 1, "note": "" }` | starts a draft; `note` is optional |
 | `POST /api/orders/:id/lines` | `{ "productId": 1, "quantity": 5 }` | adds a line to a draft |
 | `POST /api/orders/:id/place` | none | places a draft, sets the delivery date and chooses the warehouse: the first warehouse by name, letter case ignored, that holds every product of the order in the quantity it needs, else the first warehouse by name |
-| `POST /api/orders/:id/cancel` | none | cancels a draft or placed order |
+| `POST /api/orders/:id/cancel` | none | cancels a draft order, or a placed order for an admin; staff cancel drafts only, and a staff cancel of a placed order is refused `403 not_allowed` |
 | `POST /api/orders/:id/ship` | `{ "carrier": "Northern Freight", "trackingCode": "NF-000123" }` | ships a placed order and takes the stock |
 
 The unit price of a new line is the price of the product on the order customer's price list when the product is on it, else the product's normal price. The tax rate always comes from the product. Later changes to a price list or to a product price do not change existing lines.
