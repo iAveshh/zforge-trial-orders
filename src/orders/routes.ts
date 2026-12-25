@@ -119,7 +119,7 @@ export const orderRoutes: Route[] = [
       const staff = isCustomer(account)
         ? undefined
         : { products: await listProducts(pool), emails: await listEmailsOfOrder(pool, id) };
-      return { page: orderPage(order, orderTotals(order.lines), returns, staff) };
+      return { page: orderPage(order, orderTotals(order.lines), returns, staff, account?.role === 'admin') };
     },
   },
   {
