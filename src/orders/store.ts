@@ -5,6 +5,7 @@ import { conflict, notFound } from '../http/errors.js';
 import { orderTotals, type PricedLine } from '../pricing/price.js';
 import { deliveryDate } from './delivery.js';
 import { placedEmail, shippedEmail } from './emails.js';
+import { escapeLike } from './search.js';
 import { canMove, type Status } from './status.js';
 
 export interface OrderSummary {
@@ -55,11 +56,23 @@ const SUMMARY = `SELECT o.id, o.customer_id AS "customerId", c.name AS "customer
     o.warehouse_id AS "warehouseId", w.name AS "warehouseName"
   FROM orders o JOIN customers c ON c.id = o.customer_id LEFT JOIN warehouses w ON w.id = o.warehouse_id`;
 
-/** Every order, newest first; only the orders of one customer when a customer id is given. */
-export async function listOrders(pool: pg.Pool, customerId?: number): Promise<OrderSummary[]> {
-  if (customerId === undefined) return (await pool.query(`${SUMMARY} ORDER BY o.created_at DESC, o.id DESC`)).rows;
-  return (await pool.query(`${SUMMARY} WHERE o.customer_id = $1 ORDER BY o.created_at DESC, o.id DESC`, [customerId]))
-    .rows;
+/**
+ * Every order, newest first; only the orders of one customer when a customer id is given, and only those whose
+ * customer name contains the text when the text is not empty (letter case ignored, the text taken literally).
+ */
+export async function listOrders(pool: pg.Pool, customerId?: number, nameContains?: string): Promise<OrderSummary[]> {
+  const conditions: string[] = [];
+  const values: unknown[] = [];
+  if (customerId !== undefined) {
+    values.push(customerId);
+    conditions.push(`o.customer_id = $${values.length}`);
+  }
+  if (nameContains) {
+    values.push(`%${escapeLike(nameContains)}%`);
+    conditions.push(`c.name ILIKE $${values.length} ESCAPE '\\'`);
+  }
+  const where = conditions.length > 0 ? ` WHERE ${conditions.join(' AND ')}` : '';
+  return (await pool.query(`${SUMMARY}${where} ORDER BY o.created_at DESC, o.id DESC`, values)).rows;
 }
 
 export interface OrderExportRow extends OrderSummary {

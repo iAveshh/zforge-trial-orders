@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deliveryDate } from '../src/orders/delivery.js';
-import { listLinesOf } from '../src/orders/store.js';
+import { listLinesOf, listOrders } from '../src/orders/store.js';
 import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { startInvoiceService, type Running } from './helpers/invoice-service.js';
@@ -483,5 +483,66 @@ describe('order list sorting', () => {
         expect.objectContaining({ id, customerName, status: 'draft', note: '', deliveryDate: null }),
       ),
     );
+  });
+});
+
+describe('order list customer search', () => {
+  const NAMES = [
+    'Miller & Sons',
+    'Ann Mill',
+    'Smith',
+    '100% Pure',
+    '1000 Pure',
+    'a_b Ltd',
+    'axb Ltd',
+    'C:\\Back\\slash',
+    "O'Neil",
+  ] as const;
+  // One order per customer created in this block; the database is shared, so other customers may match too.
+  const customerIds = new Map<string, number>();
+  const orderIds = new Map<string, number>();
+  beforeAll(async () => {
+    for (const name of NAMES) {
+      const customer = (await app.post('/api/customers', { ...CUSTOMER, name })).json;
+      const order = (await app.post('/api/orders', { customerId: customer.id, note: '' })).json;
+      customerIds.set(name, customer.id);
+      orderIds.set(name, order.id);
+    }
+  });
+
+  /** The ids of the orders of this block that the search returns, in the order listed. */
+  async function found(nameContains?: string, customerId?: number): Promise<string[]> {
+    const rows = await listOrders(app.db.pool, customerId, nameContains);
+    const mine = new Map([...orderIds].map(([name, id]) => [id, name]));
+    return rows.map((row) => mine.get(row.id)).filter((name): name is string => name !== undefined);
+  }
+
+  it('finds the customers whose name contains the text, ignoring letter case', async () => {
+    for (const text of ['mill', 'MILL', 'Mill']) {
+      expect((await found(text)).sort()).toEqual(['Ann Mill', 'Miller & Sons']);
+    }
+  });
+
+  it('matches a literal percent sign, underscore and backslash', async () => {
+    expect(await found('100%')).toEqual(['100% Pure']);
+    expect(await found('a_b')).toEqual(['a_b Ltd']);
+    expect(await found('\\')).toEqual(['C:\\Back\\slash']);
+  });
+
+  it('matches a name with an apostrophe as text', async () => {
+    expect(await found("o'neil")).toEqual(["O'Neil"]);
+  });
+
+  it('keeps only the orders of the customer id when both are given', async () => {
+    const miller = customerIds.get('Miller & Sons');
+    const smith = customerIds.get('Smith');
+    expect(await found('mill', miller)).toEqual(['Miller & Sons']);
+    expect(await found('mill', smith)).toEqual([]);
+  });
+
+  it('returns every order when there is no search text', async () => {
+    const all = await found();
+    expect(all.sort()).toEqual([...NAMES].sort());
+    expect((await found('')).sort()).toEqual([...NAMES].sort());
   });
 });
