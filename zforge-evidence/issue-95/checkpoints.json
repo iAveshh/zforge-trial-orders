@@ -37,5 +37,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer (plan) raised CONCERNS: html template joins arrays with empty string, so the separator moved inside each item; explicit Record cast and Pick<OrderSummary,'status'> input; shipping stock via stockIn; per-customer orders via POST /api/orders; customer session via createAccount/createSession; env var note corrected; ship and cancel use JSON API routes. Re-check: no blocking issue remains.",
     "at": "2026-12-25T09:14:17.185Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change matches the spec design and AC1-AC6; counts come from the same scoped list as the table, so customers see only their own counts; diff limited to status.ts, pages.ts, routes.ts and the new test file; full suite (1305) and build pass.",
+    "at": "2026-12-25T09:30:29.724Z"
   }
 ]
