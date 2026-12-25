@@ -44,6 +44,9 @@ describe('the customer view of the pages (criteria 5 and 8)', () => {
     expect(answer.text).toContain('<form method="get" action="/orders">');
     expect(answer.text.match(/<button/g)).toHaveLength(1);
     expect(answer.text).not.toContain('Pay back');
+    expect(answer.text).not.toContain('Record a return');
+    expect(answer.text).not.toContain('<h2>E-mails</h2>');
+    expect(answer.text).not.toContain('Resend');
     expect(answer.text).not.toContain('name="productId"');
     expect(answer.text).toContain(`href="/orders/${a.shipped}"`);
     expect(answer.text).not.toContain(`href="/orders/${b.shipped}"`);
