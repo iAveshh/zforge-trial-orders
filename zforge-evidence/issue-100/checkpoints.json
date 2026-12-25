@@ -57,9 +57,15 @@
     "at": "2026-12-25T09:00:11.997Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, all checked: tests pass (fresh run 86 files, 1312 tests, build ok); totals.test.ts ran; the shippingCents location deviation from the plan is recorded in review.md; security.md states a scan was performed. No blocking concern remains.",
+    "at": "2026-12-25T10:18:26.295Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking: the change is reversible with no schema or invoice-service change, and access, SQL and shipping derivation are consistent. Concerns: heavy open orders are repriced to 15.00 at deploy (intended by the ticket, 'without exception'); a revert leaves invoices issued at 1500 unable to reprint (documented in pr.md Risk and rollback); four evidence files are not yet committed, which the workflow persists.",
-    "at": "2026-12-25T09:00:43.897Z"
+    "summary": "CONCERNS, not STOP: evidence is complete (evidence verify ok; tests 1306 passed plus a fresh run 1312 passed; build ok; each AC maps to a named test). Concerns for the human: evidence edits are uncommitted (workflow persists them), tests are not tied to HEAD (workflow reruns them after this run), and a revert after heavy invoices are made would fail totals_differ on reprint (documented in spec and pr.md).",
+    "at": "2026-12-25T10:18:54.856Z"
   }
 ]
