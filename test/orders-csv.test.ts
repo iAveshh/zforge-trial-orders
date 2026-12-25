@@ -86,6 +86,16 @@ describe('API documentation', () => {
     expect(section).toContain('order,customer,status,created,delivery,total');
     expect(section).toContain('filename');
   });
+
+  it('documents the discount code in the Orders section', async () => {
+    const docs = await readFile(new URL('../docs/api.md', import.meta.url), 'utf8');
+    const start = docs.indexOf('## Orders');
+    const section = docs.slice(start, docs.indexOf('## Invoices'));
+    const row = section.split('\n').find((line) => line.startsWith('| `POST /api/orders` |'));
+    expect(row).toContain('discountCode');
+    expect(section).toContain('at most 20 characters');
+    expect(section).toContain('discountCode');
+  });
 });
 
 describe('order export rows', () => {
@@ -119,6 +129,7 @@ describe('order export rows', () => {
           'customerId',
           'customerName',
           'deliveryDate',
+          'discountCode',
           'id',
           'note',
           'placedAt',
@@ -131,7 +142,8 @@ describe('order export rows', () => {
     }
 
     const [shippedRow, placedRow, draftRow] = rows;
-    expect(draftRow).toMatchObject({ status: 'draft', deliveryDate: null, totalCents: 750 });
+    // an order with no lines has no shipping: its total is 0
+    expect(draftRow).toMatchObject({ status: 'draft', deliveryDate: null, totalCents: 0 });
     // net 1000 + 750 shipping = 1750; tax 20% of 1000 = 200; total 1950
     expect(placedRow).toMatchObject({ status: 'placed', totalCents: 1950 });
     const lines = (await getOrder(app.db.pool, shipped.id)).lines;
@@ -238,7 +250,8 @@ describe('GET /api/orders.csv', () => {
       const totalOf = async (id: number) =>
         formatCents(orderTotals((await getOrder(invoiceApp.db.pool, id)).lines).totalCents);
       expect(rows[1]![5]).toBe(await totalOf(placed.id));
-      expect(rows[2]![5]).toBe('7.50');
+      // row 2 is the draft from the QUOTED fixture, which has no lines: no shipping, so 0.00
+      expect(rows[2]![5]).toBe('0.00');
       expect(rows[0]![5]).toBe(formatCents(invoiceTotal));
     });
 
