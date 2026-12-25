@@ -178,7 +178,8 @@ export function createApp(options: AppOptions): Server {
       if (method === 'GET' && path === '/health') return;
       logRequest(logger, {
         method,
-        path: found?.route.path,
+        // The real path, not the route pattern: only a matched path is logged, and its :id holds a positive whole number.
+        path: found ? path : undefined,
         status: response.statusCode,
         ms: performance.now() - started,
       });

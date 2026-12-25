@@ -109,6 +109,19 @@ describe('the request log', () => {
     expect(lines[0]).toMatchObject({ method: 'POST', path: '/api/sign-out', status: 403 });
   });
 
+  it('logs the real path of a matched route with an :id, not its pattern', async () => {
+    const { app, lines } = await logged();
+    await fetch(`${app.base}/api/orders/123/lines`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: `session=${app.session}` },
+      body: '{}',
+    });
+    await settle();
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ method: 'POST', path: '/api/orders/123/lines' });
+    expect(JSON.stringify(lines)).not.toContain(':id');
+  });
+
   it('logs an oversized body once with its matched path', async () => {
     const { app, lines } = await logged();
     const response = await app.post('/api/sign-out', `{"a":"${'x'.repeat(101 * 1024)}"}`);
