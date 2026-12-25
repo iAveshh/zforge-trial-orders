@@ -52,7 +52,7 @@ Set them as environment variables.
 - A line takes its price from the customer's price list when the product is on it, else from the product, at the time it is added; the tax rate still comes from the product.
 - Delivery is on the third working day (Monday to Friday) after the order is placed.
 - Stock goes down when an order ships.
-- Money is whole cents. Tax is rounded half up on each line, then added. Shipping is 7.50 for each order, without tax.
+- Money is whole cents. Tax is rounded half up on each line, then added. Shipping is 7.50 for each order with at least one line, without tax. An order without lines costs 0.00.
 - A placed or shipped order can be invoiced. Invoice numbers run without gaps within a year, such as `INV-2026-00001`.
 - An invoice marks the lines priced from a customer's price list, with the product's normal price on each such line.
 - One payment pays one whole invoice. The payment provider is a stand-in: the card token `tok_ok` succeeds, `tok_declined` is declined and `tok_error` fails. A refund of a return always succeeds at the stand-in: it takes no card token.

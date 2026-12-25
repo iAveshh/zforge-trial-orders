@@ -10,11 +10,13 @@ function order(id: number, customerName: string, createdAt: string, totalCents: 
     status: 'draft',
     deliveryDate: null,
     note: '',
+    discountCode: null,
     createdAt: new Date(createdAt),
     placedAt: null,
     warehouseId: null,
     warehouseName: null,
     totals: { netCents: totalCents, taxCents: 0, totalCents },
+    lineCount: 0,
   };
 }
 

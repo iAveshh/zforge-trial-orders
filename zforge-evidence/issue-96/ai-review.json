@@ -1,0 +1,116 @@
+{
+  "round": 3,
+  "codeSig": "c515ab7765d6f1b30dbfb947daa8ffef5b901761d2e730a0f03f37e8a37aad18",
+  "at": "2026-12-25T10:49:27.731Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should customers see the discount code on their order page, or staff only?",
+      "body": "On zforge-evidence/issue-96/spec.md (not a file this change touches):\n\nOpen question 1 of the spec, not answered in ai-review-decisions.json. The change shows the code on /orders/:id for staff and for customers, as the spec assumes. Options: (a) keep it for both, as built; (b) staff only: orderPage in src/orders/pages.ts would need the discount code row to depend on the viewer, and the spec's Risks section would change. The shared page is the one customers use for their own orders, so the customer view is the only place where a customer would see the code.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md line 68: 'Should customers see the discount code on their order page, or staff only? The draft assumes both.' src/orders/pages.ts:258-260 shows the row for any viewer. A customer account fetching GET /orders/2 received '&lt;dt>Discount code&lt;/dt> &lt;dd>FLYER-2026&lt;/dd>'.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-2",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the discount code be editable on a draft order later?",
+      "body": "On zforge-evidence/issue-96/spec.md (not a file this change touches):\n\nOpen question 2 of the spec, not answered in ai-review-decisions.json. The spec says no for now: the code is set once, at creation. Options: (a) keep it set-once, as built, and leave editing to a later ticket; (b) add an edit route for drafts now. No edit route exists in src/orders/routes.ts.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md line 69: 'Should the code be editable on a draft order later? The draft says no for now.' src/orders/routes.ts has no route that changes discount_code.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-3",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the discount code be a column in the orders CSV export?",
+      "body": "On zforge-evidence/issue-96/spec.md (not a file this change touches):\n\nOpen question 3 of the spec, not answered in ai-review-decisions.json. Counting the codes is the stated purpose, and the CSV export does not carry the code. Options: (a) keep the CSV unchanged, as built, since the list API carries the code; (b) add a discountCode column to GET /api/orders.csv now, which changes the export format the spec's non-goals keep as it is.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md line 70: 'Should the code also be part of the orders CSV export ...? The draft says no.' src/orders/routes.ts:72-79 is unchanged by the diff; the CSV columns are not changed in zforge-work/review/diff.patch.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 11,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "95c600d84fd631d086cac09bb5c189c1af9806e949876ff7d31c399266cbb890",
+      "at": "2026-12-25T08:51:59.074Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "95c600d84fd631d086cac09bb5c189c1af9806e949876ff7d31c399266cbb890",
+      "at": "2026-12-25T09:01:04.559Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "c515ab7765d6f1b30dbfb947daa8ffef5b901761d2e730a0f03f37e8a37aad18",
+      "at": "2026-12-25T10:49:27.731Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: optional discountCode, max 20 chars; longer refused with validation error on form, POST /orders, POST /api/orders. Checked: POST /api/orders (admin) with 21 chars -> 400 invalid_input 'Discount code is too long (at most 20 characters)'; 20 chars -> 201; POST /orders form 21 chars -> 400 same message; 20 chars -> 303 /orders/4; GET /orders/new has input name=discountCode maxlength=20 (src/orders/pages.ts:66)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: API order has discountCode = stored code, or null when none or blank. Checked: 20-char code -> 201 discountCode echoed (order 1); no field -> null (order 2); ' ' -> null (order 3); GET /api/orders lists each one. Trimming in src/http/input.ts:17; blank to null in src/orders/store.ts:148 (discountCode || null)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: order page shows the code when there is one. Checked: GET /orders/1 as the customer account (review-customer) contains '&lt;dt>Discount code&lt;/dt> &lt;dd>REVIEW-ORDER-CODE-20&lt;/dd>' (src/orders/pages.ts:262-264). Browser screenshot review-e2e-1.png shows only the sign-in form (the browser holds no session), so it is not used as evidence."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: orders made before the change have discountCode null in the API (incl. GET /api/orders) and show no code on the page. Checked: order 3 (no code) null in GET /api/orders; GET /orders/3 as customer has no Discount code row. Migration 017 adds a nullable column with no default (db/migrations/017_discount_code.sql). Trusted test 'adds a discount_code column that is null for an order made before the migration' passed (test-output.txt). No pre-change order exists in the review database."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: changing the code changes no price, total or invoice. Checked: orders 1 (code) and 3 (no code) both show Net 7.50, Tax 0.00, Total 7.50 on GET /orders/1 and /orders/3 (no lines; the catalogue is empty so no line was added). discount_code is read only in SUMMARY (src/orders/store.ts:56) and written only in createOrder (src/orders/store.ts:147-148); no pricing or invoice file reads it. Trusted test 'gives orders with and without a code the same prices, totals and invoice' passed."
+    }
+  ]
+}
