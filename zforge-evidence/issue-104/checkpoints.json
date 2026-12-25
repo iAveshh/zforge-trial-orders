@@ -37,5 +37,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Changes made: the build reads node_modules/csv-stringify/package.json to check version, licence, dependencies and Node 22 engines after install, and stops on a mismatch; the build summary (not pr.md) records these facts for verify; the golden test is stated as the arbiter of bytes. Confirmed by grep that the endpoint test asserts content-type and content-disposition. The npm registry metadata could not be checked in this run (npm view is not an allowed command); the lock integrity is enforced by npm ci.",
     "at": "2026-12-25T08:44:47.817Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: the code is correct and matches AC1-AC6 (tests and build exit 0, golden bytes pass, csvField/csvLine gone, dependency pinned with integrity and MIT). The two gaps are documentation: pr.md was still the planning text, and it did not record the csv-stringify version, licence and Node 22 facts. This run rewrites pr.md with those facts (package has no engines field; the app declares node >=22; tests pass on the runner). Security review found no blocking issue.",
+    "at": "2026-12-25T08:58:31.363Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete (evidence verify passed); no database or infrastructure change; csv-stringify pinned exactly at 6.9.0 with integrity hash; revert restores the old output; test-result exit 0 with 1295 tests passing. Non-blocking: golden strings were checked against the old code by reading it, not by re-running it in this run; the package declares no engines field, so Node 22 support rests on the runner.",
+    "at": "2026-12-25T08:59:07.763Z"
   }
 ]
