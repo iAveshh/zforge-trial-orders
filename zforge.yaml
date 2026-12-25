@@ -57,6 +57,9 @@ aiReview:
     start: "bash scripts/start-review.sh"   # with one signed-in session for each role, printed in its log
     ready: http://127.0.0.1:3000/health
     use: [api, browser]
+  rules:
+    - paths: ["src/**"]
+      check: "Check each criterion in the running application, signed in. Its log (app.log) lists one made-up account and a ready Cookie header for each role. They exist only for this review, on a database that is thrown away, so they are not secrets: send the Cookie header with review http."
 network:
   mode: report
 telemetry:
