@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:51:48.277Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: the shared order query would change the JSON API, order detail and customer page data, and the risk section missed it. Changed the design: the city is now added only in the GET /orders route and page, using the customer list already loaded; the shared query, the JSON API and the CSV are untouched. AC5 now covers the API and CSV outputs; the risk section notes the customer-list load and the option to narrow it.",
+    "at": "2026-12-25T07:52:20.477Z"
+  }
+]
