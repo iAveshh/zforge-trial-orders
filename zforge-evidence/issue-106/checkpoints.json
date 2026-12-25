@@ -25,9 +25,15 @@
     "at": "2026-12-25T08:28:35.157Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Pure deletion of shortCode from src/shared/text.ts and its import and test block from test/text.test.ts; no remaining references or public re-export. Test run exit 0 (1294 passed) and build exit 0. review.md and security.md report no findings and map all six acceptance criteria. Merged specs of issues 101, 102, 88, 90 and 96 do not clash.",
+    "at": "2026-12-25T11:27:16.889Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence is complete and the change is a pure deletion of an unused internal helper, with no schema, config or dependency change. Rollback is a revert of two files. The package is private, so deep imports are not a concern.",
-    "at": "2026-12-25T08:29:01.064Z"
+    "summary": "APPROVE. Pure deletion of shortCode touching only src/shared/text.ts and test/text.test.ts; evidence verify complete; tests and build exit 0. Sandbox deploy against a temporary database, easy to roll back by reverting one commit.",
+    "at": "2026-12-25T11:27:39.303Z"
   }
 ]
