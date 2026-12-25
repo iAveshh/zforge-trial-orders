@@ -7,26 +7,12 @@ import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import type { Order } from './store.js';
-<<<<<<< a5e72907a093140d7a3a6b301fef394bf064b92a
-import type { ListedOrder } from './sort.js';
-=======
 import type { ListedOrderRow, SortKey } from './sort.js';
->>>>>>> 59fea3b3b1b59d02b2f11f89c41a7920c7241910
 import { STATUSES, type Status } from './status.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
 /**
-<<<<<<< a5e72907a093140d7a3a6b301fef394bf064b92a
- * The list of orders, with the count of the orders in each status above the table. A customer's list has no
- * "New order" link: a customer creates nothing.
- */
-export function ordersPage(orders: ListedOrder[], counts: Record<Status, number>, customerView = false): Html {
-  return layout(
-    'Orders',
-    html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
-      <p>${STATUSES.map((status, index) => html`${index > 0 ? ', ' : ''}${counts[status]} ${status}`)}</p>
-=======
  * The page of the order list: `page` is the page shown (null: a page value that is not valid), `lastPage` the number
  * of the last page, and `query` the parameters of the request, which the page links keep.
  */
@@ -81,19 +67,23 @@ function statusLinks(status: Status | undefined): Html {
  * The list of orders, filtered by `status` when one is given (the rows are already filtered by the route).
  * A customer's list has no "New order" link: a customer creates nothing. With `paging` the rows are shown only for a
  * valid page up to the last one, and the page links follow the table; without it every row of `orders` is shown.
+ * With `counts` (taken by the route from all orders the viewer may see) the count of each status is shown above the
+ * table.
  */
 export function ordersPage(
   orders: ListedOrderRow[],
   customerView = false,
   paging?: Paging,
   status?: Status,
+  counts?: Record<Status, number>,
 ): Html {
   const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
       ${statusLinks(status)}
->>>>>>> 59fea3b3b1b59d02b2f11f89c41a7920c7241910
+      ${counts &&
+      html`<p>${STATUSES.map((value, index) => html`${index > 0 ? ', ' : ''}${counts[value]} ${value}`)}</p>`}
       <div class="table">
         <table>
           <thead>

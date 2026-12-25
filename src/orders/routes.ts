@@ -99,18 +99,13 @@ export const orderRoutes: Route[] = [
     customerAllowed: true,
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
-<<<<<<< a5e72907a093140d7a3a6b301fef394bf064b92a
-      const orders = await listOrders(pool, customerOf(account));
-      // The counts come from the same scoped list as the table, before the rows are built and sorted.
-      const counts = countByStatus(orders);
-      const lines = await listLinesOf(pool, orders.map((order) => order.id));
-      const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
-      return { page: ordersPage(sortOrders(rows, sort), counts, isCustomer(account)) };
-=======
       const page = parsePage(query);
       const status = parseStatusFilter(query);
-      // The customer scope applies first, so a customer only ever sees its own orders.
-      const orders = filterByStatus(await listOrders(pool, customerOf(account)), status);
+      // The customer scope applies first, so a customer only ever sees its own orders. The counts cover all of them,
+      // before the status filter, the rows and the sort.
+      const scoped = await listOrders(pool, customerOf(account));
+      const counts = countByStatus(scoped);
+      const orders = filterByStatus(scoped, status);
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       const rows = orders.map((order) => {
@@ -126,8 +121,7 @@ export const orderRoutes: Route[] = [
       const pages = lastPage(sorted.length);
       // An invalid page shows no rows; a page past the last one slices to nothing.
       const shown = page === null ? [] : pageOf(sorted, page);
-      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status) };
->>>>>>> 59fea3b3b1b59d02b2f11f89c41a7920c7241910
+      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status, counts) };
     },
   },
   {
