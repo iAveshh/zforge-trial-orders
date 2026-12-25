@@ -56,9 +56,15 @@
     "at": "2026-12-25T05:28:00.028Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Lock order in setAccountActive, the FOR SHARE insert guard in createSession, the admin role checks on all three new routes, the session filter and delete, and migration 016 were checked in the code. Test run exit 0 (1279 passed, build exit 0). Open nit only: stale test title in test/staff-session.test.ts (not a blocker). The human reviewer must still clear the AI-review gate (green false).",
+    "at": "2026-12-25T05:49:48.315Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking. The migration is one additive column with a default, low risk, and the session delete affects only logins. The open item is the AI-review gate: acceptance criteria 1-10 and 12-15 still need a human check, or the override, before approval. The test count is 1277 passed in the workflow output; the older 1276 came from an earlier run.",
-    "at": "2026-12-25T05:28:34.917Z"
+    "summary": "CONCERNS, not a stop. Migration 016 is additive (default true), so no account is switched off at deploy. Switch-off deletes sessions, which is documented. Rollback now says code and column roll back together (pr.md updated, evidence verified complete). Open: the human gate (ai-review green false for criteria 1-10, 12-15; no manual browser check) must be cleared before the protected deploy. Evidence files written this run are not committed by this run; the workflow persists them.",
+    "at": "2026-12-25T05:50:19.546Z"
   }
 ]

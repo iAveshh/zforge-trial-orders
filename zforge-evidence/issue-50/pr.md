@@ -44,7 +44,7 @@ Not verified: no person has checked the page by hand in a browser. The AI review
 - Lockout: an admin cannot switch off their own account. The active admins are locked in a fixed order inside the switch, and the caller is checked again under that lock, so at least one active admin who can sign in remains.
 - Sessions: the lookup filter and the session delete end access at once. A failure of the delete still leaves access closed, because of the filter.
 - Enumeration: a switched-off account answers exactly as a wrong password does.
-- Rollback: the migration adds one column with a default, so it can be undone by dropping `active`. Sessions deleted by a switch-off are gone, and users sign in again.
+- Rollback: the code and the migration roll back together. Revert the code and drop the `active` column in the same step: code that does not check `active` would let a switched-off account sign in again. Sessions deleted by a switch-off are gone, and users sign in again.
 
 ## Out of scope
 
