@@ -3,7 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { placedEmail, shippedEmail } from '../src/orders/emails.js';
 import { listEmailsOfOrder, resendEmail } from '../src/emails/store.js';
 import { placeOrder, shipOrder, type Order } from '../src/orders/store.js';
-import { startApp, type TestApp } from './helpers/app.js';
+import { send } from './helpers/access.js';
+import { adminSession, startApp, type TestApp } from './helpers/app.js';
 import { createTestDatabase } from './helpers/database.js';
 import { CUSTOMER } from './helpers/fixtures.js';
 import { newOrder, newProduct, placedOrder, SHIPMENT } from './helpers/orders.js';
@@ -111,7 +112,7 @@ describe('the e-mails saved by the other order changes', () => {
     const product = await newProduct(app);
     const order = await placedOrder(app, product.id);
     const before = await emailCount(order.id);
-    expect((await app.post(`/api/orders/${order.id}/cancel`)).status).toBe(200);
+    expect((await send(app, 'POST', `/api/orders/${order.id}/cancel`, await adminSession(app))).status).toBe(200);
     expect(await emailCount(order.id)).toBe(before);
   });
 

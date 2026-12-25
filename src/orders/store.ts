@@ -1,7 +1,8 @@
 import type pg from 'pg';
+import type { Role } from '../accounts/store.js';
 import { inTransaction } from '../db/pool.js';
 import { insertEmail } from '../emails/store.js';
-import { conflict, notFound } from '../http/errors.js';
+import { AppError, conflict, notFound } from '../http/errors.js';
 import { orderTotals, type PricedLine } from '../pricing/price.js';
 import { deliveryDate } from './delivery.js';
 import { placedEmail, shippedEmail } from './emails.js';
@@ -219,9 +220,14 @@ export function placeOrder(pool: pg.Pool, id: number): Promise<Order> {
   });
 }
 
-export function cancelOrder(pool: pg.Pool, id: number): Promise<Order> {
+/** Only an admin cancels a placed order; staff cancel drafts. A customer's cancel is refused before this call. */
+export function cancelOrder(pool: pg.Pool, id: number, viewer: Role | undefined): Promise<Order> {
   return inTransaction(pool, async (client) => {
-    await checkMove(client, id, 'cancelled');
+    const from = await lockOrder(client, id);
+    if (viewer === 'staff' && from === 'placed') {
+      throw new AppError(403, 'not_allowed', 'Only an admin can cancel a placed order');
+    }
+    if (!canMove(from, 'cancelled')) throw conflict('wrong_status', `An order that is ${from} cannot become cancelled`);
     // Invoice numbers have no gaps, so an invoice is never taken back.
     if ((await client.query('SELECT 1 FROM invoices WHERE order_id = $1', [id])).rowCount) {
       throw conflict('invoiced', 'An order with an invoice cannot be cancelled');
