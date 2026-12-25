@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:34:04.028Z",
+    "advisorError": "No advisor tool is available in this run (advisor is disabled in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE. Applied its suggestions: JSON API and CSV stay unchanged; lineCount is only built by the /orders route, so the implementer checks other callers; the ListedOrder doc comment is updated; existing column-position tests move to the new column order.",
+    "at": "2026-12-25T08:34:26.664Z"
+  }
+]
