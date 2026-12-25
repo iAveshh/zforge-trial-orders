@@ -1,0 +1,90 @@
+{
+  "round": 1,
+  "codeSig": "95c600d84fd631d086cac09bb5c189c1af9806e949876ff7d31c399266cbb890",
+  "at": "2026-12-25T08:51:59.074Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should customers see the discount code on their order page, or staff only?",
+      "body": "On zforge-evidence/issue-96/spec.md (not a file this change touches):\n\nOpen question 1 of the spec, not answered in ai-review-decisions.json. The change shows the code on /orders/:id for staff and for customers, as the spec assumes. Options: (a) keep it for both, as built; (b) staff only: orderPage in src/orders/pages.ts would need the discount code row to depend on the viewer, and the spec's Risks section would change. The shared page is the one customers use for their own orders, so the customer view is the only place where a customer would see the code.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md line 68: 'Should customers see the discount code on their order page, or staff only? The draft assumes both.' src/orders/pages.ts:258-260 shows the row for any viewer. A customer account fetching GET /orders/2 received '&lt;dt>Discount code&lt;/dt> &lt;dd>FLYER-2026&lt;/dd>'.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-2",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the discount code be editable on a draft order later?",
+      "body": "On zforge-evidence/issue-96/spec.md (not a file this change touches):\n\nOpen question 2 of the spec, not answered in ai-review-decisions.json. The spec says no for now: the code is set once, at creation. Options: (a) keep it set-once, as built, and leave editing to a later ticket; (b) add an edit route for drafts now. No edit route exists in src/orders/routes.ts.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md line 69: 'Should the code be editable on a draft order later? The draft says no for now.' src/orders/routes.ts has no route that changes discount_code.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-3",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the discount code be a column in the orders CSV export?",
+      "body": "On zforge-evidence/issue-96/spec.md (not a file this change touches):\n\nOpen question 3 of the spec, not answered in ai-review-decisions.json. Counting the codes is the stated purpose, and the CSV export does not carry the code. Options: (a) keep the CSV unchanged, as built, since the list API carries the code; (b) add a discountCode column to GET /api/orders.csv now, which changes the export format the spec's non-goals keep as it is.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md line 70: 'Should the code also be part of the orders CSV export ...? The draft says no.' src/orders/routes.ts:72-79 is unchanged by the diff; the CSV columns are not changed in zforge-work/review/diff.patch.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 12,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "95c600d84fd631d086cac09bb5c189c1af9806e949876ff7d31c399266cbb890",
+      "at": "2026-12-25T08:51:59.074Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires optional discountCode, max 20, longer refused with validation error on form, POST /orders and POST /api/orders. Checked: API 21 chars -> 400 invalid_input 'Discount code is too long (at most 20 characters)'; API 20 chars -> 201; form 21 chars -> 400 with same message; /orders/new has input name=discountCode maxlength=20. Test 'accepts ... 20 ... refuses one of 21' passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires discountCode returned as stored value, or null when none or blank. Checked: POST /api/orders FLYER-2026 -> discountCode FLYER-2026 (order 2); blank ' ' -> discountCode null (order 3); GET /api/orders lists orders 1-4 with their codes or null. src/orders/input.ts:8, src/http/input.ts:17 trims, src/orders/store.ts:148 maps '' to null."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires the order page to show the code. Checked: GET /orders/2 as admin and as customer review-customer both contain '&lt;dt>Discount code&lt;/dt> &lt;dd>FLYER-2026&lt;/dd>' (src/orders/pages.ts:258-260). Screenshot zforge-work/e2e/review-e2e-1.png shows the sign-in page, since the browser holds no session, so it is not used as evidence."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires null for orders made before the change, in the API including the list, and no code on the page. The review DB has no older order, so the no-code path was checked on order 3: GET /api/orders gives discountCode null and GET /orders/3 has no Discount code row. Pre-migration rows: migration test 'adds a discount_code column that is null for an order made before the migration' passed in zforge-evidence/issue-96/test-output.txt; db/migrations/017_discount_code.sql adds a nullable column with no default."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires that the code changes no price, total or invoice. Checked: orders 2 (FLYER-2026) and 3 (no code) each with one line of product REV-1 quantity 2 at 1250 tax 2000, placed and invoiced: INV-2026-00001 and INV-2026-00002 both net 3250, tax 500, total 3750. Test 'gives orders with and without a code the same prices, totals and invoice' passed."
+    }
+  ]
+}
