@@ -50,7 +50,8 @@ export function priceListPage(list: PriceList, products: Product[]): Html {
 export function priceListsPage(lists: PriceList[]): Html {
   return layout(
     'Price lists',
-    html`${lists.length === 0
+    html`<p>${lists.length} price list${lists.length === 1 ? '' : 's'}</p>
+      ${lists.length === 0
         ? html`<p>There are no price lists yet.</p>`
         : html`<div class="table">
             <table>

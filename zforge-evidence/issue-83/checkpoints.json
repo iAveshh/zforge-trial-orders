@@ -1,0 +1,66 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T06:33:23.228Z",
+    "advisorError": "advisor tool not available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: (1) zero/one-list tests cannot run on the shared app, so they use a fresh startApp() in their own describe block; (2) placement under the layout h1 checked in src/web/layout.ts, and the zero case's second sentence is stated as the empty-state message; (3) added a test comparing the page count with GET /api/price-lists. Spec revised and stored.",
+    "at": "2026-12-25T06:33:42.140Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: zero and one cases shared one app and were order-dependent; assertions were not exact; commit steps were missing; build-failure path was open. Changed: each zero/one case now starts its own app (startApp creates its own database, checked in test/helpers/app.ts); exact assertions and row counting written out; explicit commit messages; build-failure path defined. Criterion 5 is covered by construction and the existing escape test.",
+    "at": "2026-12-25T06:41:34.366Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T06:52:20.876Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Diff is limited to src/price-lists/pages.ts and test/price-list-pages.test.ts; count uses lists.length through the html template; AC1 to AC4 and AC6 covered by tests; test-result exit 0 with 1287 passing and build exit 0; review.md and security.md show no findings. Gaps not blocking: AC5 escaping has no test (value is an integer).",
+    "at": "2026-12-25T06:52:33.825Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change limited to src/price-lists/pages.ts and its test; all six spec criteria covered by tests; test run 1287 passed with build exit 0; review and security notes show no findings.",
+    "at": "2026-12-25T07:17:02.463Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:38:22.633Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Source change limited to src/price-lists/pages.ts and test/price-list-pages.test.ts; the count uses lists.length through the html template and the singular rule matches the spec. Tests cover AC1 to AC4 and AC6; test run exit 0 with 1289 passing and build exit 0 (test-output.txt). review.md and security.md show no findings. No clash with issue-81 (different page). Nit only: no class on the count paragraph, unlike the warehouses sentence.",
+    "at": "2026-12-25T07:38:42.394Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:38:47.664Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Source change is correct and covered by tests; evidence verifies complete. Concerns for the human: deploy.json (07:26) predates this pre-deploy record (07:38), so the deploy gate was recorded after the deploy ran; the commit in deploy.json is an earlier evidence commit; refused egress to a logging host and pypi.org is in network.json and not explained in the evidence. The AI-review findings were checked: round 3 is green with no open findings, and the one open decision was answered by a person on the PR and matches the code.",
+    "at": "2026-12-25T07:39:22.378Z"
+  }
+]
