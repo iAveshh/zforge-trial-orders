@@ -17,5 +17,17 @@
     "source": "reviewer-subagent",
     "summary": "No advisor tool in this harness; the reviewer subagent reviewed the plan with the spec. It raised CONCERNS: Task 2 broke the type check (routes call cancelOrder with two args), so the route change was merged into the store task; Task 1 red and the tree-green claim were made explicit; criterion 4 now tests the form route; the staff-run question in the final task now says to read scripts/test.sh first and act on it. All were applied.",
     "at": "2026-12-25T09:04:00.294Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Tests and build exited 0; every acceptance criterion 1 to 11 has a named test; the staff check runs under the row lock before the invoice check. Concerns addressed: security.md rewritten to remove a redaction artefact, and the unsupported AI-review claim removed from pr.md. Open nit: the staff check fails open for an undefined role, not reachable today, recorded in review.md.",
+    "at": "2026-12-25T09:24:50.562Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence is complete and verified, with per-criterion tests in pr.md and review.md. The change adds no schema or data migration, and the rollback is a plain revert. The deploy script builds, starts two processes on free ports, checks /health and drops only its own generated temporary database.",
+    "at": "2026-12-25T09:25:16.010Z"
   }
 ]
