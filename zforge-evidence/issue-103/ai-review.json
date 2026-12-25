@@ -1,11 +1,58 @@
 {
-  "round": 3,
+  "round": 4,
   "codeSig": "d8921fb52a846e418d1e5336201867a7a977dd08edf1323e7efb930b9b2bc237",
-  "at": "2026-12-25T09:23:33.053Z",
+  "at": "2026-12-25T09:34:08.712Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [],
+  "findings": [
+    {
+      "id": "f-base-fields",
+      "severity": "low",
+      "file": "src/http/request-log.ts",
+      "title": "Log lines carry pino's pid and hostname, not only the four fields",
+      "body": "The spec's Design says 'The logged fields are exactly: method, path, status, ms.' The logger is built with pino's defaults, so every line also carries pid and hostname (and time, level and msg from pino's envelope). The test at test/request-log.test.ts asserts that key list, so it encodes the extra fields. Either remove the base fields, or name pino's envelope fields in the pull request description as an accepted difference from the spec.",
+      "status": "open",
+      "suggestion": "Create the logger with base: null (pino({ level: 'info', base: null })) so pid and hostname are not written, then update the key list in test/request-log.test.ts. Or state the envelope fields in the pull request description as an accepted difference.",
+      "evidence": "src/http/request-log.ts:34 pino({ level: 'info' }); zforge-work/e2e/app.log line 22: {\"level\":30,\"time\":1798191171492,\"pid\":10845,\"hostname\":\"runnervmee2he\",\"method\":\"GET\",\"path\":\"/api/me\",\"status\":200,\"ms\":7,\"msg\":\"request\"}; spec.md Design 'The logged fields are exactly'.",
+      "line": 34,
+      "raisedRound": 4
+    }
+  ],
   "bodyOnly": [
+    {
+      "id": "d-pino-version",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Accept pino 10.4.0 as the pinned version?",
+      "body": "On zforge-evidence/issue-103/spec.md (not a file this change touches):\n\nOpen question in the spec: which exact pino version to pin. The build chose pino 10.4.0 (the latest stable release it could find that supports Node >=22) and recorded it in package.json and package-lock.json. This review could not check the registry, so the choice of 10.4.0 as the latest stable release is not confirmed here. Options: (a) accept 10.4.0 as the pinned version; (b) ask for a different exact version, which the builder would then pin in a new round. The pull request description names 10.4.0 and states that pino declares no Node engines field, so the Node >=22 check rests on the test and build runs.",
+      "status": "open",
+      "outside": true,
+      "criterion": 7,
+      "suggestion": "Accept 10.4.0, or name another exact version.",
+      "evidence": "zforge-evidence/issue-103/spec.md Open questions: 'Exact pino version to pin ... the registry could not be consulted during intake'. package.json diff: \"pino\": \"10.4.0\". pr.md How verified AC7 and Risk: pino 10.4.0 pinned exactly in both files.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-log-identifiers",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Accept matched paths with ids in the request log?",
+      "body": "On zforge-evidence/issue-103/spec.md (not a file this change touches):\n\nTrade-off in logging. Each request line on standard output holds the method, the matched path as requested (for example /api/orders/123/lines, so the numeric ids of orders, customers and similar records), the status and the duration. Nothing else is logged. Stored: the lines are written to standard output, so whatever keeps the process output keeps them. Retention: the application does not set one; it depends on the host or the log collector. Who can read: anyone with access to those logs. The spec accepts this under Risks and rollback; this decision confirms it. Options: (a) accept matched paths as they are, as the ticket asks; (b) log route templates such as /api/orders/:id instead, which the spec rejects in Alternatives.",
+      "status": "open",
+      "outside": true,
+      "criterion": 1,
+      "evidence": "src/app.ts:178-186: path: found ? path : undefined, the real request path. zforge-evidence/issue-103/spec.md Risks and rollback: 'Path segments of matched routes are logged as requested ... The ticket asks for the path, so this is accepted.' zforge-work/e2e/app.log lines 22-29: path values such as \"/api/me\" and \"/api/sign-out\" with no query string, cookie or body.",
+      "raisedRound": 1
+    },
+    {
+      "id": "criteria-unverified",
+      "severity": "high",
+      "file": "PR description",
+      "title": "Acceptance criteria without a verdict",
+      "status": "open",
+      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: package.json:17 pins pino 10.4.0 with no range; package-lock.json records 10.4.0; test-result.json exitCode 0. pr.md names 10.4.0 but says its Node >=22 compatibility is not verified. node_modules/pin",
+      "raisedRound": 3
+    },
     {
       "id": "f-silent-stdout-test",
       "severity": "medium",
@@ -17,44 +64,10 @@
       "raisedRound": 2,
       "closedRound": 3,
       "closedBy": "fix"
-    },
-    {
-      "id": "d-pino-version",
-      "severity": "decision",
-      "file": "PR description",
-      "criterion": 7,
-      "title": "Accept pino 10.4.0 as the pinned version?",
-      "body": "On zforge-evidence/issue-103/spec.md (not a file this change touches):\n\nOpen question in the spec: which exact pino version to pin. The build chose pino 10.4.0 (the latest stable release it could find that supports Node >=22) and recorded it in package.json and package-lock.json. This review could not check the registry, so the choice of 10.4.0 as the latest stable release is not confirmed here. Options: (a) accept 10.4.0 as the pinned version; (b) ask for a different exact version, which the builder would then pin in a new round. The pull request description names 10.4.0 and states that pino declares no Node engines field, so the Node >=22 check rests on the test and build runs.",
-      "suggestion": "Accept 10.4.0, or name another exact version.",
-      "status": "open",
-      "evidence": "zforge-evidence/issue-103/spec.md Open questions: 'Exact pino version to pin ... the registry could not be consulted during intake'. package.json diff: \"pino\": \"10.4.0\". pr.md How verified AC7 and Risk: pino 10.4.0 pinned exactly in both files.",
-      "outside": true,
-      "raisedRound": 1
-    },
-    {
-      "id": "d-log-identifiers",
-      "severity": "decision",
-      "file": "PR description",
-      "criterion": 1,
-      "title": "Accept matched paths with ids in the request log?",
-      "body": "On zforge-evidence/issue-103/spec.md (not a file this change touches):\n\nTrade-off in logging. Each request line on standard output holds the method, the matched path as requested (for example /api/orders/123/lines, so the numeric ids of orders, customers and similar records), the status and the duration. Nothing else is logged. Stored: the lines are written to standard output, so whatever keeps the process output keeps them. Retention: the application does not set one; it depends on the host or the log collector. Who can read: anyone with access to those logs. The spec accepts this under Risks and rollback; this decision confirms it. Options: (a) accept matched paths as they are, as the ticket asks; (b) log route templates such as /api/orders/:id instead, which the spec rejects in Alternatives.",
-      "status": "open",
-      "evidence": "src/app.ts:178-186: path: found ? path : undefined, the real request path. zforge-evidence/issue-103/spec.md Risks and rollback: 'Path segments of matched routes are logged as requested ... The ticket asks for the path, so this is accepted.' zforge-work/e2e/app.log lines 22-29: path values such as \"/api/me\" and \"/api/sign-out\" with no query string, cookie or body.",
-      "outside": true,
-      "raisedRound": 1
-    },
-    {
-      "id": "criteria-unverified",
-      "severity": "high",
-      "file": "PR description",
-      "title": "Acceptance criteria without a verdict",
-      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: Pin, lock and tests are met: package.json and package-lock.json pin pino 10.4.0 with no range; test-result.json exitCode 0. Node >=22 compatibility cannot be checked here: pino 10.4.0 declares no engi",
-      "status": "open",
-      "raisedRound": 3
     }
   ],
   "e2e": {
-    "passed": 9,
+    "passed": 10,
     "failed": 0
   },
   "green": false,
@@ -105,43 +118,61 @@
         "low": 0,
         "decision": 2
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "d8921fb52a846e418d1e5336201867a7a977dd08edf1323e7efb930b9b2bc237",
+      "at": "2026-12-25T09:34:08.712Z",
+      "open": [
+        "src/http/request-log.ts\u0000Log lines carry pino's pid and hostname, not only the four fields",
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 1,
+        "decision": 2
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: one pino line per answered request with method, path before ?, status and whole ms. app.log lines 23-25 and 30: one JSON line per request with those fields, no query string. src/app.ts:242-251 logs once on response c​lose; src/http/request-log.ts:38-43 formats the fields."
+      "evidence": "Spec: one pino line per answered request with method, path before ?, status and whole ms. app.log lines 22-30: one JSON line per request with those four fields, no query string (line 23 GET /api/me for the probe /api/me?token=review-probe). src/app.ts:177-186 logs once on response c​lose; src/http/request-log.ts:23-30 formats the fields."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: GET /health writes no line. GET /health sent at 09:22:18 answered 200 (review http). app.log has no /health line; src/app.ts:243 returns early for GET /health. test/request-logging.test.ts 'writes no line for GET /health' passed (test-output.txt)."
+      "evidence": "Spec: GET /health writes no line. review http GET /health answered 200; app.log has no /health line (lines 1-30). src/app.ts:178 returns early for GET /health. test/request-logging.test.ts 'writes no line for GET /health' passed (test-output.txt)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: no query string, body, header value, cookie, session value or unmatched text. GET /api/me?token=review-probe: line 23 path /api/me only. Unmatched /typed-probe-review/abc: line 24 (unmatched). Refused body 'not json': line 28 has no body text. GET /api/me with Cookie session=review-cookie-probe and X-Probe header: line 30 has neither value."
+      "evidence": "Spec: no query string, body, header value, cookie, session value or unmatched text. GET /api/me?token=review-probe: line 23 path /api/me only. GET /typed-probe-review/abc: line 24 (unmatched), typed text absent. POST /api/sign-out with body review-body-probe: line 27 has no body text. GET /api/me with X-Probe header and admin cookie: line 22 has neither value."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: error responses log exactly one line with their status. app.log: 401 on /api/me (line 23), 303 on unmatched (line 24), 403 foreign origin (line 26), 303 on /orders (line 27), 400 refused body (line 28). Each has one line with the status returned by review http."
+      "evidence": "Spec: error responses log exactly one line with their status. app.log: 404 unmatched (line 24, sent 404) and 404 /api/nothing-here-review (line 30, sent 404); 403 foreign_origin (line 25, sent 403); 400 invalid_input (line 26, sent 400). One line each."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: a request the client abandons still writes exactly one line. The review tool cannot abort a request, so not checked live. src/app.ts:242 logs on the response 'c​lose' event, which fires once per response. test/request-logging.test.ts 'logs a client that aborts mid-request exactly once' passed (test-output.txt)."
+      "evidence": "Spec: a request the client abandons still writes exactly one line. The review tool cannot abort a request, so not sent live. src/app.ts:177 logs on the response 'c​lose' event. test/request-logging.test.ts 'logs a client that aborts mid-request exactly once' passed (test-output.txt, file test/request-logging.test.ts 14 tests passed)."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: refused requests write one line with the matched path, or (unmatched). Foreign-origin POST /api/sign-out: 403, line 26 path /api/sign-out. Refused body POST /api/sign-in: 400, line 28 path /api/sign-in. No session GET /orders: 303, line 27 path /orders. HEAD /health: 303, line 29 HEAD (unmatched)."
+      "evidence": "Spec: refused requests write one line with the matched path, or (unmatched). Foreign-origin POST /api/sign-out: 403, line 25 path /api/sign-out. Refused body POST /api/sign-in: 400, line 26 path /api/sign-in. No session GET /orders: 303, line 28 path /orders. HEAD /health: 303, line 29 method HEAD path (unmatched)."
     },
     {
       "criterion": 7,
       "verdict": "unverified",
-      "evidence": "Pin, lock and tests are met: package.json and package-lock.json pin pino 10.4.0 with no range; test-result.json exitCode 0. Node >=22 compatibility cannot be checked here: pino 10.4.0 declares no engines field and the registry is not reachable. pr.md names 10.4.0 but lists its Node >=22 compatibility as not verified. A person must decide."
+      "evidence": "package.json:17 pins pino 10.4.0 with no range; package-lock.json records 10.4.0; test-result.json exitCode 0. pr.md names 10.4.0 but says its Node >=22 compatibility is not verified. node_modules/pino/package.json has no engines field and thread-stream declares node >=20; the registry is not reachable. A person must decide (d-pino-version)."
     }
   ],
   "dismissReadTo": 8062205332
