@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer (CONCERNS): added today argument to ordersPage threaded from routes.ts:102; ruled out customer-detail table as out of scope; closed open question (customer order list gets the mark); documented that the string comparison relies on the DATE parser in pool.ts and that cancelled orders can keep delivery_date.",
     "at": "2026-12-25T08:45:21.170Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:52:23.374Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)."
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS on first draft): red step, AC7 customer-detail check, AC mapping and draft with past date were fixed; tests and commits now green per task. Re-review: APPROVE.",
+    "at": "2026-12-25T08:53:04.999Z"
   }
 ]
