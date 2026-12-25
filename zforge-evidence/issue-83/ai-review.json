@@ -1,0 +1,73 @@
+{
+  "round": 1,
+  "codeSig": "5ab7d82ff021e997b649e784cd17847a1f1a03560259726259cc49117a34aba2",
+  "at": "2026-12-25T06:55:47.874Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Show \"0 price lists\" when there are none, or hide the count?",
+      "body": "On zforge-evidence/issue-83/spec.md (not a file this change touches):\n\nOpen question from the spec: with zero price lists, should the page show the count sentence (\"0 price lists\") or hide it? The change as built shows \"0 price lists\" directly under the heading, with \"There are no price lists yet.\" in place of the table (src/price-lists/pages.ts:53). Option A: keep \"0 price lists\" (current code and the spec's default assumption). Option B: show the count only when there is at least one list; that means changing the zero branch and spec criterion 3, and the zero-list test in test/price-list-pages.test.ts. A person answers this on the pull request; the builder does not act on it.",
+      "status": "open",
+      "outside": true,
+      "evidence": "Spec 'Open questions': \"Should the count appear with zero lists ('0 price lists') or be hidden there?\" Live: GET /price-lists with no lists returned &lt;h1>Price lists&lt;/h1> then &lt;p>0 price lists&lt;/p> then &lt;p>There are no price lists yet.&lt;/p>.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "5ab7d82ff021e997b649e784cd17847a1f1a03560259726259cc49117a34aba2",
+      "at": "2026-12-25T06:55:47.874Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: one sentence with the count between the heading and the table. Live, with 2 probe lists: GET /price-lists gave &lt;h1>Price lists&lt;/h1>&lt;p>2 price lists&lt;/p>&lt;div class=\"table\"> (pages.ts:53-56). Test: price-list-pages.test.ts:43 'says how many price lists there are, between the heading and the table'."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: exactly one list reads '1 price list'. Live, with one probe list: GET /price-lists gave &lt;p>1 price list&lt;/p> and a table with one row. Code: pages.ts:53 uses the 's' only when lists.length !== 1. Test: price-list-pages.test.ts:74."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: zero lists read '0 price lists' and the page shows 'There are no price lists yet.' with no table. Live, zero lists (before the probes): &lt;p>0 price lists&lt;/p>&lt;p>There are no price lists yet.&lt;/p>, no &lt;table>. Test: price-list-pages.test.ts:61 with its own app."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: count equals table rows and GET /api/price-lists. Live with 2 lists: sentence '2 price lists', 2 &lt;tr> rows in &lt;tbody>, API priceLists length 2. Tests: price-list-pages.test.ts:43 (compares with the API) and :52 (counts rows)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: sentence produced through the html template, escaped. pages.ts:53 interpolates lists.length inside html`...`; src/web/html.ts:12 escapes every non-Html value. The value is an integer, so no user text is in the sentence. Not tested directly; met by reading the code."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: no other page, API route or doc changes. zforge-work/changed-files.txt lists only src/price-lists/pages.ts and test/price-list-pages.test.ts; docs/api.md and the routes are not in it."
+    }
+  ]
+}
