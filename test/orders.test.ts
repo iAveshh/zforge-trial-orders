@@ -211,8 +211,8 @@ describe('orders', () => {
     const lines = await listLinesOf(app.db.pool, [withLines.id, noLines.id]);
     expect([...lines.keys()]).toEqual([withLines.id]);
     expect(lines.get(withLines.id)).toEqual([
-      { quantity: 2, unitPriceCents: 100, taxRate: 1000 },
-      { quantity: 3, unitPriceCents: 250, taxRate: 2000 },
+      { quantity: 2, unitPriceCents: 100, taxRate: 1000, weightGrams: 300 },
+      { quantity: 3, unitPriceCents: 250, taxRate: 2000, weightGrams: 300 },
     ]);
     expect((await listLinesOf(app.db.pool, [])).size).toBe(0);
   });

@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { insertEmail } from '../emails/store.js';
 import { conflict, notFound } from '../http/errors.js';
-import { orderTotals, type PricedLine } from '../pricing/price.js';
+import { orderTotals, shippingCents, type WeighedLine } from '../pricing/price.js';
 import { deliveryDate } from './delivery.js';
 import { placedEmail, shippedEmail } from './emails.js';
 import { canMove, type Status } from './status.js';
@@ -29,6 +29,8 @@ export interface OrderLine {
   quantity: number;
   unitPriceCents: number;
   taxRate: number;
+  /** The product's weight in grams, as it is now. */
+  weightGrams: number;
   /** True when the unit price came from the customer's price list when the line was added. */
   agreedPrice: boolean;
   /** The product's normal price when the line was added, for an agreed line; null otherwise. */
@@ -69,11 +71,12 @@ export interface OrderExportRow extends OrderSummary {
 /** Every order with its total, newest first. The total is computed from the stored lines, not read from invoices. */
 export async function listOrderExport(pool: pg.Pool, customerId?: number): Promise<OrderExportRow[]> {
   const summaries = await listOrders(pool, customerId);
-  const lineRows: (PricedLine & { orderId: number })[] = (
-    await pool.query(`SELECT order_id AS "orderId", quantity, unit_price_cents AS "unitPriceCents", tax_rate AS "taxRate"
-      FROM order_lines`)
+  const lineRows: (WeighedLine & { orderId: number })[] = (
+    await pool.query(`SELECT l.order_id AS "orderId", l.quantity, l.unit_price_cents AS "unitPriceCents",
+        l.tax_rate AS "taxRate", p.weight_grams AS "weightGrams"
+      FROM order_lines l JOIN products p ON p.id = l.product_id`)
   ).rows;
-  const linesByOrder = new Map<number, PricedLine[]>();
+  const linesByOrder = new Map<number, WeighedLine[]>();
   for (const { orderId, ...line } of lineRows) {
     const lines = linesByOrder.get(orderId) ?? [];
     lines.push(line);
@@ -93,7 +96,7 @@ export async function listOrdersOfCustomer(pool: pg.Pool, customerId: number): P
 export async function listLines(db: Queryable, orderId: number): Promise<OrderLine[]> {
   const result = await db.query(
     `SELECT l.id, l.product_id AS "productId", p.code, p.name, l.quantity,
-       l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate",
+       l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate", p.weight_grams AS "weightGrams",
        l.agreed_price AS "agreedPrice", l.normal_price_cents AS "normalPriceCents"
      FROM order_lines l JOIN products p ON p.id = l.product_id
      WHERE l.order_id = $1 ORDER BY l.id`,
@@ -103,12 +106,14 @@ export async function listLines(db: Queryable, orderId: number): Promise<OrderLi
 }
 
 /** The priced lines of many orders in one query. An order with no lines has no entry. */
-export async function listLinesOf(db: Queryable, orderIds: number[]): Promise<Map<number, PricedLine[]>> {
-  const lines = new Map<number, PricedLine[]>();
+export async function listLinesOf(db: Queryable, orderIds: number[]): Promise<Map<number, WeighedLine[]>> {
+  const lines = new Map<number, WeighedLine[]>();
   if (orderIds.length === 0) return lines;
   const result = await db.query(
-    `SELECT l.order_id AS "orderId", l.quantity, l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate"
-     FROM order_lines l WHERE l.order_id = ANY($1::int[]) ORDER BY l.id`,
+    `SELECT l.order_id AS "orderId", l.quantity, l.unit_price_cents AS "unitPriceCents", l.tax_rate AS "taxRate",
+       p.weight_grams AS "weightGrams"
+     FROM order_lines l JOIN products p ON p.id = l.product_id
+     WHERE l.order_id = ANY($1::int[]) ORDER BY l.id`,
     [orderIds],
   );
   for (const { orderId, ...line } of result.rows) {
