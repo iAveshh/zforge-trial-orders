@@ -357,12 +357,12 @@ describe('order pages', () => {
 
     for (const path of [draft, placed, shipped, cancelled]) {
       const page = (await app.get(path)).text;
-      // net 2000 + 750 shipping, tax 400 (20% of 2000), total 2750 + 400
+      // goods 2000 (under 100.00, so 7.50 shipping), tax 400 (20% of 2000), total 2750 + 400
       expect(page).toMatch(
-        /Net, with shipping<\/dt>\s*<dd>27\.50<\/dd>\s*<dt>Tax<\/dt>\s*<dd>4\.00<\/dd>\s*<dt>Total<\/dt>\s*<dd>31\.50<\/dd>/,
+        /<dt>Shipping<\/dt>\s*<dd>7\.50<\/dd>\s*<dt>Net, with shipping<\/dt>\s*<dd>27\.50<\/dd>\s*<dt>Tax<\/dt>\s*<dd>4\.00<\/dd>\s*<dt>Total<\/dt>\s*<dd>31\.50<\/dd>/,
       );
       const summary = page.slice(page.indexOf('</table>'), page.indexOf('<div class="actions">'));
-      expect((summary.match(/<dt>/g) ?? []).length).toBe(3);
+      expect((summary.match(/<dt>/g) ?? []).length).toBe(4);
     }
   });
 

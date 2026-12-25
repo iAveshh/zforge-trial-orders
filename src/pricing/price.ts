@@ -44,11 +44,18 @@ export function lineTaxCents(line: PricedLine): number {
   return Math.sign(net) * tax || 0;
 }
 
-/** Each line's tax is rounded before the lines are added. Shipping is part of the net and has no tax. */
-export function orderTotals(lines: PricedLine[]): OrderTotals {
-  const goodsCents = goodsNetCents(lines);
-  const shippingCents = shippingChargeCents(lines);
-  const netCents = goodsCents + shippingCents;
+/**
+ * Totals of an order with the shipping given: the stored shipping of its invoice, or the rule's for its lines
+ * when it has no invoice (null). Each line's tax is rounded before the lines are added; shipping has no tax.
+ */
+export function totalsOf(lines: PricedLine[], invoiceShippingCents: number | null): OrderTotals {
+  const shippingCents = invoiceShippingCents ?? shippingChargeCents(lines);
+  const netCents = goodsNetCents(lines) + shippingCents;
   const taxCents = lines.reduce((sum, line) => sum + lineTaxCents(line), 0);
   return { netCents, taxCents, totalCents: netCents + taxCents, shippingCents };
+}
+
+/** The totals of an order that has no invoice: the shipping is the rule's for its lines. */
+export function orderTotals(lines: PricedLine[]): OrderTotals {
+  return totalsOf(lines, null);
 }

@@ -3,7 +3,7 @@ import { listCustomers } from '../customers/store.js';
 import { listEmailsOfOrder } from '../emails/store.js';
 import { formWhole, type Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
-import { orderTotals } from '../pricing/price.js';
+import { totalsOf } from '../pricing/price.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
@@ -15,6 +15,7 @@ import {
   cancelOrder,
   createOrder,
   getOrder,
+  invoiceShippingByOrder,
   listLinesOf,
   listOrderExport,
   listOrders,
@@ -97,8 +98,13 @@ export const orderRoutes: Route[] = [
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
       const orders = await listOrders(pool, customerOf(account));
-      const lines = await listLinesOf(pool, orders.map((order) => order.id));
-      const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
+      const ids = orders.map((order) => order.id);
+      const lines = await listLinesOf(pool, ids);
+      const shipping = await invoiceShippingByOrder(pool, ids);
+      const rows = orders.map((order) => ({
+        ...order,
+        totals: totalsOf(lines.get(order.id) ?? [], shipping.get(order.id) ?? null),
+      }));
       return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
     },
   },
@@ -119,7 +125,8 @@ export const orderRoutes: Route[] = [
       const staff = isCustomer(account)
         ? undefined
         : { products: await listProducts(pool), emails: await listEmailsOfOrder(pool, id) };
-      return { page: orderPage(order, orderTotals(order.lines), returns, staff) };
+      const shipping = await invoiceShippingByOrder(pool, [id]);
+      return { page: orderPage(order, totalsOf(order.lines, shipping.get(id) ?? null), returns, staff) };
     },
   },
   {

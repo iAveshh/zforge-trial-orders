@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { insertEmail } from '../emails/store.js';
 import { conflict, notFound } from '../http/errors.js';
-import { orderTotals, type PricedLine } from '../pricing/price.js';
+import { totalsOf, type PricedLine } from '../pricing/price.js';
 import { deliveryDate } from './delivery.js';
 import { placedEmail, shippedEmail } from './emails.js';
 import { canMove, type Status } from './status.js';
@@ -66,22 +66,29 @@ export interface OrderExportRow extends OrderSummary {
   totalCents: number;
 }
 
-/** Every order with its total, newest first. The total is computed from the stored lines, not read from invoices. */
+/**
+ * The shipping saved with the invoice of each order that has one, read in one query. An order without an
+ * invoice has no entry.
+ */
+export async function invoiceShippingByOrder(db: Queryable, orderIds: number[]): Promise<Map<number, number>> {
+  const shipping = new Map<number, number>();
+  if (orderIds.length === 0) return shipping;
+  const result = await db.query(
+    `SELECT order_id AS "orderId", shipping_cents AS "shippingCents" FROM invoices WHERE order_id = ANY($1::int[])`,
+    [orderIds],
+  );
+  for (const row of result.rows) shipping.set(row.orderId, row.shippingCents);
+  return shipping;
+}
+
+/** Every order with its total, newest first. The total is computed from the stored lines and the invoice shipping. */
 export async function listOrderExport(pool: pg.Pool, customerId?: number): Promise<OrderExportRow[]> {
   const summaries = await listOrders(pool, customerId);
-  const lineRows: (PricedLine & { orderId: number })[] = (
-    await pool.query(`SELECT order_id AS "orderId", quantity, unit_price_cents AS "unitPriceCents", tax_rate AS "taxRate"
-      FROM order_lines`)
-  ).rows;
-  const linesByOrder = new Map<number, PricedLine[]>();
-  for (const { orderId, ...line } of lineRows) {
-    const lines = linesByOrder.get(orderId) ?? [];
-    lines.push(line);
-    linesByOrder.set(orderId, lines);
-  }
+  const lines = await listLinesOf(pool, summaries.map((order) => order.id));
+  const shipping = await invoiceShippingByOrder(pool, summaries.map((order) => order.id));
   return summaries.map((order) => ({
     ...order,
-    totalCents: orderTotals(linesByOrder.get(order.id) ?? []).totalCents,
+    totalCents: totalsOf(lines.get(order.id) ?? [], shipping.get(order.id) ?? null).totalCents,
   }));
 }
 
