@@ -45,9 +45,29 @@
     "at": "2026-12-25T08:58:31.363Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T11:57:40.385Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, not blocking: test and build run exit 0 (84 files, 1295 tests); the code matches AC1, AC3, AC4, AC5 and AC6 (csv-stringify/sync, CRLF, six columns, csvField and csvLine gone, exact pin 6.9.0, MIT). Open gaps for the human reviewer: the golden expected strings were derived by reading the old code, not by running it as the spec design asks (AC2), and csv-stringify's Node 22 support is not declared by the package itself (AC5; the app declares node >=22 and the tests pass on the runner). Both are disclosed in pr.md and review.md.",
+    "at": "2026-12-25T11:58:01.584Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T11:58:04.744Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence complete (evidence verify passed); no database or infrastructure change; csv-stringify pinned exactly at 6.9.0 with integrity hash; revert restores the old output; test-result exit 0 with 1295 tests passing. Non-blocking: golden strings were checked against the old code by reading it, not by re-running it in this run; the package declares no engines field, so Node 22 support rests on the runner.",
-    "at": "2026-12-25T08:59:07.763Z"
+    "summary": "Reviewer verdict CONCERNS, not blocking: the change is read-only CSV output with no schema, migration or config change, and rollback is a plain revert. Concerns for the human approver: the golden expected strings were derived by reading the old code, not by running it (spec AC2); csv-stringify's Node 22 support is not declared by the package; the evidence files changed in this run are not committed by this stage; the pre-deploy entry follows the deploy record, which ran before this checkpoint.",
+    "at": "2026-12-25T11:58:28.689Z"
   }
 ]
