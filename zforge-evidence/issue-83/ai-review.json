@@ -1,0 +1,126 @@
+{
+  "round": 4,
+  "codeSig": "b08697d77a204aa9b661ad6981c8f951e766a18e758cc0eb210ab2a81c789ad7",
+  "at": "2026-12-25T07:42:20.847Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Show \"0 price lists\" when there are none, or hide the count?",
+      "body": "On zforge-evidence/issue-83/spec.md (not a file this change touches):\n\nOpen question from the spec: with zero price lists, should the page show the count sentence (\"0 price lists\") or hide it? The change as built shows \"0 price lists\" directly under the heading, with \"There are no price lists yet.\" in place of the table (src/price-lists/pages.ts:53). Option A: keep \"0 price lists\" (current code and the spec's default assumption). Option B: show the count only when there is at least one list; that means changing the zero branch and spec criterion 3, and the zero-list test in test/price-list-pages.test.ts. A person answers this on the pull request; the builder does not act on it.",
+      "status": "open",
+      "outside": true,
+      "evidence": "Spec 'Open questions': \"Should the count appear with zero lists ('0 price lists') or be hidden there?\" Live: GET /price-lists with no lists returned &lt;h1>Price lists&lt;/h1> then &lt;p>0 price lists&lt;/p> then &lt;p>There are no price lists yet.&lt;/p>.",
+      "raisedRound": 1
+    },
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "test/price-list-pages.test.ts",
+      "title": "Row-count test depends on an earlier test creating lists",
+      "body": "The row-count test now creates its own list before it reads the page, so it no longer depends on the test above it. Checked on the current file.",
+      "status": "fixed",
+      "evidence": "test/price-list-pages.test.ts:52-53: it('counts one row in the table for each price list', async () => { await createList('Rows');",
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
+    }
+  ],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "5ab7d82ff021e997b649e784cd17847a1f1a03560259726259cc49117a34aba2",
+      "at": "2026-12-25T06:55:47.874Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "5ab7d82ff021e997b649e784cd17847a1f1a03560259726259cc49117a34aba2",
+      "at": "2026-12-25T07:14:14.938Z",
+      "open": [
+        "test/price-list-pages.test.ts\u0000Row-count test depends on an earlier test creating lists"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "321b3c6cf1b64db5988551c8380e8261fc126da9af5a6941e5b9f5c1c5f73460",
+      "at": "2026-12-25T07:19:57.443Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 4,
+      "codeSig": "b08697d77a204aa9b661ad6981c8f951e766a18e758cc0eb210ab2a81c789ad7",
+      "at": "2026-12-25T07:42:20.847Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: one count sentence between the heading and the table. Code: pages.ts:53 renders the sentence before the table branch. Live with two lists: &lt;h1>Price lists&lt;/h1> then &lt;p>2 price lists&lt;/p> then the table (2 rows). Test: price-list-pages.test.ts:43-50, passed in test-output.txt."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: exactly one list reads '1 price list'. Code: pages.ts:53 adds 's' only when lists.length !== 1. Live with one list (id 1): &lt;p>1 price list&lt;/p> followed by the table. Test: price-list-pages.test.ts:75-88, passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: zero lists read '0 price lists' with 'There are no price lists yet.' and no table. Live with zero lists: &lt;p>0 price lists&lt;/p> then &lt;p>There are no price lists yet.&lt;/p>, no &lt;table>. Code: pages.ts:53-55. Test: price-list-pages.test.ts:62-73, passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: count equals table rows and GET /api/price-lists. Live with two lists: sentence '2 price lists', API priceLists length 2, table with 2 &lt;tr> body rows. Tests: price-list-pages.test.ts:43-50 (sentence vs API length) and :52-58 (&lt;tr> count vs API total), both passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: sentence produced through the html template and escaped. Code: pages.ts:53 interpolates lists.length inside html`...`; src/web/html.ts:12 escapes every value that is not Html. The value is an integer, so no user text enters the sentence. Read in code; the sentence cannot carry user text."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: no other page, API route or docs change. zforge-work/changed-files.txt and diff.patch list only src/price-lists/pages.ts and test/price-list-pages.test.ts; docs/api.md and the API routes are not in the diff. Live GET /api/price-lists returns the same shape as before."
+    }
+  ]
+}
