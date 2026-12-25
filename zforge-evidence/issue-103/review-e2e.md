@@ -1,21 +1,17 @@
 # End to end review, issue-103 (PR 118)
 
-App checked at http://127.0.0.1:3000 with `review http` (api) only. Criteria 1 to 4 and 6 were checked against the running app and its log `zforge-work/e2e/app.log`. No page was checked: the criteria concern the log, not a page, so no screenshot was taken.
+The app ran at http://127.0.0.1:3000 (`aiReview.e2e.ready`). Requests went through `node .zforge/zforge.mjs review http`, signed in as the review admin where a session was needed. Log lines are read from `zforge-work/e2e/app.log` (lines 22 to 29, the lines written by these requests). No screenshots were taken: the criteria concern the log, not the page.
 
-Requests sent and the log lines they produced (log lines 22 to 27):
+## Criterion by criterion
 
-| Request | Response | Log line | Criteria | Result |
-|---|---|---|---|---|
-| GET /health | 200 | none (line count unchanged) | 2 | pass |
-| GET /api/orders, signed in as customer, with header X-Probe | 200 | line 22: GET /api/orders 200, four fields, no header value | 1, 3 | pass |
-| GET /api/nothing-here-xyz, signed in as customer | 403 | line 23: GET (unmatched) 403 | 3, 4 | pass |
-| GET /typed-probe-xyz/abc | 303 to /sign-in | line 24: GET (unmatched) 303 | 3, 6 | pass |
-| POST /api/sign-out, foreign Origin | 403 foreign_origin | line 25: POST /api/sign-out 403 | 4, 6 | pass |
-| GET /api/me?token=probe-query-xyz, no session | 401 | line 26: GET /api/me 401, no query string | 1, 3, 6 | pass |
-| POST /api/sign-in, malformed JSON body | 400 invalid_input | line 27: POST /api/sign-in 400, no body text | 4, 6 | pass |
+- Criterion 1 (one line per answered request, four fields, whole ms): pass. GET /api/orders 200 (line 22); GET /api/me?token=probe-xyz 200 (line 23). Each line has method, path, status, integer ms.
+- Criterion 2 (GET /health writes no line): pass. GET /health answered 200 `{"status":"ok","database":"ok","invoiceService":"ok"}`; no /health line in app.log. HEAD /health is logged (line 28).
+- Criterion 3 (no query, body, header, cookie, session or unmatched text): pass. Query `token=probe-xyz` and header `X-Probe: header-probe-abc` are absent (line 23); the unmatched probe `/typed-probe-xyz/abc` is logged as (unmatched) (line 24); the probe body value is absent (line 29).
+- Criterion 4 (error responses logged once with their status): pass. 404 (line 24), 403 (line 25), 401 (line 26), 400 (line 29), 303 (line 27), one line each.
+- Criterion 5 (client abandons the request, one line): not exercised end to end; `review http` cannot abort a request. Checked by the test "logs a client that aborts mid-request exactly once", which passed (test-output.txt).
+- Criterion 6 (refusals before the handler, matched path or (unmatched)): pass. Foreign-origin POST to /api/sign-out logged as /api/sign-out (line 25); malformed body to /api/sign-in logged as /api/sign-in (line 29); no session on /api/me logged as /api/me (line 26); no session on /orders logged as /orders (line 27).
+- Criterion 7 (pino pinned, lock matches, PR names version and Node >=22, tests pass): not exercised in the app; checked by reading the files. Unverified: the PR says Node >=22 compatibility was not verified.
 
-Not checked end to end:
-- Criterion 5 (client abandons the request): `review http` cannot abort a request. Checked by the test 'logs a client that aborts mid-request exactly once' (test-output.txt, passed).
-- Criterion 7 (package pin and Node >=22 compatibility in the pull-request description): not an app behaviour. See findings.json, criterion 7, unverified.
+## Counts
 
-Result: 7 checks passed, 0 failed.
+Requests that passed: 9. Requests that failed: 0. Not exercised end to end: criteria 5 and 7 (see above).

@@ -1,7 +1,7 @@
 {
-  "round": 7,
-  "codeSig": "c321097a8a37f596101b33c15cb7bd53eaa8fda52328586db28aaf9222b7f94f",
-  "at": "2026-12-25T12:14:35.420Z",
+  "round": 8,
+  "codeSig": "df68a38424d794a622b6f570907dbff2afa34c1c34c909f436a1f2dc2e39acaf",
+  "at": "2026-12-25T12:29:29.226Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -51,7 +51,7 @@
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
       "status": "open",
-      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: package.json pins pino 10.4.0 with no range (checked by reading the diff); package-lock.json records 10.4.0 for the root and node_modules/pino; test-result.json exit 0 for bash scripts/test.sh && npm",
+      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: package.json pins pino 10.4.0 with no range; package-lock.json records 10.4.0 for root and node_modules/pino, and its integrity hashes match node_modules/.package-lock.json; test-result.json exit 0 fo",
       "raisedRound": 3
     },
     {
@@ -68,7 +68,7 @@
     }
   ],
   "e2e": {
-    "passed": 7,
+    "passed": 9,
     "failed": 0
   },
   "green": false,
@@ -188,43 +188,60 @@
         "low": 0,
         "decision": 2
       }
+    },
+    {
+      "round": 8,
+      "codeSig": "df68a38424d794a622b6f570907dbff2afa34c1c34c909f436a1f2dc2e39acaf",
+      "at": "2026-12-25T12:29:29.226Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: one line per answered request with method, path before ?, status and whole ms. Live: app.log lines 22-27 each hold method, path, status and an integer ms (line 22: GET /api/orders 200, ms 4). src/http/request-log.ts formatRequestLine builds the four fields; src/app.ts:177-186 logs on response c​lose. Tests 'writes one line per request with the four fields and no query string' passed (test-output.txt)."
+      "evidence": "Spec: one pino line per answered request with method, path before ?, status and whole ms. Live app.log lines 22-29 each hold method, path, status and integer ms; src/http/request-log.ts:23-30 builds the four fields; src/app.ts:177-186 logs on response c​lose; test 'writes one line per request with the four fields and no query string' passed."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: GET /health writes no line. review http GET /health answered 200 {\"status\":\"ok\"}; app.log lines 22-27 hold no /health line. src/app.ts:178 returns early for GET /health. Test 'writes no line for GET /health' passed (test-output.txt)."
+      "evidence": "Spec: GET /health writes no line. review http GET /health answered 200 {\"status\":\"ok\"}; app.log has no /health line between lines 21 and 23; src/app.ts:178 returns early for GET /health; test 'writes no line for GET /health' passed. HEAD /health is logged (line 28), as the spec says."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: no query string, body, header value, cookie, session or unmatched text. Live: GET /api/me?token=probe-query-xyz logged as /api/me (line 26); GET /api/orders with X-Probe header header-probe-abc logged with only its four fields (line 22); GET /typed-probe-xyz/abc logged as (unmatched) (line 24); malformed body with password text logged with no body text (line 27). Only four fields: src/http/request-log.ts:23-30."
+      "evidence": "Spec: no query string, body, header, cookie, session or unmatched text. review http GET /api/me?token=probe-xyz with X-Probe header logged as /api/me (line 23); GET /typed-probe-xyz/abc logged as (unmatched) (line 24); malformed body with probe password logged with no body text (line 29). probe-xyz, header-probe-abc, body-probe-pw and the session token appear nowhere in app.log."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: an error response still writes exactly one line with its status. Live: GET /api/nothing-here-xyz as customer answered 403 and logged once with 403 (line 23); foreign-origin POST /api/sign-out answered 403 (line 25); POST /api/sign-in with malformed JSON answered 400 (line 27); GET /api/me with no session answered 401 (line 26). One line each. Test 'logs an error response once with its status' passed (test-output.txt)."
+      "evidence": "Spec: an error response still writes exactly one line with its status. Live: 404 unmatched (line 24), 403 foreign_origin (line 25), 401 sign_in_required (line 26), 400 invalid_input (line 29), each logged once with its status. Test 'logs an error response once with its status' passed (test-output.txt)."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: a request the client abandons still writes exactly one line. review http cannot abort a request, so checked by the test only: 'logs a client that aborts mid-request exactly once' passed (test-output.txt, request-logging suite, 14 passed). src/app.ts:177-186 logs once on the response c​lose event."
+      "evidence": "Spec: a request the client abandons before the response completes still writes exactly one line. review http cannot abort a request, so checked by the test only: 'logs a client that aborts mid-request exactly once' passed (test-output.txt line 130); test asserts one /api/sign-out line; src/app.ts:177 logs on response c​lose."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: refusals before the handler log once with matched path or (unmatched). Live: foreign-origin POST /api/sign-out 403 -> /api/sign-out (line 25); malformed-body POST /api/sign-in 400 -> /api/sign-in (line 27); GET /api/me with no session 401 -> /api/me (line 26); unmatched GET with no session 303 -> (unmatched) (line 24). Tests for the refused body and the 303 redirect passed (test-output.txt)."
+      "evidence": "Spec: refusals before the handler log once with the matched path or (unmatched). Live: foreign-origin POST /api/sign-out 403 -> /api/sign-out (line 25); malformed-body POST /api/sign-in 400 -> /api/sign-in (line 29); GET /api/me with no session 401 -> /api/me (line 26); GET /orders with no session 303 -> /orders (line 27). src/app.ts:175 routes before any check."
     },
     {
       "criterion": 7,
       "verdict": "unverified",
-      "evidence": "package.json pins pino 10.4.0 with no range (checked by reading the diff); package-lock.json records 10.4.0 for the root and node_modules/pino; test-result.json exit 0 for bash scripts/test.sh && npm run build. pr.md names 10.4.0 but states that its Node >=22 compatibility was not verified; node_modules/pino/package.json declares no engines field; the registry is unreachable here. A person must decide whether this is acceptable."
+      "evidence": "package.json pins pino 10.4.0 with no range; package-lock.json records 10.4.0 for root and node_modules/pino, and its integrity hashes match node_modules/.package-lock.json; test-result.json exit 0 for test and build. pr.md names 10.4.0 but says its Node >=22 compatibility was not verified; node_modules/pino/package.json declares no engines field; the registry is unreachable here, and the runner's Node is 24, which does not show >=22. A person must decide."
     }
   ],
   "dismissReadTo": 8062205332
