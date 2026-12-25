@@ -32,9 +32,15 @@
     "at": "2026-12-25T08:16:55.030Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS (no STOP, no blocking defect). The diff matches the spec: citiesOf is parameterized and fed only by ids of orders the viewer may see; city is escaped; JSON, CSV and SUMMARY paths untouched; sortOrders only made generic. No clash with issue-101 or issue-90. The reviewer could not run Bash, so the open points were checked by the verifier: listCustomers is still used in routes.ts (new-order page); the lines Lines header is kept between Delivery and Total (test/orders.test.ts); the 43 passed line in test-output.txt is the invoice-service pytest run from scripts/test.sh; review.md and security.md differ from the committed versions only because they were rewritten in this verify run. Complete and safe for human review.",
+    "at": "2026-12-25T10:18:59.419Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence complete and consistent; the change is read-only with no schema change; the sandbox deploy writes only under its own folder and a temporary database that it drops. Caution, not a blocker: the deploy creates a database on the server DATABASE_URL points to, so that address must be a non-production Postgres.",
-    "at": "2026-12-25T08:17:23.149Z"
+    "summary": "CONCERNS (no STOP). The source diff is sound: bound parameter in citiesOf, escaped city, JSON/CSV/SUMMARY untouched, customer scope from the filtered order list. The deploy is a sandbox run on a temporary database and is reversible. Concerns checked by the verifier: deploy.json records commit 15c4b06, which predates the merge and the conflict-resolution commit d5540f0 that changed src/orders/routes.ts. The verifier ran bash scripts/test.sh and npm run build on the current HEAD: both pass (86 test files, 1305 tests, exit 0; build exit 0). The deploy stage runs on the current HEAD; it must confirm DATABASE_URL points at a non-production server, since the sandbox script creates and drops a database there.",
+    "at": "2026-12-25T10:20:53.110Z"
   }
 ]

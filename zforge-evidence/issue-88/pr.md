@@ -7,17 +7,17 @@ The driver plans the tour from the order list and needs the city of each order. 
 ## What changed
 
 - The `/orders` page now has a `City` column after `Customer`. Each row shows the city stored on that order's customer record.
-- The route loads the cities of the customers of the listed orders in one query, and gives each row its customer's city. A customer account gets only the cities of its own orders.
+- The route loads the cities of the customers of the listed orders in one parameterized query, and gives each row its customer's city. A customer account gets only the cities of its own orders.
 - The city cell is escaped like the other cells.
 - The sort links are unchanged and still sort by customer, date and total.
 - The JSON API, the CSV export, the shared order query and the order detail page are not changed. No schema change.
 
 ## How verified
 
-- `bash scripts/test.sh` (type check and all test files): exit 0, all tests passed. This includes the new test file `test/orders-list-city.test.ts`.
+- `bash scripts/test.sh` (type check, all TypeScript test files and the invoice-service tests): exit 0, all tests passed. This includes the new test file `test/orders-list-city.test.ts`.
 - `npm run build`: exit 0.
 - Manual checks: none in a browser. The page content was checked by the tests above.
-- Not verified: the visual layout of the new column in a browser; the sign-in as each role was tested through the test helpers, not by hand.
+- Not verified: the visual layout of the new column in a browser. Sign-in as each role was tested through the test helpers, not by hand.
 
 Acceptance criteria:
 
