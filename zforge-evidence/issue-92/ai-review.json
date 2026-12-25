@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "61c45d6a0bebb7d944cf76f063978a5155fd0790891ecc9a6a09c22f382cbb05",
-  "at": "2026-12-25T13:45:31.624Z",
+  "round": 3,
+  "codeSig": "c3db1b04691a9758a4ab65f8371191784999a744af5b7b7798187ffe99697918",
+  "at": "2026-12-25T13:51:59.041Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -10,19 +10,21 @@
       "severity": "low",
       "file": "src/orders/pages.ts",
       "title": "Route does not pass today; the spec's Design says it does",
-      "body": "The approved spec's Design section says the only caller, src/orders/routes.ts:102, passes the UTC date as the `today` argument. The change instead makes `today` an optional last parameter of ordersPage that defaults to `day(new Date())`, and src/orders/routes.ts is not in the change, so the route relies on the default. The rendered result is the same and pr.md describes it correctly, so no criterion is affected. The spec and the code still disagree on how the date reaches the page. Either keep the default and update the spec's Design line, or pass the date explicitly from the route.",
-      "status": "open",
-      "evidence": "src/orders/pages.ts:85 `today = day(new Date()),`. zforge-work/changed-files.txt lists only src/orders/pages.ts and test/order-overdue.test.ts. spec.md Design: 'The only caller is src/orders/routes.ts:102, which passes new Date().toISOString().slice(0, 10)'.",
+      "body": "The route now passes the UTC date explicitly: src/orders/routes.ts computes `today` and passes it to ordersPage, matching the spec's Design. The optional default in ordersPage remains but is no longer relied on by the route.",
+      "status": "fixed",
+      "evidence": "src/orders/routes.ts:120-121: `const today = new Date().toISOString().slice(0, 10);` and `ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status, today)`. src/orders/routes.ts is in zforge-work/changed-files.txt.",
       "line": 85,
-      "raisedRound": 2
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [],
   "e2e": {
-    "passed": 6,
+    "passed": 0,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -51,48 +53,61 @@
         "low": 1,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "c3db1b04691a9758a4ab65f8371191784999a744af5b7b7798187ffe99697918",
+      "at": "2026-12-25T13:51:59.041Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires a placed order with a delivery date before today to show Overdue. Code: src/orders/pages.ts:112 renders isOverdue(); isOverdue at pages.ts:20-22. Not reachable live: the app sets delivery to placement +5 days, and no API sets a past date. Trusted HTTP test 'marks a placed order whose delivery date is in the past' passed (zforge-evidence/issue-92/test-output.txt)."
+      "evidence": "Spec: placed order with delivery date before today shows Overdue. Code: src/orders/pages.ts:112 renders isOverdue(); isOverdue at pages.ts:21 (placed, non-null, deliveryDate &lt; today). Trusted test 'marks a placed order whose delivery date is in the past' passed (test-output.txt). Live signed-in check not run: review sign-in failed (app.log)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires no Overdue for a placed order dated today or later. Live: GET /orders as staff, row #​2 'placed', delivery 2026-12-30, no Overdue; same in the customer list. Trusted tests 'is not overdue on the delivery date itself' and 'does not mark a placed order whose delivery date is in the future' passed."
+      "evidence": "Spec: placed order dated today or later has no Overdue. pages.ts:21 uses strict &lt;, so the delivery date itself is not overdue. Trusted tests 'is not overdue on the delivery date itself' and 'does not mark a placed order whose delivery date is in the future' passed. Live signed-in check not run."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires no Overdue for drafts. Live: GET /orders as staff, row #​1 'draft', no Overdue. isOverdue requires status 'placed' (pages.ts:21). Trusted test 'does not mark a draft, even with a past delivery date' passed."
+      "evidence": "Spec: drafts never marked. pages.ts:21 requires status === 'placed'. Trusted tests 'is not overdue for a draft...' and 'does not mark a draft, even with a past delivery date' passed. Live check: GET /orders unauthenticated gives 303 to /sign-in, so no row was read."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires no Overdue for shipped orders. Live: order #​3 shipped (POST /api/orders/3/ship 200), row shows 'shipped', no Overdue. Trusted test 'does not mark a shipped order, even with a past delivery date' passed, which covers the past date."
+      "evidence": "Spec: shipped orders never marked, even with a past date. pages.ts:21 status check. Trusted tests 'is not overdue for a shipped order...' and 'does not mark a shipped order, even with a past delivery date' passed (test-output.txt)."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires no Overdue for cancelled orders. Live: order #​4 cancelled (POST /api/orders/4/cancel 200), row shows 'cancelled', no Overdue. The live date is 2026-12-30, not past, so the past-date case rests on trusted test 'does not mark a cancelled order, even with a past delivery date' (passed)."
+      "evidence": "Spec: cancelled orders never marked, even with a past date. pages.ts:21 status check. Trusted tests 'is not overdue for a cancelled order...' and 'does not mark a cancelled order, even with a past delivery date' passed (test-output.txt)."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires the same mark on the staff and customer lists. Live: GET /orders as staff and as the customer account returned identical rows for orders #​1 to #​4. One row template serves both (pages.ts:108-117). Trusted test 'shows the mark to a customer on its own list, and the staff row for the same order matches' passed."
+      "evidence": "Spec: staff and customer lists show the same mark. Both use one row template (pages.ts:107-118) and the same route (routes.ts:97-122); the customer flag only changes the New order link. Trusted test 'shows the mark to a customer on its own list, and the staff row for the same order matches' passed. Live check not run."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires no Overdue on the order page, customer-detail table and CSV. Live: GET /orders/2, GET /customers/1 and GET /api/orders.csv contain no 'Overdue'. Diff changes only ordersPage in src/orders/pages.ts. Trusted test 'keeps the mark out of the order page, the customer-detail table and the CSV' passed."
+      "evidence": "Spec: order page, customer-detail table and CSV unchanged. changed-files.txt lists only pages.ts, routes.ts and the new test; the diff changes only ordersPage and its route. orderPage (pages.ts:309+) and src/customers/routes.ts are untouched. Trusted test 'keeps the mark out of the order page, the customer-detail table and the CSV' passed. Live check: GET /orders/1 and similar not run (sign-in failed)."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Requires existing tests and npm run build to pass. zforge-evidence/issue-92/test-result.json: 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 98 files, 1409 tests passed; typecheck clean; build exit 0."
+      "evidence": "Spec: existing tests and npm run build pass. test-output.txt: 'bash scripts/test.sh' typecheck clean, 98 files and 1409 tests passed, exit 0; 'npm run build' exit 0. test-result.json records exit 0 for the test and build command."
     }
   ]
 }
