@@ -52,7 +52,7 @@ describe('the order list line of counts', () => {
   });
   afterAll(() => app.stop());
 
-  it('is a line directly after the link paragraph and directly before the table (AC1)', async () => {
+  it('is a line directly above the table, after the link paragraph (AC1)', async () => {
     const response = await app.get('/orders');
     expect(response.status).toBe(200);
     expect(lineOf(response.text)).toBe(await expectedLine(app));
