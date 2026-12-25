@@ -19,9 +19,29 @@
     "at": "2026-12-25T06:47:57.836Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:10:07.164Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change is limited to the count paragraph in warehousesPage and its tests; the tests and build pass (exit 0); each acceptance criterion has a test; review.md records the issue-82 layout-order nit as open and not blocking.",
+    "at": "2026-12-25T07:10:22.933Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:10:32.411Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence is complete (tests and build exit 0, review.md with no open findings, pre-done approved, pr.md verified). Presentation-only change with no schema, data or dependency change; rollback is a single revert.",
-    "at": "2026-12-25T06:48:28.747Z"
+    "summary": "CONCERNS, not blocking: the risk is low (one paragraph in warehousesPage, escaped through the html template, no data or API change). The recorded test run had 1285 tests and the current suite passes with 1287 tests and exit 0, so the workflow's next run refreshes the evidence. The open issue-82 layout-order nit is in review.md.",
+    "at": "2026-12-25T07:12:06.999Z"
   }
 ]

@@ -10,9 +10,11 @@ The warehouses overview page (`GET /warehouses`) now shows one sentence with the
 
 ## How verified
 
-Command run: `bash scripts/test.sh && npm run build`. Result: typecheck passed, 84 test files and 1285 tests passed, build exit 0.
+Command run: `bash scripts/test.sh && npm run build`. Result: typecheck passed, the whole test suite passed, and the build succeeded.
 
-Manual check: the diff against the base branch was read, and it changes only the overview page and its tests.
+Manual check: the diff against the base branch was read, and it changes only the overview page and its tests. The reviewer subagent checked the change and the test output, and returned APPROVE.
+
+Clash check: the sentence added by the warehouses page change for issue-82 is still between the heading and the table, and its test passes. The count paragraph now comes before that sentence, not directly under the heading as issue-82's design describes. This is recorded as an open nit in the review.
 
 Not verified: no browser check of the rendered page was made, so the spacing of the new paragraph is not checked visually.
 
@@ -21,7 +23,7 @@ Acceptance criteria:
 - AC2: `test/warehouses-page.test.ts` "reads 1 warehouse with exactly one warehouse (AC2)" - passed
 - AC3: `test/warehouses-page.test.ts` "reads 0 warehouses with no warehouses (AC3)" - passed
 - AC4: `test/warehouses-page.test.ts` "shows the count paragraph once, between the heading and the table, with the number of listed warehouses (AC1, AC4)" - passed
-- AC5: full test run of the existing suite, including the existing warehouse tests, in `bash scripts/test.sh` - passed
+- AC5: the existing suite, including the existing warehouse tests, in `bash scripts/test.sh`, and `npm run build` - passed
 - AC6: manual check of the diff: the count goes through the escaping `html` template, and the page adds no form or link - passed
 
 ## Risk and rollback
