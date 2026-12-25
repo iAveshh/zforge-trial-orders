@@ -166,6 +166,8 @@ export function createApp(options: AppOptions): Server {
     const session = readSessionCookie(request.headers.cookie);
     const open = isOpen(method, path);
     let account: ViewerAccount | undefined;
+    // Set once the session lookup has run, so the error path never looks the same session up twice.
+    let looked = false;
     try {
       if (method === 'POST' && isForeign(request)) {
         throw new AppError(403, 'foreign_origin', 'The request came from another site');
@@ -173,7 +175,10 @@ export function createApp(options: AppOptions): Server {
       // The body checks run for every caller and every method, before the session check.
       const fields = carriesBody(request) ? await readFields(request, api ? 'json' : 'form') : {};
       // An open route does no session lookup; every other request gets one.
-      if (!open) account = await accountOf(options.pool, session);
+      if (!open) {
+        looked = true;
+        account = await accountOf(options.pool, session);
+      }
       if (!open && account === undefined) {
         if (api) throw new AppError(401, 'sign_in_required', 'Sign in first');
         send(response, { redirect: '/sign-in' });
@@ -204,8 +209,8 @@ export function createApp(options: AppOptions): Server {
       );
     } catch (error) {
       // An error page follows the viewer's navigation. A failure before the lookup (a foreign origin or a body
-      // that is refused) still shows the customer view; if the lookup fails too, the page has no viewer.
-      if (account === undefined && !open && session !== undefined) {
+      // that is refused) still shows the customer view; if the lookup already ran, it is not repeated.
+      if (!looked && !open && session !== undefined) {
         account = await accountOf(options.pool, session).catch(() => undefined);
       }
       await viewerStore.run(account, async () => send(response, failure(error, api)));
