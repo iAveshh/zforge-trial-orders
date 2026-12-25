@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS: criteria 2-3 lacked the null, empty-string and case rules; criterion 4 lacked the refusal path; criterion 6 did not cover customers; the docs and test files were vague. Applied all: the rules are now explicit criteria, the form refusal path is in criterion 4, customers see the source (decision recorded in Assumptions), the docs rows and the test file names are named. The design was confirmed to fit the code.",
     "at": "2026-12-25T08:00:02.518Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:09:59.695Z",
+    "advisorError": "The advisor tool is not available in this harness (advisor.enabled is false in zforge.yaml)."
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: criterion 5 detail query (getOrder reuses SUMMARY, now stated); Task 4 guard and Task 7 docs made explicit as non-failing-first; Source type location, page test file and seed fixed to concrete paths; docs verification by reading added.",
+    "at": "2026-12-25T08:10:25.011Z"
   }
 ]
