@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deliveryDate } from '../src/orders/delivery.js';
+import { readNewOrder } from '../src/orders/input.js';
 import { listLinesOf } from '../src/orders/store.js';
 import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
@@ -16,6 +17,30 @@ afterAll(() => app.stop());
 /** The order page must not show the probe product as a line: a refused quantity saves nothing. */
 const expectNoProbeLine = async (orderId: number) =>
   expect((await app.get(`/orders/${orderId}`)).text).not.toContain('<td class="name">Quantity probe</td>');
+
+describe('reading a new order', () => {
+  const fields = (deliveryNote: unknown) => ({ customerId: 1, note: '', deliveryNote });
+
+  it('accepts a delivery note of 200 characters and refuses one of 201', () => {
+    expect(readNewOrder(fields('x'.repeat(200))).deliveryNote).toBe('x'.repeat(200));
+    expect(() => readNewOrder(fields('x'.repeat(201)))).toThrow('Delivery note is too long (at most 200 characters)');
+  });
+
+  it('does not count padding spaces, and saves the trimmed text', () => {
+    expect(readNewOrder(fields(`  ${'x'.repeat(200)}  `)).deliveryNote).toBe('x'.repeat(200));
+    expect(readNewOrder(fields('  ring at the back door  ')).deliveryNote).toBe('ring at the back door');
+  });
+
+  it('reads an empty or missing delivery note as null', () => {
+    expect(readNewOrder(fields('')).deliveryNote).toBeNull();
+    expect(readNewOrder(fields('   ')).deliveryNote).toBeNull();
+    expect(readNewOrder({ customerId: 1 }).deliveryNote).toBeNull();
+  });
+
+  it('refuses a delivery note that is not text', () => {
+    expect(() => readNewOrder(fields(42))).toThrow('Delivery note must be text');
+  });
+});
 
 describe('orders', () => {
   it('starts as a draft and lists the newest first', async () => {
