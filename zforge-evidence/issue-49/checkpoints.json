@@ -37,5 +37,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS: invoices in the API (goal 3 vs no invoice API in Design 5); foreign Origin scope (Design 1 every method vs criterion 11 POST only); no page test that /orders shows only own orders; vague oracles in criteria 2, 5, 7, 10; /api without slash and redirect status for GET / unstated. Revision left these unchanged: the feedback says everything except the three listed corrections is right and must stay. The three corrections were applied; the concerns are reported to the requester in the final output.",
     "at": "2026-12-25T01:36:41.227Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS) on the draft plan: gate order fixed (no-account check before route lookup); red and green commit rule clarified (gate tests and the existing-test change commit together); Task 1 and Task 4 test-first steps made explicit; vague references named (getInvoice/getOrder messages, section title, timeout); Task 8 folded into Task 2; AsyncLocalStorage created in access.ts.",
+    "at": "2026-12-25T01:43:04.146Z"
   }
 ]
