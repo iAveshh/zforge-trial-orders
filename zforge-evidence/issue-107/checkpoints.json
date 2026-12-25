@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:05:41.850Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS) asked for exact header order, testable criteria for escaping, duplicate codes and empty names, the test file names, and the tokenisation rule. All applied; html escaping and npm run build were checked in the repo. Advisor was not available in this harness.",
+    "at": "2026-12-25T08:06:13.881Z"
+  }
+]
