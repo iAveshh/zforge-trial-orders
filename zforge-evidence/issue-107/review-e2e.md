@@ -1,19 +1,19 @@
-# End to end review: issue-107 (PR 117)
+# End to end review, issue-107 (round 2)
 
-App checked: http://127.0.0.1:3000 (ready, started by zforge). Requests sent with `node .zforge/zforge.mjs review http`, signed in with the staff review account from the app log. Test data created through `POST /api/customers` on the throwaway review database: Harbour Hardware (id 2), '!!!' (id 3), '<i>Ann</i> & "Co"' (id 4), Hot Hub (id 5).
+App checked at http://127.0.0.1:3000 with the admin session from the app log (review http). Test customers were created through POST /api/customers in the throwaway review database.
 
-| Criterion | Check | Result | Evidence |
-|---|---|---|---|
-| 1 | GET /customers: header cells in order Name, Short, Email, Address | pass | HTTP 200; `<th>` order as required |
-| 2 | Each Short cell equals shortCode(name) | pass | HH, HH, IAIC, RC, empty for the five rows shown |
-| 3 | Harbour Hardware shows HH | pass | row /customers/2: `<td class="short">HH</td>` |
-| 4 | Same code for two customers | pass | Harbour Hardware and Hot Hub both HH |
-| 5 | No letters or digits: empty cell, page renders | pass | HTTP 200; `/customers/3` Short cell empty |
-| 6 | Markup in the name is escaped; Short holds capitals only | pass | Name cell `&lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot;`; Short cell `IAIC` |
-| 7 | Other cells and the add-customer form unchanged | pass | Name, Email, Address cells and add-customer form in the page HTML; existing assertions pass in the trusted test run. The price-list form was not fetched here; it is covered by the existing tests. |
-| 8 | GET /api/customers unchanged | pass | HTTP 200; no `short` key in any customer |
-| 9 | Test and build pass | not an e2e check | trusted `test-result.json` exit 0 (84 files, 1309 tests); build exit 0 |
+| Criterion | What was sent | Result |
+| --- | --- | --- |
+| 1 | GET /customers | pass: header cells Name, Short, Email, Address |
+| 2 | GET /customers | pass: HH, HH, empty, IAIC, RC match shortCode(name) |
+| 3 | POST /api/customers 'Harbour Hardware' (201), then GET /customers | pass: HH |
+| 4 | GET /customers with Harbour Hardware (id 2) and Hot Hub (id 3) | pass: both HH |
+| 5 | POST /api/customers '!!!' (201), then GET /customers | pass: empty Short cell, page 200 |
+| 6 | POST /api/customers '<i>Ann</i> & "Co"' (201), then GET /customers | pass: name escaped, Short cell IAIC, no raw markup |
+| 7 | GET /customers, GET /customers/1 | pass: Name, Email, Address cells and the add-customer and price-list forms render |
+| 8 | GET /api/customers | pass: 200, no short key |
+| 9 | Trusted test output and build output (test-output.txt) | pass: not an app request; see test-output.txt |
 
-Browser: `review-e2e-1.png` was saved with `review screenshot /customers 1`. It shows the sign-in page, because the screenshot command sends no session cookie. It is not evidence for the table; the table was checked over the API above.
+Screenshot: `review-e2e-1.png` was taken of /customers, but the browser was not signed in, so it shows the sign-in page. It is not evidence for any criterion; the checks above use the signed-in API responses instead.
 
-Counts: 8 criteria passed end to end, 0 failed.
+Totals: 8 criteria checked against the running app, 8 passed, 0 failed. Criterion 9 was checked from the trusted test and build output.

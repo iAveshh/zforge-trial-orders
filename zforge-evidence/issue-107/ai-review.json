@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "035ec7457cb15e66b9b2f2b1413369d8a36d9d7ac38787bf3343ac30a42403f9",
-  "at": "2026-12-25T08:36:16.970Z",
+  "at": "2026-12-25T08:46:22.505Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -22,12 +22,25 @@
     "passed": 8,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "035ec7457cb15e66b9b2f2b1413369d8a36d9d7ac38787bf3343ac30a42403f9",
       "at": "2026-12-25T08:36:16.970Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "035ec7457cb15e66b9b2f2b1413369d8a36d9d7ac38787bf3343ac30a42403f9",
+      "at": "2026-12-25T08:46:22.505Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -42,47 +55,47 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: header cells Name, Short, Email, Address in order. GET /customers (review http, 200) shows &lt;th> Name, Short, Email, Address; src/customers/routes.ts:33-36; test customer-page.test.ts 'shows the header cells...' passes."
+      "evidence": "Spec: header cells Name, Short, Email, Address in that order. Live GET /customers (200) th order: Name, Short, Email, Address; src/customers/routes.ts:33-36; test 'shows the header cells Name, Short, Email, Address in that order' passes (test-output.txt)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: Short cell equals shortCode(name). Live page: Harbour Hardware HH, Hot Hub HH, '&lt;i>Ann&lt;/i> & \"Co\"' IAIC, Review customer RC, '!!!' empty; routes.ts:43 calls shortCode(customer.name); test 'shows the code of shortCode(name)' passes."
+      "evidence": "Spec: Short cell equals shortCode(name). Live GET /customers: Harbour Hardware HH, Hot Hub HH, '!!!' empty, '&lt;i>Ann&lt;/i> & \"Co\"' IAIC, Review customer RC. routes.ts:43 renders shortCode(customer.name); src/shared/text.ts:15-21 is the helper."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: 'Harbour Hardware' gives HH. Created via POST /api/customers (201, id 2); GET /customers row /customers/2 shows &lt;td class=\"short\">HH&lt;/td>; test 'shows HH for Harbour Hardware' passes."
+      "evidence": "Spec: 'Harbour Hardware' gives HH. POST /api/customers 201 (id 2); live GET /customers row /customers/2 shows &lt;td class=\"short\">HH&lt;/td>."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: two customers with the same code both show it. Harbour Hardware (id 2) and Hot Hub (id 5) both show HH on GET /customers; test 'shows the same code for two customers...' passes."
+      "evidence": "Spec: two customers with the same code both show it. Harbour Hardware (id 2) and Hot Hub (id 3) both show HH on live GET /customers."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: name with no letters or digits gives an empty Short cell, page renders. Customer '!!!' (id 3) via API; GET /customers 200 with &lt;td class=\"short\">&lt;/td> for /customers/3; test 'shows an empty Short cell...' passes."
+      "evidence": "Spec: name with no letters or digits gives an empty Short cell and the page renders. Customer '!!!' (id 4) created 201; live GET /customers 200 with &lt;td class=\"short\">&lt;/td> for /customers/4; its name and email cells render."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: markup in name is escaped; Short holds only capitals and digits. Name '&lt;i>Ann&lt;/i> & \"Co\"' (id 4): Name cell shows &lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot;; Short cell IAIC; raw markup absent. html.ts:12 escapes; test 'escapes a name with markup...' passes."
+      "evidence": "Spec: markup in a name is escaped; the Short cell holds only capitals and digits. Customer id 5 named '&lt;i>Ann&lt;/i> & \"Co\"': live Name cell shows &lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot;; Short cell IAIC; no raw &lt;i> in the page."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: other cells and forms render as before; existing assertions unchanged. Diff (zforge-work/review/diff.patch) only adds lines to customer-page.test.ts and the Short cell to routes.ts; Name/Email/Address cells and the add-customer form render as shown on the live page; customer-page.test.ts 27 tests pass (test-output.txt)."
+      "evidence": "Spec: other cells and forms unchanged; existing assertions unchanged. Diff adds only the header and Short cell in routes.ts and new tests in customer-page.test.ts (no removed lines). Live page keeps Name, Email, Address cells and the add-customer form; /customers/1 keeps the price-list form. test-output.txt: customer-page.test.ts 27 passed."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: GET /api/customers unchanged. review http GET /api/customers (200) returns the same fields with no short key; diff does not touch the API route; test 'keeps the API shape...' passes."
+      "evidence": "Spec: GET /api/customers unchanged. Live GET /api/customers (200) returns id, name, email, address lines, priceListId and no short key; the API route is not in the diff; test 'keeps the API shape' passes."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: bash scripts/test.sh and npm run build pass. Trusted test-result.json exitCode 0 for 'bash scripts/test.sh && npm run build'; test-output.txt: 84 files, 1309 tests passed; build [exit 0]."
+      "evidence": "Spec: bash scripts/test.sh and npm run build pass. test-output.txt: '[exit 0]' after the test run (84 files, 1309 tests passed) and '[exit 0]' after npm run build."
     }
   ]
 }
