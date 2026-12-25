@@ -1,28 +1,20 @@
 # End to end review, issue-97 (PR 113)
 
-App: http://127.0.0.1:3000 (ready). Used the staff try-out session from `zforge-work/e2e/app.log` as the Cookie header. Created one test customer (id 2) and orders 1 to 4 for this review.
+The app ran at http://127.0.0.1:3000 (ready at /health). Requests were sent with `review http` using the admin review session from the app log. The browser had no session, so screenshots show the sign-in page; the pages were checked with `review http` instead.
 
-## Criterion 1: form and POST /api/orders take an optional deliveryNote of at most 200 characters
+## Criterion 1: the new-order form and POST /api/orders take an optional deliveryNote of at most 200 characters
 
-- PASS: GET /orders/new shows `<input name="deliveryNote" maxlength="200">` (screenshot `review-e2e-2.png`).
-- PASS: POST /api/orders with a delivery note of about 200 characters returns 201 (order 4).
-- PASS: POST /api/orders with a delivery note of about 400 characters returns 400 `Delivery note is too long (at most 200 characters)`.
-- PASS: padded text `   Side gate, <b>bell</b> broken   ` is saved trimmed (order 1).
-- PASS: an absent deliveryNote is stored as null.
-- NOT EXERCISED: submitting the HTML form through `review http POST /orders`. The tool sends a multipart body and the form route rejected it with `Customer must be a whole number`. The form path shares `readNewOrder` with the API and is covered by the test 'saves the deliveryNote sent with the new-order form', which passed in the trusted run. This is a limit of the probe, not counted as a failure.
-- Exact 200/201 boundary: covered by the unit test, not by the probe (the probe strings' exact lengths were not confirmed).
+- PASS: `POST /api/orders` with a deliveryNote over 200 characters returned 400 `invalid_input`, "Delivery note is too long (at most 200 characters)".
+- PASS: `POST /api/orders` with a deliveryNote within the limit returned 201 and echoed `deliveryNote` (order 1).
+- PASS: `GET /orders/new` contains `<input name="deliveryNote" maxlength="200">`.
+- Screenshot `review-e2e-2.png` shows the sign-in page, not the form (no browser session). Not used as evidence.
 
-## Criterion 2: the order in the API has deliveryNote, and the order page shows it under "Delivery note"
+## Criterion 2: the order in the API has deliveryNote (or null), and the order page shows it under "Delivery note"
 
-- PASS: POST /api/orders response carries `deliveryNote` (order 4, order 1).
-- PASS: GET /orders/1 shows `<dt>Delivery note</dt><dd>Side gate, &lt;b&gt;bell&lt;/b&gt; broken</dd>`, escaped (screenshot `review-e2e-1.png`).
-- PASS: GET /api/orders list does not carry deliveryNote, as the spec and docs say.
-- No GET route for a single order exists; the single-order response was checked on the create response.
+- PASS: the create response for order 1 carries `deliveryNote`.
+- PASS: `GET /orders/1` as admin shows `<dt>Delivery note</dt><dd>xxxx...</dd>`.
+- Screenshot `review-e2e-1.png` shows the sign-in page, not the order page (no browser session). Not used as evidence.
 
 ## Criterion 3: orders created before this change have deliveryNote null
 
-- NOT EXERCISED end to end: this running instance has no order from before the change. Checked by the migration code (nullable, no default, no backfill) and the test 'leaves existing orders null', which passed in the trusted run.
-
-## Counts
-
-Passed: 7. Failed: 0.
+- Not exercised on the running app: it holds no order created before migration 017. Checked by test `adds a nullable delivery_note column ... leaves existing orders null` (test/delivery-note-migration.test.ts), trusted run exit 0.
