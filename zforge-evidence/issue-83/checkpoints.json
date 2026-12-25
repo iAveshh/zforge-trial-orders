@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T06:33:23.228Z",
+    "advisorError": "advisor tool not available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: (1) zero/one-list tests cannot run on the shared app, so they use a fresh startApp() in their own describe block; (2) placement under the layout h1 checked in src/web/layout.ts, and the zero case's second sentence is stated as the empty-state message; (3) added a test comparing the page count with GET /api/price-lists. Spec revised and stored.",
+    "at": "2026-12-25T06:33:42.140Z"
+  }
+]
