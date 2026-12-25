@@ -51,9 +51,15 @@
     "at": "2026-12-25T08:50:39.105Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all AC1-AC5 met by code and tests; order page, list, CSV and invoice agree for live and invoiced heavy orders; pre-change invoices keep stored totals; no security concern; test run 1306 passed, build exit 0.",
+    "at": "2026-12-25T09:00:11.997Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence complete (evidence verify: complete); every AC1-AC5 has a named test and the test run passed. The deploy is the sandbox script: it builds, starts the app on a temporary database and stops it, with nothing hosted. The only database change is a generated CREATE and DROP DATABASE on that temporary name. Known open item, not blocking: the AC5 returns test does not exercise shipping.",
-    "at": "2026-12-25T08:51:04.208Z"
+    "summary": "CONCERNS, not blocking: the change is reversible with no schema or invoice-service change, and access, SQL and shipping derivation are consistent. Concerns: heavy open orders are repriced to 15.00 at deploy (intended by the ticket, 'without exception'); a revert leaves invoices issued at 1500 unable to reprint (documented in pr.md Risk and rollback); four evidence files are not yet committed, which the workflow persists.",
+    "at": "2026-12-25T09:00:43.897Z"
   }
 ]

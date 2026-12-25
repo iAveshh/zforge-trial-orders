@@ -16,11 +16,11 @@ The carrier charges the client 15.00 for a parcel over 30 kg, but every order pa
 
 The test command (`bash scripts/test.sh`) and the build (`npm run build`) passed: typecheck, all tests, and the build, exit 0 (recorded in the test evidence).
 
-- AC1: test/price.test.ts "charges 7.50 up to and including 30,000 g" and "charges 15.00 above 30,000 g" - passed
-- AC2: test/heavy-shipping.test.ts "charges 15.00 shipping on the order page, the list and the CSV, with the total that includes it" and "shows the 15.00 shipping on the invoice and the printed invoice, which sends it to the service" - passed
-- AC3: test/heavy-shipping.test.ts "shows the invoice totals everywhere, and prints it with 7.50 shipping" - passed
-- AC4: test/heavy-shipping.test.ts "invoice shipping": "is the stored net less the goods of a light invoice" and "is the stored net less the goods of a heavy invoice" - passed
-- AC5: test/returns-rules.test.ts "refunds only the price and tax of the pieces of a heavy order, not its 15.00 shipping (AC5)" - passed
+- AC1: test/price.test.ts "heavy orders" "charges 7.50 up to and including 30,000 g" and "charges 15.00 above 30,000 g" - passed
+- AC2: test/heavy-shipping.test.ts "heavy orders, not invoiced" "charges 15.00 shipping on the order page, the list and the CSV, with the total that includes it" and "shows the 15.00 shipping on the invoice and the printed invoice, which sends it to the service" - passed
+- AC3: test/heavy-shipping.test.ts "heavy orders invoiced before the change" "shows the invoice totals everywhere, and prints it with 7.50 shipping" - passed
+- AC4: test/heavy-shipping.test.ts "invoice shipping" "is the stored net less the goods of a light invoice" and "is the stored net less the goods of a heavy invoice" - passed
+- AC5: test/returns-rules.test.ts "refunds only the price and tax of the returned lines, never shipping (AC5)" - passed
 
 Not verified:
 - AC5 is checked on the refund function directly. The test does not carry a weight, so it would also pass without the heavy rate; the refund code path has no shipping term, which the review read confirmed.
