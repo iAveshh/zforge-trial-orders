@@ -1,7 +1,7 @@
 {
-  "round": 3,
-  "codeSig": "9e97ca267ccde0e648c33ea36e1af5b7d63079f9e3eb80a860b17aec0dd5b028",
-  "at": "2026-12-25T13:31:10.351Z",
+  "round": 4,
+  "codeSig": "6d38468639504ddb53ad7f6769a3b8e6b27d472f8f1c8d33d1e5b70041792190",
+  "at": "2026-12-25T13:46:54.144Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -27,12 +27,24 @@
       "closedBy": "dismissed"
     }
   ],
-  "bodyOnly": [],
+  "bodyOnly": [
+    {
+      "id": "d-open-questions",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Spec open questions reads only 'None'; confirm no question is open",
+      "body": "On zforge-evidence/issue-94/spec.md (not a file this change touches):\n\nzforge counts one item in the spec's Open questions section, and that item is the text 'None', so it asks no question. Options: (a) confirm there is no open question and answer this decision, so the round can be green; (b) name the open question in the spec and run a new round. The builder does not act on this decision.",
+      "status": "open",
+      "outside": true,
+      "evidence": "zforge-evidence/issue-94/spec.md, section 'Open questions': the only line is '- None'. The run facts say the spec lists 1 open question.",
+      "raisedRound": 4
+    }
+  ],
   "e2e": {
-    "passed": 8,
+    "passed": 11,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -76,53 +88,66 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "6d38468639504ddb53ad7f6769a3b8e6b27d472f8f1c8d33d1e5b70041792190",
+      "at": "2026-12-25T13:46:54.144Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: /orders?customer=mill shows only matching customers. GET /orders?customer=mill as admin returned only #​2 Ann Mill and #​1 Miller & Sons; a_b Ltd, axb Ltd, 100% Pure, Smith and Review customer absent. routes.ts:107 passes the search to listOrders."
+      "evidence": "Spec: /orders?customer=mill shows only matching customers. Admin GET /orders?customer=mill returned only #​2 Ann Mill and #​1 Miller & Sons; no a_b Ltd, axb Ltd, 100% Pure, Smith or Review customer rows. Filter passed to listOrders in routes.ts:107; store.ts listOrders adds ILIKE condition."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: case does not matter. GET /orders?customer=MILL as admin returned the same two rows (#​2, #​1). store.ts:168-169 uses ILIKE. Test 'finds the customers whose name contains the text, ignoring letter case' is in test/orders.test.ts."
+      "evidence": "Spec: case does not matter. Admin GET /orders?customer=MILL returned the same two rows (#​2, #​1). ILIKE in store.ts listOrders. Test 'finds the customers whose name contains the text, ignoring letter case' at test/orders.test.ts loops over mill, MILL and Mill."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: a GET form above the list that keeps the text. Every list response carried &lt;form method=\"get\" action=\"/orders\"> with &lt;input name=\"customer\" maxlength=\"100\" value=\"...\">; value=\"mill\", \"MILL\", \"Smith\" and \"100%\" came back. Quote and angle brackets escaped (value=\"&quot;&lt;&lt;script&gt;\"). Screenshot review-e2e-1.png shows the sign-in page (no cookie sent by the screenshot command), so the form is checked from the HTML responses, not the screenshot."
+      "evidence": "Spec: GET field above the list, same search, keeps the text. Every list response has &lt;form method=\"get\" action=\"/orders\"> with &lt;input name=\"customer\" maxlength=\"100\" value=...>; value=\"mill\", \"MILL\", \"a_b\", \"100%\" and \"Miller\" came back. Quote and angle brackets escaped: value=\"&quot;&lt;&lt;script&gt;\". Screenshot review-e2e-1.png shows sign-in (no cookie), so this is checked from the HTML."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: empty or spaces-only search shows the full list. GET /orders?customer=%20%20 as admin returned all seven orders (#​7 to #​1) with value=\"\"; parseCustomerSearch in search.ts:2 trims, and store.ts:167 skips an empty filter."
+      "evidence": "Spec: empty or spaces-only search shows the full list. Admin GET /orders?customer=%20%20 returned all 7 orders (#​7 to #​1) with value=\"\". search.ts parseCustomerSearch trims; store.ts skips an empty filter."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: % and _ match literally. /orders?customer=a_b returned only #​5 a_b Ltd (axb Ltd #​6 excluded); /orders?customer=100%25 returned only #​4 100% Pure. escapeLike in search.ts:6-7 and ESCAPE '\\' clause at store.ts:169."
+      "evidence": "Spec: % and _ match literally. /orders?customer=a_b returned only #​4 a_b Ltd (axb Ltd #​5 excluded); /orders?customer=100%25 returned only #​6 100% Pure. escapeLike in search.ts escapes backslash, percent and underscore; ESCAPE '\\' clause in store.ts."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: sorting keeps the search. Rendered links for customer=mill, MILL, Smith and %22%3C%3Cscript%3E are sort=customer, sort=date and sort=total with &amp;customer=... appended (pages.ts listHref). routes.ts:119 sorts the already filtered rows. A request with sort and customer together cannot be sent through review http (the & is refused); the links are checked, the combined request by test 'keeps the search when the list is sorted'."
+      "evidence": "Spec: sort links keep the search. Rendered links for customer=mill, Smith, and %22%3C%3Cscript%3E are sort=customer, sort=date and sort=total with &amp;customer=... appended (pages.ts listHref, encodeURIComponent). Sort+search in one request cannot be sent (& refused); test 'keeps the search when the list is sorted' at test/orders.test.ts:589 exists in the suite that passed (test-result.json exitCode 0)."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: a customer sees only its own matching orders. Customer account (customer 1, Review customer) with /orders?customer=Miller returned no rows although Miller & Sons and Ann Mill orders exist; with /orders?customer=review it returned only #​7 Review customer, value=\"review\". routes.ts:107 applies customerOf(account) inside listOrders before the name filter."
+      "evidence": "Spec: customer sees only own matching orders, field shows text. Customer account (customer 1, Review customer) on /orders?customer=Miller: no rows, value=\"Miller\". On /orders?customer=review: only #​7 Review customer, value=\"review\". customerOf(account) is applied in listOrders with the name filter (routes.ts:107)."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: a repeated customer value uses the first value. A repeated parameter cannot be sent through review http (the & is refused). search.ts:2 reads query.getAll('customer')[0]; test 'uses the first customer value when the parameter is repeated' is in test/orders.test.ts, and the trusted run (test-result.json exitCode 0) covers the suite."
+      "evidence": "Spec: repeated customer value uses first value. search.ts:2 reads query.getAll('customer')[0]. A repeated parameter cannot be sent through review http (& refused). Test 'uses the first customer value when the parameter is repeated' at test/orders.test.ts:639 exists; the suite passed (98 files, 1430 tests, test-output.txt)."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: /api/orders and /api/orders.csv unchanged. GET /api/orders?customer=mill as admin returned all seven orders; GET /api/orders.csv?customer=mill returned all seven CSV rows with the header order,customer,status,created,delivery,total. routes.ts:71 and :78 call listOrders / listOrderExport without a search."
+      "evidence": "Spec: /api/orders and /api/orders.csv unchanged. GET /api/orders?customer=mill returned all 7 orders; GET /api/orders.csv?customer=mill returned all 7 CSV rows with header order,customer,status,created,delivery,total. routes.ts calls listOrders and the export without a search."
     }
   ],
   "dismissReadTo": 8062350856
