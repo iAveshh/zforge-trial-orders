@@ -117,6 +117,47 @@ describe('payments', () => {
   });
 });
 
+describe('invoice shipping', () => {
+  const shippingOf = async (invoiceId: number) =>
+    (await app.db.pool.query('SELECT shipping_cents FROM invoices WHERE id = $1', [invoiceId])).rows[0]
+      .shipping_cents as number;
+
+  it('stores no shipping for goods of 100.00 net, and the total is the goods plus tax', async () => {
+    const product = await newProduct(app, { priceCents: 10000, taxRate: 2000, stock: 100 });
+    const invoice = (await invoiceFor((await placedOrder(app, product.id)).id)).json;
+    expect(invoice).toMatchObject({ shippingCents: 0, netCents: 10000, taxCents: 2000, totalCents: 12000 });
+    expect(await shippingOf(invoice.id)).toBe(0);
+  });
+
+  it('stores 7.50 shipping for goods of 99.99 net', async () => {
+    const product = await newProduct(app, { priceCents: 9999, taxRate: 0, stock: 100 });
+    const invoice = (await invoiceFor((await placedOrder(app, product.id)).id)).json;
+    expect(invoice).toMatchObject({ shippingCents: 750, netCents: 10749, taxCents: 0, totalCents: 10749 });
+    expect(await shippingOf(invoice.id)).toBe(750);
+  });
+
+  it('charges the invoice total of a free-shipping invoice, with no 7.50 added', async () => {
+    const product = await newProduct(app, { priceCents: 10000, taxRate: 2000, stock: 100 });
+    const invoice = (await invoiceFor((await placedOrder(app, product.id)).id)).json;
+    const response = await pay(invoice.id, 'tok_ok');
+    expect(response.status).toBe(200);
+    expect(response.json.payment).toMatchObject({ status: 'succeeded', amountCents: 12000 });
+  });
+
+  it('prints an invoice with stored shipping of 7.50 for goods of 100.00 or more, without a totals mismatch', async () => {
+    const product = await newProduct(app, { priceCents: 10000, taxRate: 2000, stock: 100 });
+    const invoice = (await invoiceFor((await placedOrder(app, product.id)).id)).json;
+    // An invoice made before the stored shipping existed: 7.50 is in its totals.
+    await app.db.pool.query(
+      'UPDATE invoices SET shipping_cents = 750, net_cents = 10750, total_cents = 12750 WHERE id = $1',
+      [invoice.id],
+    );
+    const print = await app.get(`/invoices/${invoice.id}/print`);
+    expect(print.status).toBe(200);
+    expect(print.text).toContain('7.50');
+  });
+});
+
 describe('invoice pages', () => {
   it('makes an invoice and pays it through the forms', async () => {
     const order = await placedOrder(app, productId, 2);
