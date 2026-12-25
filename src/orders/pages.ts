@@ -67,18 +67,23 @@ function statusLinks(status: Status | undefined): Html {
  * The list of orders, filtered by `status` when one is given (the rows are already filtered by the route).
  * A customer's list has no "New order" link: a customer creates nothing. With `paging` the rows are shown only for a
  * valid page up to the last one, and the page links follow the table; without it every row of `orders` is shown.
+ * With `counts` (taken by the route from all orders the viewer may see) the count of each status is shown above the
+ * table.
  */
 export function ordersPage(
   orders: ListedOrderRow[],
   customerView = false,
   paging?: Paging,
   status?: Status,
+  counts?: Record<Status, number>,
 ): Html {
   const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
       ${statusLinks(status)}
+      ${counts &&
+      html`<p>${STATUSES.map((value, index) => html`${index > 0 ? ', ' : ''}${counts[value]} ${value}`)}</p>`}
       <div class="table">
         <table>
           <thead>

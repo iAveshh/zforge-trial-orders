@@ -1,0 +1,121 @@
+{
+  "round": 3,
+  "codeSig": "a155f4fe2119dfab0ecaffcfd20a04dc5f1af49358fea61427a824d5450c854f",
+  "at": "2026-12-25T13:52:23.069Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "test/orders-status-counts.test.ts",
+      "title": "Test name says 'directly after the link paragraph' but the status links sit between",
+      "body": "C​losed. The test is now named 'is a line directly above the table, after the link paragraph (AC1)', which matches where the line is rendered (after the link paragraph and the status links, directly above the table).",
+      "status": "fixed",
+      "criterion": 1,
+      "evidence": "test/orders-status-counts.test.ts:55 now reads 'is a line directly above the table, after the link paragraph (AC1)'. src/orders/pages.ts:84-87: statusLinks, then the counts &lt;p>, then &lt;div class=\"table\">.",
+      "line": 55,
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Counts line sits after the status filter links, not directly after the link paragraph",
+      "body": "On zforge-evidence/issue-95/spec.md (not a file this change touches):\n\nThe Design section says the counts paragraph goes 'directly after the existing link paragraph (New order / Download CSV) and directly before the table'. The status filter paragraph added by issue-89 (src/orders/pages.ts, statusLinks) now sits between those two, so the counts line is after the status links. AC1 is still met as written ('directly above the table, after the link paragraph'), and the pull request description says where the line is. A person needs to decide the placement: (a) keep the line directly above the table, below the status links, and update the spec's Design wording to match; or (b) put the line between the link paragraph and the status links, which is what the Design text says, and move the change to fit. Option (a) matches the current code and tests; option (b) needs a code change in src/orders/pages.ts and a test change.",
+      "status": "open",
+      "outside": true,
+      "evidence": "src/orders/pages.ts:83-86: `&lt;p>${!customerView && ...}Download CSV&lt;/p>` then `${statusLinks(status)}` then `${counts && html\\`&lt;p>...&lt;/p>\\`}` then `&lt;div class=\"table\">`. Spec Design line 23: 'renders one line in a &lt;p> placed directly after the existing link paragraph'. Live GET /orders (admin) returns `&lt;p class=\"statuses\">All ...&lt;/p>` before `&lt;p>2 draft, 1 placed, 1 shipped, 1 cancelled&lt;/p>`.",
+      "raisedRound": 2
+    }
+  ],
+  "e2e": {
+    "passed": 3,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "dacb4bd91c1b00698af337cf4e572764b7c5f3f05eb398bc005fe1bb4e1e7a7e",
+      "at": "2026-12-25T09:34:35.205Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "d581306992f88b5cce5b334a5aa5e5a74826b4686153694be59c660c859ee74d",
+      "at": "2026-12-25T13:45:06.991Z",
+      "open": [
+        "test/orders-status-counts.test.ts\u0000Test name says 'directly after the link paragraph' but the status links sit between"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "a155f4fe2119dfab0ecaffcfd20a04dc5f1af49358fea61427a824d5450c854f",
+      "at": "2026-12-25T13:52:23.069Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: one &lt;p> line above the table, after the link paragraph, text 'N draft, N placed, N shipped, N cancelled'. Code: src/orders/pages.ts:85-86 renders it between statusLinks (:84) and &lt;div class=\"table\"> (:87). Live signed-in check not possible this run (sign-in failed, app.log). Test 'is a line directly above the table, after the link paragraph (AC1)' passed in test-output.txt."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: four numbers equal the viewer's orders per status, staff and customer. Code: src/orders/routes.ts:106-107 counts listOrders(pool, customerOf(account)) before the status filter, rows and sort. Trusted tests passed: 'counts all orders for staff' (2/3/1/1 over 7 orders) and both customer tests in test-output.txt. Live signed-in check not possible this run."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: same line for sort=customer, date, total. Code: counts taken at routes.ts:106-107, sortOrders applied later at routes.ts:120. Test 'shows the same line for every sort (AC3)' passed in test-output.txt (orders-status-counts.test.ts, 10 tests). Live sort requests not possible this run (sign-in)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: a status with no orders shows 0; an empty list shows 0 draft, 0 placed, 0 shipped, 0 cancelled. Code: src/orders/status.ts countByStatus initialises every STATUSES key to 0. Tests 'shows 0 for a status with no orders (AC4)' and 'shows zero for every status (AC4)' passed in test-output.txt. Live check not possible this run."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: the four numbers sum to the number of orders the viewer may see, staff and customer. Code: countByStatus increments once per order (src/orders/status.ts). Test 'counts all orders for staff, and the four numbers sum to the orders listed' passed; customer tests sum to 4 and 3 rows (test-output.txt). Live check not possible this run."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: a customer's line counts only that customer's orders. Code: src/orders/routes.ts:106 scopes with customerOf(account) before countByStatus (:107). Tests 'counts only the orders of the customer, for the first customer' ('2 draft, 1 placed, 1 shipped, 0 cancelled', 4 rows) and 'for the second customer' ('0 draft, 2 placed, 0 shipped, 1 cancelled', 3 rows) passed in test-output.txt. Live customer session not available this run."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: new test file test/orders-status-counts.test.ts covers criteria 1 to 6, and the listed existing tests still pass. File is in changed-files.txt. test-output.txt: orders-status-counts.test.ts (10 tests), orders-csv (18), sort (6), status (1), access-customer (5), customer-page (20) all passed; 98 files, 1405 tests. test-result.json exitCode 0."
+    }
+  ]
+}

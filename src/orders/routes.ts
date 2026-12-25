@@ -12,6 +12,7 @@ import { readLine, readNewOrder, readShipment } from './input.js';
 import { lastPage, pageOf, parsePage } from './paging.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
 import { parseSort, sortOrders } from './sort.js';
+import { countByStatus } from './status.js';
 import {
   addLine,
   cancelOrder,
@@ -100,8 +101,11 @@ export const orderRoutes: Route[] = [
       const sort = parseSort(query);
       const page = parsePage(query);
       const status = parseStatusFilter(query);
-      // The customer scope applies first, so a customer only ever sees its own orders.
-      const orders = filterByStatus(await listOrders(pool, customerOf(account)), status);
+      // The customer scope applies first, so a customer only ever sees its own orders. The counts cover all of them,
+      // before the status filter, the rows and the sort.
+      const scoped = await listOrders(pool, customerOf(account));
+      const counts = countByStatus(scoped);
+      const orders = filterByStatus(scoped, status);
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       const rows = orders.map((order) => {
@@ -117,7 +121,7 @@ export const orderRoutes: Route[] = [
       const pages = lastPage(sorted.length);
       // An invalid page shows no rows; a page past the last one slices to nothing.
       const shown = page === null ? [] : pageOf(sorted, page);
-      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status) };
+      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status, counts) };
     },
   },
   {
