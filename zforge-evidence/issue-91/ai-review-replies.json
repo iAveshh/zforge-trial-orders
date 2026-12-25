@@ -1,0 +1,6 @@
+{
+  "f-1": {
+    "text": "Not changed in code. The finding asks for one line in the PR description (pr.md), which zforge-verify writes from the evidence, not from the code. The narrowed 'order list sorting' assertion in test/orders.test.ts (now the first 50 API orders, as criterion 1 requires) is a correct change; the description should name it on the next verify pass.",
+    "at": "2026-12-25T12:59:27.243Z"
+  }
+}

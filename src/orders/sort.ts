@@ -1,13 +1,19 @@
-import type { Totals } from '../pricing/price.js';
+import type { Totals } from '../pricing/totals.js';
 import type { OrderSummary } from './store.js';
 
 export type SortKey = 'date' | 'customer' | 'total';
 
 const KEYS: readonly SortKey[] = ['date', 'customer', 'total'];
 
-/** An order of the list, with the totals shown in the Total column. */
+/** An order of the list, with the totals shown in the Total column and the line count shown in the Lines column. */
 export interface ListedOrder extends OrderSummary {
   totals: Totals;
+  lineCount: number;
+}
+
+/** A listed order with the city of its customer, shown in the City column. */
+export interface ListedOrderRow extends ListedOrder {
+  customerCity: string;
 }
 
 /** The sort of the list from the query string. One value only; anything else means date. */
@@ -35,6 +41,6 @@ function compareBy(key: SortKey, a: ListedOrder, b: ListedOrder): number {
 }
 
 /** A sorted copy of the orders; the input is not changed. */
-export function sortOrders(orders: ListedOrder[], key: SortKey): ListedOrder[] {
+export function sortOrders<T extends ListedOrder>(orders: T[], key: SortKey): T[] {
   return [...orders].sort((a, b) => compareBy(key, a, b) || newestFirst(a, b));
 }

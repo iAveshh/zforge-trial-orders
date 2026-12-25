@@ -1,13 +1,15 @@
 import { assertOrderOf, isCustomer } from '../accounts/access.js';
-import { listCustomers } from '../customers/store.js';
+import { citiesOf, listCustomers } from '../customers/store.js';
 import { listEmailsOfOrder } from '../emails/store.js';
 import { formWhole, type Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
-import { orderTotals } from '../pricing/price.js';
+import { orderTotals } from '../pricing/totals.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
+import { filterByStatus, parseStatusFilter } from './filter.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
+import { lastPage, pageOf, parsePage } from './paging.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
 import { parseSort, sortOrders } from './sort.js';
 import { countByStatus } from './status.js';
@@ -25,8 +27,8 @@ import {
 } from './store.js';
 
 function create({ pool, fields }: Context, read: Fields = fields): Promise<Order> {
-  const { customerId, note } = readNewOrder(read);
-  return createOrder(pool, customerId, note);
+  const { customerId, note, discountCode } = readNewOrder(read);
+  return createOrder(pool, customerId, note, discountCode);
 }
 
 function add({ pool, id, fields }: Context, read: Fields = fields): Promise<Order> {
@@ -97,12 +99,35 @@ export const orderRoutes: Route[] = [
     customerAllowed: true,
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
+<<<<<<< a5e72907a093140d7a3a6b301fef394bf064b92a
       const orders = await listOrders(pool, customerOf(account));
       // The counts come from the same scoped list as the table, before the rows are built and sorted.
       const counts = countByStatus(orders);
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
       const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
       return { page: ordersPage(sortOrders(rows, sort), counts, isCustomer(account)) };
+=======
+      const page = parsePage(query);
+      const status = parseStatusFilter(query);
+      // The customer scope applies first, so a customer only ever sees its own orders.
+      const orders = filterByStatus(await listOrders(pool, customerOf(account)), status);
+      const lines = await listLinesOf(pool, orders.map((order) => order.id));
+      const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
+      const rows = orders.map((order) => {
+        const orderLines = lines.get(order.id) ?? [];
+        return {
+          ...order,
+          totals: orderTotals(orderLines),
+          lineCount: orderLines.length,
+          customerCity: cities.get(order.customerId) ?? '',
+        };
+      });
+      const sorted = sortOrders(rows, sort);
+      const pages = lastPage(sorted.length);
+      // An invalid page shows no rows; a page past the last one slices to nothing.
+      const shown = page === null ? [] : pageOf(sorted, page);
+      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status) };
+>>>>>>> 59fea3b3b1b59d02b2f11f89c41a7920c7241910
     },
   },
   {
