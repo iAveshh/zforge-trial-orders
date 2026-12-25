@@ -6,7 +6,14 @@ import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import type { Invoice, Payment } from './store.js';
 
-export function invoicePage(invoice: Invoice, order: Order, customer: Customer, payments: Payment[]): Html {
+/** The invoice page. A customer's view has no pay form: a customer pays nothing through this application. */
+export function invoicePage(
+  invoice: Invoice,
+  order: Order,
+  customer: Customer,
+  payments: Payment[],
+  customerView = false,
+): Html {
   return layout(
     `Invoice ${invoice.number}`,
     html`<dl>
@@ -50,7 +57,7 @@ export function invoicePage(invoice: Invoice, order: Order, customer: Customer, 
         <dd>${formatCents(invoice.totalCents)}</dd>
       </dl>
       <p><a href="/invoices/${invoice.id}/print">Printable invoice</a></p>
-      ${invoice.status === 'open' &&
+      ${!customerView && invoice.status === 'open' &&
       html`<form class="fields" method="post" action="/invoices/${invoice.id}/pay">
         <label>Card token <input name="cardToken" required maxlength="100" /></label>
         <button>Pay ${formatCents(invoice.totalCents)}</button>

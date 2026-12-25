@@ -11,10 +11,11 @@ import type { ListedOrder } from './sort.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
-export function ordersPage(orders: ListedOrder[]): Html {
+/** The list of orders. A customer's list has no "New order" link: a customer creates nothing. */
+export function ordersPage(orders: ListedOrder[], customerView = false): Html {
   return layout(
     'Orders',
-    html`<p><a href="/orders/new">New order</a> <a href="/api/orders.csv">Download CSV</a></p>
+    html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
       <div class="table">
         <table>
           <thead>
@@ -133,8 +134,9 @@ function emailsSection(emails: EmailRow[]): Html {
 /**
  * The returns of a shipped order: the list, and the form to record one. Other orders have no section.
  * Each return's pieces are listed per order line, and each line's pieces already returned are shown.
+ * A customer sees the list only: no "Pay back" button and no form to record a return.
  */
-function returnsSection(order: Order, returns: ReturnRecord[]): Html {
+function returnsSection(order: Order, returns: ReturnRecord[], customerView: boolean): Html {
   const returnedBefore = new Map<number, number>();
   for (const ret of returns) {
     for (const line of ret.lines) {
@@ -169,14 +171,16 @@ function returnsSection(order: Order, returns: ReturnRecord[]): Html {
                   <td class="number">${formatCents(ret.refundCents)}</td>
                   <td>
                     ${ret.refundedAt ??
-                    html`<form method="post" action="/returns/${ret.id}/refund"><button>Pay back</button></form>`}
+                    (!customerView &&
+                      html`<form method="post" action="/returns/${ret.id}/refund"><button>Pay back</button></form>`)}
                   </td>
                 </tr>`,
               )}
             </tbody>
           </table>
         </div>`}
-    <h3>Record a return</h3>
+    ${!customerView &&
+    html`<h3>Record a return</h3>
     <form method="post" action="/orders/${order.id}/returns">
       <label>
         Condition
@@ -210,16 +214,26 @@ function returnsSection(order: Order, returns: ReturnRecord[]): Html {
         </table>
       </div>
       <button>Record return</button>
-    </form>`;
+    </form>`}`;
 }
 
+/** What only staff see on an order: the products to add a line from, and the e-mails with their resend buttons. */
+export interface StaffParts {
+  products: Product[];
+  emails: EmailRow[];
+}
+
+/**
+ * The order page. Without `staff` it is the customer view: no add-line form, no action form, no return or
+ * refund control, and no e-mail section. The customer view is built, not hidden with CSS.
+ */
 export function orderPage(
   order: Order,
-  products: Product[],
   totals: Totals,
-  emails: EmailRow[],
   returns: ReturnRecord[],
+  staff: StaffParts | undefined,
 ): Html {
+  const customerView = staff === undefined;
   return layout(
     `Order #${order.id}`,
     html`<dl>
@@ -278,8 +292,8 @@ export function orderPage(
       </dl>
       ${order.invoiceId !== null &&
       html`<p><a href="/invoices/${order.invoiceId}">Invoice ${order.invoiceNumber}</a></p>`}
-      ${emailsSection(emails)}
-      ${order.status === 'shipped' && returnsSection(order, returns)}
-      ${actions(order)} ${order.status === 'draft' && addLineForm(order, products)}`,
+      ${staff && emailsSection(staff.emails)}
+      ${order.status === 'shipped' && returnsSection(order, returns, customerView)}
+      ${staff && actions(order)} ${staff && order.status === 'draft' && addLineForm(order, staff.products)}`,
   );
 }

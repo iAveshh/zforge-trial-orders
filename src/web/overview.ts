@@ -1,3 +1,4 @@
+import { isCustomer } from '../accounts/access.js';
 import type { Route } from '../http/router.js';
 import { html } from './html.js';
 import { layout } from './layout.js';
@@ -6,7 +7,10 @@ export const overviewRoutes: Route[] = [
   {
     method: 'GET',
     path: '/',
-    handle: async ({ pool }) => {
+    customerAllowed: true,
+    handle: async ({ pool, account }) => {
+      // The overview counts the whole business; a customer has no overview and goes to its orders.
+      if (isCustomer(account)) return { redirect: '/orders' };
       const counts = (
         await pool.query(
           `SELECT (SELECT count(*) FROM products) AS products,

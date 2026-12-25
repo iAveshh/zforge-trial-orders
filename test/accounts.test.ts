@@ -369,7 +369,8 @@ describe('sign-in routes', () => {
   let app: TestApp;
 
   beforeEach(async () => {
-    app = await startApp();
+    // No session of the helper: these tests count the account and session rows.
+    app = await startApp({ session: false });
     await createAccount(app.db.pool, 'ann@example.com', await hashPassword('secret'), 'admin', null);
   });
 
@@ -471,9 +472,13 @@ describe('sign-in routes', () => {
     expect(unknown.headers.get('set-cookie')).toContain('Max-Age=0');
   });
 
-  it('leaves the existing pages answering 200 with no cookie', async () => {
-    expect((await app.get('/')).status).toBe(200);
-    expect((await app.get('/api/products')).status).toBe(200);
+  it('redirects the existing pages to sign-in with no cookie', async () => {
+    const page = await app.get('/');
+    expect(page.status).toBe(303);
+    expect(page.location).toBe('/sign-in');
+    const api = await app.get('/api/products');
+    expect(api.status).toBe(401);
+    expect(api.json.error.code).toBe('sign_in_required');
   });
 });
 
@@ -482,7 +487,8 @@ describe('account creation over HTTP', () => {
   let customer: number;
 
   beforeEach(async () => {
-    app = await startApp();
+    // No session of the helper: these tests count the account rows.
+    app = await startApp({ session: false });
     const { rows } = await app.db.pool.query(
       `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country)
        VALUES ('Harbour', 'orders@harbour.example.com', '1 Quay', '', 'Town', 'AB1', 'GB') RETURNING id`,
@@ -671,6 +677,16 @@ describe('startup and documentation', () => {
   it('drops the sentence that says no page or API route requires a session, in both files', () => {
     for (const file of ['../README.md', '../docs/api.md']) {
       expect(read(file).toLowerCase(), file).not.toContain('no page or api route requires a session');
+    }
+  });
+
+  it('names the open routes in both files', () => {
+    for (const file of ['../README.md', '../docs/api.md']) {
+      const text = read(file);
+      for (const route of ['GET /health', 'GET /sign-in', 'POST /sign-in', 'POST /api/sign-in', 'POST /api/sign-out']) {
+        expect(text, `${file}: ${route}`).toContain(route);
+      }
+      expect(text.toLowerCase(), file).toContain('every other route needs a session');
     }
   });
 

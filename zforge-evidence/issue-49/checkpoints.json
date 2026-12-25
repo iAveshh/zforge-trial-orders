@@ -1,0 +1,71 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T01:21:46.949Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS with 8 points: unknown /api paths order vs session gate; wording of writes in the customer list; customer order page must omit the product list and forms server-side; no invoice API exists; returns scope needed an assumption; ownership before invoice service calls; reuse of Context.session and one account lookup; README sentence on ADMIN_EMAIL/ADMIN_PASSWORD at first start. All 8 applied to the spec; the returns scope is kept and recorded under Assumptions for the spec gate.",
+    "at": "2026-12-25T01:21:48.858Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T01:29:46.470Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS (wording/consistency). Changed: criterion 1 excludes open routes (covered by 2); open sign-in/sign-out POSTs answer as for anyone, so criterion 6 excludes them; unknown paths and methods for a customer answer 403 not_allowed (criterion 7); list route GET /api/orders/:id/returns uses Order not found; body checks and foreign Origin rule stated for any request with a body or changing method (criterion 11).",
+    "at": "2026-12-25T01:30:19.157Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T01:36:06.211Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: invoices in the API (goal 3 vs no invoice API in Design 5); foreign Origin scope (Design 1 every method vs criterion 11 POST only); no page test that /orders shows only own orders; vague oracles in criteria 2, 5, 7, 10; /api without slash and redirect status for GET / unstated. Revision left these unchanged: the feedback says everything except the three listed corrections is right and must stay. The three corrections were applied; the concerns are reported to the requester in the final output.",
+    "at": "2026-12-25T01:36:41.227Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS) on the draft plan: gate order fixed (no-account check before route lookup); red and green commit rule clarified (gate tests and the existing-test change commit together); Task 1 and Task 4 test-first steps made explicit; vague references named (getInvoice/getOrder messages, section title, timeout); Task 8 folded into Task 2; AsyncLocalStorage created in access.ts.",
+    "at": "2026-12-25T01:43:04.146Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS on the revised plan; changed: the admin and staff projects set ZFORGE_TEST_ROLE explicitly; the staff-session test creates its own staff account; the staff run file list is named; any unexplained staff failure stops the build. Criteria 1-12 and the seven feedback points were found covered.",
+    "at": "2026-12-25T01:53:40.345Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Gate order, deny-by-default customer list (the ten routes of spec step 5), ownership checks before other services, customer-filtered lists and CSV, session expiry and customer views were checked against the code; no blocking defect. Open nits: anonymous visitors see the staff navigation (page names only, gate refuses them); a fallback navigation on a double lookup failure. Test output, review.md and security.md give no concern.",
+    "at": "2026-12-25T02:20:27.591Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Gate, ownership checks and customer view match spec criteria 1 to 12 on reading. Fix e19673a removes the repeated session lookup. Open nits: hand-typed staff file list in vitest.config.ts; extra session lookup on error paths with a cookie. The recorded test run predates e19673a; the post-fix test and build passed when run by hand.",
+    "at": "2026-12-25T02:32:05.645Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking, and both points are handled. The redaction in security.md is fixed and the evidence verifies. The recorded test run predates fix e19673a; the workflow re-runs the tests after verify, and the post-fix test and build passed by hand. The deploy is the sandbox command with a temporary database and no real hosting, so it is reversible. Its /health check does not catch a missing first account, which the README covers. Open nits for the human reviewer: the hand-typed staff test list and the extra session lookup on error paths.",
+    "at": "2026-12-25T02:32:47.137Z"
+  }
+]

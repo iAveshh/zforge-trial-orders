@@ -55,8 +55,11 @@ const SUMMARY = `SELECT o.id, o.customer_id AS "customerId", c.name AS "customer
     o.warehouse_id AS "warehouseId", w.name AS "warehouseName"
   FROM orders o JOIN customers c ON c.id = o.customer_id LEFT JOIN warehouses w ON w.id = o.warehouse_id`;
 
-export async function listOrders(pool: pg.Pool): Promise<OrderSummary[]> {
-  return (await pool.query(`${SUMMARY} ORDER BY o.created_at DESC, o.id DESC`)).rows;
+/** Every order, newest first; only the orders of one customer when a customer id is given. */
+export async function listOrders(pool: pg.Pool, customerId?: number): Promise<OrderSummary[]> {
+  if (customerId === undefined) return (await pool.query(`${SUMMARY} ORDER BY o.created_at DESC, o.id DESC`)).rows;
+  return (await pool.query(`${SUMMARY} WHERE o.customer_id = $1 ORDER BY o.created_at DESC, o.id DESC`, [customerId]))
+    .rows;
 }
 
 export interface OrderExportRow extends OrderSummary {
@@ -64,8 +67,8 @@ export interface OrderExportRow extends OrderSummary {
 }
 
 /** Every order with its total, newest first. The total is computed from the stored lines, not read from invoices. */
-export async function listOrderExport(pool: pg.Pool): Promise<OrderExportRow[]> {
-  const summaries = await listOrders(pool);
+export async function listOrderExport(pool: pg.Pool, customerId?: number): Promise<OrderExportRow[]> {
+  const summaries = await listOrders(pool, customerId);
   const lineRows: (PricedLine & { orderId: number })[] = (
     await pool.query(`SELECT order_id AS "orderId", quantity, unit_price_cents AS "unitPriceCents", tax_rate AS "taxRate"
       FROM order_lines`)

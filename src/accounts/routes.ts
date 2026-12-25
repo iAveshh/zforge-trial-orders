@@ -3,7 +3,7 @@ import type { Route } from '../http/router.js';
 import { clearedSessionCookie, sessionCookie } from './cookie.js';
 import { signInPage } from './pages.js';
 import { createAccountAs, signIn } from './service.js';
-import { deleteSession, findSessionAccount } from './store.js';
+import { deleteSession } from './store.js';
 
 /** A failed sign-in throws an AppError, which the app answers as a page or as JSON, as for every route. */
 export const accountRoutes: Route[] = [
@@ -15,8 +15,9 @@ export const accountRoutes: Route[] = [
   {
     method: 'GET',
     path: '/api/me',
-    handle: async ({ pool, session }) => {
-      const account = session === undefined ? undefined : await findSessionAccount(pool, session);
+    customerAllowed: true,
+    handle: async ({ account }) => {
+      // The gate has looked the session up; a request without a live session never gets here.
       if (!account) throw new AppError(401, 'sign_in_required', 'Sign in first');
       return { status: 200, json: { email: account.email, role: account.role, customerId: account.customerId } };
     },
@@ -40,10 +41,9 @@ export const accountRoutes: Route[] = [
   {
     method: 'POST',
     path: '/api/accounts',
-    handle: async ({ pool, fields, session }) => {
-      // The body checks run in the app before this handler; the sign-in and admin checks run in the service.
-      const caller = session === undefined ? undefined : await findSessionAccount(pool, session);
-      return { status: 201, json: await createAccountAs(pool, caller, fields) };
+    handle: async ({ pool, fields, account }) => {
+      // The body checks and the sign-in check run in the app before this handler; the admin check runs in the service.
+      return { status: 201, json: await createAccountAs(pool, account, fields) };
     },
   },
   {

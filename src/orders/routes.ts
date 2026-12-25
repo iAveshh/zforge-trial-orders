@@ -1,3 +1,4 @@
+import { assertOrderOf, isCustomer } from '../accounts/access.js';
 import { listCustomers } from '../customers/store.js';
 import { listEmailsOfOrder } from '../emails/store.js';
 import { formWhole, type Fields } from '../http/input.js';
@@ -52,13 +53,26 @@ function action(name: string, run: (context: Context) => Promise<Order>): Route[
   ];
 }
 
+/**
+ * A customer sees only its own orders; admin and staff see all of them (undefined). A customer with no customer
+ * id matches no order: ids start at 1, so 0 matches none.
+ */
+const customerOf = (account: Context['account']): number | undefined =>
+  isCustomer(account) ? (account?.customerId ?? 0) : undefined;
+
 export const orderRoutes: Route[] = [
-  { method: 'GET', path: '/api/orders', handle: async ({ pool }) => ({ json: { orders: await listOrders(pool) } }) },
+  {
+    method: 'GET',
+    path: '/api/orders',
+    customerAllowed: true,
+    handle: async ({ pool, account }) => ({ json: { orders: await listOrders(pool, customerOf(account)) } }),
+  },
   {
     method: 'GET',
     path: '/api/orders.csv',
-    handle: async ({ pool }) => ({
-      text: ordersCsv(await listOrderExport(pool)),
+    customerAllowed: true,
+    handle: async ({ pool, account }) => ({
+      text: ordersCsv(await listOrderExport(pool, customerOf(account))),
       contentType: 'text/csv; charset=utf-8',
       filename: 'orders.csv',
     }),
@@ -79,12 +93,13 @@ export const orderRoutes: Route[] = [
   {
     method: 'GET',
     path: '/orders',
-    handle: async ({ pool, query }) => {
+    customerAllowed: true,
+    handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
-      const orders = await listOrders(pool);
+      const orders = await listOrders(pool, customerOf(account));
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
       const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
-      return { page: ordersPage(sortOrders(rows, sort)) };
+      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
     },
   },
   {
@@ -95,11 +110,16 @@ export const orderRoutes: Route[] = [
   {
     method: 'GET',
     path: '/orders/:id',
-    handle: async ({ pool, id }) => {
+    customerAllowed: true,
+    handle: async ({ pool, id, account }) => {
+      await assertOrderOf(pool, account, id);
       const order = await getOrder(pool, id);
-      const emails = await listEmailsOfOrder(pool, id);
       const returns = await listReturnRows(pool, id);
-      return { page: orderPage(order, await listProducts(pool), orderTotals(order.lines), emails, returns) };
+      // A customer's view has no product list and no e-mail section.
+      const staff = isCustomer(account)
+        ? undefined
+        : { products: await listProducts(pool), emails: await listEmailsOfOrder(pool, id) };
+      return { page: orderPage(order, orderTotals(order.lines), returns, staff) };
     },
   },
   {

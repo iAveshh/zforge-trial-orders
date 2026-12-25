@@ -1,3 +1,4 @@
+import { currentViewer, isCustomer } from '../accounts/access.js';
 import { html, type Html } from './html.js';
 
 const STYLE = html`
@@ -26,6 +27,21 @@ const STYLE = html`
   }
 `;
 
+/** The navigation: the full one for admin and staff, and for a request with no viewer; "Orders" only for a customer. */
+function navigation(): Html {
+  if (isCustomer(currentViewer())) return html`<nav><a href="/orders">Orders</a></nav>`;
+  return html`<nav>
+            <a href="/">Overview</a>
+            <a href="/orders">Orders</a>
+            <a href="/products">Products</a>
+            <a href="/warehouses">Warehouses</a>
+            <a href="/reports/stock">Stock report</a>
+            <a href="/reports/returns">Returns report</a>
+            <a href="/price-lists">Price lists</a>
+            <a href="/customers">Customers</a>
+          </nav>`;
+}
+
 export function layout(title: string, content: Html): Html {
   return html`<!doctype html>
     <html lang="en">
@@ -37,16 +53,7 @@ export function layout(title: string, content: Html): Html {
       </head>
       <body>
         <header>
-          <nav>
-            <a href="/">Overview</a>
-            <a href="/orders">Orders</a>
-            <a href="/products">Products</a>
-            <a href="/warehouses">Warehouses</a>
-            <a href="/reports/stock">Stock report</a>
-            <a href="/reports/returns">Returns report</a>
-            <a href="/price-lists">Price lists</a>
-            <a href="/customers">Customers</a>
-          </nav>
+          ${navigation()}
         </header>
         <main>
           <h1>${title}</h1>
@@ -58,5 +65,7 @@ export function layout(title: string, content: Html): Html {
 
 /** The error page; its message carries the error code in data-code, so a page answer names the same code as the API. */
 export function errorPage(title: string, message: string, code: string): Html {
-  return layout(title, html`<p data-code="${code}">${message}</p><p><a href="/">Go to the overview</a></p>`);
+  // A customer has no overview, so the page offers no link to it.
+  const back = isCustomer(currentViewer()) ? '' : html`<p><a href="/">Go to the overview</a></p>`;
+  return layout(title, html`<p data-code="${code}">${message}</p>${back}`);
 }

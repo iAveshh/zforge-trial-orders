@@ -2,7 +2,7 @@
 
 Orders, invoices and shipping for a small wholesaler. A TypeScript application serves the web pages and a JSON API, keeps its data in Postgres and asks a small Python service to check invoice totals and to print invoices.
 
-Accounts and sign-in exist (`/sign-in`, `POST /api/sign-in`). Only `GET /api/me` and `POST /api/accounts` require a session, and an admin adds accounts through `POST /api/accounts`; anyone who can reach the application can still use the other routes. It runs on an internal network for now.
+Accounts and sign-in exist (`/sign-in`, `POST /api/sign-in`). The open routes are `GET /health`, `GET /sign-in`, `POST /sign-in`, `POST /api/sign-in` and `POST /api/sign-out`; every other route needs a session. A page without a session goes to `/sign-in`, and an API call answers 401 `sign_in_required`. `GET /api/me` tells the signed-in account its role, and an admin adds accounts through `POST /api/accounts`. A `customer` account sees only its own orders, invoices and returns, and changes nothing: its other calls answer 403 `not_allowed`. It runs on an internal network for now.
 
 ## What you need
 
@@ -14,13 +14,15 @@ Accounts and sign-in exist (`/sign-in`, `POST /api/sign-in`). Only `GET /api/me`
 
 ```
 export DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres
+export ADMIN_EMAIL=admin@example.com
+export ADMIN_PASSWORD=choose-a-long-password
 bash scripts/install.sh
 npm run build
 node scripts/seed.mjs
 bash scripts/start.sh
 ```
 
-Then open http://127.0.0.1:3000. The seed adds made-up products, customers and orders, and can be run again. Database migrations run when the application starts.
+Then open http://127.0.0.1:3000 and sign in at `/sign-in` with `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Set both on the first start: with no account, nobody can sign in, and the first account is made only from these two settings when no account exists. The seed adds made-up products, customers and orders, and can be run again. Database migrations run when the application starts.
 
 ## Test and deploy
 
@@ -40,8 +42,8 @@ Set them as environment variables.
 | `PORT` | `3000` | port of the application |
 | `HOST` | `127.0.0.1` | address the application listens on |
 | `INVOICE_PORT` | `3100` | port of the invoice service, which listens on 127.0.0.1 only |
-| `ADMIN_EMAIL` | none | email of the first account; used only to create that account when no account exists, and ignored after that |
-| `ADMIN_PASSWORD` | none | password of the first account; set it with `ADMIN_EMAIL`, and it is never logged |
+| `ADMIN_EMAIL` | none | email of the first account; set it on the first start, because it creates that account when no account exists, and it is ignored after that |
+| `ADMIN_PASSWORD` | none | password of the first account; set it with `ADMIN_EMAIL` on the first start, and it is never logged |
 
 ## How it works
 
