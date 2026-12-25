@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict APPROVE. Nits: the Assumptions cite the requester's revision decision (kept, it is the requester's own decision); the tier sentence in Risks is a workflow fact (kept, it is short); the design now names the listOrders result (OrderSummary[]) as the input of countByStatus, which matches src/orders/store.ts.",
     "at": "2026-12-25T09:04:58.673Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:13:00.397Z",
+    "advisorError": "advisor tool not available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (plan) raised CONCERNS: html template joins arrays with empty string, so the separator moved inside each item; explicit Record cast and Pick<OrderSummary,'status'> input; shipping stock via stockIn; per-customer orders via POST /api/orders; customer session via createAccount/createSession; env var note corrected; ship and cancel use JSON API routes. Re-check: no blocking issue remains.",
+    "at": "2026-12-25T09:14:17.185Z"
   }
 ]
