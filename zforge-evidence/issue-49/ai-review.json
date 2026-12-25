@@ -1,0 +1,105 @@
+{
+  "round": 1,
+  "codeSig": "b5f0c02ab33fed71250fe9b13b557c0591b6fff36742efe47393acf5a6d69d5f",
+  "at": "2026-12-25T02:25:37.125Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "test/helpers/app.ts",
+      "title": "adminOnly skip helper is defined but never called",
+      "body": "The helper adminOnly skips a test in the staff run (it.skip). No test file calls it: a grep of test/ finds only its definition. Nothing is skipped today, so this is not a hidden skip, but the spec (plan Task 7) expected it to wrap the admin-only assertions, and an unused skip marker is easy to start using silently later. pr.md does not mention it.",
+      "status": "open",
+      "suggestion": "Remove adminOnly and the unused it import from test/helpers/app.ts, or use it on the admin-only assertions and say so in pr.md.",
+      "evidence": "test/helpers/app.ts:43-44 defines adminOnly with it.skip; grep for adminOnly in test/ returns only that definition (test/staff-session.test.ts:47 uses a local variable of the same name).",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 17,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "b5f0c02ab33fed71250fe9b13b557c0591b6fff36742efe47393acf5a6d69d5f",
+      "at": "2026-12-25T02:25:37.125Z",
+      "open": [
+        "test/helpers/app.ts\u0000adminOnly skip helper is defined but never called"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: no session gives 303 to /sign-in for pages and 401 sign_in_required for /api/, for every route and spelling. E2E: GET /orders 303 to /sign-in; HEAD /orders 303; GET / 303; GET /api/orders 401 sign_in_required; PUT /api/orders 401; GET /api/nope 401; GET /api/orders?x=1 401; HEAD /health 303; GET /health/ 303. Test 'sends every route of the real route list to sign-in or 401, with every spelling' passed (test-output.txt)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: open routes answer as today without a session. E2E: GET /health 200 with no session; GET /sign-in 200; POST /api/sign-out 204. Tests passed: 'keeps GET /sign-in and POST /sign-in open', 'keeps POST /api/sign-in open', 'answers POST /api/sign-out 204 and deletes the session of a cookie', and 'answers GET /health 503 down within 5 s ... and does no session lookup' (test/access-gate.test.ts). OPEN_ROUTES in src/accounts/access.ts is the five exact pairs."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: admin and staff answer every route as today. test-output.txt: the staff project ran the existing route suites with ZFORGE_TEST_ROLE=staff and passed (90 files, 1362 tests in both projects). Test 'answers every GET route, in every spelling, the same for a staff session as for an admin session' (test/staff-session.test.ts) passed in both runs. src/app.ts adds no role check for admin or staff."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: customer GET /api/orders and /api/orders.csv list only own orders. Test 'lists only its own orders in the API, and its own orders only in the CSV (criterion 4)' passed (test/access-ownership.test.ts). src/orders/store.ts listOrders adds WHERE customer_id = $1; src/orders/routes.ts customerOf passes the account customerId."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: own objects show; foreign and unknown ones answer identically (404 not_found, same text). Tests passed: order page, returns API, invoice page and print, return print (test/access-ownership.test.ts), comparing the whole response text with the unknown-id text. src/accounts/access.ts assertOrderOf/assertInvoiceOf/assertReturnOf throw notFound before any service call."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: customer POSTs that change data answer 403 not_allowed and change nothing. Tests passed: 'answers 403 not_allowed to every route that changes data, in every spelling, and changes no row' and 'answers 403 not_allowed to the named writes, on its own order and on another customer's order' (test/access-customer.test.ts), with row counts unchanged. No data-changing route carries customerAllowed in src/."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: customer reads outside the list and unknown paths answer 403 not_allowed. Tests passed: 'answers 403 not_allowed to every read route that is not in the customer list, in every spelling' and 'answers an unknown path, and the spellings of the open routes, 403 not_allowed to a customer' (test/access-customer.test.ts). src/app.ts returns 403 when findRoute fails for a customer. The customer 403 was not sent live: no session credentials here."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: customer / redirects to /orders; no action forms, no New order link, no product list or e-mail section; Orders-only nav. Tests passed in test/access-pages.test.ts (redirect, list, order pages, invoice, return print, nav and error page). src/web/overview.ts redirects; src/web/layout.ts navigation() returns only the Orders link for a customer; src/orders/pages.ts and src/invoices/pages.ts omit forms for customerView."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: customer GET /api/me answers 200 with email, role customer and customerId. Test 'answers its own account as 200 with email, role customer and its customer id (criterion 9)' passed (test/access-ownership.test.ts). src/accounts/routes.ts /api/me reads context.account and is customerAllowed."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Spec: an expired session gets the same answers as no session. Test 'answers a request with a session of an expired row like one with no session' passed (test/access-gate.test.ts). E2E: GET /api/orders with an unknown session cookie gives 401 sign_in_required, the same as no cookie. src/app.ts treats an unresolved session as no account."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Spec: foreign Origin gives 403 foreign_origin and bad bodies give 413/400 before the session check, for any caller. E2E without a session: POST /api/orders with Origin http://evil.example gives 403 foreign_origin; POST /api/orders with malformed JSON gives 400 invalid_input. Tests passed for 413 too (oversized body, with and without a session) in test/access-gate.test.ts. src/app.ts runs isForeign and readFields before accountOf."
+    },
+    {
+      "criterion": 12,
+      "verdict": "met",
+      "evidence": "Spec: Errors table and README/docs describe the open routes and the customer rule. README.md line 10 names the five open routes and the customer rule; docs/api.md line 53 (access rule) and the not_found, sign_in_required and not_allowed rows match. Test 'names the open routes in both files' passed (test/accounts.test.ts)."
+    }
+  ]
+}
