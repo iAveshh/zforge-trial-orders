@@ -54,7 +54,7 @@ advisor:
 aiReview:
   enabled: true
   e2e:
-    start: "bash scripts/start.sh"
+    start: "bash scripts/start-review.sh"   # with one signed-in session for each role, printed in its log
     ready: http://127.0.0.1:3000/health
     use: [api, browser]
 network:
