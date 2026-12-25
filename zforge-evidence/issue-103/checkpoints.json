@@ -30,5 +30,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS: halt at Task 1 until a human picks the lock path (npm ci cannot add pino); Tasks 2-6 depend on Task 1; added failing test for the silent helper; added PR-description check for the pino version. Applied all.",
     "at": "2026-12-25T08:40:18.596Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. The request log now logs the real path of a matched route (fixed in the verify run: it had logged the pattern). The fix has a test, the suite and build pass, review.md and security.md describe the current code, and each acceptance criterion maps to a test in pr.md. One nit is open (an unused optional parameter in createRequestLogger). Complete and safe for human review.",
+    "at": "2026-12-25T09:01:36.827Z"
   }
 ]
