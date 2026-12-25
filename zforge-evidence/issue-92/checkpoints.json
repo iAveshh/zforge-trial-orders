@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer (CONCERNS on first draft): red step, AC7 customer-detail check, AC mapping and draft with past date were fixed; tests and commits now green per task. Re-review: APPROVE.",
     "at": "2026-12-25T08:53:04.999Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:05:07.426Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all eight acceptance criteria met by the code and tests; tests and build passed (1309 tests, build exit 0); no blocking risk for human review. Nit: a long line in routes.ts for the formatter.",
+    "at": "2026-12-25T09:05:25.290Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:05:34.635Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete; diff matches spec; tests and build passed; sandbox deploy uses a temporary database and leaves nothing behind; no schema change or data write. Non-blocking: refused egress to the agent log host is reported in network.json.",
+    "at": "2026-12-25T09:05:59.909Z"
   }
 ]
