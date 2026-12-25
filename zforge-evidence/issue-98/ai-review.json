@@ -1,0 +1,118 @@
+{
+  "round": 1,
+  "codeSig": "ba9f2e88d4854113570350c41463fc2a15391f07466600e0c17b78bd4103600a",
+  "at": "2026-12-25T08:49:45.566Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "f-1",
+      "severity": "high",
+      "file": "src/orders/routes.ts",
+      "title": "GET /api/orders/:id does not exist, so criterion 5 is not met",
+      "body": "Criterion 5 requires GET /api/orders/:id to carry source. No such route exists: src/orders/routes.ts defines no GET on /api/orders/:id (only POST /api/orders/:id/lines, the place, cancel and ship actions, and the invoice and returns routes), and the running app answers 404 not_found. The change does not add it. getOrder does select source, but it is reached only through the POST answers and the HTML order page, so the source is shown, just not on the route the criterion names.",
+      "status": "open",
+      "criterion": 5,
+      "suggestion": "Either add { method: 'GET', path: '/api/orders/:id', customerAllowed: true, handle } to src/orders/routes.ts, after assertOrderOf(pool, account, id), returning await getOrder(pool, id) as json, so that it carries source; or, if a person decides that route is not wanted, follow the decision finding f-3.",
+      "evidence": "node .zforge/zforge.mjs review http GET /api/orders/4 (staff session) -> HTTP 404 {\"error\":{\"code\":\"not_found\",\"message\":\"Page not found\"}}. Searching src for '/api/orders/:id' finds only /api/orders/:id/invoice, /api/orders/:id/returns, /api/orders/:id/lines and the action routes in src/orders/routes.ts.",
+      "raisedRound": 1
+    },
+    {
+      "id": "f-2",
+      "severity": "medium",
+      "file": "PR description",
+      "title": "PR description claims a detail API that does not exist",
+      "body": "pr.md says the order in the API, including the detail, carries source. There is no order detail API route (see f-1). The AC5 note says GET /api/orders/:id 'reads through the same query', which implies a route that the app does not have. The description should match the change.",
+      "status": "open",
+      "criterion": 5,
+      "suggestion": "Describe what the change does: the create and add-line answers and GET /api/orders carry source, and the order page shows it. Remove the GET /api/orders/:id claim unless f-1 adds that route.",
+      "evidence": "pr.md line 12: \"The order in the API (detail, list and the answer of the create and add-line calls) carries `source`.\" pr.md line 25: \"`GET /api/orders/:id` reads through the same query but has no direct assertion.\" The route answers 404 (review http GET /api/orders/4).",
+      "raisedRound": 1
+    },
+    {
+      "id": "f-3",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should GET /api/orders/:id exist, or should criterion 5 drop it?",
+      "body": "Question for a person. Option A: add GET /api/orders/:id, a customer-scoped GET that returns the same order as the POST answer, and keep criterion 5 as written in zforge-evidence/issue-98/spec.md. Option B: remove GET /api/orders/:id from criterion 5 and from the Design section of the spec. The list, the create and add-line answers and the order page already show source, so the change would then meet the rest of the spec. The builder does not act on this; a person answers it on the pull request or in zforge-evidence/issue-98/ai-review-decisions.json.",
+      "status": "open",
+      "criterion": 5,
+      "evidence": "Criterion 5 names GET /api/orders/:id. review http GET /api/orders/4 returns 404 not_found. The route is not in src/orders/routes.ts.",
+      "raisedRound": 1
+    },
+    {
+      "id": "f-4",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "The spec's Open questions section reads 'None' but counts as one open question",
+      "body": "The Open questions section of zforge-evidence/issue-98/spec.md has one item, 'None', and the run counts one open question. Either confirm that no question is open, or name the question. The builder does not act on this; a person answers it in zforge-evidence/issue-98/ai-review-decisions.json or on the pull request.",
+      "status": "open",
+      "evidence": "spec.md, Open questions section: \"- None\". The run prompt's Review facts say the spec lists 1 open question.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 5,
+    "failed": 1
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "ba9f2e88d4854113570350c41463fc2a15391f07466600e0c17b78bd4103600a",
+      "at": "2026-12-25T08:49:45.566Z",
+      "open": [
+        "src/orders/routes.ts\u0000GET /api/orders/:id does not exist, so criterion 5 is not met",
+        "PR description\u0000PR description claims a detail API that does not exist"
+      ],
+      "serious": [
+        "src/orders/routes.ts\u0000GET /api/orders/:id does not exist, so criterion 5 is not met",
+        "PR description\u0000PR description claims a detail API that does not exist"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 1,
+        "low": 0,
+        "decision": 2
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: POST /api/orders with source phone, email or web creates that source. Code: readSource in src/orders/input.ts accepts the three values; createOrder inserts $3 (src/orders/store.ts:147). Live: POST source email -> 201, \"source\":\"email\" (order 1). phone and web are covered by test/orders.test.ts 'keeps the source %s' (passed, test-output.txt)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: no source, or null, creates phone. Live: POST without source -> 201 source phone (order 2); POST with source null -> 201 source phone (order 3). Test 'is phone when the API call leaves it out or sends null' passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: '', 'Phone', a number or another word -> 400 invalid_input, no order. Live: POST source '' -> 400; 'Phone' -> 400; 7 -> 400; 'fax' -> 400, each {\"error\":{\"code\":\"invalid_input\",\"message\":\"Source must be one of phone, email, web\"}}. GET /api/orders still held 3 orders afterwards. Test 'refuses %s as a source' (including true) passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: form select phone (default), email, web; a chosen source creates that order; an unoffered source gives the error page and no order. Live: GET /orders/new HTML has &lt;select name=\"source\"> with phone selected, email and web. POST /orders source=web -> 303 /orders/4, listed with source web. POST source=fax -> 400 page, data-code invalid_input, no order created (4 orders afterwards)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "not-met",
+      "evidence": "Spec: GET /api/orders/:id, GET /api/orders and the create answer each carry source. Live: GET /api/orders carries source (staff and customer). The create answers carry source (201 bodies). GET /api/orders/4 -> 404 not_found: the route does not exist in src/orders/routes.ts. See finding f-1 (high) and decision f-3."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: the order page shows the source, for staff and for the customer of the order. Live: GET /orders/4 as staff and as review-customer (customer 1, owner of order 4) both render &lt;dt>Source&lt;/dt>&lt;dd>web&lt;/dd>. Test 'shows the source to staff and to the customer of the order' passed."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: an order that existed before migration 017 reads source phone. db/migrations/017_order_source.sql adds NOT NULL DEFAULT 'phone', which fills existing rows. test/order-source-migration.test.ts 'gives an existing order the source phone' passed (test-output.txt: 1 test passed). Not exercised on the review app, whose database was created fresh; checked by the migration test."
+    }
+  ]
+}
