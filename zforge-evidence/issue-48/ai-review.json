@@ -1,0 +1,118 @@
+{
+  "round": 1,
+  "codeSig": "366465caf0a3a43a5109ddd6f844dcfac1e790673eabffb745500d1331ce4168",
+  "at": "2026-12-25T00:48:07.649Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Confirm the two assumptions marked for confirmation at the spec gate",
+      "body": "On zforge-evidence/issue-48/spec.md (not a file this change touches):\n\nThe spec's Open questions section reads 'None', but the review facts count one open question, so this decision carries it. Two Assumptions are marked 'to be confirmed at the spec gate' (the requester's text, not verified by zforge): (1) accounts that exist before migration 015 become admins; (2) every signed-in account may call GET /api/me. Options: confirm both as written; or change the role given to existing accounts, or the callers allowed to read GET /api/me, which needs a spec change first. The builder does not act on this decision.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md Assumptions: 'Requested in the revision feedback (the requester's text, not verified by zforge; to be confirmed at the spec gate): accounts that exist before the migration become admins.' and the same note for GET /api/me. spec.md Open questions: 'None.'",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-2",
+      "severity": "decision",
+      "file": "src/accounts/store.ts",
+      "title": "New account emails and password hashes are kept with no deletion path",
+      "body": "POST /api/accounts stores each new account's email (lower-cased), password hash, role and customer_id in the accounts table, and the rows stay there until someone removes them by hand. The spec's non-goals rule out editing or deleting accounts in this change, so there is no route that removes one. Who can read: GET /api/me returns only the caller's own email, role and customerId, and no route lists accounts. Options: accept the retention for now and record it as a follow-up; or add a removal path or a retention rule before merge. The builder does not act on this decision.",
+      "status": "open",
+      "evidence": "store.ts createAccount: 'INSERT INTO accounts (email, password_hash, role, customer_id) VALUES ($1, $2, $3, $4)'. spec.md Non-goals: 'Editing or deleting accounts, changing a role after creation, or a UI for account management. Only the API in this change.'",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 5,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "366465caf0a3a43a5109ddd6f844dcfac1e790673eabffb745500d1331ce4168",
+      "at": "2026-12-25T00:48:07.649Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires admin/staff/customer roles, 400 invalid_input for a missing or other role, first account admin. Code: service.ts createAccountAs ROLES check; ensureFirstAccount passes 'admin'. Tests: accounts.test.ts 'refuses a missing role...' and 'gives the first account the role admin...' passed in test-output.txt. Admin path not reachable live (no admin credentials)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires customer with a whole-number customerId 1..MAX_ID naming an existing customer, else 400. Code: service.ts customerIdFor checks type, range and SELECT 1 FROM customers; store.ts maps FK 23503 to invalid. Tests 'answers 400 invalid_input for a customer id...' and 'refuses a customer removed...' passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires admin/staff with customerId missing or null, other values 400. Code: service.ts customerIdFor returns null for missing/null, throws invalid otherwise. Tests 'creates an admin or staff account with no customer id...' and 'refuses any customer id on an admin or staff account...' passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "GET /api/me: live request with no session returned 401 sign_in_required (review http, routes.ts GET /api/me). 200 body with email, role, customerId (null for admin/staff) checked by test/me.test.ts, all 6 passed in test-output.txt."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Admin POST returns 201 {id,email,role,customerId}; password not returned. Code: routes.ts returns createAccountAs result; service.ts returns no password. Test 'lets an admin add an account: 201...' and 'never logs or returns the password...' passed. Admin path not reachable live."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Staff/customer session gets 403 not_allowed before fields are read. Code: service.ts createAccountAs 'caller.role !== admin' throws 403. Test 'answers 403 not_allowed to a staff or customer session and creates nothing' passed. Live: no-session POST with valid body returned 401 (not 403), consistent with the order."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "POST /api/accounts with well-formed JSON object and no session: live request returned 401 sign_in_required (review http POST, valid.json), account not created (not reachable to count; the 401 path throws before insert in service.ts createAccountAs)."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Live: array body with no session -> 400 invalid_input ('The body must be a JSON object'); invalid JSON -> 400 invalid_input; invalid fields with no session -> 401 sign_in_required (not 400). Body size 413 not sent live (large body); app.ts readFields limit covered by test 'answers the body checks before the sign-in and admin checks' passed."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Duplicate email in any case -> 409 email_taken via unique index accounts_email_lower_key (migration 014) mapped in store.ts createAccount (23505). Test 'lets exactly one of two requests with the same new email through' and 'refuses a second account ... email_taken' passed."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "DB check constraint accounts_customer_check in db/migrations/015_account_roles.sql. Tests in test/account-roles-migration.test.ts ('refuses a customer account with no customer_id', 'refuses an admin or staff account that names a customer') passed in test-output.txt."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Migration 015 DEFAULT 'admin' then DROP DEFAULT, customer_id NULL. Test account-roles-migration.test.ts 'gives an account that existed before the migration the role admin, and it can still sign in' passed (migrates a non-empty table, then signIn succeeds)."
+    },
+    {
+      "criterion": 12,
+      "verdict": "met",
+      "evidence": "Email and password limits: service.ts createAccountAs calls the shared wellFormed (same as signIn) and maps failure to invalid(400). Test 'refuses an email or password outside the limits...' passed."
+    },
+    {
+      "criterion": 13,
+      "verdict": "met",
+      "evidence": "docs/api.md Errors table has sign_in_required (401), not_allowed (403), email_taken (409) rows; README.md line 9 and docs/api.md line 34 say only GET /api/me and POST /api/accounts require a session (read in diff.patch). Test 'names the two calls that require a session' and 'gives the account calls their own entries...' passed."
+    }
+  ]
+}
