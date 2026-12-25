@@ -1,0 +1,46 @@
+{
+  "round": 1,
+  "codeSig": "4221675283af15102b51c5f55c9d02283e60113f6aa75b3ef395abbeceb4df5e",
+  "at": "2026-12-25T08:20:21.725Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 3,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "4221675283af15102b51c5f55c9d02283e60113f6aa75b3ef395abbeceb4df5e",
+      "at": "2026-12-25T08:20:21.725Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Empty draft order 1 (POST /api/orders, 201): GET /api/orders.csv row '1,Review customer,draft,2026-12-25,,0.00'; GET /orders/1 HTML shows Net 0.00, Tax 0.00, Total 0.00, no 7.50 and no lines. src/pricing/price.ts:31 adds shipping only when lines.length > 0."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Order 2 with one line REV-1 at 10.00, 20% tax: GET /orders/2 HTML shows Net with shipping 17.50, Tax 2.00, Total 19.50; POST /api/orders/2/place then /api/orders/2/invoice returned netCents 1750, taxCents 200, totalCents 1950. Matches 10.00 + 7.50 net and 2.00 tax."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "For order 2 (placed, with a line): GET /api/orders.csv row '2,...,placed,2026-12-25,2026-12-30,19.50' equals the invoice total 1950 from POST /api/orders/2/invoice (INV-2026-00001: net 1750, tax 200, total 1950). Unchanged figures; invoice-service and SHIPPING_CENTS use in src/invoices/store.ts:75 untouched by the diff."
+    }
+  ]
+}
