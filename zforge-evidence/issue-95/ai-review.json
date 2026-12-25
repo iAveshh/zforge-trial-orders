@@ -1,0 +1,66 @@
+{
+  "round": 1,
+  "codeSig": "dacb4bd91c1b00698af337cf4e572764b7c5f3f05eb398bc005fe1bb4e1e7a7e",
+  "at": "2026-12-25T09:34:35.205Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "dacb4bd91c1b00698af337cf4e572764b7c5f3f05eb398bc005fe1bb4e1e7a7e",
+      "at": "2026-12-25T09:34:35.205Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: one &lt;p> line directly after the link paragraph and before the table, text 'N draft, N placed, N shipped, N cancelled'. GET /orders (admin, with orders) returns '&lt;p>&lt;a href=\"/orders/new\">...&lt;/a> &lt;a href=\"/api/orders.csv\">...&lt;/a>&lt;/p>' then '&lt;p>2 draft, 3 placed, 1 shipped, 1 cancelled&lt;/p>' then '&lt;div class=\"table\">'. Test 'is a line directly after the link paragraph...' passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Admin: line 2/3/1/1 matches the 7 rows listed (cancelled #​7; placed #​6,#​5,#​3; shipped #​4; draft #​2,#​1). Customer 1 (review-customer): line 2/1/1/0 matches its 4 rows (#​4 shipped, #​3 placed, #​2 and #​1 draft). Customer 2 was not reachable over HTTP (session cookie hidden by the harness); trusted test 'counts only the orders of the customer, for the second customer' passed (test-output.txt)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Admin GET /orders?sort=customer, ?sort=date and ?sort=total each return '&lt;p>2 draft, 3 placed, 1 shipped, 1 cancelled&lt;/p>' with the rows in the requested order (customer, date and total orders differ). Test 'shows the same line for every sort' passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Before the review orders were created, GET /orders as admin and as customer returned '&lt;p>0 draft, 0 placed, 0 shipped, 0 cancelled&lt;/p>' with an empty tbody. With orders, customer 1's line '2 draft, 1 placed, 1 shipped, 0 cancelled' shows 0 cancelled. Tests 'shows 0 for a status with no orders' and 'shows zero for every status' passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Admin: 2+3+1+1 = 7, equal to the 7 rows in the table and the 7 orders from GET /api/orders. Customer 1: 2+1+1+0 = 4, equal to its 4 rows. Test 'counts all orders for staff, and the four numbers sum to the orders listed' passed; countByStatus sum test passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Customer 1 (customer id 1) sees 4 rows and line '2 draft, 1 placed, 1 shipped, 0 cancelled', not the admin's totals; its orders are scoped by customerOf(account) in src/orders/routes.ts:100. Customer 2's own line '0 draft, 2 placed, 0 shipped, 1 cancelled' was checked by test 'counts only the orders of the customer, for the second customer' (passed), not over HTTP."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "zforge-work/changed-files.txt lists test/orders-status-counts.test.ts (new, 10 tests). test-output.txt: that file 10 tests passed; orders-csv (17), sort (6), status (1), access-customer (5) and customer-page (20) all passed; 85 files and 1305 tests passed; test-result.json exitCode 0."
+    }
+  ]
+}
