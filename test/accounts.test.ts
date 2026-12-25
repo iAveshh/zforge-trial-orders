@@ -667,6 +667,37 @@ describe('startup and documentation', () => {
       expect(row, code).toContain('`POST /api/sign-out`');
     }
   });
+
+  it('drops the sentence that says no page or API route requires a session, in both files', () => {
+    for (const file of ['../README.md', '../docs/api.md']) {
+      expect(read(file).toLowerCase(), file).not.toContain('no page or api route requires a session');
+    }
+  });
+
+  it('names the two calls that require a session, in both files', () => {
+    for (const file of ['../README.md', '../docs/api.md']) {
+      expect(read(file), file).toContain('GET /api/me');
+      expect(read(file), file).toContain('POST /api/accounts');
+    }
+  });
+
+  it('gives the account calls their own entries and the Errors rows for the new codes', () => {
+    const api = read('../docs/api.md');
+    expect(api).toContain('`GET /api/me`');
+    expect(api).toContain('`POST /api/accounts`');
+    const lines = api.split('\n');
+    const row = (code: string) => lines.find((line) => line.startsWith(`| \`${code}\``)) ?? '';
+    expect(row('sign_in_required')).toMatch(/^\| `sign_in_required` \| 401 \|/);
+    expect(row('not_allowed')).toMatch(/^\| `not_allowed` \| 403 \|/);
+    expect(row('email_taken')).toMatch(/^\| `email_taken` \| 409 \|/);
+    for (const code of ['sign_in_required', 'internal_error']) {
+      expect(row(code), code).toContain('`GET /api/me`');
+      expect(row(code), code).toContain('`POST /api/accounts`');
+    }
+    for (const code of ['not_allowed', 'email_taken', 'invalid_input', 'too_large', 'foreign_origin']) {
+      expect(row(code), code).toContain('`POST /api/accounts`');
+    }
+  });
 });
 
 describe('admin account creation rules', () => {
