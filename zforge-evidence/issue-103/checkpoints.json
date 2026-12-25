@@ -62,9 +62,15 @@
     "at": "2026-12-25T12:10:57.406Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, no STOP. Its two points were fixed in 7290ae1: an unbacked Node 22.24.0 claim in README was removed, and a misnamed test was renamed. Tests rerun: 1342 passed. Remaining notes are minor (settle delay, startApp option order) and not blocking. Spec criteria are met in the code and tests; AC7 Node >=22 compatibility is not verified because the registry was unreachable.",
+    "at": "2026-12-25T12:25:57.111Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS (not STOP). The change is additive and reversible: no migration, no deploy configuration change. Concerns: confirm the deployed commit is the tested HEAD (deploy.json names an earlier commit than the merge commits); pino 10.4.0 Node >=22 compatibility and lock integrity are unverified, so watch the first boot; the evidence files are not all committed.",
-    "at": "2026-12-25T12:11:24.463Z"
+    "summary": "Reviewer verdict CONCERNS, no STOP. Evidence verify reports complete; tests passed (1342) after commit 7290ae1. Change is a runtime dependency pino 10.4.0 plus one log line per request; no migration or deploy config changes; rollback is removing the logger and the pino entries. Open and disclosed: AC7 Node >=22 compatibility and the lock sha512 values were not checked because the registry was unreachable; npm ci in CI is the first check. Evidence files written by the CLI after the last commit are persisted by the workflow.",
+    "at": "2026-12-25T12:26:17.623Z"
   }
 ]
