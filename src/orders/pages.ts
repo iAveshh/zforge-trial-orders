@@ -1,16 +1,17 @@
 import type { Customer } from '../customers/store.js';
 import type { EmailRow } from '../emails/store.js';
 import type { Product } from '../products/store.js';
-import type { Totals } from '../pricing/price.js';
+import type { Totals } from '../pricing/totals.js';
 import type { ReturnRecord } from '../returns/store.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import type { Order } from './store.js';
-import type { ListedOrder } from './sort.js';
+import type { ListedOrderRow } from './sort.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
+<<<<<<< 52a0542c34aeb498d246fd5db007b27d2b8ef13a
 /**
  * The page of the order list: `page` is the page shown (null: a page value that is not valid), `lastPage` the number
  * of the last page, and `query` the parameters of the request, which the page links keep.
@@ -50,6 +51,10 @@ function pagingLinks({ page, lastPage: last, query }: Paging): Html | undefined 
  */
 export function ordersPage(orders: ListedOrder[], customerView = false, paging?: Paging): Html {
   const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
+=======
+/** The list of orders. A customer's list has no "New order" link: a customer creates nothing. */
+export function ordersPage(orders: ListedOrderRow[], customerView = false): Html {
+>>>>>>> 3002afb50ca6db39d188b12c58b6655a597d7c20
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
@@ -59,9 +64,11 @@ export function ordersPage(orders: ListedOrder[], customerView = false, paging?:
             <tr>
               <th>Order</th>
               <th><a href="/orders?sort=customer">Customer</a></th>
+              <th>City</th>
               <th>Status</th>
               <th><a href="/orders?sort=date">Created</a></th>
               <th>Delivery</th>
+              <th class="number">Lines</th>
               <th class="number"><a href="/orders?sort=total">Total</a></th>
             </tr>
           </thead>
@@ -70,9 +77,11 @@ export function ordersPage(orders: ListedOrder[], customerView = false, paging?:
               (order) => html`<tr>
                 <td><a href="/orders/${order.id}">#${order.id}</a></td>
                 <td class="name">${order.customerName}</td>
+                <td>${order.customerCity}</td>
                 <td>${order.status}</td>
                 <td>${day(order.createdAt)}</td>
                 <td>${order.deliveryDate}</td>
+                <td class="number">${order.lineCount}</td>
                 <td class="number">${formatCents(order.totals.totalCents)}</td>
               </tr>`,
             )}
@@ -97,6 +106,7 @@ export function newOrderPage(customers: Customer[]): Html {
         </select>
       </label>
       <label>Note <textarea name="note" maxlength="500" rows="3"></textarea></label>
+      <label>Discount code <input name="discountCode" maxlength="20" /></label>
       <button>Create order</button>
     </form>`,
   );
@@ -292,6 +302,9 @@ export function orderPage(
         ${order.note &&
         html`<dt>Note</dt>
           <dd>${order.note}</dd>`}
+        ${order.discountCode &&
+        html`<dt>Discount code</dt>
+          <dd>${order.discountCode}</dd>`}
         ${order.shipment &&
         html`<dt>Carrier</dt>
           <dd>${order.shipment.carrier}</dd>

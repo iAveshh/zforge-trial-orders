@@ -1,0 +1,6 @@
+{
+  "f-2": {
+    "text": "Not regenerated in this run. The golden strings were derived by hand from the base csv.ts quoting rule (quote a value that holds a comma, a quote, CR or LF; CRLF row endings), which the 'golden bytes' test checks. Re-running the base branch's export to compare bytes needs a command outside the allowed set for this stage, so the strings stay as they are.",
+    "at": "2026-12-25T09:02:23.903Z"
+  }
+}
