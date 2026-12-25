@@ -119,6 +119,7 @@ describe('order export rows', () => {
           'customerId',
           'customerName',
           'deliveryDate',
+          'discountCode',
           'id',
           'note',
           'placedAt',

@@ -462,6 +462,7 @@ describe('order list sorting', () => {
       'customerId',
       'customerName',
       'deliveryDate',
+      'discountCode',
       'id',
       'note',
       'placedAt',
