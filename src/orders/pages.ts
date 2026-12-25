@@ -255,6 +255,9 @@ export function orderPage(
         ${order.note &&
         html`<dt>Note</dt>
           <dd>${order.note}</dd>`}
+        ${order.discountCode &&
+        html`<dt>Discount code</dt>
+          <dd>${order.discountCode}</dd>`}
         ${order.shipment &&
         html`<dt>Carrier</dt>
           <dd>${order.shipment.carrier}</dd>
