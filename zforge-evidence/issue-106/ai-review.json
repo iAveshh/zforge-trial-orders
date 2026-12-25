@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "711b8413d2b01303632dc09bda16e0f96ea4ba03cf9959a0c0182e1b2efb9c2e",
-  "at": "2026-12-25T08:31:28.173Z",
+  "at": "2026-12-25T08:43:11.599Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -22,12 +22,25 @@
     "passed": 1,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "711b8413d2b01303632dc09bda16e0f96ea4ba03cf9959a0c0182e1b2efb9c2e",
       "at": "2026-12-25T08:31:28.173Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "711b8413d2b01303632dc09bda16e0f96ea4ba03cf9959a0c0182e1b2efb9c2e",
+      "at": "2026-12-25T08:43:11.599Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -42,32 +55,32 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec requires shortCode not defined or exported in src/shared/text.ts. The file (12 lines) defines only formatCents and parseHundredths; diff removes the shortCode function and doc comment (diff.patch hunk @​@​ -10,12 +10,3 @​@​). Repository search finds no shortCode in src/."
+      "evidence": "Spec: shortCode no longer defined or exported in src/shared/text.ts. Code: the file (13 lines) defines only formatCents and parseHundredths; diff hunk @​@​ -10,12 +10,3 @​@​ removes the function. Grep finds no shortCode in src/."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec requires shortCode tests and import gone from test/text.test.ts and no import anywhere. test/text.test.ts line 2 imports only formatCents, parseHundredths; the 'makes a short code' test block is removed (diff hunk @​@​ -10,10 +10,4 @​@​). Repository search finds no shortCode in test/."
+      "evidence": "Spec: no shortCode tests or import in test/text.test.ts, and no import anywhere. Code: test/text.test.ts line 2 imports only formatCents and parseHundredths; the 'makes a short code' block is removed (diff hunk @​@​ -10,10 +10,4 @​@​). Grep finds no shortCode in test/."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec requires no shortCode references outside evidence and work folders. Repository-wide search (excluding node_modules and .git) matches only zforge-evidence/issue-106/ files (spec, plan, pr.md, ticket, review/security notes, checkpoints)."
+      "evidence": "Spec: repository-wide search finds no shortCode outside evidence and work folders. Grep (excluding node_modules and .git) matches only zforge-evidence/issue-106/* files; nothing in src/, test/ or other source."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec requires remaining tests pass with bash scripts/test.sh. zforge-evidence/issue-106/test-output.txt: 84 test files, 1294 tests passed, exit 0; test/text.test.ts 2 tests passed; test-result.json exitCode 0."
+      "evidence": "Spec: remaining tests pass with bash scripts/test.sh. zforge-evidence/issue-106/test-output.txt: Test Files 84 passed (84), Tests 1294 passed (1294), test/text.test.ts 2 tests passed. test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec requires npm run build to succeed. test-result.json command 'bash scripts/test.sh && npm run build' has exitCode 0; test-output.txt ends with '$ npm run build' and '[exit 0]'."
+      "evidence": "Spec: project builds with npm run build. zforge-evidence/issue-106/test-result.json: exitCode 0 for 'bash scripts/test.sh && npm run build'; test-output.txt ends with the npm run build step and exit 0. zforge-work/e2e/app.log shows the build (tsc -p tsconfig.build.json) ran."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec requires only src/shared/text.ts and test/text.test.ts changed (evidence excepted). zforge-work/changed-files.txt lists exactly src/shared/text.ts and test/text.test.ts."
+      "evidence": "Spec: only src/shared/text.ts and test/text.test.ts change (evidence excepted). zforge-work/changed-files.txt lists exactly src/shared/text.ts and test/text.test.ts; diff.patch touches only those two files."
     }
   ]
 }
