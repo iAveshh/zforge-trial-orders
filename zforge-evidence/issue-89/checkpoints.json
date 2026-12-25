@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:35:32.635Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict APPROVE. Nit applied: the spec now says ordersPage gains the active status and sort key parameters and that its callers are updated. Also reworded the tier sentence in Risks and rollback to cite the run prompt's medium tier and the touched files.",
+    "at": "2026-12-25T08:35:52.538Z"
+  }
+]
