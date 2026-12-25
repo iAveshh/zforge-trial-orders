@@ -1,0 +1,289 @@
+{
+  "round": 10,
+  "codeSig": "918a5ae2f8baad2697e3dc6ba536726d782989121cf59eb363c56a89697141f1",
+  "at": "2026-12-25T15:45:27.530Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "docs/api.md",
+      "title": "Invoice API field: shippingCents or shipping_cents (criterion 10)",
+      "body": "The spec (Design, and criterion 10) names the invoice field shipping_cents, and says the invoice example in docs/api.md shows shipping_cents. The change uses shippingCents in the API answer and in docs/api.md, which matches every other API field (netCents, taxCents, totalCents). test/docs.test.ts asserts the docs do not contain shipping_cents. Options: (a) keep shippingCents and amend criterion 10 to say so; (b) rename the API field to shipping_cents in the code and docs, which breaks the camelCase convention of the API. This is a naming choice for a person to make on the pull request. Criterion 10 is left unverified until it is decided.",
+      "status": "open",
+      "suggestion": "Decide between shippingCents (amend the spec) and shipping_cents (rename in code and docs).",
+      "evidence": "docs/api.md:231 \"shippingCents\": 750, and docs/api.md:237 \"shippingCents is the shipping charged on the invoice\". Spec criterion 10: \"the invoice example in docs/api.md shows shipping_cents\". test/docs.test.ts asserts API does not contain shipping_cents.",
+      "line": 231,
+      "raisedRound": 1
+    },
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "src/pricing/totals.ts",
+      "title": "Threshold rule sits in totals.ts; the spec places it in price.ts",
+      "body": "The spec (Design) says the rule lives in one place, src/pricing/price.ts, with a function that takes priced lines and returns the shipping charge. The change keeps only the constants there (SHIPPING_CENTS, FREE_SHIPPING_FROM_CENTS). goodsNetCents, shippingChargeCents and totalsOf are in src/pricing/totals.ts. Behaviour is correct and pr.md discloses the location, so this is a layout difference, not a defect.",
+      "suggestion": "Either move goodsNetCents and shippingChargeCents into src/pricing/price.ts (totals.ts imports them from there, as it already imports the constants), or amend the spec's Design line to name src/pricing/totals.ts.",
+      "status": "accepted",
+      "evidence": "src/pricing/totals.ts:34 'export function shippingChargeCents(lines: PricedLine[]): number {'; src/pricing/price.ts holds only SHIPPING_CENTS and FREE_SHIPPING_FROM_CENTS. Spec Design: 'The rule lives in one place, src/pricing/price.ts'.",
+      "closedAt": "2026-12-25T15:05:43.238Z",
+      "line": 34,
+      "raisedRound": 8,
+      "closedRound": 8,
+      "closedBy": "reply"
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "d-2",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Spec Open questions section lists one item, 'None.'",
+      "body": "zforge-evidence/issue-99/spec.md, section Open questions, has one list item: 'None.'. The review facts count it as one open question, so it is raised here as a decision. Question: does the spec have any open question? Options: (a) confirm there is none, and c​lose this decision; (b) name the open question in the spec, and a person answers it on the pull request. The builder does not act on this decision.",
+      "status": "open",
+      "evidence": "zforge-evidence/issue-99/spec.md lines 81-83: '## Open questions' then '- None.'",
+      "raisedRound": 2
+    },
+    {
+      "id": "d-3",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Migration number: spec says 017, change uses 018",
+      "body": "On zforge-evidence/issue-99/spec.md (not a file this change touches):\n\nThe spec names db/migrations/017_invoice_shipping.sql (Design, Tests, Risks, Rollback). Migration 017 is already taken by db/migrations/017_discount_code.sql, merged earlier, so the change adds db/migrations/018_invoice_shipping.sql instead. The PR description says so. The spec and the code conflict on the file name, and a person must decide. Options: (a) accept 018 and amend the spec's references from 017 to 018; (b) keep the spec as written and move the new migration to another free number, with the spec amended to match. The builder does not act on this decision.",
+      "status": "open",
+      "outside": true,
+      "evidence": "db/migrations/017_discount_code.sql exists; db/migrations/018_invoice_shipping.sql is added in the diff; spec Design says 'db/migrations/017_invoice_shipping.sql'; pr.md says the spec names 017 but 017 is taken.",
+      "raisedRound": 6
+    },
+    {
+      "id": "d-4",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Heavy goods (over 30 kg) at 100.00 net: 15.00 or 0.00 shipping",
+      "body": "On zforge-evidence/issue-99/spec.md (not a file this change touches):\n\nCriterion 1 says that when the goods of an order cost 100.00 net or more, the order's shipping is 0.00. The change keeps the existing heavy rate, so goods over 30,000 g together still pay 15.00 at 100.00 net or more (src/pricing/totals.ts shippingChargeCents returns HEAVY_SHIPPING_CENTS before the threshold test). The spec does not mention the heavy rate, and its Design says the flat 750 has been the only shipping charge, which is not true: the heavy rate already exists. Options: (a) keep 15.00 for heavy goods at 100.00 or more, and amend criterion 1 and the Design to say so; (b) give heavy goods at 100.00 or more 0.00 shipping, as criterion 1 literally says, and drop the heavy rate for them. The builder does not act on this decision; a person answers it on the pull request.",
+      "status": "open",
+      "outside": true,
+      "criterion": 1,
+      "suggestion": "Decide between (a) keep 15.00 and amend the spec, or (b) 0.00 for heavy goods at 100.00 or more.",
+      "evidence": "GET /orders/3 (running app, admin): one FS-H line, 100.00 net, weight 30,001 g: Net, with shipping 115.00, Shipping 15.00, Total 115.00. Spec criterion 1: 'the order's shipping is 0.00'. src/pricing/totals.ts: shippingChargeCents returns HEAVY_SHIPPING_CENTS when grams > HEAVY_WEIGHT_GRAMS before the goodsNet >= FREE_SHIPPING_FROM_CENTS test.",
+      "raisedRound": 10
+    },
+    {
+      "id": "criteria-unverified",
+      "severity": "high",
+      "file": "PR description",
+      "title": "Acceptance criteria without a verdict",
+      "status": "open",
+      "body": "The spec lists 11 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criteria 1, 6, 11:\n\n- Criterion 1: Spec: goods >= 100.00 net give shipping 0.00, total = goods + tax. App: order 1 (FS-A 100.00, tax 20%) invoiced: shippingCents 0, total 120.00; order 2 (199.98) GET /orders/2 Shipping 0.00. Heavy FS-H\n- Criterion 6: Spec: an invoice made before this change prints 7.50 with its saved totals, with no totals_differ. This database has no invoice made before the change, and the app cannot create one (new invoices stor\n- Criterion 11: Spec: an invoiced order shows its saved shipping on the order page, the HTML list (including sort) and the CSV, total = invoice total. App, invoiced order 1 (stored 0): GET /orders/1 Shipping 0.00, To",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "d7a7fdd7956c6d9e2dfd70378d39ed9eafaa9e1dd8f4e4e59e31e95d1e750f96",
+      "at": "2026-12-25T08:53:11.079Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "d7a7fdd7956c6d9e2dfd70378d39ed9eafaa9e1dd8f4e4e59e31e95d1e750f96",
+      "at": "2026-12-25T09:02:20.551Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "d7a7fdd7956c6d9e2dfd70378d39ed9eafaa9e1dd8f4e4e59e31e95d1e750f96",
+      "at": "2026-12-25T09:12:26.281Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 4,
+      "codeSig": "4048234b0b631fc5c3c8d309d32d70d801ac91b663d67c73ce0d6c3d89580a2d",
+      "at": "2026-12-25T10:50:37.803Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 5,
+      "codeSig": "ecd21ed635c705eaf187a2d6c8d702ad173039ec8debe55e94f88476b3da5e30",
+      "at": "2026-12-25T11:29:36.602Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 6,
+      "codeSig": "3dcc9c619a98c72e1a947a50f344bfda58e6e47103f0ed3f0404a6a94261516f",
+      "at": "2026-12-25T14:34:45.610Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
+    },
+    {
+      "round": 7,
+      "codeSig": "3dcc9c619a98c72e1a947a50f344bfda58e6e47103f0ed3f0404a6a94261516f",
+      "at": "2026-12-25T14:44:47.388Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
+    },
+    {
+      "round": 8,
+      "codeSig": "cab63b12422f27727adcbe0763674dc4fb387d4109e96117941a2c4f91ed39c5",
+      "at": "2026-12-25T15:03:38.519Z",
+      "open": [
+        "src/pricing/totals.ts\u0000Threshold rule sits in totals.ts; the spec places it in price.ts"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 3
+      }
+    },
+    {
+      "round": 9,
+      "codeSig": "cab63b12422f27727adcbe0763674dc4fb387d4109e96117941a2c4f91ed39c5",
+      "at": "2026-12-25T15:07:21.522Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
+    },
+    {
+      "round": 10,
+      "codeSig": "918a5ae2f8baad2697e3dc6ba536726d782989121cf59eb363c56a89697141f1",
+      "at": "2026-12-25T15:45:27.530Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 4
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "unverified",
+      "evidence": "Spec: goods >= 100.00 net give shipping 0.00, total = goods + tax. App: order 1 (FS-A 100.00, tax 20%) invoiced: shippingCents 0, total 120.00; order 2 (199.98) GET /orders/2 Shipping 0.00. Heavy FS-H 100.00 at 30,001 g (GET /orders/3): Shipping 15.00, total 115.00, which the literal wording does not allow. Spec/heavy-rate conflict raised as d-4, so a person decides."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: goods &lt; 100.00 net give 7.50, total = goods + tax + 7.50. App: order 4 (FS-B 99.99): GET /orders/4 Shipping 7.50, Total 107.49; CSV and list show 107.49. test/totals.test.ts 9999 case passed (test-output.txt)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: adding or removing a line on a draft moves the total across 100.00 both ways. App: draft order 2 had one FS-B (Shipping 7.50); after a second FS-B via POST /api/orders/2/lines, GET /orders/2 shows Shipping 0.00, Net 199.98. The app has no remove-line endpoint; removal is checked by test/free-shipping.test.ts 'drops the shipping and the total by 7.50 ... and restores them when a line goes' (passed)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: order without invoice shows a Shipping row matching its total; HTML list and CSV totals equal it. App: GET /orders/4 Shipping 7.50, Total 107.49; GET /orders/2 Shipping 0.00, Total 199.98. GET /orders?sort=total shows #​4 107.49 and #​2 199.98; GET /api/orders.csv shows 4 ... 107.49 and 2 ... 199.98."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: invoice page and printable invoice show the stored shipping (0.00 or 7.50). App: GET /invoices/1 Shipping 0.00, Total 120.00, invoice stored shippingCents 0; GET /invoices/1/print shows Shipping 0.00 and Total 120.00. src/invoices/pages.ts uses invoice.shippingCents. The 7.50 printed case is in test/invoices.test.ts (passed)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "unverified",
+      "evidence": "Spec: an invoice made before this change prints 7.50 with its saved totals, with no totals_differ. This database has no invoice made before the change, and the app cannot create one (new invoices store the rule's shipping), so it is not exercised end to end. Covered by test/invoice-shipping-migration.test.ts and test/invoices.test.ts 'prints an invoice with stored shipping of 7.50...' (passed). A person must check it."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: an invoice stores the shipping it used; total = goods + tax + charge. App: POST /api/orders/1/invoice returns netCents 10000, taxCents 2000, totalCents 12000, shippingCents 0. src/invoices/store.ts INSERT stores totals.shippingCents; test 'stores no shipping for goods of 100.00 net' passed."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: payment is for the invoice total, with no shipping added. App: POST /api/invoices/1/pay with tok_ok returns payment amountCents 12000, status succeeded, and invoice total 12000. src/invoices/store.ts payInvoice still charges invoice.totalCents."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: shipping carries no tax; refunds never include shipping; returns print unchanged. App: POST /api/orders/1/returns gives refundCents 12000 (price 100.00 + tax 20.00). Order 1 has no shipping, so this does not separate shipping from goods. GET /returns/1/print shows no Shipping row. src/returns/** is not in changed-files.txt; test/returns-print.test.ts passed."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Spec: README.md and docs/api.md describe the rule and the threshold; the invoice example shows the shipping field. README.md (diff line 10) states the rule and the 100.00 threshold; docs/api.md invoice example has \"shippingCents\": 750 (line 231). The owner answered d-1 to keep shippingCents. test/docs.test.ts passed."
+    },
+    {
+      "criterion": 11,
+      "verdict": "unverified",
+      "evidence": "Spec: an invoiced order shows its saved shipping on the order page, the HTML list (including sort) and the CSV, total = invoice total. App, invoiced order 1 (stored 0): GET /orders/1 Shipping 0.00, Total 120.00; list 120.00; CSV 120.00; print 0.00. The pre-change 7.50 case cannot be created on this database; it is covered by test/free-shipping.test.ts (passed). A person must check that case."
+    }
+  ]
+}

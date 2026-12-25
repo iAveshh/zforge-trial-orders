@@ -1,0 +1,89 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:52:34.242Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer returned CONCERNS. Changed the spec: threshold computed from line nets only (the orderTotals seed of SHIPPING_CENTS is not used for it); removed the wrong claim that goods net matches an existing order-page figure; added order list HTML and CSV totals, draft add/remove boundary, agreed-price lines and the invoice service zero-shipping test to the acceptance criteria; serviceRequest takes the shipping value as a parameter and the stored shipping_cents is used for printing old invoices; criterion 1 rewritten; the placed-but-not-invoiced case stays an open question for the requester.",
+    "at": "2026-12-25T07:53:21.702Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer returned CONCERNS on the revised spec. Changed: criterion 4 limited to orders without an invoice; sort by total uses the stored-shipping total for invoiced orders; stated that lines of an invoiced order do not change and that a replacement invoice stores the shipping at its creation; stated that a placed order repriced at invoicing is shown its invoice total before payment.",
+    "at": "2026-12-25T08:02:15.270Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:11:14.551Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS with five points. Changed: Task 1 now also passes the computed shipping to the invoice service (store.ts serviceRequest); the fixture largest case total_cents is corrected; Task 3's Python test is marked a guard that passes already; Task 5 gets a failing doc test; file paths are exact (test/invoices.test.ts for payments, new test/free-shipping.test.ts for orders).",
+    "at": "2026-12-25T08:12:18.772Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:19:09.498Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS: migration test needed a pre-017 state; printableInvoice in Task 1 was unspecified; the interim commit window; toEqual on the extra key; name clash shippingCents. Applied: the pre-017 migration test uses a temp copy of 001-016; Task 1 passes the rule charge to printableInvoice until Task 2; the window is noted as unreleased since the PR merges whole; toEqual includes shippingCents; the function is renamed shippingChargeCents; getOrder field is named.",
+    "at": "2026-12-25T08:20:31.791Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, then resolved: the reviewer found the spec's sort-by-total test for an invoiced order missing (AC11). Added it (commit 0527cef, suite 1320 passed, build exit 0). Spec, all 11 criteria, test output, review.md and security.md agree with the diff; no other blocking concern.",
+    "at": "2026-12-25T08:47:48.244Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: every acceptance criterion has a test and the threshold, stored-shipping paths and migration default check out. Open for a human: the API field is shippingCents (camelCase, as the API uses) while spec AC10 says shipping_cents. Test output shows 87 files and 1320 tests passed, exit 0.",
+    "at": "2026-12-25T10:46:26.823Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Code matches the spec on every point checked: inclusive 100.00 threshold, stored invoice shipping (default 750), order page, HTML list, CSV and invoice totals, no unrelated changes. Non-blocking: the recorded test-output is from before commit d8a0fbc (the workflow reruns tests); spec.md still names migration 017_invoice_shipping.sql where the code uses 018.",
+    "at": "2026-12-25T11:24:52.051Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: spec criteria 1 to 11 covered; recorded run passes (1347 tests, build exit 0); review.md and security.md agree with the diff; open item is the spec's migration number 017 vs 018 in code, for the approver.",
+    "at": "2026-12-25T14:27:04.179Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Core change matches the spec: inclusive 100.00 threshold on goods net, no tax on shipping, stored invoice shipping used for invoiced orders, payments unchanged, no clash with issue-105. Concerns for the approver: the migration is 018 not the spec's 017 (017 is taken by discount code), recorded as open in review.md; the reviewer could not run commands and did not read the test files, so test coverage was checked by the verify stage, not by the reviewer.",
+    "at": "2026-12-25T14:57:57.892Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking human review. All 11 acceptance criteria are met by code and tests for the non-heavy case, and tests and build pass. Open for the approver: orders over 30,000 g keep 15.00 shipping even at 100.00 or more, which AC1 as written does not allow (decision needed before merge). Also open, test strength only: the printed-invoice checks are substring matches, and the 750 migration case relies on the column default. Migration is 018 not 017 (017 is taken); spec text is stale on this and on the backfill.",
+    "at": "2026-12-25T15:38:45.520Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Nothing is irreversible in the sandbox deploy: the migration only adds a column with default 750 and a backfill from stored net less goods, and the deploy uses a temporary database. Reasons: the recorded test result and deploy.json predate the latest merge on HEAD (58287eb); the current tree was rerun in this run and passes (103 files, 1452 tests, invoice service 44, build clean), so the workflow's rerun after this run should confirm it. Open for the approver before merge: orders over 30,000 g keep 15.00 shipping at 100.00 or more, which AC1 as written does not allow. On a real database the backfill UPDATE touches every invoice row, so a backup or window is advisable before production.",
+    "at": "2026-12-25T15:40:41.289Z"
+  }
+]

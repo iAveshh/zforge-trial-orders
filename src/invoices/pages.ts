@@ -11,7 +11,6 @@ export function invoicePage(
   invoice: Invoice,
   order: Order,
   customer: Customer,
-  shipping: number,
   payments: Payment[],
   customerView = false,
 ): Html {
@@ -53,7 +52,7 @@ export function invoicePage(
         <dt>Net, with shipping</dt>
         <dd>${formatCents(invoice.netCents)}</dd>
         <dt>Shipping</dt>
-        <dd>${formatCents(shipping)}</dd>
+        <dd>${formatCents(invoice.shippingCents)}</dd>
         <dt>Tax</dt>
         <dd>${formatCents(invoice.taxCents)}</dd>
         <dt>Total</dt>

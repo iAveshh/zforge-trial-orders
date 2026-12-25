@@ -1,0 +1,6 @@
+{
+  "f-1": {
+    "text": "Left as it is. The shipping rule is in one place in src/pricing (the constants in price.ts, the rule's functions in totals.ts, which already imports the constants from price.ts), and the layout is disclosed in pr.md. Moving goodsNetCents and shippingChargeCents would change no behaviour and only add churn to the imports. Tests cover the threshold (test/free-shipping.test.ts).",
+    "at": "2026-12-25T15:05:36.133Z"
+  }
+}

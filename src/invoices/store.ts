@@ -5,10 +5,10 @@ import { AppError, conflict, notFound } from '../http/errors.js';
 import { getOrder, lockOrder, type Order } from '../orders/store.js';
 import type { Status } from '../orders/status.js';
 import { charge, type PaymentStatus } from '../payments/provider.js';
-import { lineNetCents, orderTotals, type PricedLine, shippingCents, type Totals } from '../pricing/totals.js';
+import { orderTotals, type OrderTotals, type Totals } from '../pricing/totals.js';
 import { askInvoiceService, type InvoiceAnswer, type InvoiceRequest } from './service.js';
 
-export interface Invoice extends Totals {
+export interface Invoice extends OrderTotals {
   id: number;
   number: string;
   orderId: number;
@@ -25,7 +25,7 @@ export interface Payment {
 }
 
 const COLUMNS = `id, number, order_id AS "orderId", net_cents AS "netCents", tax_cents AS "taxCents",
-  total_cents AS "totalCents", status, issued_at AS "issuedAt"`;
+  total_cents AS "totalCents", shipping_cents AS "shippingCents", status, issued_at AS "issuedAt"`;
 const PAYMENT_COLUMNS = `id, amount_cents AS "amountCents", status, provider_reference AS "providerReference",
   created_at AS "createdAt"`;
 
@@ -58,19 +58,11 @@ export function customerLines(customer: {
   ].filter(Boolean);
 }
 
-/**
- * The shipping of an invoice, read back from its stored net: the net less the goods. Invoices made before
- * the heavy rate keep their stored shipping, so the printed invoice matches what was saved.
- */
-export function invoiceShippingCents(invoice: Totals, lines: PricedLine[]): number {
-  return invoice.netCents - lines.reduce((sum, line) => sum + lineNetCents(line), 0);
-}
-
 async function serviceRequest(
   pool: pg.Pool,
   order: Order,
-  invoice: Invoice | undefined,
-  shipping: number,
+  shippingCents: number,
+  invoice?: Invoice,
 ): Promise<InvoiceRequest> {
   const customer = (await findCustomer(pool, order.customerId))!;
   return {
@@ -85,7 +77,7 @@ async function serviceRequest(
       agreed_price: line.agreedPrice,
       normal_price_cents: line.normalPriceCents,
     })),
-    shipping_cents: shipping,
+    shipping_cents: shippingCents,
   };
 }
 
@@ -112,8 +104,7 @@ export async function createInvoice(pool: pg.Pool, serviceUrl: string, orderId: 
   checkCanInvoice(order.status, order.invoiceId);
   // The lines of a placed order do not change, so the service is asked before anything is locked.
   const totals = orderTotals(order.lines);
-  const shipping = shippingCents(order.lines);
-  checkSameTotals(totals, await askInvoiceService(serviceUrl, await serviceRequest(pool, order, undefined, shipping)));
+  checkSameTotals(totals, await askInvoiceService(serviceUrl, await serviceRequest(pool, order, totals.shippingCents)));
 
   return inTransaction(pool, async (client) => {
     const status = await lockOrder(client, orderId);
@@ -130,9 +121,9 @@ export async function createInvoice(pool: pg.Pool, serviceUrl: string, orderId: 
     );
     const number = `INV-${year}-${String(counter.rows[0].last_number).padStart(5, '0')}`;
     const inserted = await client.query(
-      `INSERT INTO invoices (number, order_id, net_cents, tax_cents, total_cents, issued_at)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${COLUMNS}`,
-      [number, orderId, totals.netCents, totals.taxCents, totals.totalCents, issuedAt],
+      `INSERT INTO invoices (number, order_id, net_cents, tax_cents, total_cents, shipping_cents, issued_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ${COLUMNS}`,
+      [number, orderId, totals.netCents, totals.taxCents, totals.totalCents, totals.shippingCents, issuedAt],
     );
     return inserted.rows[0];
   });
@@ -142,8 +133,7 @@ export async function createInvoice(pool: pg.Pool, serviceUrl: string, orderId: 
 export async function printableInvoice(pool: pg.Pool, serviceUrl: string, id: number): Promise<string> {
   const invoice = await getInvoice(pool, id);
   const order = await getOrder(pool, invoice.orderId);
-  const shipping = invoiceShippingCents(invoice, order.lines);
-  const answer = await askInvoiceService(serviceUrl, await serviceRequest(pool, order, invoice, shipping));
+  const answer = await askInvoiceService(serviceUrl, await serviceRequest(pool, order, invoice.shippingCents, invoice));
   checkSameTotals(invoice, answer);
   return answer.html;
 }

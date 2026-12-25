@@ -359,7 +359,7 @@ describe('order pages', () => {
 
     for (const path of [draft, placed, shipped, cancelled]) {
       const page = (await app.get(path)).text;
-      // net 2000 + 750 shipping, tax 400 (20% of 2000), total 2750 + 400
+      // goods 2000 (under 100.00, so 7.50 shipping), tax 400 (20% of 2000), total 2750 + 400
       expect(page).toMatch(
         /Net, with shipping<\/dt>\s*<dd>27\.50<\/dd>\s*<dt>Shipping<\/dt>\s*<dd>7\.50<\/dd>\s*<dt>Tax<\/dt>\s*<dd>4\.00<\/dd>\s*<dt>Total<\/dt>\s*<dd>31\.50<\/dd>/,
       );
@@ -492,7 +492,8 @@ describe('order list sorting', () => {
 
   it('shows in the Total column the total of the order page', async () => {
     const rows = await rowsOf('/orders');
-    expect(rows.map((row) => row.total)).toEqual([formatCents(4350), formatCents(11250), formatCents(1950)]);
+    // The middle order has goods of 105.00 net, so it ships free and its total is the goods.
+    expect(rows.map((row) => row.total)).toEqual([formatCents(4350), formatCents(10500), formatCents(1950)]);
     for (const row of rows) {
       const page = (await app.get(`/orders/${row.id}`)).text;
       expect(row.total).toBe(page.match(/<dt>Total<\/dt>\s*<dd>([^<]*)<\/dd>/)![1]);

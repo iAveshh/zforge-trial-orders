@@ -1,7 +1,7 @@
 import type { Customer } from '../customers/store.js';
 import type { EmailRow } from '../emails/store.js';
 import type { Product } from '../products/store.js';
-import type { Totals } from '../pricing/totals.js';
+import type { OrderTotals } from '../pricing/totals.js';
 import type { ReturnRecord } from '../returns/store.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
@@ -304,8 +304,7 @@ export interface StaffParts {
  */
 export function orderPage(
   order: Order,
-  totals: Totals,
-  shipping: number,
+  totals: OrderTotals,
   returns: ReturnRecord[],
   staff: StaffParts | undefined,
   mayCancelPlaced: boolean,
@@ -366,7 +365,7 @@ export function orderPage(
         <dt>Net, with shipping</dt>
         <dd>${formatCents(totals.netCents)}</dd>
         <dt>Shipping</dt>
-        <dd>${formatCents(shipping)}</dd>
+        <dd>${formatCents(totals.shippingCents)}</dd>
         <dt>Tax</dt>
         <dd>${formatCents(totals.taxCents)}</dd>
         <dt>Total</dt>

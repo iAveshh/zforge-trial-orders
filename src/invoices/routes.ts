@@ -5,14 +5,7 @@ import type { Context, Route } from '../http/router.js';
 import { getOrder } from '../orders/store.js';
 import { Html } from '../web/html.js';
 import { invoicePage } from './pages.js';
-import {
-  createInvoice,
-  getInvoice,
-  invoiceShippingCents,
-  listPayments,
-  payInvoice,
-  printableInvoice,
-} from './store.js';
+import { createInvoice, getInvoice, listPayments, payInvoice, printableInvoice } from './store.js';
 
 const make = ({ pool, id, invoiceServiceUrl }: Context) => createInvoice(pool, invoiceServiceUrl, id);
 const pay = ({ pool, id, fields }: Context) => payInvoice(pool, id, readText(fields, 'cardToken', 'Card token'));
@@ -47,8 +40,7 @@ export const invoiceRoutes: Route[] = [
       const order = await getOrder(pool, invoice.orderId);
       const customer = (await findCustomer(pool, order.customerId))!;
       const payments = await listPayments(pool, id);
-      const shipping = invoiceShippingCents(invoice, order.lines);
-      return { page: invoicePage(invoice, order, customer, shipping, payments, isCustomer(account)) };
+      return { page: invoicePage(invoice, order, customer, payments, isCustomer(account)) };
     },
   },
   {
