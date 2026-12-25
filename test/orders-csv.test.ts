@@ -153,6 +153,7 @@ describe('order export rows', () => {
           'id',
           'note',
           'placedAt',
+          'source',
           'status',
           'totalCents',
           'warehouseId',
@@ -190,6 +191,16 @@ describe('GET /api/orders.csv', () => {
   it('answers only the header for an empty database', async () => {
     const response = await fetch(`${app.base}/api/orders.csv`, { headers: { cookie: `session=${app.session}` } });
     expect(await response.text()).toBe(HEADER);
+  });
+
+  it('keeps the same header when an order has a source, and writes no source column', async () => {
+    const customer = (await app.post('/api/customers', CUSTOMER)).json;
+    await app.post('/api/orders', { customerId: customer.id, note: '', source: 'web' });
+    const response = await fetch(`${app.base}/api/orders.csv`, { headers: { cookie: `session=${app.session}` } });
+    const text = await response.text();
+    expect(text.startsWith(HEADER)).toBe(true);
+    expect(text.split('\r\n')[0]).toBe(HEADER.slice(0, -2));
+    expect(parseCsv(text)[0]).toEqual(['order', 'customer', 'status', 'created', 'delivery', 'total']);
   });
 
   describe('with orders', () => {

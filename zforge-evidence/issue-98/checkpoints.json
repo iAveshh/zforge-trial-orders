@@ -1,0 +1,59 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:59:27.102Z",
+    "advisorError": "advisor tool is not available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: criteria 2-3 lacked the null, empty-string and case rules; criterion 4 lacked the refusal path; criterion 6 did not cover customers; the docs and test files were vague. Applied all: the rules are now explicit criteria, the form refusal path is in criterion 4, customers see the source (decision recorded in Assumptions), the docs rows and the test file names are named. The design was confirmed to fit the code.",
+    "at": "2026-12-25T08:00:02.518Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:09:59.695Z",
+    "advisorError": "The advisor tool is not available in this harness (advisor.enabled is false in zforge.yaml)."
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: criterion 5 detail query (getOrder reuses SUMMARY, now stated); Task 4 guard and Task 7 docs made explicit as non-failing-first; Source type location, page test file and seed fixed to concrete paths; docs verification by reading added.",
+    "at": "2026-12-25T08:10:25.011Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:20:16.976Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS on the revised plan. Applied: correct task numbers in the summary; criterion 3 now covers a JSON number and a boolean; criterion map fixed (criterion 1 to Tasks 2 and 4); existing key-list and fixture tests moved before the implementation step; test-first exceptions stated for Tasks 3 and 6; database variables reduced to ZFORGE_DB_URL. Not changed: the spec still names GET /api/orders/:id in criterion 5 (the revision asked not to build it), flagged in the plan for the approver.",
+    "at": "2026-12-25T08:21:16.517Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all seven acceptance criteria have a matching change and test; the test run passed (1322 tests, build exit 0); review.md and security.md match the diff with no findings. Criterion 5 covers GET /api/orders/:id only through the shared query, not by a direct assertion, which is not a blocker.",
+    "at": "2026-12-25T08:45:24.055Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Acceptance criteria 1-7 are met by the code and tests; the claimed tests exist. Test output shows 1322 passed and build exit 0. Migration is 020 not the spec's 017 (017 taken by discount_code): documented, a human should accept it or amend the spec. The ticket changed after the spec snapshot (ticketChangedAt 11:43Z vs snapshot 08:00Z) and needs a human look. The diff also carries issue-97 work merged into this branch: decide before merge. ListedOrder inherits source from OrderSummary, so that point is resolved. Security reasoning sound.",
+    "at": "2026-12-25T11:51:30.299Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. The migration (ADD COLUMN source NOT NULL DEFAULT phone, CHECK) is low risk and rollback of code is safe. Before deploy a human should: confirm migration 019 from issue-97 in this branch is safe or split it out (it is outside issue-98 and was not reviewed here); accept the 020 renumbering against the spec's 017; check the ticket edit at 11:43Z against the spec. GET /api/orders/:id source has no direct test (AC5 not verified).",
+    "at": "2026-12-25T11:52:10.109Z"
+  }
+]

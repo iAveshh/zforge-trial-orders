@@ -63,6 +63,10 @@ describe('migration 019 delivery_note', () => {
 
     const existing = (await db.pool.query('SELECT delivery_note FROM orders WHERE id = $1', [orderId])).rows[0];
     expect(existing).toEqual({ delivery_note: null });
+
+    // The code reads the newest tables, so the later migrations run before it.
+    copyUpTo(Infinity);
+    await migrate(db.pool, folder);
     expect((await getOrder(db.pool, orderId)).deliveryNote).toBeNull();
   });
 

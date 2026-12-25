@@ -13,6 +13,7 @@ function order(id: number, customerName: string, createdAt: string, totalCents: 
     discountCode: null,
     createdAt: new Date(createdAt),
     placedAt: null,
+    source: 'phone',
     warehouseId: null,
     warehouseName: null,
     totals: { netCents: totalCents, taxCents: 0, totalCents },

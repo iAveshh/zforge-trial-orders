@@ -134,6 +134,14 @@ export function newOrderPage(customers: Customer[]): Html {
       <label>Note <textarea name="note" maxlength="500" rows="3"></textarea></label>
       <label>Delivery note <input name="deliveryNote" maxlength="200" /></label>
       <label>Discount code <input name="discountCode" maxlength="20" /></label>
+      <label>
+        Source
+        <select name="source">
+          <option value="phone" selected>phone</option>
+          <option value="email">email</option>
+          <option value="web">web</option>
+        </select>
+      </label>
       <button>Create order</button>
     </form>`,
   );
@@ -318,6 +326,8 @@ export function orderPage(
         <dd>${order.customerName}</dd>
         <dt>Status</dt>
         <dd>${order.status}</dd>
+        <dt>Source</dt>
+        <dd>${order.source}</dd>
         <dt>Warehouse</dt>
         <dd>${order.warehouseName ??
           (order.status === 'cancelled'

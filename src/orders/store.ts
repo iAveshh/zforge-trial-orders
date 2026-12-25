@@ -6,6 +6,7 @@ import { AppError, conflict, notFound } from '../http/errors.js';
 import { totalsOf, type WeighedLine } from '../pricing/totals.js';
 import { deliveryDate } from './delivery.js';
 import { placedEmail, shippedEmail } from './emails.js';
+import type { Source } from './input.js';
 import { canMove, type Status } from './status.js';
 
 export interface OrderSummary {
@@ -19,6 +20,8 @@ export interface OrderSummary {
   discountCode: string | null;
   createdAt: Date;
   placedAt: Date | null;
+  /** Where the order came from: phone, email or web. */
+  source: Source;
   /** The warehouse the order ships from; null until the order is placed. */
   warehouseId: number | null;
   warehouseName: string | null;
@@ -59,7 +62,7 @@ type Queryable = pg.Pool | pg.PoolClient;
 
 const SUMMARY = `SELECT o.id, o.customer_id AS "customerId", c.name AS "customerName", o.status,
     o.delivery_date AS "deliveryDate", o.note, o.discount_code AS "discountCode", o.created_at AS "createdAt",
-    o.placed_at AS "placedAt",
+    o.placed_at AS "placedAt", o.source,
     o.warehouse_id AS "warehouseId", w.name AS "warehouseName"
   FROM orders o JOIN customers c ON c.id = o.customer_id LEFT JOIN warehouses w ON w.id = o.warehouse_id`;
 
@@ -159,11 +162,12 @@ export async function createOrder(
   note: string,
   deliveryNote: string | null = null,
   discountCode: string | null = null,
+  source: Source = 'phone',
 ): Promise<Order> {
   const result = await pool.query(
-    `INSERT INTO orders (customer_id, note, delivery_note, discount_code)
-     SELECT id, $2, $3, $4 FROM customers WHERE id = $1 RETURNING id`,
-    [customerId, note, deliveryNote, discountCode || null],
+    `INSERT INTO orders (customer_id, note, delivery_note, discount_code, source)
+     SELECT id, $2, $3, $4, $5 FROM customers WHERE id = $1 RETURNING id`,
+    [customerId, note, deliveryNote, discountCode || null, source],
   );
   if (!result.rows[0]) throw notFound('Customer');
   return getOrder(pool, result.rows[0].id);
