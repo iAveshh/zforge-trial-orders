@@ -47,11 +47,12 @@ Files:
 Files:
 - Modify: `src/orders/store.ts` (`createOrder`, `getOrder`, the `Order` type)
 - Modify: `test/orders.test.ts`
+- Modify: `test/emails.test.ts` (its complete `const ORDER: Order = { ... }` fixture gains `deliveryNote: null`, so the type check still passes once `Order` has the required field)
 
-- [ ] Step 1: write failing tests: `createOrder(pool, customerId, note, deliveryNote)` stores the value, and `getOrder` returns `deliveryNote` with the stored text. An order created without a delivery note (the existing call with three arguments) returns `deliveryNote: null`. Pre-change orders are covered by task 1, where the existing placed order reads `NULL` after migration 017. Confirm that `SUMMARY` and the list output do not change: `test/orders.test.ts` "keeps the API list as it was" must still pass.
+- [ ] Step 1: write failing tests: `createOrder(pool, customerId, note, deliveryNote)` stores the value, and `getOrder` returns `deliveryNote` with the stored text. An order created without a delivery note (the existing call with three arguments) returns `deliveryNote: null`. Pre-change orders: insert an order row before migration 017 is applied (the `copyUpTo(16)` state of task 1), run migration 017, then assert that `getOrder` on that order returns `deliveryNote: null`. Task 1 also checks the database value directly. Confirm that `SUMMARY` and the list output do not change: `test/orders.test.ts` "keeps the API list as it was" must still pass.
 - Run: `bash scripts/test.sh`. Expected: the new tests fail.
-- [ ] Step 2: add `deliveryNote: string | null = null` as the last parameter of `createOrder` and insert it into `delivery_note`. In `getOrder`, select `o.delivery_note AS "deliveryNote"` in its own query for the order row, and add `deliveryNote: string | null` to the `Order` type. Do not change `SUMMARY`.
-- Run: `bash scripts/test.sh`. Expected: "passes".
+- [ ] Step 2: add `deliveryNote: string | null = null` as the last parameter of `createOrder` and insert it into `delivery_note`. In `getOrder`, select `o.delivery_note AS "deliveryNote"` in its own query for the order row, and add `deliveryNote: string | null` to the `Order` type. Add `deliveryNote: null` to the `ORDER` fixture in `test/emails.test.ts`. Do not change `SUMMARY`.
+- Run: `bash scripts/test.sh`. Expected: "passes" (the type check passes with the fixture updated).
 - [ ] Step 3: commit: `Store and read the order delivery note`.
 
 ## Task 4: API create and read carry deliveryNote
@@ -59,12 +60,16 @@ Files:
 Files:
 - Modify: `src/orders/routes.ts` (the create handler at the `readNewOrder` call, around line 27, passes `deliveryNote` to `createOrder`)
 - Modify: `test/orders.test.ts`
+- Modify: `docs/api.md` (the Orders section)
 
 - [ ] Step 1: write failing API tests: `POST /api/orders` with `deliveryNote` returns it in the order JSON; without it, the order JSON has `deliveryNote: null`; a 201-character value is refused with a validation error; a padded value is saved trimmed. Also add a form-path test: `POST /orders` with the form field `deliveryNote` saves it. Both routes call the same create handler in `src/orders/routes.ts`, so one code path serves both; the form test confirms it.
 - Run: `bash scripts/test.sh`. Expected: the new tests fail.
 - [ ] Step 2: pass `deliveryNote` from `readNewOrder` into `createOrder` in the create handler, for both the API and the form path. The single-order response already serialises the `Order` object, so `deliveryNote` appears there.
 - Run: `bash scripts/test.sh`. Expected: "passes".
-- [ ] Step 3: commit: `Accept deliveryNote on POST /api/orders and the form`.
+- [ ] Step 3: write a failing docs check in `test/orders.test.ts`, in the style of the existing `docs/api.md` checks (they read the `## Orders` section): the Orders section mentions `deliveryNote` and the `POST /api/orders` row mentions it. Run: `bash scripts/test.sh`. Expected: the new check fails.
+- [ ] Step 4: update `docs/api.md` in the Orders section: in the paragraph that begins "The calls below return the order", add `deliveryNote` (`null` when there is none) to the list of fields, and say that the list answer (`GET /api/orders`) does not carry it. In the table row for `POST /api/orders`, add `deliveryNote` to the body as optional, at most 200 characters, so the body reads `{ "customerId": 1, "note": "", "deliveryNote": "" }` and the description says `deliveryNote` is optional and at most 200 characters.
+- Run: `bash scripts/test.sh`. Expected: "passes" (the docs check now passes).
+- [ ] Step 5: commit: `Accept deliveryNote on POST /api/orders and the form, and document it`.
 
 ## Task 5: pages show the field and the label
 
@@ -84,7 +89,7 @@ Files: none changed unless a check below fails.
 
 - [ ] Step 1: run `npm run build`. Expected: "passes".
 - [ ] Step 2: run `bash scripts/test.sh`. Expected: "passes", with the migration, input, store, API and page tests of tasks 1 to 5 included.
-- [ ] Step 3: confirm the AC mapping above: the API create and form accept a 200-character note and refuse 201; `deliveryNote` is `null` for orders without one; the page shows "Delivery note". Confirm that the invoice, the list API (`GET /api/orders`) and the CSV export are unchanged.
+- [ ] Step 3: confirm the AC mapping above: the API create and form accept a 200-character note and refuse 201; `deliveryNote` is `null` for orders without one; the page shows "Delivery note". Confirm that the invoice, the list API (`GET /api/orders`) and the CSV export are unchanged. Confirm that `docs/api.md` describes `deliveryNote`.
 - [ ] Step 4: no commit is needed unless a fix was made.
 
 ## Out of scope (from the spec)

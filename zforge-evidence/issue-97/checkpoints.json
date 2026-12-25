@@ -17,5 +17,18 @@
     "source": "reviewer-subagent",
     "summary": "No advisor tool in this harness, so the reviewer subagent checked the draft plan against the spec. Verdict CONCERNS, no blocking issues: all acceptance criteria map to tasks, commands limited to the configured ones. Changed: task 1 fixture now copied from the seedOrders helper; task 3 pre-migration check replaced by the task 1 check; task 4 form path named explicitly; task 5 tests placed in test/orders.test.ts, as the spec says.",
     "at": "2026-12-25T08:10:39.173Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:18:20.913Z",
+    "advisorError": "advisor tool is not available in this harness (advisor.enabled is false)"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changes made: added a failing docs check before the docs/api.md edit (task 4); AC3 now also tested through getOrder on a pre-migration-017 order (task 3). Database provisioning is left to the workflow environment, as the plan already names the ZFORGE_DB_* variables.",
+    "at": "2026-12-25T08:19:05.843Z"
   }
 ]
