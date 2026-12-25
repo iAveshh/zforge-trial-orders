@@ -43,5 +43,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS: migration test needed a pre-017 state; printableInvoice in Task 1 was unspecified; the interim commit window; toEqual on the extra key; name clash shippingCents. Applied: the pre-017 migration test uses a temp copy of 001-016; Task 1 passes the rule charge to printableInvoice until Task 2; the window is noted as unreleased since the PR merges whole; toEqual includes shippingCents; the function is renamed shippingChargeCents; getOrder field is named.",
     "at": "2026-12-25T08:20:31.791Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, then resolved: the reviewer found the spec's sort-by-total test for an invoiced order missing (AC11). Added it (commit 0527cef, suite 1320 passed, build exit 0). Spec, all 11 criteria, test output, review.md and security.md agree with the diff; no other blocking concern.",
+    "at": "2026-12-25T08:47:48.244Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. The suite ran at 1320 passed on the content now committed (commit 0527cef). The migration is additive (column with default 750). The lower totals for uninvoiced orders of 100.00 or more are the requester's documented decision (spec, Assumptions). The Postgres version is for the deploy environment to confirm. Evidence verify: complete.",
+    "at": "2026-12-25T08:48:40.662Z"
   }
 ]
