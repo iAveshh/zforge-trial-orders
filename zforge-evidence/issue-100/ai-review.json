@@ -1,7 +1,7 @@
 {
-  "round": 4,
-  "codeSig": "19f756040cff62374d9ad357f668a203ad504d57f44569c0deaf81a517a89a3d",
-  "at": "2026-12-25T14:10:56.634Z",
+  "round": 5,
+  "codeSig": "a6789ab8e4fdf9e356d3460f2c9b775857a99ae835038b2cbea3aa30e02ea4d9",
+  "at": "2026-12-25T15:21:41.212Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -19,12 +19,24 @@
       "closedBy": "fix"
     }
   ],
-  "bodyOnly": [],
+  "bodyOnly": [
+    {
+      "id": "f-2",
+      "severity": "low",
+      "file": "PR description",
+      "title": "PR description says the boundary tests are in price.test.ts, as the plan said",
+      "body": "pr.md says the 30,000 g and 30,001 g boundary tests live in test/totals.test.ts 'rather than test/price.test.ts, as the plan said'. The plan says the opposite (plan.md Task 1 puts them in test/price.test.ts). The tests are where the PR says (test/totals.test.ts, 'heavy orders' block), so only the claim about the plan is wrong. Reword the sentence to say the plan named test/price.test.ts and the cases were placed in test/totals.test.ts.",
+      "status": "open",
+      "suggestion": "The boundary tests for 30,000 g and 30,001 g live in test/totals.test.ts. The plan named test/price.test.ts for them; the cases are the same.",
+      "evidence": "zforge-evidence/issue-100/pr.md: \"The boundary tests for 30,000 g and 30,001 g live in test/totals.test.ts rather than test/price.test.ts, as the plan said\"; zforge-evidence/issue-100/plan.md line 14: \"test/price.test.ts: ... goods of 30,000 g ... give shippingCents(...) = 750\".",
+      "raisedRound": 5
+    }
+  ],
   "e2e": {
     "passed": 9,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -79,33 +91,48 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 5,
+      "codeSig": "a6789ab8e4fdf9e356d3460f2c9b775857a99ae835038b2cbea3aa30e02ea4d9",
+      "at": "2026-12-25T15:21:41.212Z",
+      "open": [
+        "PR description\u0000PR description says the boundary tests are in price.test.ts, as the plan said"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: goods over 30,000 g pay 1500 shipping, 30,000 g or less pay 750. Live: order 1 (REV-LIGHT-1, 30000 g) GET /orders/1 Shipping 7.50, Total 19.50; order 2 (REV-HEAVY-1, 30001 g) GET /orders/2 Shipping 15.00, Total 27.00. Code: src/pricing/totals.ts shippingCents uses strict grams > HEAVY_WEIGHT_GRAMS (30000). Test: test/totals.test.ts 'heavy orders' passed."
+      "evidence": "Spec: goods over 30,000 g pay 1500; 30,000 g or less pay 750. Code: src/pricing/totals.ts shippingCents uses grams > HEAVY_WEIGHT_GRAMS (30000). Live: order 1 (30000 g) GET /orders/1 Shipping 7.50, Total 19.50; order 2 (30001 g) GET /orders/2 Shipping 15.00, Total 27.00. Test: test/totals.test.ts 'heavy orders' (passed in trusted run)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: uninvoiced heavy order shows 15.00 shipping and its total on page, list (total only), CSV, invoice screen and print. Order 2 uninvoiced: GET /orders/2 Shipping 15.00 Total 27.00; GET /orders lists 27.00 with no Shipping column; GET /api/orders.csv row 2 ends 27.00. After invoicing: GET /invoices/1 Shipping 15.00 Total 27.00; GET /invoices/1/print shows Shipping 15.00, Total 27.00. Invoice request sent 1500 (test/heavy-shipping.test.ts)."
+      "evidence": "Spec: uninvoiced heavy order shows 15.00 on page, list (total only), CSV, invoice screen and print. Live, order 2 before invoicing: GET /orders/2 Shipping 15.00 Total 27.00; GET /orders list shows 27.00 with no Shipping column; GET /api/orders.csv row 2 ends 27.00. After invoice 1: GET /invoices/1 Shipping 15.00 Total 27.00; GET /invoices/1/print Shipping 15.00 Total 27.00."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: heavy order invoiced before the change shows its invoice totals (net with 750, tax, total) on page, list, CSV and print; print sends 750. A pre-change invoice cannot be made through the API, so not exercised live. Checked by test/heavy-shipping.test.ts 'heavy orders invoiced before the change' (passed; asserts page 17.50/7.50/2.00/19.50, list 19.50, CSV 19.50, print request shipping_cents [750], no totals_differ) and by code: src/orders/routes.ts lines 141-152, src/invoices/store.ts printableInvoice."
+      "evidence": "Spec: heavy order invoiced before the change keeps its invoice totals (net with 750, tax, total) on page, list, CSV and print; the print sends 750. Live creation of a pre-change invoice is not possible, so this was checked by code and test: src/orders/routes.ts 141-152 and src/invoices/store.ts printableInvoice use the stored totals and invoiceShippingCents. Test test/heavy-shipping.test.ts 'heavy orders invoiced before the change' asserts page 17.50/7.50/2.00/19.50, list 19.50, CSV 19.50, print request shipping_cents [750], no totals_differ; trusted run exit 0."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: invoices keep stored totals; shipping derived from stored net, no new column. Live: invoice 2 (order 1, light, stored net 1750) printed Shipping 7.50, Total 19.50 via invoiceShippingCents (src/invoices/store.ts:65 = netCents minus lineNetCents). Diff adds no column or migration. Test: test/heavy-shipping.test.ts 'invoice shipping' passed (light 1750 gives 750; heavy 2500 gives 1500)."
+      "evidence": "Spec: invoices made before the change keep stored totals; shipping derived from stored net, no column. Live: invoice 2 (order 1, stored net 1750) GET /invoices/2/print Shipping 7.50, Total 19.50, derived by invoiceShippingCents (src/invoices/store.ts:65). No new column or migration in the diff. Test: heavy-shipping.test.ts 'invoice shipping' (passed)."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: returns refund only price and tax of returned pieces, never shipping. Live: shipped heavy order 2, POST /api/orders/2/returns with lineId 2 quantity 1 answered 201 refundCents 1200 (1000 price + 200 tax, no 1500 shipping). src/returns/refund.ts has no shipping term. Test: test/returns-rules.test.ts 'refunds only the price and tax of the returned lines, never shipping (AC5)' passed."
+      "evidence": "Spec: returns refund only price and tax, never shipping. Live: shipped heavy order 2 (POST /api/orders/2/ship 200); POST /api/orders/2/returns with lineId 2 quantity 1 answered 201 with refundCents 1200 (1000 price + 200 tax, no 1500 shipping). Test: test/returns-rules.test.ts 'refunds only the price and tax of the returned lines, never shipping (AC5)' (passed)."
     }
   ]
 }
