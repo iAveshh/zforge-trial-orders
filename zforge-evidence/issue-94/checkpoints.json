@@ -17,5 +17,31 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS: (1) Task 3 did not compile because ordersPage gained its search parameter only in Task 4; moved the signature and form into Task 3. (2) Test assertions were not scoped to the block's own order ids; they now are. (3) The sort-link helper must return a plain string so render escapes the ampersand; stated in Task 4. Spec wording says parsing works like parseSort; the plan takes the first repeated value per criterion 8, which the spec's acceptance criteria require. Plan revised; all nine criteria still mapped to tasks.",
     "at": "2026-12-25T09:00:03.339Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:21:48.314Z",
+    "advisorError": "No advisor tool is available on this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Spec met on reading of the diff: search combined with the customer restriction by AND, parameterised ILIKE with escaped wildcards, API and CSV unchanged. Concern 1: test-result.json predates commit 1b6fce5; the suite and build were re-run on that head after the fix and the workflow reruns tests after this run. Concern 2: security.md text was redacted on write; reworded and rewritten, now clean. Not a blocker.",
+    "at": "2026-12-25T09:22:57.195Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:23:00.860Z",
+    "advisorError": "No advisor tool is available on this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP, and not blocking. The change is read-only at the query level: no migration, no schema change, rollback is a revert. Spec criteria map to named tests; SQL is parameterised and ANDed with the customer restriction. Test-result evidence predates the test-only commit 1b6fce5, which was re-tested on that head; the workflow reruns tests after the verify run. Minor: a leading-wildcard ILIKE scans the joined tables; acceptable at current scale.",
+    "at": "2026-12-25T09:23:43.817Z"
   }
 ]
