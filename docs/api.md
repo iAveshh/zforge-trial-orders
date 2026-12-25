@@ -163,7 +163,7 @@ Failures, and nothing changes on any of them:
 
 `GET /api/orders` returns `{ "orders": [ ... ] }`, newest first, without their lines.
 
-`GET /api/orders.csv` answers with a CSV file named `orders.csv` (not JSON; the `filename` is set in the `content-disposition` header), one row per order, newest first, with the columns `order,customer,status,created,delivery,total`. Dates are `YYYY-MM-DD`, amounts are `NNN.NN`, and `total` is the order total with shipping, the same as its invoice total when the order is invoiced.
+`GET /api/orders.csv` answers with a CSV file named `orders.csv` (not JSON; the `filename` is set in the `content-disposition` header), one row per order, newest first, with the columns `order,customer,status,created,delivery,total`. Dates are `YYYY-MM-DD`, amounts are `NNN.NN`, and `total` is the order total with shipping (shipping applies only to orders with at least one line, so an order without lines has a total of 0.00), the same as its invoice total when the order is invoiced.
 
 The calls below return the order with its `lines`, its `shipment`, its `invoiceId` and `invoiceNumber` (`null` without an invoice), and its `warehouseId` and `warehouseName` (the warehouse the order ships from; `null` until the order is placed). The list answers carry the same two fields. Each line has `agreedPrice` (boolean: `true` when its unit price came from the customer's price list when the line was added) and `normalPriceCents` (the product's price at that time for an agreed line, `null` otherwise). Lines added before this was stored have `agreedPrice` `false` and `normalPriceCents` `null`.
 
