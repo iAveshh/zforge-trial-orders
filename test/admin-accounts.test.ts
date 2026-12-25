@@ -1,12 +1,13 @@
 import type pg from 'pg';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { signIn } from '../src/accounts/service.js';
+import { setAccountActive, signIn, type SessionAccount } from '../src/accounts/service.js';
 import { hashPassword } from '../src/accounts/passwords.js';
-import { createAccount, createSession, findSessionAccount } from '../src/accounts/store.js';
+import { createAccount, createSession, findSessionAccount, listAccounts } from '../src/accounts/store.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { createTestDatabase, type TestDatabase } from './helpers/database.js';
 
 const WRONG = 'The email or password is wrong';
+const ADMIN_LOCK = "SELECT id FROM accounts WHERE role = 'admin' AND active ORDER BY id FOR UPDATE";
 
 /** Waits until at least `atLeast` sessions of this database are waiting on a lock. A real lock wait, not a sleep. */
 async function waitForLockWait(pool: pg.Pool, atLeast: number): Promise<void> {
@@ -22,13 +23,23 @@ async function waitForLockWait(pool: pg.Pool, atLeast: number): Promise<void> {
   }
 }
 
-/** Tracks whether a promise has settled, without awaiting it. */
-function track<T>(promise: Promise<T>): { settled: () => boolean; promise: Promise<T> } {
+/**
+ * Tracks an operation without ever rejecting: `outcome` resolves to the settled result, and `settled()` tells
+ * whether the operation has finished yet.
+ */
+function track<T>(promise: Promise<T>) {
   let done = false;
-  const tracked = promise.finally(() => {
-    done = true;
-  });
-  return { settled: () => done, promise: tracked };
+  const outcome = promise.then(
+    (value) => {
+      done = true;
+      return { status: 'fulfilled' as const, value };
+    },
+    (reason: unknown) => {
+      done = true;
+      return { status: 'rejected' as const, reason };
+    },
+  );
+  return { settled: () => done, outcome };
 }
 
 describe('switched-off accounts: sign-in and sessions', () => {
@@ -116,7 +127,10 @@ describe('switched-off accounts: sign-in and sessions', () => {
       await waitForLockWait(db.pool, 1);
       expect(attempt.settled()).toBe(false);
       await holder.query('COMMIT');
-      await expect(attempt.promise).rejects.toMatchObject({ status: 401, code: 'wrong_credentials', message: WRONG });
+      expect(await attempt.outcome).toMatchObject({
+        status: 'rejected',
+        reason: { status: 401, code: 'wrong_credentials', message: WRONG },
+      });
       expect(logs.mock.calls.some(([line]) => line === 'wrong credentials')).toBe(true);
       expect(await sessions(id)).toBe(0);
     } finally {
@@ -134,8 +148,173 @@ describe('switched-off accounts: sign-in and sessions', () => {
       await waitForLockWait(db.pool, 1);
       expect(attempt.settled()).toBe(false);
       await holder.query('COMMIT');
-      await expect(attempt.promise).rejects.toMatchObject({ status: 401, code: 'wrong_credentials', message: WRONG });
+      expect(await attempt.outcome).toMatchObject({
+        status: 'rejected',
+        reason: { status: 401, code: 'wrong_credentials', message: WRONG },
+      });
       expect(await sessions(id)).toBe(0);
+    } finally {
+      holder.release();
+    }
+  });
+});
+
+describe('admin switches accounts on and off', () => {
+  let db: TestDatabase;
+
+  beforeEach(async () => {
+    db = await createTestDatabase();
+  });
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await db.drop();
+  });
+
+  const make = (email: string, role: 'admin' | 'staff') => createAccount(db.pool, email, 'hash-1', role, null);
+  // The caller as the gate hands it over: the stored account, without its password hash.
+  const asCaller = async (id: number): Promise<SessionAccount> => {
+    const { rows } = await db.pool.query('SELECT id, email, role, customer_id, active FROM accounts WHERE id = $1', [id]);
+    const row = rows[0];
+    return { id: row.id, email: row.email, role: row.role, customerId: row.customer_id, active: row.active };
+  };
+  const activeIds = async () =>
+    (await db.pool.query('SELECT id FROM accounts WHERE active ORDER BY id')).rows.map((row) => row.id as number);
+
+  it('lists every account with id, email, role, customerId and active, and no password hash', async () => {
+    const admin = await make('b@example.com', 'admin');
+    const staff = await make('a@example.com', 'staff');
+    await db.pool.query('UPDATE accounts SET active = false WHERE id = $1', [staff]);
+    const list = await listAccounts(db.pool);
+    expect(list).toEqual([
+      { id: staff, email: 'a@example.com', role: 'staff', customerId: null, active: false },
+      { id: admin, email: 'b@example.com', role: 'admin', customerId: null, active: true },
+    ]);
+    expect(JSON.stringify(list)).not.toContain('hash-1');
+    for (const row of list) expect(Object.keys(row)).not.toContain('passwordHash');
+  });
+
+  it('refuses each switch with nothing changed: no caller, a non-admin, the caller\'s own id, an unknown id', async () => {
+    const admin = await make('admin@example.com', 'admin');
+    const staff = await make('staff@example.com', 'staff');
+    const before = await activeIds();
+
+    await expect(setAccountActive(db.pool, undefined, staff, false)).rejects.toMatchObject({
+      status: 401,
+      code: 'sign_in_required',
+    });
+    await expect(setAccountActive(db.pool, await asCaller(staff), admin, false)).rejects.toMatchObject({
+      status: 403,
+      code: 'not_allowed',
+    });
+    await expect(setAccountActive(db.pool, await asCaller(admin), admin, false)).rejects.toMatchObject({
+      status: 403,
+      code: 'not_allowed',
+      message: 'An admin cannot switch off their own account',
+    });
+    await expect(setAccountActive(db.pool, await asCaller(admin), 999_999, false)).rejects.toMatchObject({
+      status: 404,
+      code: 'not_found',
+    });
+    expect(await activeIds()).toEqual(before);
+  });
+
+  it('refuses a caller that says admin but is no longer an active admin in the database, with nothing changed', async () => {
+    const first = await make('first@example.com', 'admin');
+    const second = await make('second@example.com', 'admin');
+    const stale = await asCaller(first);
+    await db.pool.query("UPDATE accounts SET role = 'staff' WHERE id = $1", [first]);
+    await expect(setAccountActive(db.pool, stale, second, false)).rejects.toMatchObject({
+      status: 403,
+      code: 'not_allowed',
+    });
+    expect(await activeIds()).toEqual([first, second]);
+
+    await db.pool.query("UPDATE accounts SET role = 'admin', active = false WHERE id = $1", [first]);
+    await expect(setAccountActive(db.pool, stale, second, false)).rejects.toMatchObject({
+      status: 403,
+      code: 'not_allowed',
+    });
+    expect((await db.pool.query('SELECT active FROM accounts WHERE id = $1', [second])).rows[0].active).toBe(true);
+  });
+
+  it('removes the sessions of an account when it is switched off, and switching it on does not revive them', async () => {
+    const admin = await make('admin@example.com', 'admin');
+    const staff = await make('staff@example.com', 'staff');
+    const token = await createSession(db.pool, staff);
+
+    expect(await setAccountActive(db.pool, await asCaller(admin), staff, false)).toEqual({ id: staff, active: false });
+    expect((await db.pool.query('SELECT count(*)::int AS n FROM sessions WHERE account_id = $1', [staff])).rows[0].n).toBe(0);
+
+    expect(await setAccountActive(db.pool, await asCaller(admin), staff, true)).toEqual({ id: staff, active: true });
+    expect(await findSessionAccount(db.pool, token)).toBeUndefined();
+  });
+
+  it('lets exactly one of two admins switch the other off when they do it at the same time', async () => {
+    const first = await make('first@example.com', 'admin');
+    const second = await make('second@example.com', 'admin');
+    const callerFirst = await asCaller(first);
+    const callerSecond = await asCaller(second);
+    const holder = await db.pool.connect();
+    try {
+      await holder.query('BEGIN');
+      await holder.query(ADMIN_LOCK);
+      const one = track(setAccountActive(db.pool, callerFirst, second, false));
+      const two = track(setAccountActive(db.pool, callerSecond, first, false));
+      await waitForLockWait(db.pool, 2);
+      await holder.query('COMMIT');
+      const results = await Promise.all([one.outcome, two.outcome]);
+      const won = results.filter((result) => result.status === 'fulfilled');
+      const refused = results.filter((result) => result.status === 'rejected');
+      expect(won).toHaveLength(1);
+      expect(refused).toHaveLength(1);
+      expect(refused[0]).toMatchObject({ reason: { status: 403, code: 'not_allowed' } });
+      const left = await db.pool.query("SELECT count(*)::int AS n FROM accounts WHERE role = 'admin' AND active");
+      expect(left.rows[0].n).toBe(1);
+    } finally {
+      holder.release();
+    }
+  });
+
+  it('takes the admin-rows lock first, and before the target row is updated', async () => {
+    const admin = await make('admin@example.com', 'admin');
+    const staff = await make('staff@example.com', 'staff');
+    const statements: string[] = [];
+    // A stand-in for the pool that hands out clients which record every statement, in order.
+    const recording = {
+      connect: async () => {
+        const client = await db.pool.connect();
+        const run = client.query.bind(client) as (...args: unknown[]) => unknown;
+        const recorder = (text: string | { text: string }, values?: unknown[]) => {
+          statements.push((typeof text === 'string' ? text : text.text).replace(/\s+/g, ' ').trim());
+          return run(text, values);
+        };
+        client.query = recorder as unknown as typeof client.query;
+        return client;
+      },
+      query: db.pool.query.bind(db.pool),
+    } as unknown as pg.Pool;
+
+    await setAccountActive(recording, await asCaller(admin), staff, false);
+    const lockAt = statements.indexOf(ADMIN_LOCK);
+    const updateAt = statements.findIndex((text) => text.startsWith('UPDATE accounts SET active'));
+    expect(lockAt).toBeGreaterThan(-1);
+    expect(updateAt).toBeGreaterThan(lockAt);
+  });
+
+  it('makes a switch of a staff account wait while another transaction holds the admin rows', async () => {
+    const admin = await make('admin@example.com', 'admin');
+    const staff = await make('staff@example.com', 'staff');
+    const caller = await asCaller(admin);
+    const holder = await db.pool.connect();
+    try {
+      await holder.query('BEGIN');
+      await holder.query(ADMIN_LOCK);
+      const attempt = track(setAccountActive(db.pool, caller, staff, false));
+      await waitForLockWait(db.pool, 1);
+      expect(attempt.settled()).toBe(false);
+      await holder.query('COMMIT');
+      expect(await attempt.outcome).toEqual({ status: 'fulfilled', value: { id: staff, active: false } });
     } finally {
       holder.release();
     }

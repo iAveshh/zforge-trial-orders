@@ -1,11 +1,12 @@
 import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
-import { AppError, invalid } from '../http/errors.js';
+import { AppError, invalid, notFound } from '../http/errors.js';
 import { MAX_ID, type Fields } from '../http/input.js';
 import { dummyHash, hashPassword, verifyPassword } from './passwords.js';
 import {
   createAccount,
   createSession,
+  deleteSessionsOf,
   findAccountByEmail,
   wrongCredentials,
   type Account,
@@ -17,6 +18,8 @@ const PASSWORD_MAX = 1024;
 // Any number will do; it only has to differ from the migration lock in src/db/migrate.ts.
 const ACCOUNTS_LOCK = 7_316_205;
 const ROLES: readonly string[] = ['admin', 'staff', 'customer'];
+// The rows of the active admins, locked in id order before any switch. Its text is checked by the tests.
+const ACTIVE_ADMINS_LOCK = "SELECT id FROM accounts WHERE role = 'admin' AND active ORDER BY id FOR UPDATE";
 
 /** The signed-in account of a request, without its password hash. */
 export type SessionAccount = Omit<Account, 'passwordHash'>;
@@ -67,6 +70,34 @@ export async function signIn(pool: pg.Pool, email: unknown, password: unknown): 
   }
   console.log('signed in');
   return token;
+}
+
+/**
+ * Switches an account on or off, for the signed-in caller, who must be an active admin. A switch-off also
+ * removes the account's sessions, in the same transaction. Every switch first locks the rows of the active
+ * admins, in id order, and checks the caller is still one of them; so two admins cannot switch each other off
+ * at the same time, and a caller who lost the role or was switched off meanwhile is refused.
+ */
+export async function setAccountActive(
+  pool: pg.Pool,
+  caller: SessionAccount | undefined,
+  id: number,
+  active: boolean,
+): Promise<{ id: number; active: boolean }> {
+  return inTransaction(pool, async (client) => {
+    if (caller === undefined) throw new AppError(401, 'sign_in_required', 'Sign in first');
+    if (caller.role !== 'admin') throw new AppError(403, 'not_allowed', 'Only an admin can switch an account');
+    if (id === caller.id) throw new AppError(403, 'not_allowed', 'An admin cannot switch off their own account');
+    const { rows: admins } = await client.query<{ id: number }>(ACTIVE_ADMINS_LOCK);
+    if (!admins.some((row) => row.id === caller.id)) {
+      throw new AppError(403, 'not_allowed', 'Only an admin can switch an account');
+    }
+    const { rows: target } = await client.query('SELECT id FROM accounts WHERE id = $1 FOR UPDATE', [id]);
+    if (target.length === 0) throw notFound('Account');
+    await client.query('UPDATE accounts SET active = $2 WHERE id = $1', [id, active]);
+    if (!active) await deleteSessionsOf(client, id);
+    return { id, active };
+  });
 }
 
 /**

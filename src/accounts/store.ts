@@ -17,6 +17,15 @@ export interface Account {
   active: boolean;
 }
 
+/** An account as the admin page shows it: no password hash. */
+export interface AccountRow {
+  id: number;
+  email: string;
+  role: Role;
+  customerId: number | null;
+  active: boolean;
+}
+
 /** The one sign-in refusal. Every failure gives this same error, so nothing tells the caller which check failed. */
 export const wrongCredentials = () => new AppError(401, 'wrong_credentials', 'The email or password is wrong');
 
@@ -115,6 +124,19 @@ export async function findSessionAccount(
   return (
     row && { id: row.id, email: row.email, role: row.role, customerId: row.customer_id, active: row.active }
   );
+}
+
+/** Every account, for the admin page, ordered by email. The password hash is never selected. */
+export async function listAccounts(pool: pg.Pool): Promise<AccountRow[]> {
+  const { rows } = await pool.query<{ id: number; email: string; role: Role; customer_id: number | null; active: boolean }>(
+    'SELECT id, email, role, customer_id, active FROM accounts ORDER BY lower(email)',
+  );
+  return rows.map((row) => ({ id: row.id, email: row.email, role: row.role, customerId: row.customer_id, active: row.active }));
+}
+
+/** Removes every session of the account. */
+export async function deleteSessionsOf(client: pg.Pool | pg.PoolClient, accountId: number): Promise<void> {
+  await client.query('DELETE FROM sessions WHERE account_id = $1', [accountId]);
 }
 
 /** Removes the session of this token. An unknown token does nothing. */
