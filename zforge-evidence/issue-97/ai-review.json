@@ -1,10 +1,25 @@
 {
-  "round": 2,
-  "codeSig": "a1243c5d62d841ce892ee270c091a1ca12d3f4290938919c508a30d7f26e3d93",
-  "at": "2026-12-25T08:55:56.382Z",
+  "round": 3,
+  "codeSig": "8b12581e982832efdd8872d29c374736e82149273dc29946e7aebc2feed5607e",
+  "at": "2026-12-25T11:33:40.657Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "db/migrations/019_delivery_note.sql",
+      "title": "Migration file differs from the number the spec and plan name",
+      "body": "The spec (Design) and the plan (Task 1) name db/migrations/017_delivery_note.sql, but the change adds db/migrations/019_delivery_note.sql, because 017 is already used by 017_discount_code.sql. The pull request description explains the number. The migration itself is correct and the tests use 019. Suggestion: the spec and plan should be updated to 019 so the approved text matches the change; no code change is needed.",
+      "status": "open",
+      "criterion": 3,
+      "suggestion": "Update the spec's Design section and the plan's Task 1 to name db/migrations/019_delivery_note.sql.",
+      "evidence": "zforge-evidence/issue-97/spec.md line 23 names 'db/migrations/017_delivery_note.sql'; zforge-work/review/diff.patch line 5 adds 'db/migrations/019_delivery_note.sql'; db/migrations/017_discount_code.sql exists; zforge-evidence/issue-97/pr.md line 12 explains the number.",
+      "line": 1,
+      "raisedRound": 3
+    }
+  ],
+  "bodyOnly": [
     {
       "id": "d-1",
       "severity": "decision",
@@ -14,16 +29,14 @@
       "status": "open",
       "suggestion": "Answer the question on the pull request; the builder does not act on a decision.",
       "evidence": "src/orders/pages.ts:258 `${order.deliveryNote &&` renders `&lt;dt>Delivery note&lt;/dt>` in the shared orderPage. Spec 'Assumptions': 'The delivery note is visible on the order page in the customer view too, since the page is shared'. Spec 'Non-goals': 'Changing or clearing the delivery note of an existing order.' Stored as text in orders.delivery_note (db/migrations/017_delivery_note.sql), 200-character limit only.",
-      "line": 258,
       "raisedRound": 1
     }
   ],
-  "bodyOnly": [],
   "e2e": {
-    "passed": 4,
+    "passed": 6,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -50,23 +63,38 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "8b12581e982832efdd8872d29c374736e82149273dc29946e7aebc2feed5607e",
+      "at": "2026-12-25T11:33:40.657Z",
+      "open": [
+        "db/migrations/019_delivery_note.sql\u0000Migration file differs from the number the spec and plan name"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: new-order form and POST /api/orders take optional deliveryNote, max 200. Checked: POST /api/orders with 0-200 chars -> 201, deliveryNote echoed (order 1); POST with a value over 200 chars -> 400 invalid_input 'Delivery note is too long (at most 200 characters)'; GET /orders/new contains &lt;input name=\"deliveryNote\" maxlength=\"200\"> (review http). Boundary 200/201 also covered by test 'accepts a delivery note of 200 characters and refuses one of 201' (test/orders.test.ts), trusted run exit 0."
+      "evidence": "Spec: new-order form and POST /api/orders take optional deliveryNote, max 200. Checked: POST /api/orders with a 40-char deliveryNote -> 201, deliveryNote echoed (order 1); POST with an over-200-character value -> 400 invalid_input 'Delivery note is too long (at most 200 characters)'; GET /orders/new contains '&lt;label>Delivery note &lt;input name=\"deliveryNote\" maxlength=\"200\" />&lt;/label>'. Exact 200/201 boundary and trimming: test/orders.test.ts 'reading a new order' (passed, trusted run exit 0)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: order in the API has deliveryNote or null; order page shows it under 'Delivery note'. Checked: POST /api/orders response carries deliveryNote (order 1, null when absent in tests); GET /orders/1 as admin shows &lt;dt>Delivery note&lt;/dt>&lt;dd>...&lt;/dd> (review http); src/orders/store.ts:130-133 getOrder returns deliveryNote; src/orders/pages.ts:258-260 renders it escaped. Screenshots were not usable: the browser had no session and showed the sign-in page."
+      "evidence": "Spec: order in the API has deliveryNote or null; order page shows it under 'Delivery note'. Checked: POST /api/orders response carries \"deliveryNote\":\"Ring at the back door, leave by the bins\"; src/orders/store.ts:133 getOrder returns deliveryNote; GET /orders/1 as admin and as customer shows '&lt;dt>Delivery note&lt;/dt>&lt;dd>Ring at the back door, leave by the bins&lt;/dd>' (review http). Escaping: test 'shows the delivery note on the order page, escaped' passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: orders created before the change have deliveryNote null. Checked: db/migrations/017_delivery_note.sql adds a nullable column with no default and no backfill; getOrder returns the stored NULL. The running instance has no pre-change order, so checked by test 'adds a nullable delivery_note column ... leaves existing orders null' (test/delivery-note-migration.test.ts: migrates to 016, seeds an order, migrates to 017, expects deliveryNote null), trusted run exit 0 (zforge-evidence/issue-97/test-result.json)."
+      "evidence": "Spec: orders created before this change have deliveryNote null. Not checkable on the running app (no pre-change order exists there). Checked in code: db/migrations/019_delivery_note.sql adds a nullable column with no default and no backfill; getOrder returns the stored NULL. Test test/delivery-note-migration.test.ts 'adds a nullable delivery_note column of at most 200 characters, and leaves existing orders null' (migrates to 018, seeds an order, migrates to 019, expects deliveryNote null) passed in trusted run zforge-evidence/issue-97/test-output.txt (exit 0)."
     }
   ]
 }
