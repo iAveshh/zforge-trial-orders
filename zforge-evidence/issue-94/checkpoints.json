@@ -11,5 +11,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Changed the spec: sort links URL-encoded; repeated customer value uses the first value; explicit ESCAPE clause for backslash; tests for HTML escaping, customer view and sort links with an ampersand; criterion added for repeated values.",
     "at": "2026-12-25T08:51:13.427Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS: (1) Task 3 did not compile because ordersPage gained its search parameter only in Task 4; moved the signature and form into Task 3. (2) Test assertions were not scoped to the block's own order ids; they now are. (3) The sort-link helper must return a plain string so render escapes the ampersand; stated in Task 4. Spec wording says parsing works like parseSort; the plan takes the first repeated value per criterion 8, which the spec's acceptance criteria require. Plan revised; all nine criteria still mapped to tasks.",
+    "at": "2026-12-25T09:00:03.339Z"
   }
 ]
