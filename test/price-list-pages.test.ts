@@ -50,6 +50,7 @@ describe('price list count', () => {
   });
 
   it('counts one row in the table for each price list', async () => {
+    await createList('Rows');
     const total = (await app.get('/api/price-lists')).json.priceLists.length;
     const response = await app.get('/price-lists');
     const rows = response.text.split('<tbody>')[1].split('</tbody>')[0].split('<tr>').length - 1;
