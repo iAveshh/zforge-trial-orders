@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ordersPage } from '../src/orders/pages.js';
-import type { ListedOrder } from '../src/orders/sort.js';
+import type { ListedOrderRow } from '../src/orders/sort.js';
 
-function order(id: number): ListedOrder {
+function order(id: number): ListedOrderRow {
   return {
     id,
     customerId: id,
@@ -10,11 +10,14 @@ function order(id: number): ListedOrder {
     status: 'draft',
     deliveryDate: null,
     note: '',
+    discountCode: null,
     createdAt: new Date('2026-12-01T10:00:00Z'),
     placedAt: null,
     warehouseId: null,
     warehouseName: null,
     totals: { netCents: 100, taxCents: 0, totalCents: 100 },
+    lineCount: 0,
+    customerCity: '',
   };
 }
 
