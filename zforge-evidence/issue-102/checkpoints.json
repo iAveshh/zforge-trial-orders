@@ -32,9 +32,15 @@
     "at": "2026-12-25T08:17:30.654Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking, all checked: the rerun of the test command passes (86 files, 1309 tests; second suite 43 passed); the new unit tests are in the passing run; no route deletes order lines and placing rejects an order with no lines, so the invoice store's unconditional shipping constant is unreachable (noted as open in review.md); spec and plan name price.ts where the change is in totals.ts (placement deviation recorded in review.md); pr.md AC lines match the tests. Change is complete and safe for human review.",
+    "at": "2026-12-25T10:40:39.588Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence is complete and the deploy is low risk. The change is one conditional in orderTotals; only zero-line drafts change (they now show 0.00); no migration, no data or stored invoice totals written; rollback is a clean revert of the listed files. Tests 1299 passed and build exit 0 at the last run.",
-    "at": "2026-12-25T08:18:02.769Z"
+    "summary": "CONCERNS, not blocking: the change is one conditional in orderTotals with no migration and reverts cleanly; placed and shipped orders always have lines, so their totals do not change; the visible change (empty drafts show 0.00, CSV total for those rows) is disclosed in pr.md; the invoice store's unconditional shipping constant is unreachable (placing rejects no_lines; no route deletes lines). Test counts differ between the recorded run (1299) and the rerun (1309) because the rerun covers more files; the workflow reruns tests after this run. Evidence verify passed. Nothing here is risky or irreversible for the deploy.",
+    "at": "2026-12-25T10:40:58.593Z"
   }
 ]
