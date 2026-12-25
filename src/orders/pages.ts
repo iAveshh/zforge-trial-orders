@@ -1,47 +1,120 @@
 import type { Customer } from '../customers/store.js';
 import type { EmailRow } from '../emails/store.js';
 import type { Product } from '../products/store.js';
-import type { Totals } from '../pricing/price.js';
+import type { Totals } from '../pricing/totals.js';
 import type { ReturnRecord } from '../returns/store.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import type { Order } from './store.js';
-import type { ListedOrder } from './sort.js';
+import type { ListedOrderRow, SortKey } from './sort.js';
+import { STATUSES, type Status } from './status.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
-/** The list of orders. A customer's list has no "New order" link: a customer creates nothing. */
-export function ordersPage(orders: ListedOrder[], customerView = false): Html {
+/**
+ * The page of the order list: `page` is the page shown (null: a page value that is not valid), `lastPage` the number
+ * of the last page, and `query` the parameters of the request, which the page links keep.
+ */
+export interface Paging {
+  page: number | null;
+  lastPage: number;
+  query: URLSearchParams;
+}
+
+/** The address of a page of the order list: the other parameters kept, and no `page` for page 1. */
+function pageHref(query: URLSearchParams, page: number): string {
+  const params = new URLSearchParams(query);
+  params.delete('page');
+  if (page !== 1) params.set('page', String(page));
+  const text = params.toString();
+  return text === '' ? '/orders' : `/orders?${text}`;
+}
+
+/** The links between the pages: First page when the page is not valid or past the last one, then Previous and Next. */
+function pagingLinks({ page, lastPage: last, query }: Paging): Html | undefined {
+  const first =
+    page === null || page > last ? html`<a href="${pageHref(query, 1)}">First page</a>` : undefined;
+  const previous =
+    page !== null && page - 1 >= 1 && page - 1 <= last
+      ? html`<a href="${pageHref(query, page - 1)}">Previous</a>`
+      : undefined;
+  const next = page !== null && page + 1 <= last ? html`<a href="${pageHref(query, page + 1)}">Next</a>` : undefined;
+  if (first === undefined && previous === undefined && next === undefined) return undefined;
+  return html`<p>${first} ${previous} ${next}</p>`;
+}
+
+const capitalised = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
+/** A sort link of the list; the active status stays in it. */
+function listHref(sort: SortKey, status: Status | undefined): string {
+  return `/orders?sort=${sort}${status === undefined ? '' : `&status=${status}`}`;
+}
+
+/**
+ * The status links above the list. With no filter, All is plain text; with a filter, All is a link and the active
+ * status is plain text.
+ */
+function statusLinks(status: Status | undefined): Html {
+  const all = status === undefined ? 'All' : html`<a href="/orders">All</a>`;
+  return html`<p class="statuses">${all}${STATUSES.map(
+    (value) =>
+      html` ${value === status ? capitalised(value) : html`<a href="/orders?status=${value}">${capitalised(value)}</a>`}`,
+  )}</p>`;
+}
+
+/**
+ * The list of orders, filtered by `status` when one is given (the rows are already filtered by the route).
+ * A customer's list has no "New order" link: a customer creates nothing. With `paging` the rows are shown only for a
+ * valid page up to the last one, and the page links follow the table; without it every row of `orders` is shown.
+ * With `counts` (taken by the route from all orders the viewer may see) the count of each status is shown above the
+ * table.
+ */
+export function ordersPage(
+  orders: ListedOrderRow[],
+  customerView = false,
+  paging?: Paging,
+  status?: Status,
+  counts?: Record<Status, number>,
+): Html {
+  const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
+      ${statusLinks(status)}
+      ${counts &&
+      html`<p>${STATUSES.map((value, index) => html`${index > 0 ? ', ' : ''}${counts[value]} ${value}`)}</p>`}
       <div class="table">
         <table>
           <thead>
             <tr>
               <th>Order</th>
-              <th><a href="/orders?sort=customer">Customer</a></th>
+              <th><a href="${listHref('customer', status)}">Customer</a></th>
+              <th>City</th>
               <th>Status</th>
-              <th><a href="/orders?sort=date">Created</a></th>
+              <th><a href="${listHref('date', status)}">Created</a></th>
               <th>Delivery</th>
-              <th class="number"><a href="/orders?sort=total">Total</a></th>
+              <th class="number">Lines</th>
+              <th class="number"><a href="${listHref('total', status)}">Total</a></th>
             </tr>
           </thead>
           <tbody>
-            ${orders.map(
+            ${shown.map(
               (order) => html`<tr>
                 <td><a href="/orders/${order.id}">#${order.id}</a></td>
                 <td class="name">${order.customerName}</td>
+                <td>${order.customerCity}</td>
                 <td>${order.status}</td>
                 <td>${day(order.createdAt)}</td>
                 <td>${order.deliveryDate}</td>
+                <td class="number">${order.lineCount}</td>
                 <td class="number">${formatCents(order.totals.totalCents)}</td>
               </tr>`,
             )}
           </tbody>
         </table>
-      </div>`,
+      </div>
+      ${paging && pagingLinks(paging)}`,
   );
 }
 
@@ -59,6 +132,7 @@ export function newOrderPage(customers: Customer[]): Html {
         </select>
       </label>
       <label>Note <textarea name="note" maxlength="500" rows="3"></textarea></label>
+      <label>Discount code <input name="discountCode" maxlength="20" /></label>
       <button>Create order</button>
     </form>`,
   );
@@ -256,6 +330,9 @@ export function orderPage(
         ${order.note &&
         html`<dt>Note</dt>
           <dd>${order.note}</dd>`}
+        ${order.discountCode &&
+        html`<dt>Discount code</dt>
+          <dd>${order.discountCode}</dd>`}
         ${order.shipment &&
         html`<dt>Carrier</dt>
           <dd>${order.shipment.carrier}</dd>

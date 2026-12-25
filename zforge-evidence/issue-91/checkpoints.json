@@ -1,0 +1,71 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:38:35.620Z",
+    "advisorError": "No advisor tool is available in this harness; fell back to the reviewer subagent"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer CONCERNS: performance promise overstated (now stated as rendering-only limit with SQL paging as open question); page grammar undefined (now a /^[1-9][0-9]*$/ safe-integer rule, repeated page = missing page); previous-link on out-of-range page ambiguous (now criterion 5); links keep all parameters (now only page replaced); empty list first page (criterion 7); parsePage moved to paging.ts. Headings checked against the documentation standard.",
+    "at": "2026-12-25T08:39:12.889Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:46:37.798Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS): Design did not say which Next/Previous links show for an invalid page value. Added: an invalid page shows an empty table with no Next or Previous link, only First page. Its heading-count remark was checked against the standard (nine headings) and does not apply. Feedback points applied: First page rule matches criterion 7; paging-scope question moved to Assumptions, Open questions set to None.",
+    "at": "2026-12-25T08:46:56.278Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:54:21.098Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed the plan: the customer test now uses 60 and 5 orders and signs in as customer A; labels and placement of the links are pinned; the full ordersPage call and the page-1 link rule are stated; the imports of paging.ts and the expected type-check failures are named; the fixtures make the total sort differ from the date sort. Paging rules and allowed commands were confirmed correct.",
+    "at": "2026-12-25T08:55:09.090Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Complete and safe for human review: tests and build pass (1327 tests), spec ACs mapped to tests, review.md and security.md show no open findings.",
+    "at": "2026-12-25T09:15:48.704Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Each acceptance criterion maps to code and a test; the route sorts the full list before slicing; JSON and CSV routes untouched; page links use URLSearchParams and the escaping template, no injection path. Test run passed (1327 tests) and build exit 0. review.md and security.md were written by the same run, so they are not independent.",
+    "at": "2026-12-25T09:16:11.309Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, none blocking. Paging matches the spec and the sort happens before the slice. Concerns addressed: review.md wording and a garbled line in security.md fixed; test/orders.test.ts edit not in changed-files.txt is stated in pr.md. The stale test output file is the workflow's to rerun after this run (the run passed with 92 files and 1353 tests).",
+    "at": "2026-12-25T12:40:39.415Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Acceptance criteria met by the code and tests; the status filter kept in paging links is covered by the test added in 3b93255; no unsafe input, authorization, secret or dependency change found. Evidence gap noted: the workflow test-output predates 3b93255 and the workflow reruns the tests after this run.",
+    "at": "2026-12-25T12:54:21.089Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, none blocking. The change is read-only rendering with no schema, data or config change; the sandbox deploy script is unchanged from main and uses a temporary database; rollback is a revert. Concerns are evidence freshness: test-output.txt predates the last test-only commit, and the workflow reruns the tests after this run before deploy; ai-review and deploy.json are from earlier commits; the evidence files are persisted by the workflow.",
+    "at": "2026-12-25T12:55:07.215Z"
+  }
+]

@@ -1,4 +1,5 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import type pino from 'pino';
 import type pg from 'pg';
 import type { QueryConfig } from 'pg';
 import { isCustomer, isOpen, viewerStore, type ViewerAccount } from './accounts/access.js';
@@ -9,6 +10,7 @@ import { customerRoutes } from './customers/routes.js';
 import { emailRoutes } from './emails/routes.js';
 import { readFields } from './http/body.js';
 import { AppError, notFound } from './http/errors.js';
+import { createRequestLogger, logRequest } from './http/request-log.js';
 import { findRoute, type Reply, type Route } from './http/router.js';
 import { invoiceRoutes } from './invoices/routes.js';
 import { orderRoutes } from './orders/routes.js';
@@ -24,6 +26,8 @@ import { overviewRoutes } from './web/overview.js';
 export interface AppOptions {
   pool: pg.Pool;
   invoiceServiceUrl?: string;
+  /** Where the request log goes. Default: one info line per request on standard output. */
+  logger?: pino.Logger;
 }
 
 const CHECK_TIMEOUT_MS = 2000;
@@ -155,8 +159,10 @@ async function accountOf(pool: pg.Pool, session: string | undefined): Promise<Vi
 export function createApp(options: AppOptions): Server {
   const routes = buildRoutes();
   const invoiceServiceUrl = options.invoiceServiceUrl ?? 'http://127.0.0.1:3100';
+  const logger = options.logger ?? createRequestLogger();
 
   return createServer(async (request, response) => {
+    const started = performance.now();
     const method = request.method ?? '';
     const path = (request.url ?? '/').split('?', 1)[0]!;
     const api = path.startsWith('/api/');
@@ -165,6 +171,19 @@ export function createApp(options: AppOptions): Server {
     const query = new URLSearchParams(at < 0 ? '' : (request.url ?? '').slice(at + 1));
     const session = readSessionCookie(request.headers.cookie);
     const open = isOpen(method, path);
+    // Routed once, before any check, so the request log names the route whatever answers the request.
+    const found = findRoute(routes, method, path);
+    // Logged once, when the response closes. The health check is not logged.
+    response.on('close', () => {
+      if (method === 'GET' && path === '/health') return;
+      logRequest(logger, {
+        method,
+        // The real path, not the route pattern: only a matched path is logged, and its :id holds a positive whole number.
+        path: found ? path : undefined,
+        status: response.statusCode,
+        ms: performance.now() - started,
+      });
+    });
     let account: ViewerAccount | undefined;
     // Set once the session lookup has run, so the error path never looks the same session up twice.
     let looked = false;
@@ -184,7 +203,6 @@ export function createApp(options: AppOptions): Server {
         send(response, { redirect: '/sign-in' });
         return;
       }
-      const found = findRoute(routes, method, path);
       if (!found) {
         if (isCustomer(account)) throw new AppError(403, 'not_allowed', 'Not allowed for a customer account');
         throw notFound();

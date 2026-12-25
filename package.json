@@ -13,7 +13,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "pg": "8.23.1"
+    "csv-stringify": "6.9.0",
+    "pg": "8.23.1",
+    "pino": "10.4.0"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

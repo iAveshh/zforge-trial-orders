@@ -1,0 +1,248 @@
+{
+  "round": 8,
+  "codeSig": "df68a38424d794a622b6f570907dbff2afa34c1c34c909f436a1f2dc2e39acaf",
+  "at": "2026-12-25T12:29:29.226Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-base-fields",
+      "severity": "low",
+      "file": "src/http/request-log.ts",
+      "title": "Log lines carry pino's pid and hostname, not only the four fields",
+      "body": "F​ixed in the current code: the logger is built with base: null, so pid and hostname are no longer written. The key list in test/request-log.test.ts now expects only level, method, ms, msg, path, status and time.",
+      "status": "fixed",
+      "evidence": "src/http/request-log.ts:37 `{ level: 'info', base: null }`; test/request-log.test.ts:31 key list has no pid or hostname; zforge-work/e2e/app.log lines 23-28 hold no pid or hostname.",
+      "line": 34,
+      "raisedRound": 4,
+      "closedRound": 5,
+      "closedBy": "fix"
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "d-pino-version",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Accept pino 10.4.0 as the pinned version?",
+      "body": "On zforge-evidence/issue-103/spec.md (not a file this change touches):\n\nOpen question in the spec: which exact pino version to pin. The build chose pino 10.4.0 (the latest stable release it could find that supports Node >=22) and recorded it in package.json and package-lock.json. This review could not check the registry, so the choice of 10.4.0 as the latest stable release is not confirmed here. Options: (a) accept 10.4.0 as the pinned version; (b) ask for a different exact version, which the builder would then pin in a new round. The pull request description names 10.4.0 and states that pino declares no Node engines field, so the Node >=22 check rests on the test and build runs.",
+      "status": "open",
+      "outside": true,
+      "criterion": 7,
+      "suggestion": "Accept 10.4.0, or name another exact version.",
+      "evidence": "zforge-evidence/issue-103/spec.md Open questions: 'Exact pino version to pin ... the registry could not be consulted during intake'. package.json diff: \"pino\": \"10.4.0\". pr.md How verified AC7 and Risk: pino 10.4.0 pinned exactly in both files.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-log-identifiers",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Accept matched paths with ids in the request log?",
+      "body": "On zforge-evidence/issue-103/spec.md (not a file this change touches):\n\nTrade-off in logging. Each request line on standard output holds the method, the matched path as requested (for example /api/orders/123/lines, so the numeric ids of orders, customers and similar records), the status and the duration. Nothing else is logged. Stored: the lines are written to standard output, so whatever keeps the process output keeps them. Retention: the application does not set one; it depends on the host or the log collector. Who can read: anyone with access to those logs. The spec accepts this under Risks and rollback; this decision confirms it. Options: (a) accept matched paths as they are, as the ticket asks; (b) log route templates such as /api/orders/:id instead, which the spec rejects in Alternatives.",
+      "status": "open",
+      "outside": true,
+      "criterion": 1,
+      "evidence": "src/app.ts:178-186: path: found ? path : undefined, the real request path. zforge-evidence/issue-103/spec.md Risks and rollback: 'Path segments of matched routes are logged as requested ... The ticket asks for the path, so this is accepted.' zforge-work/e2e/app.log lines 22-29: path values such as \"/api/me\" and \"/api/sign-out\" with no query string, cookie or body.",
+      "raisedRound": 1
+    },
+    {
+      "id": "criteria-unverified",
+      "severity": "high",
+      "file": "PR description",
+      "title": "Acceptance criteria without a verdict",
+      "status": "open",
+      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: package.json pins pino 10.4.0 with no range; package-lock.json records 10.4.0 for root and node_modules/pino, and its integrity hashes match node_modules/.package-lock.json; test-result.json exit 0 fo",
+      "raisedRound": 3
+    },
+    {
+      "id": "f-silent-stdout-test",
+      "severity": "medium",
+      "file": "test/request-logging.test.ts",
+      "title": "Silent-helper test spies on process.stdout, which pino does not write to",
+      "body": "F​ixed in the current code: the test now spies on fs.write and fs.writeSync, the calls sonic-boom (pino's default destination) makes for file descriptor 1, and counts any request line written to fd 1. The code changed after round 2 (commit 3163b92).",
+      "status": "fixed",
+      "evidence": "test/request-logging.test.ts:596-622 spies on fs.write and fs.writeSync and filters fd === 1. node_modules/sonic-boom/index.js:139-157 writes with fs.write / fs.writeSync to this.fd. test-output.txt: 14 tests in test/request-logging.test.ts passed.",
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
+    }
+  ],
+  "e2e": {
+    "passed": 9,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "996d9a0b3a18fa7ac35b122b87ac0ce6b6363acb860f2f569142ad90d45fa112",
+      "at": "2026-12-25T09:05:49.376Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "996d9a0b3a18fa7ac35b122b87ac0ce6b6363acb860f2f569142ad90d45fa112",
+      "at": "2026-12-25T09:14:55.802Z",
+      "open": [
+        "test/request-logging.test.ts\u0000Silent-helper test spies on process.stdout, which pino does not write to"
+      ],
+      "serious": [
+        "test/request-logging.test.ts\u0000Silent-helper test spies on process.stdout, which pino does not write to"
+      ],
+      "counts": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "d8921fb52a846e418d1e5336201867a7a977dd08edf1323e7efb930b9b2bc237",
+      "at": "2026-12-25T09:23:33.053Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 4,
+      "codeSig": "d8921fb52a846e418d1e5336201867a7a977dd08edf1323e7efb930b9b2bc237",
+      "at": "2026-12-25T09:34:08.712Z",
+      "open": [
+        "src/http/request-log.ts\u0000Log lines carry pino's pid and hostname, not only the four fields",
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 1,
+        "decision": 2
+      }
+    },
+    {
+      "round": 5,
+      "codeSig": "2658d91f967697028b39302d90a88dfd89ead46f954ec214fdcf522606bc23eb",
+      "at": "2026-12-25T09:41:41.660Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 6,
+      "codeSig": "ae3cb5359b7cf2b6065b468b5464c2c7fac5d2d8e4a3df1a1b1c3223d355073b",
+      "at": "2026-12-25T11:47:15.233Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 7,
+      "codeSig": "c321097a8a37f596101b33c15cb7bd53eaa8fda52328586db28aaf9222b7f94f",
+      "at": "2026-12-25T12:14:35.420Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 8,
+      "codeSig": "df68a38424d794a622b6f570907dbff2afa34c1c34c909f436a1f2dc2e39acaf",
+      "at": "2026-12-25T12:29:29.226Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: one pino line per answered request with method, path before ?, status and whole ms. Live app.log lines 22-29 each hold method, path, status and integer ms; src/http/request-log.ts:23-30 builds the four fields; src/app.ts:177-186 logs on response c​lose; test 'writes one line per request with the four fields and no query string' passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: GET /health writes no line. review http GET /health answered 200 {\"status\":\"ok\"}; app.log has no /health line between lines 21 and 23; src/app.ts:178 returns early for GET /health; test 'writes no line for GET /health' passed. HEAD /health is logged (line 28), as the spec says."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: no query string, body, header, cookie, session or unmatched text. review http GET /api/me?token=probe-xyz with X-Probe header logged as /api/me (line 23); GET /typed-probe-xyz/abc logged as (unmatched) (line 24); malformed body with probe password logged with no body text (line 29). probe-xyz, header-probe-abc, body-probe-pw and the session token appear nowhere in app.log."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: an error response still writes exactly one line with its status. Live: 404 unmatched (line 24), 403 foreign_origin (line 25), 401 sign_in_required (line 26), 400 invalid_input (line 29), each logged once with its status. Test 'logs an error response once with its status' passed (test-output.txt)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: a request the client abandons before the response completes still writes exactly one line. review http cannot abort a request, so checked by the test only: 'logs a client that aborts mid-request exactly once' passed (test-output.txt line 130); test asserts one /api/sign-out line; src/app.ts:177 logs on response c​lose."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: refusals before the handler log once with the matched path or (unmatched). Live: foreign-origin POST /api/sign-out 403 -> /api/sign-out (line 25); malformed-body POST /api/sign-in 400 -> /api/sign-in (line 29); GET /api/me with no session 401 -> /api/me (line 26); GET /orders with no session 303 -> /orders (line 27). src/app.ts:175 routes before any check."
+    },
+    {
+      "criterion": 7,
+      "verdict": "unverified",
+      "evidence": "package.json pins pino 10.4.0 with no range; package-lock.json records 10.4.0 for root and node_modules/pino, and its integrity hashes match node_modules/.package-lock.json; test-result.json exit 0 for test and build. pr.md names 10.4.0 but says its Node >=22 compatibility was not verified; node_modules/pino/package.json declares no engines field; the registry is unreachable here, and the runner's Node is 24, which does not show >=22. A person must decide."
+    }
+  ],
+  "dismissReadTo": 8062205332
+}

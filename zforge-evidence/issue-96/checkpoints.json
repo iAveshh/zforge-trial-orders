@@ -1,0 +1,72 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:52:24.747Z",
+    "advisorError": "No advisor tool is available in this run (advisor is not enabled in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS on four points: the empty-to-NULL conversion was not designed; the tests missed the empty and whitespace-only cases and the POST /orders form route; customer visibility of the code was not stated; list and CSV wording was inconsistent. Changed: readNewOrder now converts empty to null (string or null), createOrder takes string or null, tests added for empty, whitespace and the form route, customer visibility added as acceptance criterion 5, and criterion 8 states that list and CSV output stay unchanged.",
+    "at": "2026-12-25T07:52:58.011Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:00:41.575Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: blank code must map to null explicitly; list API gains discountCode via SUMMARY (now stated); HTML form POST /orders added to criteria and tests; CSV export left as an open question. All applied in the spec. Customer visibility kept as an assumption and open question.",
+    "at": "2026-12-25T08:01:13.439Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed: createOrder's new discountCode parameter now defaults to null, so seed.ts and order-line-prices.test.ts need no change; the invoice test names startInvoiceService as in test/invoices.test.ts; the form refusal names status 400 and the message text. Kept: no route for GET /api/orders/:id, because the route does not exist on main and the spec's five criteria do not ask for it; flagged on the PR for a human decision.",
+    "at": "2026-12-25T08:16:20.271Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:22:42.240Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Applied: invoice service URL added to the test app setup (Task 2); a failing docs test added before the API documentation edit (Task 5, in test/orders-csv.test.ts); Task 6 marked as verification only. Not changed: the spec still names GET /api/orders/:id, which the plan already notes is absent; the spec is approved, so the author or a human decides whether to amend it.",
+    "at": "2026-12-25T08:23:46.100Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:47:30.947Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all five acceptance criteria are met by the diff; tests (1308) and build pass; review.md and security.md show no open findings. Open product question on customer visibility of the code is flagged in the spec for the human reviewer.",
+    "at": "2026-12-25T08:47:57.048Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS. All five acceptance criteria are covered by tests and the test/build run passed (exit 0). Security review found no issue. Open, for a human to decide: the merged specs of issue-88 and issue-90 say the JSON API, the order detail page and the shared summary query stay unchanged, and this change adds discountCode to them. Not a blocker for human review.",
+    "at": "2026-12-25T10:45:50.893Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not a blocker. The migration is an additive nullable column with no default. Tests and build passed (exit 0) and the security review found nothing. Points for the human: rolling back by dropping discount_code would destroy every stored code, which the spec's rollback text does not say; the merged specs of issue-88 and issue-90 conflict with adding discountCode to GET /api/orders and the order page (open in review.md); the code is shown to customers on their own order pages, which is assumed, not confirmed.",
+    "at": "2026-12-25T10:46:17.853Z"
+  }
+]
