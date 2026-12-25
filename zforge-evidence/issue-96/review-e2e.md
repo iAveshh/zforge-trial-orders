@@ -1,36 +1,27 @@
-# End to end check: issue-96, PR 111
+# End to end: issue-96 (PR 111), round 3
 
-App: http://127.0.0.1:3000 (running). Used: api (`review http`) and browser (`review screenshot`). Sessions: admin, staff and customer cookies from `zforge-work/e2e/app.log`.
+The app ran at http://127.0.0.1:3000 (health: database ok, invoice service ok). Requests were sent with `node .zforge/zforge.mjs review http`, using the review accounts' session cookies from the app log.
 
-## Criterion 1: optional discount code, at most 20 characters, refused when longer
+## Checks
 
-- POST /api/orders with 21 characters (admin): 400 invalid_input, "Discount code is too long (at most 20 characters)". PASS
-- POST /api/orders with 20 characters (admin): 201, code kept (order 1). PASS
-- POST /orders with 21 characters (urlencoded form, admin): 400, same message, no order created. PASS
-- POST /orders with a valid code (admin): 303 to /orders/3. PASS
-- GET /orders/new: input name="discountCode" maxlength="20". PASS
+- Health `GET /health`: pass (200, all services ok).
+- AC1: `POST /api/orders` as admin with a 21-character code: pass (400 invalid_input, "Discount code is too long (at most 20 characters)").
+- AC1/AC2: `POST /api/orders` as admin with a 20-character code: pass (201, `discountCode` echoed).
+- AC2: `POST /api/orders` as admin with a blank code (`"   "`): pass (201, `discountCode` null).
+- AC2/AC4: `POST /api/orders` as admin with no code field: pass (201, `discountCode` null).
+- AC1: `POST /orders` form with a 21-character code: pass (400, "Discount code is too long (at most 20 characters)").
+- AC1/AC2: `POST /orders` form with a 20-character code: pass (303 to /orders/4).
+- AC2/AC4: `GET /api/orders` as admin: pass (every item carries `discountCode`: the code, or null).
+- AC1: `GET /orders/new` as admin: pass (input `discountCode` with `maxlength="20"`).
+- AC3: `GET /orders/1` as the customer account: pass (`<dt>Discount code</dt> <dd>REVIEW-ORDER-CODE-20</dd>`).
+- AC4: `GET /orders/3` as the customer account (no code): pass (no Discount code row).
+- AC5: totals of orders 1 and 3 on their pages: pass (both Net 7.50, Tax 0.00, Total 7.50). The catalogue is empty, so no line was added; the trusted test covers invoices with lines.
 
-## Criterion 2: the order carries discountCode, the code or null
+## Browser
 
-- Order 1 (20-character code): discountCode echoed. PASS
-- Order 2 (no code): discountCode null. PASS
-- Blank code "   " (order 2 request body with blank value): discountCode null. PASS
-- GET /api/orders: each order shows its code or null (orders 1 to 3). PASS
+- `review screenshot /orders/1` saved `review-e2e-1.png`. It shows the sign-in form, because the browser holds no session. It is not counted as evidence for any criterion.
 
-## Criterion 3: the order page shows the code
+## Not exercised
 
-- GET /orders/1 as the customer account: "Discount code" row with AAAAAAAAAAAAAAAAAAAA. PASS
-- Browser screenshot of /orders/1 (review-e2e-1.png): shows the sign-in page, since the browser holds no session. Not counted as evidence; the API check above covers the page.
-
-## Criterion 4: orders made before the change
-
-- Order 2 (no code): discountCode null in GET /api/orders; GET /orders/2 has no Discount code row. PASS
-- No pre-change order exists in the review database. The pre-migration path rests on the trusted migration test, which passed (test-output.txt).
-
-## Criterion 5: the code changes no price, total or invoice
-
-- Orders 1 (code) and 2 (no code), same line (REV-1, quantity 2, 1250, tax 2000), placed and invoiced: INV-2026-00001 and INV-2026-00002, both net 3250, tax 500, total 3750. PASS
-
-## Totals
-
-- Passed: 10. Failed: 0. The browser screenshot is not counted.
+- AC4 for a real pre-change order: none exists in the review database; the trusted migration test covers it.
+- AC5 with lines and an invoice: no product exists in the review catalogue; the trusted test `gives orders with and without a code the same prices, totals and invoice` covers it.
