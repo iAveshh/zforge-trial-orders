@@ -1,0 +1,114 @@
+{
+  "round": 1,
+  "codeSig": "d7a7fdd7956c6d9e2dfd70378d39ed9eafaa9e1dd8f4e4e59e31e95d1e750f96",
+  "at": "2026-12-25T08:53:11.079Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "docs/api.md",
+      "title": "Invoice API field: shippingCents or shipping_cents (criterion 10)",
+      "body": "The spec (Design, and criterion 10) names the invoice field shipping_cents, and says the invoice example in docs/api.md shows shipping_cents. The change uses shippingCents in the API answer and in docs/api.md, which matches every other API field (netCents, taxCents, totalCents). test/docs.test.ts asserts the docs do not contain shipping_cents. Options: (a) keep shippingCents and amend criterion 10 to say so; (b) rename the API field to shipping_cents in the code and docs, which breaks the camelCase convention of the API. This is a naming choice for a person to make on the pull request. Criterion 10 is left unverified until it is decided.",
+      "status": "open",
+      "criterion": 10,
+      "suggestion": "Decide between shippingCents (amend the spec) and shipping_cents (rename in code and docs).",
+      "evidence": "docs/api.md:231 \"shippingCents\": 750, and docs/api.md:237 \"shippingCents is the shipping charged on the invoice\". Spec criterion 10: \"the invoice example in docs/api.md shows shipping_cents\". test/docs.test.ts asserts API does not contain shipping_cents.",
+      "line": 231,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "criteria-unverified",
+      "severity": "high",
+      "file": "PR description",
+      "title": "Acceptance criteria without a verdict",
+      "status": "open",
+      "body": "The spec lists 11 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 10:\n\n- Criterion 10: README.md:55 states the rule, the 100.00 threshold and the invoice saved shipping (met). docs/api.md:231 and :237 describe the rule and the saved shipping, but the example field is shippingCents, not",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "d7a7fdd7956c6d9e2dfd70378d39ed9eafaa9e1dd8f4e4e59e31e95d1e750f96",
+      "at": "2026-12-25T08:53:11.079Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: goods >= 100.00 net give shipping 0.00, total = goods + tax. E2E: draft order 1 with RV-A 100.00 (GET /orders/1) shows Shipping 0.00, Total 100.00; invoice 1 (POST /api/orders/1/invoice) shippingCents 0, totalCents 10000. Code: src/pricing/price.ts shippingChargeCents (>= FREE_SHIPPING_FROM_CENTS). Test: free-shipping.test.ts passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: goods &lt; 100.00 net give 7.50, total = goods + tax + 7.50. E2E: placed order 2 with RV-B 99.99 (GET /orders/2) shows Shipping 7.50, Net 107.49, Total 107.49; invoice 2 shippingCents 750, totalCents 10749. Test price.test.ts 'goods 9999' passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: adding or removing a line moves the draft across 100.00 both ways. E2E: adding RV-B (99.99, shipping 7.50) to a draft, and adding RV-A (100.00) to a draft, gave shipping 7.50 then 0.00 (orders 1 and 2). There is no route to remove a line; the removal direction is covered by test/free-shipping.test.ts 'restores them when a line goes' (SQL delete), passed in test-output.txt."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: order without invoice shows Shipping row matching total; HTML list and CSV totals equal order total. E2E: draft order 3 (RV-C 100.00, 20% tax) GET /orders/3 shows Shipping 0.00, Net 100.00, Tax 20.00, Total 120.00; GET /api/orders.csv row '3,...,draft,,120.00'. Test free-shipping.test.ts 'shows the shipping of the rule, and the list and the CSV' passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: invoice page and printable invoice show the stored shipping. E2E: GET /invoices/2 shows Shipping 7.50 (src/invoices/pages.ts row); GET /invoices/1/print shows &lt;th>Shipping&lt;/th> 0.00 for the free-shipping invoice. Test invoices.test.ts 'shows a Shipping row of 0.00 ... and 7.50' passed; invoice-service test_server.py 'prints a shipping row of zero' passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: an invoice made before the change prints with 7.50 and its saved totals, with no totals_differ. An old invoice cannot be created through the API, so checked by tests: migration test invoice-shipping-migration.test.ts (stored 750 by default) and free-shipping.test.ts 'shows the 7.50 saved with the invoice everywhere' (prints /invoices/:id/print, status 200 with 7.50 and 127.50), all passed in test-output.txt."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: an invoice stores the shipping it used; total = goods net + tax + that charge. E2E: invoice 1 shippingCents 0, totalCents 10000 (goods 100.00, tax 0); invoice 2 shippingCents 750, netCents 10749 = 99.99 + 7.50, totalCents 10749. Code: src/invoices/store.ts INSERT includes shipping_cents. Test invoices.test.ts 'stores no shipping for goods of 100.00 net' passed."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: payment is for the invoice total with no shipping added. E2E: POST /api/invoices/1/pay {cardToken tok_ok} returned payment amountCents 10000 = invoice totalCents 10000 (free-shipping invoice, no 7.50 added). Test invoices.test.ts 'charges the invoice total of a free-shipping invoice' passed."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: shipping has no tax, a refund never includes shipping, returns print unchanged. E2E: POST /api/orders/1/returns refundCents 10000 (goods only); POST /api/returns/1/refund refunded 10000; GET /returns/1/print credit note has no Shipping row, total 100.00. Order 2 shows Shipping 7.50 with Tax 0.00. Returns print files not in the diff."
+    },
+    {
+      "criterion": 10,
+      "verdict": "unverified",
+      "evidence": "README.md:55 states the rule, the 100.00 threshold and the invoice saved shipping (met). docs/api.md:231 and :237 describe the rule and the saved shipping, but the example field is shippingCents, not shipping_cents as criterion 10 says. Naming needs a person's decision (see decision d-1)."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Spec: an invoiced order shows the saved shipping on order page, HTML list (sort by total) and CSV, total = invoice total. E2E: invoiced order 1 CSV total 100.00 = invoice total; invoice 1 print 0.00. Pre-change invoice (stored 750, goods >= 100) cannot be made through the API, so checked by test free-shipping.test.ts 'shows the 7.50 saved with the invoice everywhere' and 'sorts the invoiced order by the 7.50 saved', both passed."
+    }
+  ]
+}
