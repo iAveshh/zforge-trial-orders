@@ -37,9 +37,15 @@
     "at": "2026-12-25T14:47:08.084Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Change 9261a08 meets every acceptance criterion in spec.md; the recorded test run (exit 0, 99 files, 1431 tests passed) and build (exit 0) show no failures; review.md and security.md match the diff; escaping and access gate unchanged; API shape unchanged.",
+    "at": "2026-12-25T16:06:25.630Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking: evidence complete (tests and build exit 0), nothing irreversible (presentation column and helper only, rollback by revert). Human should acknowledge that the spec called shortCode an existing helper while this branch adds it, and decide merge order against the pending change that deletes shortCode. Nit: letters beyond ASCII pass through shortCode; escaping holds, the ASCII-only test does not cover it.",
-    "at": "2026-12-25T14:47:41.957Z"
+    "summary": "CONCERNS, not STOP. The change is presentation-only, escaped, with no schema, data or API change and rollback by revert, so the deploy itself is reversible. Concerns for the deploy job: deploy.json names an older commit (fee56b8) than 9261a08, so the deploy job must confirm it deploys this change; the working tree has uncommitted evidence edits; the spec calls shortCode an existing helper and a human should acknowledge that; network calls were refused and are reported in network.json.",
+    "at": "2026-12-25T16:06:58.670Z"
   }
 ]

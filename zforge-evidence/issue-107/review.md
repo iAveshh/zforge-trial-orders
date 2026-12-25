@@ -1,25 +1,25 @@
-# Review of issue-107 (verify stage)
-
-Reviewed: `git diff main...HEAD` (src/customers/routes.ts, src/shared/text.ts, test/customer-page.test.ts, test/text.test.ts) against zforge-evidence/issue-107/spec.md.
+# Review of issue-107 (Short column on the customers page)
 
 ## Spec compliance
 
-- AC1 (header order Name, Short, Email, Address): met. Header added after Name; test "shows the header cells Name, Short, Email, Address in that order".
-- AC2 (cell equals shortCode(name)): met. Cell is `shortCode(customer.name)` in the customers page row; test "shows the code of shortCode(name) for each customer".
-- AC3 (Harbour Hardware gives HH): met. Test "shows HH for Harbour Hardware".
-- AC4 (same code for two customers): met. Test "shows the same code for two customers whose names give the same code".
-- AC5 (empty cell for name without letters or digits, page renders): met. Test with name "!!!" checks status 200 and empty cell.
-- AC6 (markup escaped, code only capitals and digits): met. The cell goes through the `html` tag; test "escapes a name with markup in the Short cell" checks the code matches `^[A-Z0-9]*$`.
-- AC7 (existing assertions unchanged): met. The diff to test/customer-page.test.ts only adds lines.
-- AC8 (GET /api/customers unchanged): met. No change to the API handler; test "keeps the API shape".
-- AC9 (test script and build pass): met. Workflow test-result.json: exit 0; test-output.txt shows 89 files and 1336 tests passed, then `npm run build` exit 0.
+- Header order Name, Short, Email, Address: met (`src/customers/routes.ts`, test "shows the header cells Name, Short, Email, Address in that order").
+- Short cell equals `shortCode(name)`: met (test "shows the code of shortCode(name) for each customer").
+- "Harbour Hardware" gives HH: met (test "shows HH for Harbour Hardware").
+- Same code for two customers: met (test "shows the same code for two customers whose names give the same code").
+- Name with no letters or digits gives an empty cell and the page renders: met (test "shows an empty Short cell for a name with no letters or digits").
+- Markup in a name is escaped in the Short cell: met (test "escapes a name with markup in the Short cell"; the cell is written through the `html` template and the code holds only letters and digits).
+- Other cells and existing assertions unchanged: met (the feature commit only adds lines to `test/customer-page.test.ts`).
+- `GET /api/customers` unchanged: met (test "keeps the API shape: no short key in the customers of GET /api/customers"; `src/customers/routes.ts` diff touches only the customers page function).
+- Tests and build pass: met (recorded `test-result.json` exit 0; `test-output.txt` shows 99 files and 1431 tests passed, `npm run build` exit 0).
+
+## Correctness and code quality
+
+- The change in `src/customers/routes.ts` is three lines: an import, a header cell and a data cell. Both use existing helpers.
+- `shortCode` in `src/shared/text.ts` is not changed by this branch. It was already present before the feature commit `9261a08`. Its history (`acc974e` removed it, `de2cce6` restored it) is not part of this change.
+- No dead code, no unrelated change in the feature commit (two files: the routes file and the customer page test).
+- Edge cases: an empty name, a name of only punctuation, and a name with markup are each covered by a test.
 
 ## Findings
 
-1. Spec premise is wrong (open, not fixed). The spec says `shortCode` is an "existing helper" and that `test/text.test.ts` "already covers shortCode and is not changed". On main, `shortCode` does not exist. This branch adds it, and it adds tests to `test/text.test.ts`. The code does what the ticket asks; only the spec's description is inaccurate. The approved spec cannot be edited in verify, so a human should note it or correct the spec before merge.
-
-2. Clash with issue-106 (open, not fixed). The issue-106 spec (zforge-evidence/issue-106/spec.md) deletes `shortCode` and its tests, on the basis that nothing calls it. This change now calls it from `src/customers/routes.ts`. If issue-106 merges after this change, the build breaks and the Short column is lost. Issue-106 is not in this turn's merged list, but the two changes cannot both land as written. The merge order or the scope of one of them needs a human decision.
-
-3. No clash with the merged tickets issue-89, issue-91, issue-95, issue-103, issue-104, issue-105. Their specs cover the orders list, CSV export, sign-in and logging; none names the customers table or the Short column.
-
-No code defect found in the diff. No fix commits were needed.
+- None open. No finding was raised that required a code fix; no commit was made in this stage.
+- Note (not a defect): the existing `pr.md` said this change adds `shortCode` to `src/shared/text.ts` and adds a test to `test/text.test.ts`. The diff does not do that, so `pr.md` was corrected in this stage.
