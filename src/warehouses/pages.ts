@@ -6,7 +6,8 @@ import type { Warehouse, WarehouseProduct } from './store.js';
 export function warehousesPage(warehouses: Warehouse[]): Html {
   return layout(
     'Warehouses',
-    html`<div class="table">
+    html`<p>Click a name to see the stock of a warehouse.</p>
+      <div class="table">
         <table>
           <thead><tr><th>Name</th><th>City</th></tr></thead>
           <tbody>
