@@ -12,6 +12,14 @@ import type { ListedOrder } from './sort.js';
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
 /**
+ * A sort link of the list. It keeps the customer search when there is one. A plain string, not Html: the template
+ * escapes it, so the `&` between the parameters is written as `&amp;`.
+ */
+function sortHref(key: string, search: string): string {
+  return search === '' ? `/orders?sort=${key}` : `/orders?sort=${key}&customer=${encodeURIComponent(search)}`;
+}
+
+/**
  * The list of orders, with the customer search field above it, holding the search text. A customer's list has no
  * "New order" link: a customer creates nothing.
  */
@@ -28,11 +36,11 @@ export function ordersPage(orders: ListedOrder[], customerView = false, search =
           <thead>
             <tr>
               <th>Order</th>
-              <th><a href="/orders?sort=customer">Customer</a></th>
+              <th><a href="${sortHref('customer', search)}">Customer</a></th>
               <th>Status</th>
-              <th><a href="/orders?sort=date">Created</a></th>
+              <th><a href="${sortHref('date', search)}">Created</a></th>
               <th>Delivery</th>
-              <th class="number"><a href="/orders?sort=total">Total</a></th>
+              <th class="number"><a href="${sortHref('total', search)}">Total</a></th>
             </tr>
           </thead>
           <tbody>

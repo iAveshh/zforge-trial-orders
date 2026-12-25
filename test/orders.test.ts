@@ -536,6 +536,23 @@ describe('order list customer search', () => {
     expect(await found("o'neil")).toEqual(["O'Neil"]);
   });
 
+  it('keeps the search in each sort link, escaped', async () => {
+    const page = (await app.get('/orders?customer=Miller%20%26%20Sons')).text;
+    expect(page).toContain('href="/orders?sort=customer&amp;customer=Miller%20%26%20Sons"');
+    expect(page).toContain('href="/orders?sort=date&amp;customer=Miller%20%26%20Sons"');
+    expect(page).toContain('href="/orders?sort=total&amp;customer=Miller%20%26%20Sons"');
+  });
+
+  it('keeps the search when the list is sorted', async () => {
+    const page = (await app.get('/orders?sort=total&customer=mill')).text;
+    expect(pageIds(page).sort()).toEqual(['Ann Mill', 'Miller & Sons']);
+    expect(page).toContain('href="/orders?sort=total&amp;customer=mill"');
+  });
+
+  it('keeps the search text unchanged in the form when it has no spaces', async () => {
+    expect((await app.get('/orders?customer=Smith')).text).toContain('value="Smith">');
+  });
+
   it('keeps only the orders of the customer id when both are given', async () => {
     const miller = customerIds.get('Miller & Sons');
     const smith = customerIds.get('Smith');
