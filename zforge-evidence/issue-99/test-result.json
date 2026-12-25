@@ -1,6 +1,11 @@
 {
   "command": "bash scripts/test.sh && npm run build",
-  "exitCode": 0,
-  "durationMs": 56435,
-  "at": "2026-12-25T10:48:12.342Z"
+  "failedCommand": "bash scripts/test.sh",
+  "exitCode": 1,
+  "exitCodes": [
+    1,
+    1
+  ],
+  "durationMs": 1413,
+  "at": "2026-12-25T11:09:28.502Z"
 }

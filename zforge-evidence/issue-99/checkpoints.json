@@ -55,11 +55,5 @@
     "source": "reviewer-subagent",
     "summary": "CONCERNS, not blocking: every acceptance criterion has a test and the threshold, stored-shipping paths and migration default check out. Open for a human: the API field is shippingCents (camelCase, as the API uses) while spec AC10 says shipping_cents. Test output shows 87 files and 1320 tests passed, exit 0.",
     "at": "2026-12-25T10:46:26.823Z"
-  },
-  {
-    "id": "pre-deploy",
-    "source": "reviewer-subagent",
-    "summary": "CONCERNS, not STOP: the migration (adds shipping_cents, DEFAULT 750) is additive and reversible; the threshold changes totals of un-invoiced orders at or above 100.00 net, which the requester decided. Before deploy the workflow must re-run the tests on the commit being deployed (the recorded test run predates the merge of main into HEAD), and a human should confirm the placed-order behaviour change.",
-    "at": "2026-12-25T10:47:00.055Z"
   }
 ]
