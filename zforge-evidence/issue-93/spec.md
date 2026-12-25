@@ -8,7 +8,7 @@ Staff see which orders are paid only by opening each order one by one. The order
 
 - The order list page at `/orders` has a column titled `Invoice`.
 - Each row shows `none` when the order has no invoice, `open` when its invoice is not yet paid, and `paid` when its invoice is paid.
-- The state comes from the stored invoice, so it is correct on every page load and matches the order page.
+- The state comes from the stored invoice, so it is correct on every page load and matches the invoice page.
 
 ## Non-goals
 
@@ -41,22 +41,25 @@ Staff see which orders are paid only by opening each order one by one. The order
 5. The existing columns, their order and the sort links (customer, date, total) are unchanged.
 6. The JSON API `/api/orders` and the CSV export `/api/orders.csv` return the same output as before.
 7. The tests for the three states pass with `bash scripts/test.sh`, and `npm run build` succeeds.
+8. For each order in the list, the Invoice cell shows the same state as the invoice page of that order's invoice (`none` where there is no invoice).
+9. A customer signed in as a `customer` account sees the Invoice column, and its state is shown only for that customer's own orders.
 
 ## Risks and rollback
 
 - Risk: the page query could show the wrong state if an order had more than one invoice. `createInvoice` refuses a second invoice for an order under the order lock, so one row per order is expected; the tests check one state per order.
 - Risk: the state is read in a second query; a row with no invoice must map to `none`, not be dropped. The tests cover this (AC2).
+- Risk: the list page is shared with customers, so customers see the Invoice column. It shows them nothing new (see Assumptions).
 - Rollback: revert the commit. No data or schema changes, so nothing else needs undoing.
-- The ticket contains no instructions to change gates, configuration or secrets; none were followed.
+- The ticket and the revision feedback contain no instructions to change gates, configuration or secrets; none were followed.
 
 ## Assumptions
 
 - `open` means the invoice exists and its status is `open` (not `paid`). Invoice status has only the values `open` and `paid` in the code (`src/invoices/store.ts`).
-- The list page is one shared page for staff and customers. The column therefore appears for customers too, with no new access rule; the requester may ask for a staff-only column in a comment.
+- The list page is one shared page for staff and customers, and the column appears for both. This is decided: `docs/api.md` (access rule) lets a `customer` see its own orders and their invoices, and the list holds only the customer's own orders. The requester states that the invoice page already shows a customer the status; this spec does not verify that claim, and AC8 and AC9 test the column itself. The column therefore shows a customer nothing new, and no staff-only column is planned.
+- The JSON API `/api/orders` does not expose the invoice state in this change. This is decided: the ticket asks for the list page only, and the Non-goals already say so.
 - The state is shown for every order, including cancelled and draft orders (which have no invoice and so show `none`).
 - The column header text is exactly `Invoice`, as the ticket asks.
 
 ## Open questions
 
-- Should the JSON API `/api/orders` also expose the invoice state? The ticket does not ask for it; this spec leaves it out. The requester can decide in a comment on the pull request.
-- Should customers see the Invoice column, or only staff? This spec assumes both, since the page is shared.
+None
