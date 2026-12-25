@@ -9,11 +9,11 @@
       "id": "f-1",
       "severity": "low",
       "file": "test/returns-rules.test.ts",
+      "line": 155,
       "title": "AC5 test is named for a heavy order, but its input has no weight",
       "body": "The test is titled 'refunds only the price and tax of the pieces of a heavy order, not its 15.00 shipping (AC5)', but its input is a bare line { orderLineId, unitPriceCents, taxRate, before, requested } and returnRefundCents takes no weight. The test therefore says nothing about the 30 kg rule. The refund is still correct, because src/returns/refund.ts has no shipping term, and the running app confirmed it (a return of the heavy order's piece gave refundCents 1200). The name overstates what the test pins.",
       "status": "fixed",
       "evidence": "test/returns-rules.test.ts:155: it('refunds only the price and tax of the returned lines, never shipping (AC5)'), comment at line 156 no longer mentions a heavy order or 15.00. The input at line 157 carries no weight, as before.",
-      "line": 155,
       "raisedRound": 1,
       "closedRound": 2,
       "closedBy": "fix"
@@ -26,17 +26,20 @@
       "file": "PR description",
       "title": "PR description says the boundary tests are in price.test.ts, as the plan said",
       "body": "pr.md says the 30,000 g and 30,001 g boundary tests live in test/totals.test.ts 'rather than test/price.test.ts, as the plan said'. The plan says the opposite (plan.md Task 1 puts them in test/price.test.ts). The tests are where the PR says (test/totals.test.ts, 'heavy orders' block), so only the claim about the plan is wrong. Reword the sentence to say the plan named test/price.test.ts and the cases were placed in test/totals.test.ts.",
-      "status": "open",
       "suggestion": "The boundary tests for 30,000 g and 30,001 g live in test/totals.test.ts. The plan named test/price.test.ts for them; the cases are the same.",
+      "status": "accepted",
       "evidence": "zforge-evidence/issue-100/pr.md: \"The boundary tests for 30,000 g and 30,001 g live in test/totals.test.ts rather than test/price.test.ts, as the plan said\"; zforge-evidence/issue-100/plan.md line 14: \"test/price.test.ts: ... goods of 30,000 g ... give shippingCents(...) = 750\".",
-      "raisedRound": 5
+      "raisedRound": 5,
+      "closedRound": 5,
+      "closedBy": "reply",
+      "closedAt": "2026-12-25T15:22:36.682Z"
     }
   ],
   "e2e": {
     "passed": 9,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
