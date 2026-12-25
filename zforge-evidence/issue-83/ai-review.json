@@ -1,7 +1,7 @@
 {
-  "round": 3,
-  "codeSig": "321b3c6cf1b64db5988551c8380e8261fc126da9af5a6941e5b9f5c1c5f73460",
-  "at": "2026-12-25T07:19:57.443Z",
+  "round": 4,
+  "codeSig": "b08697d77a204aa9b661ad6981c8f951e766a18e758cc0eb210ab2a81c789ad7",
+  "at": "2026-12-25T07:42:20.847Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -31,7 +31,7 @@
     }
   ],
   "e2e": {
-    "passed": 0,
+    "passed": 4,
     "failed": 0
   },
   "green": true,
@@ -76,38 +76,51 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "b08697d77a204aa9b661ad6981c8f951e766a18e758cc0eb210ab2a81c789ad7",
+      "at": "2026-12-25T07:42:20.847Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: one count sentence between the heading and the table. Code: pages.ts:53 renders &lt;p>N price lists&lt;/p> before the table branch (pages.ts:54-73). Test: price-list-pages.test.ts:43-50 'says how many price lists there are, between the heading and the table', passed in trusted run (test-output.txt). Live GET /price-lists blocked: 303 to /sign-in (review sign-in failed, app.log)."
+      "evidence": "Spec: one count sentence between the heading and the table. Code: pages.ts:53 renders the sentence before the table branch. Live with two lists: &lt;h1>Price lists&lt;/h1> then &lt;p>2 price lists&lt;/p> then the table (2 rows). Test: price-list-pages.test.ts:43-50, passed in test-output.txt."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: exactly one list reads '1 price list'. Code: pages.ts:53 adds 's' only when lists.length !== 1. Test: price-list-pages.test.ts:75-88 'says 1 price list, not 1 price lists, when there is one', passed in trusted run. Live check blocked (sign-in required)."
+      "evidence": "Spec: exactly one list reads '1 price list'. Code: pages.ts:53 adds 's' only when lists.length !== 1. Live with one list (id 1): &lt;p>1 price list&lt;/p> followed by the table. Test: price-list-pages.test.ts:75-88, passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: zero lists read '0 price lists' with 'There are no price lists yet.' in place of the table. Code: pages.ts:53 gives 0 for an empty list; pages.ts:54-55 keeps the empty message, no table. Test: price-list-pages.test.ts:62-73 on its own app, passed in trusted run. Live check blocked (sign-in required)."
+      "evidence": "Spec: zero lists read '0 price lists' with 'There are no price lists yet.' and no table. Live with zero lists: &lt;p>0 price lists&lt;/p> then &lt;p>There are no price lists yet.&lt;/p>, no &lt;table>. Code: pages.ts:53-55. Test: price-list-pages.test.ts:62-73, passed."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: count equals table rows and GET /api/price-lists, checked by a test. Code: pages.ts:53 and the table both use lists.length (pages.ts:56-70). Tests: price-list-pages.test.ts:43-50 compares the sentence with the API length; :52-58 counts &lt;tr> rows in &lt;tbody> against the API total. Both passed in trusted run."
+      "evidence": "Spec: count equals table rows and GET /api/price-lists. Live with two lists: sentence '2 price lists', API priceLists length 2, table with 2 &lt;tr> body rows. Tests: price-list-pages.test.ts:43-50 (sentence vs API length) and :52-58 (&lt;tr> count vs API total), both passed."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: sentence produced through the html template and escaped. Code: pages.ts:53 interpolates lists.length inside html`...`; src/web/html.ts:12 escapes every value not already Html. The value is an integer, so no user text enters the sentence. Checked by reading the code."
+      "evidence": "Spec: sentence produced through the html template and escaped. Code: pages.ts:53 interpolates lists.length inside html`...`; src/web/html.ts:12 escapes every value that is not Html. The value is an integer, so no user text enters the sentence. Read in code; the sentence cannot carry user text."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: no other page, API route or docs change. zforge-work/changed-files.txt lists only src/price-lists/pages.ts and test/price-list-pages.test.ts; diff.patch shows no other file. Only caller is src/price-lists/routes.ts:39, signature unchanged."
+      "evidence": "Spec: no other page, API route or docs change. zforge-work/changed-files.txt and diff.patch list only src/price-lists/pages.ts and test/price-list-pages.test.ts; docs/api.md and the API routes are not in the diff. Live GET /api/price-lists returns the same shape as before."
     }
   ]
 }

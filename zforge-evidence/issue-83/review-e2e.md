@@ -1,21 +1,25 @@
-# End to end: issue-83 (round 3)
+# End to end checks: issue-83 (round 4)
 
-The app started at http://127.0.0.1:3000 (`zforge-work/e2e/app.log`), but the review sign-in failed (`POST /api/sign-in answered 401 wrong_credentials`, "No try-out sessions: sign in is not possible in this run"). Every page and API route that the criteria name needs a session, so the signed-in checks could not be run here.
+The app was running at http://127.0.0.1:3000 (`aiReview.e2e.ready` answered). Requests went through `node .zforge/zforge.mjs review http` with the admin review session from the start log, sent as a header and not written to any file.
 
-Requests sent:
+## Criterion by criterion
 
-- `GET /price-lists` (review http): 303 See Other, location `/sign-in`. Not the page under test.
-- `GET /api/price-lists` (review http): 401, `sign_in_required`.
+- Criterion 1 (sentence between heading and table): pass. Requests: GET /price-lists with two lists returned `<h1>Price lists</h1>`, `<p>2 price lists</p>`, then the table with 2 rows. GET /api/price-lists returned 2 lists.
+- Criterion 2 (one list reads "1 price list"): pass. Request: GET /price-lists with one list (id 1) returned `<p>1 price list</p>` followed by the table.
+- Criterion 3 (zero lists reads "0 price lists", empty message, no table): pass. Request: GET /price-lists before any list was added returned `<p>0 price lists</p>`, `<p>There are no price lists yet.</p>` and no `<table>`.
+- Criterion 4 (count equals rows and API length): pass. Requests: GET /price-lists with two lists showed "2 price lists"; GET /api/price-lists returned 2 lists; the table has 2 body rows.
+- Criterion 5 (escaped through the template): checked in code only (src/price-lists/pages.ts:53, src/web/html.ts:12). The count is an integer, so no request was needed.
+- Criterion 6 (no other page, route or docs change): checked from changed-files.txt and diff.patch, which list only the two files; the API response shape is unchanged.
 
-No screenshots were taken: both requests were refused before the page rendered.
+## Setup side effect
 
-Criteria, with the check that was actually made:
+To reach the one-list and two-list states, I created two lists in the review app's database through POST /api/price-lists: "Review List One" (id 1) and "Review List Two" (id 2). They remain in the review database.
 
-1. Count sentence between heading and table: not exercised live (blocked). Checked by code (`src/price-lists/pages.ts:53`) and by the test `price list count` > "says how many price lists there are, between the heading and the table", passed in the trusted run. Result: pass by code and test, live blocked.
-2. "1 price list" for one list: not exercised live (blocked). Checked by code and the test "says 1 price list, not 1 price lists, when there is one", passed. Result: pass by code and test, live blocked.
-3. "0 price lists" with empty-state message and no table: not exercised live (blocked). Checked by code (`pages.ts:53-55`) and the test "says there are 0 price lists and shows no table when there are none", passed. Result: pass by code and test, live blocked.
-4. Count equals table rows and API length: not exercised live (blocked). Checked by the two tests in `price list count`, both passed. Result: pass by test, live blocked.
-5. Escaped through the html template: checked by reading `src/web/html.ts:12` and `pages.ts:53`. Result: pass by code.
-6. No other page, route or doc changes: checked against `zforge-work/changed-files.txt` and `diff.patch`. Result: pass.
+## Browser screenshot (not counted)
 
-Live pass: 0. Live fail: 0. The live checks did not run because the review sign-in failed, so the verdicts rest on the trusted test run and the code.
+`review screenshot /price-lists 1` saved `zforge-work/e2e/review-e2e-1.png`. It shows the sign-in page, because the browser had no session. It is not evidence of the page and is not counted as a pass or a failure. The API checks above cover the same page.
+
+## Counts
+
+- passed: 4 (criteria 1, 2, 3, 4 by live requests)
+- failed: 0
