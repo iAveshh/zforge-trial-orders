@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { insertEmail } from '../emails/store.js';
 import { conflict, notFound } from '../http/errors.js';
-import { orderTotals, shippingCents, type WeighedLine } from '../pricing/price.js';
+import { orderTotals, shippingCents, type Totals, type WeighedLine } from '../pricing/price.js';
 import { deliveryDate } from './delivery.js';
 import { placedEmail, shippedEmail } from './emails.js';
 import { canMove, type Status } from './status.js';
@@ -103,6 +103,29 @@ export async function listLines(db: Queryable, orderId: number): Promise<OrderLi
     [orderId],
   );
   return result.rows;
+}
+
+/** An invoice as the order code reads it. Declared here, not imported, because invoices/store.ts imports this file. */
+export interface InvoiceTotals extends Totals {
+  id: number;
+  number: string;
+  orderId: number;
+  status: 'open' | 'paid';
+  issuedAt: Date;
+}
+
+/** The invoices of many orders in one query. An order with no invoice has no entry. */
+export async function listInvoiceTotalsOf(db: Queryable, orderIds: number[]): Promise<Map<number, InvoiceTotals>> {
+  const invoices = new Map<number, InvoiceTotals>();
+  if (orderIds.length === 0) return invoices;
+  const result = await db.query(
+    `SELECT id, number, order_id AS "orderId", status, issued_at AS "issuedAt", net_cents AS "netCents",
+       tax_cents AS "taxCents", total_cents AS "totalCents"
+     FROM invoices WHERE order_id = ANY($1::int[])`,
+    [orderIds],
+  );
+  for (const invoice of result.rows as InvoiceTotals[]) invoices.set(invoice.orderId, invoice);
+  return invoices;
 }
 
 /** The priced lines of many orders in one query. An order with no lines has no entry. */
