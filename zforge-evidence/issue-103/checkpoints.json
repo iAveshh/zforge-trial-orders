@@ -56,9 +56,15 @@
     "at": "2026-12-25T11:43:12.819Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS (not STOP). Code and tests match spec criteria 1 to 6, each with a named test; test-result.json exit 0; review.md and security.md match the code. Open concern: AC7 asks the PR to name pino's Node >=22 compatibility, which is stated as not verified (no engines field in the installed package; registry unreachable), and the lock integrity values are unchecked. A human should note this gap before approving.",
+    "at": "2026-12-25T12:10:57.406Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Deploy is the sandbox command: build, temporary database, /health check, then stop; no real hosting, no migration or config change. Evidence complete (evidence verify passed); tests and build exit 0. Disclosed, non-blocking: pino 10.4.0 Node >=22 compatibility and lock integrity unverified, to be checked by npm ci in CI.",
-    "at": "2026-12-25T11:43:42.802Z"
+    "summary": "CONCERNS (not STOP). The change is additive and reversible: no migration, no deploy configuration change. Concerns: confirm the deployed commit is the tested HEAD (deploy.json names an earlier commit than the merge commits); pino 10.4.0 Node >=22 compatibility and lock integrity are unverified, so watch the first boot; the evidence files are not all committed.",
+    "at": "2026-12-25T12:11:24.463Z"
   }
 ]
