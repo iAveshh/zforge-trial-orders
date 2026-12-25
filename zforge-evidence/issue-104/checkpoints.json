@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:27:08.678Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS): golden output must be captured before the edit; add empty-export and whitespace vectors; name csv-stringify options; pick one test location (endpoint body); make criterion 1 checkable; make version and licence a plan gate. All applied in the revised spec.",
+    "at": "2026-12-25T08:27:45.894Z"
+  }
+]
