@@ -8,14 +8,19 @@ import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import type { Order } from './store.js';
 import type { ListedOrder } from './sort.js';
+import { STATUSES, type Status } from './status.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
-/** The list of orders. A customer's list has no "New order" link: a customer creates nothing. */
-export function ordersPage(orders: ListedOrder[], customerView = false): Html {
+/**
+ * The list of orders, with the count of the orders in each status above the table. A customer's list has no
+ * "New order" link: a customer creates nothing.
+ */
+export function ordersPage(orders: ListedOrder[], counts: Record<Status, number>, customerView = false): Html {
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
+      <p>${STATUSES.map((status, index) => html`${index > 0 ? ', ' : ''}${counts[status]} ${status}`)}</p>
       <div class="table">
         <table>
           <thead>

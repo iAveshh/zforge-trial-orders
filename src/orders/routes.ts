@@ -10,6 +10,7 @@ import { ordersCsv } from './csv.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
 import { parseSort, sortOrders } from './sort.js';
+import { countByStatus } from './status.js';
 import {
   addLine,
   cancelOrder,
@@ -97,9 +98,11 @@ export const orderRoutes: Route[] = [
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
       const orders = await listOrders(pool, customerOf(account));
+      // The counts come from the same scoped list as the table, before the rows are built and sorted.
+      const counts = countByStatus(orders);
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
       const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
+      return { page: ordersPage(sortOrders(rows, sort), counts, isCustomer(account)) };
     },
   },
   {
