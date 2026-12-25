@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:50:48.399Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed the spec: sort links URL-encoded; repeated customer value uses the first value; explicit ESCAPE clause for backslash; tests for HTML escaping, customer view and sort links with an ampersand; criterion added for repeated values.",
+    "at": "2026-12-25T08:51:13.427Z"
+  }
+]
