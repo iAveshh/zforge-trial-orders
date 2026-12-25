@@ -43,5 +43,11 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: change matches the spec design and AC1-AC6; counts come from the same scoped list as the table, so customers see only their own counts; diff limited to status.ts, pages.ts, routes.ts and the new test file; full suite (1305) and build pass.",
     "at": "2026-12-25T09:30:29.724Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence verified complete (deploy.json excluded, as expected before deploy). Change limited to src/orders/pages.ts, src/orders/routes.ts, src/orders/status.ts and test/orders-status-counts.test.ts. Deploy targets the PR branch on staging before merge and can be rolled back by redeploying the previous revision, so no irreversible step. Caveat: confirm the change has no data or schema migrations before the deploy runs; human review is not yet done, so the protected environment approval covers that.",
+    "at": "2026-12-25T09:40:59.152Z"
   }
 ]
