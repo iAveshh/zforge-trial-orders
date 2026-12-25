@@ -21,7 +21,7 @@ export function isOverdue(order: Pick<OrderSummary, 'status' | 'deliveryDate'>, 
 }
 
 /** The list of orders. A customer's list has no "New order" link: a customer creates nothing. */
-export function ordersPage(orders: ListedOrder[], customerView = false): Html {
+export function ordersPage(orders: ListedOrder[], today: string, customerView = false): Html {
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
@@ -42,7 +42,7 @@ export function ordersPage(orders: ListedOrder[], customerView = false): Html {
               (order) => html`<tr>
                 <td><a href="/orders/${order.id}">#${order.id}</a></td>
                 <td class="name">${order.customerName}</td>
-                <td>${order.status}</td>
+                <td>${order.status}${isOverdue(order, today) && html` Overdue`}</td>
                 <td>${day(order.createdAt)}</td>
                 <td>${order.deliveryDate}</td>
                 <td class="number">${formatCents(order.totals.totalCents)}</td>

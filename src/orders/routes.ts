@@ -99,7 +99,7 @@ export const orderRoutes: Route[] = [
       const orders = await listOrders(pool, customerOf(account));
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
       const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
+      return { page: ordersPage(sortOrders(rows, sort), new Date().toISOString().slice(0, 10), isCustomer(account)) };
     },
   },
   {
