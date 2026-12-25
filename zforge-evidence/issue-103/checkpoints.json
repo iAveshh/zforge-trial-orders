@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:22:18.029Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS. Changed: unmatched URLs and unusual methods no longer logged raw ((unmatched), (other)); logging moved to response close so aborted requests get one line; logger option added to AppOptions for tests; criteria 5 and 6 added for these cases.",
+    "at": "2026-12-25T08:22:50.508Z"
+  }
+]

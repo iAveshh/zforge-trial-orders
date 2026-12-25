@@ -1,0 +1,1 @@
+{"costUsd":0.019289,"runs":[{"stage":"draft-spec","model":"claude-haiku-5-5","costUsd":0.019289294999999998,"tokens":{"input":36,"cacheWrite":43997,"cacheRead":564597,"output":11842},"billing":"licence"}]}
