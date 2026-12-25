@@ -17,5 +17,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer returned CONCERNS on the revised spec. Changed: criterion 4 limited to orders without an invoice; sort by total uses the stored-shipping total for invoiced orders; stated that lines of an invoiced order do not change and that a replacement invoice stores the shipping at its creation; stated that a placed order repriced at invoicing is shown its invoice total before payment.",
     "at": "2026-12-25T08:02:15.270Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:11:14.551Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS with five points. Changed: Task 1 now also passes the computed shipping to the invoice service (store.ts serviceRequest); the fixture largest case total_cents is corrected; Task 3's Python test is marked a guard that passes already; Task 5 gets a failing doc test; file paths are exact (test/invoices.test.ts for payments, new test/free-shipping.test.ts for orders).",
+    "at": "2026-12-25T08:12:18.772Z"
   }
 ]
