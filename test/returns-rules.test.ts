@@ -152,11 +152,11 @@ describe('return refund', () => {
     expect(returnRefundCents(everything)).toBe(909);
   });
 
-  it('refunds only the price and tax of the pieces of a heavy order, not its 15.00 shipping (AC5)', () => {
-    // The order's goods weigh more than 30 kg, so its shipping is 15.00; the refund never carries shipping.
-    const heavy = [{ orderLineId: 1, unitPriceCents: 1000, taxRate: 2000, before: 0, requested: 1 }];
+  it('refunds only the price and tax of the returned lines, never shipping (AC5)', () => {
+    // A return refunds its lines' price and tax; no shipping term is added.
+    const returned = [{ orderLineId: 1, unitPriceCents: 1000, taxRate: 2000, before: 0, requested: 1 }];
     // 1000 for the piece, 200 tax; no shipping
-    expect(returnRefundCents(heavy)).toBe(1200);
+    expect(returnRefundCents(returned)).toBe(1200);
   });
 
   it('refuses entries of one line that disagree on the line data', () => {
