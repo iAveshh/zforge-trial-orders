@@ -45,9 +45,15 @@
     "at": "2026-12-25T08:45:24.055Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Acceptance criteria 1-7 are met by the code and tests; the claimed tests exist. Test output shows 1322 passed and build exit 0. Migration is 020 not the spec's 017 (017 taken by discount_code): documented, a human should accept it or amend the spec. The ticket changed after the spec snapshot (ticketChangedAt 11:43Z vs snapshot 08:00Z) and needs a human look. The diff also carries issue-97 work merged into this branch: decide before merge. ListedOrder inherits source from OrderSummary, so that point is resolved. Security reasoning sound.",
+    "at": "2026-12-25T11:51:30.299Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence is complete; the migration is additive (constant default, no index) and the code rollback is safe. Note: during a code rollback, new orders are stored as phone.",
-    "at": "2026-12-25T08:45:56.871Z"
+    "summary": "CONCERNS, not STOP. The migration (ADD COLUMN source NOT NULL DEFAULT phone, CHECK) is low risk and rollback of code is safe. Before deploy a human should: confirm migration 019 from issue-97 in this branch is safe or split it out (it is outside issue-98 and was not reviewed here); accept the 020 renumbering against the spec's 017; check the ticket edit at 11:43Z against the spec. GET /api/orders/:id source has no direct test (AC5 not verified).",
+    "at": "2026-12-25T11:52:10.109Z"
   }
 ]
