@@ -6,11 +6,20 @@ import type { ReturnRecord } from '../returns/store.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
-import type { Order } from './store.js';
+import type { Order, OrderSummary } from './store.js';
 import type { ListedOrderRow, SortKey } from './sort.js';
 import { STATUSES, type Status } from './status.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
+
+/**
+ * An order is overdue when it is placed, not shipped yet, and its delivery date has passed. On the delivery date
+ * itself it is still in time. `today` is YYYY-MM-DD, and so is the delivery date (`src/db/pool.ts` maps DATE to
+ * text), so comparing the texts compares the days.
+ */
+export function isOverdue(order: Pick<OrderSummary, 'status' | 'deliveryDate'>, today: string): boolean {
+  return order.status === 'placed' && order.deliveryDate !== null && order.deliveryDate < today;
+}
 
 /**
  * The page of the order list: `page` is the page shown (null: a page value that is not valid), `lastPage` the number
@@ -84,6 +93,7 @@ export function ordersPage(
   status?: Status,
   counts?: Record<Status, number>,
   search = '',
+  today = day(new Date()),
 ): Html {
   const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
   return layout(
@@ -117,7 +127,7 @@ export function ordersPage(
                 <td><a href="/orders/${order.id}">#${order.id}</a></td>
                 <td class="name">${order.customerName}</td>
                 <td>${order.customerCity}</td>
-                <td>${order.status}</td>
+                <td>${order.status}${isOverdue(order, today) && html` Overdue`}</td>
                 <td>${day(order.createdAt)}</td>
                 <td>${order.deliveryDate}</td>
                 <td class="number">${order.lineCount}</td>
