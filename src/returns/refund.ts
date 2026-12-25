@@ -1,5 +1,5 @@
 // What a return pays back: the price and the tax of the returned pieces, never the shipping.
-import { lineNetCents, lineTaxCents } from '../pricing/price.js';
+import { lineNetCents, lineTaxCents } from '../pricing/totals.js';
 
 export interface RefundLine {
   orderLineId: number;

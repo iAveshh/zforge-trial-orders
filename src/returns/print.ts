@@ -5,7 +5,7 @@ import { findCustomer } from '../customers/store.js';
 import { askInvoiceService, type InvoiceRequest } from '../invoices/service.js';
 import { checkSameTotals, customerLines } from '../invoices/store.js';
 import { getOrder } from '../orders/store.js';
-import { lineNetCents, lineTaxCents, type Totals } from '../pricing/price.js';
+import { lineNetCents, lineTaxCents, type Totals } from '../pricing/totals.js';
 import { returnRefundCents, type RefundLine } from './refund.js';
 import { getReturn, piecesReturnedBefore, type ReturnDetailLine } from './store.js';
 

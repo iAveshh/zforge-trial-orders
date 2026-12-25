@@ -70,6 +70,16 @@ export async function listCustomers(pool: pg.Pool): Promise<Customer[]> {
   return (await pool.query(`SELECT ${COLUMNS} FROM customers ORDER BY name, id`)).rows;
 }
 
+/** The city of each customer of the ids; a customer that does not exist has no entry. */
+export async function citiesOf(pool: pg.Pool, ids: number[]): Promise<Map<number, string>> {
+  const cities = new Map<number, string>();
+  const unique = [...new Set(ids)];
+  if (unique.length === 0) return cities;
+  const result = await pool.query('SELECT id, city FROM customers WHERE id = ANY($1::int[])', [unique]);
+  for (const row of result.rows) cities.set(row.id, row.city);
+  return cities;
+}
+
 export async function findCustomer(pool: pg.Pool, id: number): Promise<Customer | undefined> {
   return (await pool.query(`SELECT ${COLUMNS} FROM customers WHERE id = $1`, [id])).rows[0];
 }
