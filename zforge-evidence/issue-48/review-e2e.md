@@ -1,23 +1,21 @@
-# End to end: issue-48 (PR 75)
+# End to end, round 2 (issue-48, PR 75)
 
-The app ran at http://127.0.0.1:3000 (`review http` reached it). The `browser` use was not needed: no criterion is a page, so no screenshot was taken.
+The app was running at http://127.0.0.1:3000 (zforge-work/e2e/app.log shows it started). Requests were sent with `node .zforge/zforge.mjs review http` and screenshots with `review screenshot`.
 
-No admin credentials are available to the review, so no admin or staff session could be created live. Criteria that need an admin session are checked by the trusted test run (test-output.txt, all 739 tests passed) and by reading the code.
+## Exercised live
 
-## Live checks (api)
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | Criterion 4: `GET /api/me` with no session returns 401 `sign_in_required` | pass | HTTP 401, body `{"error":{"code":"sign_in_required"}}` |
+| 2 | Criterion 7: `POST /api/accounts` with a valid body and no session returns 401 `sign_in_required` | pass | HTTP 401, same code (request body zforge-work/review/data/valid.json) |
+| 3 | Criterion 8: a JSON array body to `POST /api/accounts` with no session returns 400 `invalid_input`, before the session check | pass | HTTP 400, `The body must be a JSON object` |
+| 4 | Criterion 8: invalid fields (role `owner`, empty email) with no session return 401, not 400 | pass | HTTP 401 `sign_in_required` (request body zforge-work/review/data/badfields.json) |
+| 5 | Sign-in page renders with the unchanged form (no criterion; checks the browser use) | pass | review-e2e-1.png |
 
-1. GET /api/me with no session: 401 `sign_in_required`. Criterion 4. PASS.
-2. POST /api/accounts with a well-formed body and no session: 401 `sign_in_required`. Criterion 7. PASS.
-3. POST /api/accounts with invalid JSON and no session: 400 `invalid_input`. Criterion 8. PASS.
-4. POST /api/accounts with invalid fields and no session: 401 `sign_in_required`, not 400. Criterion 8. PASS.
-5. POST /api/accounts with a JSON array and no session: 400 `invalid_input`. Criterion 8. PASS.
+## Not exercised live
 
-A probe sign-in with made-up values (POST /api/sign-in) answered 401 `wrong_credentials`, which confirms no admin session was available. It is not counted above.
+An admin, staff or customer session would need credentials for an account that I do not have in this run, so criteria 1, 2, 3, 5, 6 and 9 (their admin, 403 and 409 paths) were checked by the trusted test run (test-output.txt: all listed tests passed), not by live requests. The 413 body path of criterion 8 is covered by the same passing test, not sent live.
 
-Not sent live: the 413 body-size check (criterion 8) and any admin-session request (criteria 1, 2, 3, 5, 6 with a staff session, 9, 12). These rest on the passing tests named in `findings.json`.
+## Totals
 
-## Criteria
-
-Criteria 1 to 13 each have a verdict and evidence in `findings.json`: 13 met, 0 not-met, 0 unverified.
-
-Evidence files: none (no screenshots).
+Live checks: 5 passed, 0 failed.
