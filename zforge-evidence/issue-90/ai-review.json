@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "ad266a73c34410cd0673aca77e72b59c124f447fa47b3eeab862d74b7d1c5229",
-  "at": "2026-12-25T09:09:48.677Z",
+  "at": "2026-12-25T09:18:30.948Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -22,12 +22,25 @@
     "passed": 5,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "ad266a73c34410cd0673aca77e72b59c124f447fa47b3eeab862d74b7d1c5229",
       "at": "2026-12-25T09:09:48.677Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "ad266a73c34410cd0673aca77e72b59c124f447fa47b3eeab862d74b7d1c5229",
+      "at": "2026-12-25T09:18:30.948Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -42,32 +55,32 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: the order list has a column with the header Lines. Code: src/orders/pages.ts:28 renders &lt;th class=\"number\">Lines&lt;/th>. Running app: GET /orders as admin, staff and customer each returned &lt;th class=\"number\">Lines&lt;/th> (review http, 200)."
+      "evidence": "Spec: list has a column with header Lines. Code: src/orders/pages.ts:28 renders &lt;th class=\"number\">Lines&lt;/th>. App: GET /orders as admin (200) and as customer (200) both contain &lt;th class=\"number\">Lines&lt;/th>."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: the Lines cell is the number of order_lines rows, not the sum of quantities. Code: src/orders/routes.ts:102-103 uses orderLines.length. Running app: order #​1 has two lines (quantities 2 and 5, sum 7) and its Lines cell shows 2 (review http GET /orders). test/orders.test.ts 'shows the number of lines, not the sum of quantities' passed."
+      "evidence": "Spec: Lines = number of order_lines rows, not quantity sum. Code: src/orders/routes.ts:102-103 uses orderLines.length. App: order #​1 has lines qty 2 and qty 5 (sum 7); GET /orders as admin shows Lines 2 for #​1. Test 'shows the number of lines, not the sum of quantities' in test/orders.test.ts."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: an order with no lines shows 0. Running app: order #​2 has no lines and its Lines cell shows 0 (review http GET /orders, as admin, staff and customer). test/orders.test.ts 'shows 0 for an order with no lines' passed."
+      "evidence": "Spec: order with no lines shows 0. App: order #​2 has no lines; GET /orders as admin shows Lines 0 for #​2, and as customer too. Code: routes.ts:102 uses ?? [] then length. Test 'shows 0 for an order with no lines' in test/orders.test.ts."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: the Lines column is right-aligned like the other number columns. Code: src/orders/pages.ts:28 &lt;th class=\"number\">Lines&lt;/th> and :40 &lt;td class=\"number\">. Running app: the served page has th.number and td.number; the page CSS sets td.number, th.number to text-align: right."
+      "evidence": "Spec: Lines column right-aligned with class=\"number\". Code: src/orders/pages.ts:28 &lt;th class=\"number\">Lines&lt;/th>, :40 &lt;td class=\"number\">. App: served page has th.number and td.number, and its CSS sets td.number, th.number { text-align: right }."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: the customer's order list shows the same Lines column for the customer's own orders. Running app: GET /orders as the customer (review-customer, customer 1) returned the Lines header and cells #​1 = 2 and #​2 = 0, and no New order link. test/access-pages.test.ts customer view checks the Lines header (passed)."
+      "evidence": "Spec: customer's list shows the same Lines column for own orders. App: GET /orders as the customer (customer 1) returns the Lines header and cells #​1=2, #​2=0, showing only its own orders. Test in test/access-pages.test.ts checks the Lines header in the customer view."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: existing order list tests pass, tests cover a count above one and zero, and column-position tests are updated. Trusted test-result.json: exitCode 0 for bash scripts/test.sh && npm run build. test-output.txt: 1301 tests passed in 84 files, including orders.test.ts 'the Lines column' (count 2 and zero cases) and the updated sort.test.ts fixture."
+      "evidence": "Spec: existing tests pass, tests cover count above one and zero, column-position test updated. zforge-evidence test-result.json exitCode 0 for 'bash scripts/test.sh && npm run build'; test-output.txt: 1301 passed in 84 files. Diff updates listed() regex in test/orders.test.ts and adds the 'the Lines column' block (count 2 and zero)."
     }
   ]
 }

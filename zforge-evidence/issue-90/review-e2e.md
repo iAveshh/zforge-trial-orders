@@ -1,14 +1,16 @@
-# End to end check: issue-90 (order list Lines column)
+# End to end review: issue-90 (Lines column)
 
-The app ran at http://127.0.0.1:3000 (the `aiReview.e2e.ready` address). I exercised it with `review http` using the try-out session cookies in `zforge-work/e2e/app.log`. I created one product (id 1), one order with two lines (quantities 2 and 5, so count 2, sum 7) and one order with no lines in the throwaway database.
+App: http://127.0.0.1:3000 (ready, started by zforge). Checked with `review http` (api) only, as the requests were the reliable check; `review screenshot` was taken but shows the sign-in page, because the browser has no session, so it does not show the list.
 
-- AC1 (Lines header): pass. `GET /orders` as admin, staff and customer returns `<th class="number">Lines</th>` between Delivery and Total.
-- AC2 (count, not sum): pass. Order #1 (two lines, quantities 2 and 5) shows Lines `2`, not `7`.
-- AC3 (zero): pass. Order #2 (no lines) shows Lines `0`.
-- AC4 (right-aligned): pass. The header and cells carry `class="number"`; the page CSS right-aligns `td.number, th.number`.
-- AC5 (customer view): pass. `GET /orders` as the customer (customer 1) shows the Lines column with `2` for #1 and `0` for #2, and no New order link.
-- AC6 (tests): not an end to end check. Covered by the trusted test run (`zforge-evidence/issue-90/test-output.txt`, exit 0; 1301 tests passed).
+Test data: in the review database (thrown away after the run) I created two products (RV-1 at 1.00, RV-2 at 2.00), an order #1 for customer 1 with lines qty 2 and qty 5, and an empty order #2 for customer 1.
 
-Screenshot: `review-e2e-1.png` was taken with `review screenshot /orders 1`. The browser was not signed in, so the image shows the sign-in page, not the order list. The HTTP checks above are the evidence for AC1 to AC5.
+Criterion by criterion:
 
-Requests sent: GET /orders (x3), GET /api/products, POST /api/products, POST /api/orders (x2), POST /api/orders/1/lines (x2), and one screenshot.
+1. Header `Lines` on the list. PASS. GET /orders as admin and as customer: `<th class="number">Lines</th>` present.
+2. Count is the number of lines, not the quantity sum. PASS. Order #1 (qty 2 and 5) shows Lines 2 for admin and customer.
+3. Order with no lines shows 0. PASS. Order #2 shows Lines 0 for admin and customer.
+4. Right-aligned, `class="number"`. PASS. Served HTML has `th.number` and `td.number`; the page CSS sets `text-align: right` for both.
+5. Customer sees the same column for own orders. PASS. GET /orders as customer 1 shows the Lines header and only its own orders (#1 = 2, #2 = 0).
+6. Tests. Not an end to end check. Trusted test-result.json: exit code 0 for `bash scripts/test.sh && npm run build`; test-output.txt: 1301 tests passed.
+
+Evidence files: `review-e2e-1.png` (sign-in page, not the list; not used as evidence for a criterion).
