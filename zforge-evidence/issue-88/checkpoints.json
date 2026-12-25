@@ -1,0 +1,46 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:51:48.277Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: the shared order query would change the JSON API, order detail and customer page data, and the risk section missed it. Changed the design: the city is now added only in the GET /orders route and page, using the customer list already loaded; the shared query, the JSON API and the CSV are untouched. AC5 now covers the API and CSV outputs; the risk section notes the customer-list load and the option to narrow it.",
+    "at": "2026-12-25T07:52:20.477Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:00:22.443Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)."
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: (1) red commit after the test-first task; (2) ordersPage row type breaks the build if the route is not changed in the same commit; (3) confirm customerId on OrderSummary and that html escapes '>'; (4) customer role loads every customer. Changes: the test is committed with the implementation; the page, route and lookup are one task so each commit compiles; customerId and escaping confirmed in src/orders/store.ts and src/web/html.ts; the cities are looked up by the listed customer ids (new citiesOf) for every role. Not changed: the before/after response comparison, since the existing API and CSV tests and a diff check cover AC5.",
+    "at": "2026-12-25T08:00:56.433Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Each acceptance criterion in spec.md is met by code and tests; the customer view shows only its own city; the JSON, CSV and summary query are unchanged; test-result exit 0 with 1299 tests passed and build exit 0; review.md and security.md show no open findings.",
+    "at": "2026-12-25T08:16:55.030Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS (no STOP, no blocking defect). The diff matches the spec: citiesOf is parameterized and fed only by ids of orders the viewer may see; city is escaped; JSON, CSV and SUMMARY paths untouched; sortOrders only made generic. No clash with issue-101 or issue-90. The reviewer could not run Bash, so the open points were checked by the verifier: listCustomers is still used in routes.ts (new-order page); the lines Lines header is kept between Delivery and Total (test/orders.test.ts); the 43 passed line in test-output.txt is the invoice-service pytest run from scripts/test.sh; review.md and security.md differ from the committed versions only because they were rewritten in this verify run. Complete and safe for human review.",
+    "at": "2026-12-25T10:18:59.419Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS (no STOP). The source diff is sound: bound parameter in citiesOf, escaped city, JSON/CSV/SUMMARY untouched, customer scope from the filtered order list. The deploy is a sandbox run on a temporary database and is reversible. Concerns checked by the verifier: deploy.json records commit 15c4b06, which predates the merge and the conflict-resolution commit d5540f0 that changed src/orders/routes.ts. The verifier ran bash scripts/test.sh and npm run build on the current HEAD: both pass (86 test files, 1305 tests, exit 0; build exit 0). The deploy stage runs on the current HEAD; it must confirm DATABASE_URL points at a non-production server, since the sandbox script creates and drops a database there.",
+    "at": "2026-12-25T10:20:53.110Z"
+  }
+]

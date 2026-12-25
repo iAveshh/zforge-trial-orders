@@ -11,6 +11,11 @@ export interface ListedOrder extends OrderSummary {
   lineCount: number;
 }
 
+/** A listed order with the city of its customer, shown in the City column. */
+export interface ListedOrderRow extends ListedOrder {
+  customerCity: string;
+}
+
 /** The sort of the list from the query string. One value only; anything else means date. */
 export function parseSort(query: URLSearchParams): SortKey {
   const values = query.getAll('sort');
@@ -36,6 +41,6 @@ function compareBy(key: SortKey, a: ListedOrder, b: ListedOrder): number {
 }
 
 /** A sorted copy of the orders; the input is not changed. */
-export function sortOrders(orders: ListedOrder[], key: SortKey): ListedOrder[] {
+export function sortOrders<T extends ListedOrder>(orders: T[], key: SortKey): T[] {
   return [...orders].sort((a, b) => compareBy(key, a, b) || newestFirst(a, b));
 }

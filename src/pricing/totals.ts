@@ -28,8 +28,9 @@ export function lineTaxCents(line: PricedLine): number {
   return Math.sign(net) * tax || 0;
 }
 
-/** The shipping of an order: the heavy rate when its goods weigh more than 30 kg together. */
+/** The shipping of an order: none without lines, and the heavy rate when its goods weigh more than 30 kg together. */
 export function shippingCents(lines: WeighedLine[]): number {
+  if (lines.length === 0) return 0;
   const grams = lines.reduce((sum, line) => sum + line.quantity * line.weightGrams, 0);
   return grams > HEAVY_WEIGHT_GRAMS ? HEAVY_SHIPPING_CENTS : SHIPPING_CENTS;
 }

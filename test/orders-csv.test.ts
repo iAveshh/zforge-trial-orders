@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { csvField, csvLine } from '../src/orders/csv.js';
-import { getOrder, listOrderExport } from '../src/orders/store.js';
+import { ordersCsv } from '../src/orders/csv.js';
+import { getOrder, listOrderExport, type OrderExportRow } from '../src/orders/store.js';
 import { orderTotals } from '../src/pricing/totals.js';
 import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
@@ -44,31 +44,51 @@ function parseCsv(text: string): string[][] {
   return rows;
 }
 
+/** An export row in the shape listOrderExport returns; only the customer name varies in these tests. */
+function exportRow(customerName: string): OrderExportRow {
+  return {
+    id: 7,
+    customerId: 1,
+    customerName,
+    status: 'draft',
+    createdAt: new Date('2026-01-02T10:00:00Z'),
+    placedAt: null,
+    deliveryDate: null,
+    note: '',
+    warehouseId: null,
+    warehouseName: null,
+    totalCents: 750,
+  } as OrderExportRow;
+}
+
 describe('csv', () => {
-  it('leaves a plain value unchanged', () => {
-    expect(csvField('Harbour Hardware')).toBe('Harbour Hardware');
-    expect(csvField('')).toBe('');
+  const HEADER = 'order,customer,status,created,delivery,total\r\n';
+  const VECTORS: [string, string][] = [
+    ['Harbour Hardware', 'Harbour Hardware'],
+    ['', ''],
+    ['=SUM(A1)', '=SUM(A1)'],
+    ['Smith, J', '"Smith, J"'],
+    ['say "hi"', '"say ""hi"""'],
+    ['a\nb', '"a\nb"'],
+    ['a\rb', '"a\rb"'],
+    [' leading space', ' leading space'],
+    ['trailing space ', 'trailing space '],
+  ];
+
+  it('writes each vector as one field, quoted only where it must be', () => {
+    for (const [value, field] of VECTORS) {
+      expect(ordersCsv([exportRow(value)]).slice(HEADER.length)).toBe(`7,${field},draft,2026-01-02,,7.50\r\n`);
+    }
   });
 
-  it('does not change a leading =', () => {
-    expect(csvField('=SUM(A1)')).toBe('=SUM(A1)');
-  });
-
-  it('quotes a comma, a quote, a carriage return and a line feed', () => {
-    expect(csvField('Smith, J')).toBe('"Smith, J"');
-    expect(csvField('say "hi"')).toBe('"say ""hi"""');
-    expect(csvField('a\nb')).toBe('"a\nb"');
-    expect(csvField('a\rb')).toBe('"a\rb"');
-  });
-
-  it('ends each line with CRLF and quotes the fields that need it', () => {
-    expect(csvLine(['a', 'b,c'])).toBe('a,"b,c"\r\n');
+  it('ends each row with CRLF', () => {
+    expect(ordersCsv([exportRow('a'), exportRow('b,c')]).endsWith('"b,c",draft,2026-01-02,,7.50\r\n')).toBe(true);
   });
 
   it('parses back the tricky values', () => {
-    const values = ['Smith, J', 'say "hi"', 'line one\r\nline two', '=SUM(A1)'];
-    const row = csvLine(values);
-    expect(parseCsv(row)).toEqual([values]);
+    const values = VECTORS.map(([value]) => value);
+    const rows = parseCsv(ordersCsv(values.map(exportRow))).slice(1);
+    expect(rows.map((row) => row[1])).toEqual(values);
   });
 
   it('formats an order with no lines as 7.50', () => {
@@ -85,6 +105,16 @@ describe('API documentation', () => {
     expect(section).toContain('GET /api/orders.csv');
     expect(section).toContain('order,customer,status,created,delivery,total');
     expect(section).toContain('filename');
+  });
+
+  it('documents the discount code in the Orders section', async () => {
+    const docs = await readFile(new URL('../docs/api.md', import.meta.url), 'utf8');
+    const start = docs.indexOf('## Orders');
+    const section = docs.slice(start, docs.indexOf('## Invoices'));
+    const row = section.split('\n').find((line) => line.startsWith('| `POST /api/orders` |'));
+    expect(row).toContain('discountCode');
+    expect(section).toContain('at most 20 characters');
+    expect(section).toContain('discountCode');
   });
 });
 
@@ -119,6 +149,7 @@ describe('order export rows', () => {
           'customerId',
           'customerName',
           'deliveryDate',
+          'discountCode',
           'id',
           'note',
           'placedAt',
@@ -131,7 +162,8 @@ describe('order export rows', () => {
     }
 
     const [shippedRow, placedRow, draftRow] = rows;
-    expect(draftRow).toMatchObject({ status: 'draft', deliveryDate: null, totalCents: 750 });
+    // an order with no lines has no shipping: its total is 0
+    expect(draftRow).toMatchObject({ status: 'draft', deliveryDate: null, totalCents: 0 });
     // net 1000 + 750 shipping = 1750; tax 20% of 1000 = 200; total 1950
     expect(placedRow).toMatchObject({ status: 'placed', totalCents: 1950 });
     const lines = (await getOrder(app.db.pool, shipped.id)).lines;
@@ -238,7 +270,8 @@ describe('GET /api/orders.csv', () => {
       const totalOf = async (id: number) =>
         formatCents(orderTotals((await getOrder(invoiceApp.db.pool, id)).lines).totalCents);
       expect(rows[1]![5]).toBe(await totalOf(placed.id));
-      expect(rows[2]![5]).toBe('7.50');
+      // row 2 is the draft from the QUOTED fixture, which has no lines: no shipping, so 0.00
+      expect(rows[2]![5]).toBe('0.00');
       expect(rows[0]![5]).toBe(formatCents(invoiceTotal));
     });
 
@@ -252,5 +285,58 @@ describe('GET /api/orders.csv', () => {
       const { text } = await download();
       expect(parseCsv(text).slice(1)[0]![1]).toBe(FORMULA);
     });
+  });
+});
+
+describe('golden bytes', () => {
+  const HEADER = 'order,customer,status,created,delivery,total\r\n';
+  // [customer name as stored, the bytes the export wrote for it before csv-stringify]
+  const VECTORS: [string, string][] = [
+    ['Harbour Hardware', 'Harbour Hardware'],
+    ['Smith, J', '"Smith, J"'],
+    ['say "hi"', '"say ""hi"""'],
+    ['a\nb', '"a\nb"'],
+    ['a\rb', '"a\rb"'],
+    ['=SUM(A1)', '=SUM(A1)'],
+    [' leading space', ' leading space'],
+    ['trailing space ', 'trailing space '],
+    ['', ''],
+  ];
+  let app: TestApp;
+  beforeAll(async () => {
+    app = await startApp();
+  });
+  afterAll(() => app.stop());
+
+  async function download(): Promise<string> {
+    const response = await fetch(`${app.base}/api/orders.csv`, { headers: { cookie: `session=${app.session}` } });
+    return response.text();
+  }
+
+  it('is the header alone for an empty export', async () => {
+    expect(await download()).toBe(HEADER);
+  });
+
+  it('writes every vector byte for byte, newest order first', async () => {
+    const created: number[] = [];
+    for (const [name] of VECTORS) {
+      const customer = (await app.post('/api/customers', { ...CUSTOMER, name: 'placeholder' })).json;
+      // The API trims names and refuses an empty one, so the vector is written into the row directly.
+      await app.db.pool.query('UPDATE customers SET name = $1 WHERE id = $2', [name, customer.id]);
+      created.push((await app.post('/api/orders', { customerId: customer.id, note: '' })).json.id);
+    }
+    const listed = (await app.get('/api/orders')).json.orders as { id: number; createdAt: string }[];
+    const createdAt = new Map(listed.map((order) => [order.id, order.createdAt]));
+    const expected =
+      HEADER +
+      created
+        .map((id, index) => ({ id, field: VECTORS[index]![1] }))
+        .reverse()
+        .map(
+          ({ id, field }) =>
+            `${id},${field},draft,${new Date(createdAt.get(id)!).toISOString().slice(0, 10)},,0.00\r\n`,
+        )
+        .join('');
+    expect(await download()).toBe(expected);
   });
 });

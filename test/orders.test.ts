@@ -366,6 +366,16 @@ describe('order pages', () => {
     }
   });
 
+  it('shows 0.00 net, tax and total for a draft with no lines, with no shipping', async () => {
+    const order = await newOrder(app);
+    const page = (await app.get(`/orders/${order.id}`)).text;
+    // an order without lines has no shipping: net, shipping, tax and total are all 0
+    expect(page).toMatch(
+      /Net, with shipping<\/dt>\s*<dd>0\.00<\/dd>\s*<dt>Shipping<\/dt>\s*<dd>0\.00<\/dd>\s*<dt>Tax<\/dt>\s*<dd>0\.00<\/dd>\s*<dt>Total<\/dt>\s*<dd>0\.00<\/dd>/,
+    );
+    expect(page).not.toContain('7.50');
+  });
+
   it('rounds the tax half up, to the cent', async () => {
     const product = await newProduct(app, { priceCents: 25, taxRate: 1000, stock: 10 });
     const order = await newOrder(app);
@@ -474,7 +484,8 @@ describe('order list sorting', () => {
     }
     const page = listed((await app.get('/orders')).text).map((row) => row.id);
     const api = (await app.get('/api/orders')).json.orders.map((order: { id: number }) => order.id);
-    expect(page).toEqual(api);
+    // The page holds the first 50 orders of the same order as the API, which lists them all.
+    expect(page).toEqual(api.slice(0, 50));
   });
 
   it('shows in the Total column the total of the order page', async () => {
@@ -493,6 +504,7 @@ describe('order list sorting', () => {
       'customerId',
       'customerName',
       'deliveryDate',
+      'discountCode',
       'id',
       'note',
       'placedAt',

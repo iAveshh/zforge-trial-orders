@@ -19,6 +19,15 @@ describe('totals', () => {
     expect(lineTaxCents(line)).toBe(119);
   });
 
+  it('charges no shipping and no tax on an order without lines', () => {
+    expect(orderTotals([])).toEqual({ netCents: 0, taxCents: 0, totalCents: 0 });
+  });
+
+  it('adds shipping once to an order with one line', () => {
+    const totals = orderTotals([{ quantity: 1, unitPriceCents: 1000, taxRate: 2000, weightGrams: 0 }]);
+    expect(totals).toEqual({ netCents: 1750, taxCents: 200, totalCents: 1950 });
+  });
+
   it.each(shared.cases)('$name', ({ lines, expected }) => {
     const totals = orderTotals(
       lines.map((line) => ({
@@ -40,7 +49,10 @@ describe('totals', () => {
 
     it('charges 7.50 up to and including 30,000 g', () => {
       expect(shippingCents([line(1, 30000)])).toBe(750);
-      expect(shippingCents([])).toBe(750);
+    });
+
+    it('charges nothing without lines', () => {
+      expect(shippingCents([])).toBe(0);
     });
 
     it('charges 15.00 above 30,000 g', () => {

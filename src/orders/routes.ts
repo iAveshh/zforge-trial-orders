@@ -1,5 +1,5 @@
 import { assertOrderOf, isCustomer } from '../accounts/access.js';
-import { listCustomers } from '../customers/store.js';
+import { citiesOf, listCustomers } from '../customers/store.js';
 import { listEmailsOfOrder } from '../emails/store.js';
 import { invoiceShippingCents } from '../invoices/store.js';
 import { formWhole, type Fields } from '../http/input.js';
@@ -8,9 +8,12 @@ import { orderTotals, shippingCents } from '../pricing/totals.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
+import { filterByStatus, parseStatusFilter } from './filter.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
+import { lastPage, pageOf, parsePage } from './paging.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
 import { parseSort, sortOrders } from './sort.js';
+import { countByStatus } from './status.js';
 import {
   addLine,
   cancelOrder,
@@ -26,8 +29,8 @@ import {
 } from './store.js';
 
 function create({ pool, fields }: Context, read: Fields = fields): Promise<Order> {
-  const { customerId, note } = readNewOrder(read);
-  return createOrder(pool, customerId, note);
+  const { customerId, note, discountCode } = readNewOrder(read);
+  return createOrder(pool, customerId, note, discountCode);
 }
 
 function add({ pool, id, fields }: Context, read: Fields = fields): Promise<Order> {
@@ -98,15 +101,31 @@ export const orderRoutes: Route[] = [
     customerAllowed: true,
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
-      const orders = await listOrders(pool, customerOf(account));
+      const page = parsePage(query);
+      const status = parseStatusFilter(query);
+      // The customer scope applies first, so a customer only ever sees its own orders. The counts cover all of them,
+      // before the status filter, the rows and the sort.
+      const scoped = await listOrders(pool, customerOf(account));
+      const counts = countByStatus(scoped);
+      const orders = filterByStatus(scoped, status);
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
       const invoices = await listInvoiceTotalsOf(pool, orders.map((order) => order.id));
+      const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       // An invoiced order shows its invoice's totals; any other order shows the totals of its lines.
       const rows = orders.map((order) => {
         const orderLines = lines.get(order.id) ?? [];
-        return { ...order, totals: invoices.get(order.id) ?? orderTotals(orderLines), lineCount: orderLines.length };
+        return {
+          ...order,
+          totals: invoices.get(order.id) ?? orderTotals(orderLines),
+          lineCount: orderLines.length,
+          customerCity: cities.get(order.customerId) ?? '',
+        };
       });
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
+      const sorted = sortOrders(rows, sort);
+      const pages = lastPage(sorted.length);
+      // An invalid page shows no rows; a page past the last one slices to nothing.
+      const shown = page === null ? [] : pageOf(sorted, page);
+      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status, counts) };
     },
   },
   {
