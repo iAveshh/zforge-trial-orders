@@ -553,6 +553,15 @@ describe('order list customer search', () => {
     expect((await app.get('/orders?customer=Smith')).text).toContain('value="Smith">');
   });
 
+  // Not a failing-first test: the API and the CSV already ignore the query. It guards against a regression.
+  it('leaves the API list and the CSV export whole under a customer search', async () => {
+    const api = (await app.get('/api/orders?customer=mill')).json.orders.map((order: { id: number }) => order.id);
+    expect(api).toEqual(expect.arrayContaining([...orderIds.values()]));
+    const csv = (await app.get('/api/orders.csv?customer=mill')).text;
+    expect(csv).toContain('Smith');
+    expect(csv).toContain('Miller');
+  });
+
   it('keeps only the orders of the customer id when both are given', async () => {
     const miller = customerIds.get('Miller & Sons');
     const smith = customerIds.get('Smith');
