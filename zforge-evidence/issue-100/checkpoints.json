@@ -24,5 +24,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Changed the spec: rollback now states that invoices made under the new rule must not be reprinted after a revert; invoiced list totals and sort use invoice totals via a join; the list-to-invoice join is named; Shipping row placed between Net and Tax; tests listed for the listLinesOf toEqual, the CSV oracle and the four-row count with row regexes; AC3 setup inserts the invoice row directly with the stub computing totals from the 750 it receives; serviceRequest signature and the invoice page route named.",
     "at": "2026-12-25T08:10:45.830Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, all four fixed in the plan: Task 2 now has a failing test for the invoiced heavy CSV total, and that total moved to Task 4 where its loader exists; Tasks 6 and 7 are marked as stated exceptions to test-first (regression pin and prose-only docs); the install command was removed from the allowed commands. The Tasks 1 and 2 shared commit is kept and explained.",
+    "at": "2026-12-25T08:21:08.591Z"
   }
 ]
