@@ -1,16 +1,43 @@
 {
-  "round": 1,
-  "codeSig": "dacb4bd91c1b00698af337cf4e572764b7c5f3f05eb398bc005fe1bb4e1e7a7e",
-  "at": "2026-12-25T09:34:35.205Z",
+  "round": 2,
+  "codeSig": "d581306992f88b5cce5b334a5aa5e5a74826b4686153694be59c660c859ee74d",
+  "at": "2026-12-25T13:45:06.991Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [],
-  "bodyOnly": [],
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "test/orders-status-counts.test.ts",
+      "title": "Test name says 'directly after the link paragraph' but the status links sit between",
+      "body": "The test is named 'is a line directly after the link paragraph and directly before the table (AC1)'. Its regex only checks that the counts paragraph follows some &lt;/p> and comes right before &lt;div class=\"table\">. It does not check the link paragraph, and with the status filter paragraph in between the name is not accurate. Either rename the test to say the line is directly above the table, after the link paragraph, or assert the exact sequence that the placement decision (see d-1) settles on.",
+      "status": "open",
+      "criterion": 1,
+      "suggestion": "it('is a line directly above the table, after the link paragraph (AC1)', async () => {",
+      "evidence": "test/orders-status-counts.test.ts:55 test name; line 46-47 regex LINE = /&lt;\\/p>\\s*&lt;p>([^&lt;]*)&lt;\\/p>\\s*&lt;div class=\"table\">/ matches with the statuses paragraph before the counts paragraph.",
+      "line": 55,
+      "raisedRound": 2
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Counts line sits after the status filter links, not directly after the link paragraph",
+      "body": "On zforge-evidence/issue-95/spec.md (not a file this change touches):\n\nThe Design section says the counts paragraph goes 'directly after the existing link paragraph (New order / Download CSV) and directly before the table'. The status filter paragraph added by issue-89 (src/orders/pages.ts, statusLinks) now sits between those two, so the counts line is after the status links. AC1 is still met as written ('directly above the table, after the link paragraph'), and the pull request description says where the line is. A person needs to decide the placement: (a) keep the line directly above the table, below the status links, and update the spec's Design wording to match; or (b) put the line between the link paragraph and the status links, which is what the Design text says, and move the change to fit. Option (a) matches the current code and tests; option (b) needs a code change in src/orders/pages.ts and a test change.",
+      "status": "open",
+      "outside": true,
+      "criterion": 1,
+      "evidence": "src/orders/pages.ts:83-86: `&lt;p>${!customerView && ...}Download CSV&lt;/p>` then `${statusLinks(status)}` then `${counts && html\\`&lt;p>...&lt;/p>\\`}` then `&lt;div class=\"table\">`. Spec Design line 23: 'renders one line in a &lt;p> placed directly after the existing link paragraph'. Live GET /orders (admin) returns `&lt;p class=\"statuses\">All ...&lt;/p>` before `&lt;p>2 draft, 1 placed, 1 shipped, 1 cancelled&lt;/p>`.",
+      "raisedRound": 2
+    }
+  ],
   "e2e": {
     "passed": 6,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -24,43 +51,58 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "d581306992f88b5cce5b334a5aa5e5a74826b4686153694be59c660c859ee74d",
+      "at": "2026-12-25T13:45:06.991Z",
+      "open": [
+        "test/orders-status-counts.test.ts\u0000Test name says 'directly after the link paragraph' but the status links sit between"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: one &lt;p> line directly after the link paragraph and before the table, text 'N draft, N placed, N shipped, N cancelled'. GET /orders (admin, with orders) returns '&lt;p>&lt;a href=\"/orders/new\">...&lt;/a> &lt;a href=\"/api/orders.csv\">...&lt;/a>&lt;/p>' then '&lt;p>2 draft, 3 placed, 1 shipped, 1 cancelled&lt;/p>' then '&lt;div class=\"table\">'. Test 'is a line directly after the link paragraph...' passed."
+      "evidence": "Spec: one &lt;p> line directly above the table, after the link paragraph, text 'N draft, N placed, N shipped, N cancelled'. Live GET /orders as admin (5 orders) returns the link &lt;p>, then &lt;p class=\"statuses\">, then &lt;p>2 draft, 1 placed, 1 shipped, 1 cancelled&lt;/p>, then &lt;div class=\"table\">. Placement vs Design wording is in decision d-1."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Admin: line 2/3/1/1 matches the 7 rows listed (cancelled #​7; placed #​6,#​5,#​3; shipped #​4; draft #​2,#​1). Customer 1 (review-customer): line 2/1/1/0 matches its 4 rows (#​4 shipped, #​3 placed, #​2 and #​1 draft). Customer 2 was not reachable over HTTP (session cookie hidden by the harness); trusted test 'counts only the orders of the customer, for the second customer' passed (test-output.txt)."
+      "evidence": "Admin GET /orders: line 2/1/1/1 = 5 table rows (#​1 placed, #​2 shipped, #​3 cancelled, #​4 and #​5 draft). Staff GET /orders: same 2/1/1/1, 5 rows. Customer 1 GET /orders (review-customer cookie): 1/1/1/1 = its 4 rows (#​1-#​4). Customer 2 HTTP check not possible (its session cookie is hidden by the harness); trusted test 'counts only the orders of the customer, for the second customer' passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Admin GET /orders?sort=customer, ?sort=date and ?sort=total each return '&lt;p>2 draft, 3 placed, 1 shipped, 1 cancelled&lt;/p>' with the rows in the requested order (customer, date and total orders differ). Test 'shows the same line for every sort' passed."
+      "evidence": "Admin GET /orders?sort=customer, ?sort=date and ?sort=total each return &lt;p>2 draft, 1 placed, 1 shipped, 1 cancelled&lt;/p> with rows in the requested order (customer, date, total differ). Test 'shows the same line for every sort (AC3)' passed."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Before the review orders were created, GET /orders as admin and as customer returned '&lt;p>0 draft, 0 placed, 0 shipped, 0 cancelled&lt;/p>' with an empty tbody. With orders, customer 1's line '2 draft, 1 placed, 1 shipped, 0 cancelled' shows 0 cancelled. Tests 'shows 0 for a status with no orders' and 'shows zero for every status' passed."
+      "evidence": "Before review data existed, GET /orders as admin, staff and customer each returned &lt;p>0 draft, 0 placed, 0 shipped, 0 cancelled&lt;/p> with an empty tbody (empty list). A status with no orders showing 0: tests 'shows 0 for a status with no orders (AC4)' (1 draft, 0 placed, 0 shipped, 0 cancelled) and 'shows zero for every status (AC4)' passed; test-output.txt."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Admin: 2+3+1+1 = 7, equal to the 7 rows in the table and the 7 orders from GET /api/orders. Customer 1: 2+1+1+0 = 4, equal to its 4 rows. Test 'counts all orders for staff, and the four numbers sum to the orders listed' passed; countByStatus sum test passed."
+      "evidence": "Admin: 2+1+1+1 = 5, equal to the 5 rows in the table and the 5 orders from GET /api/orders. Staff: 5 = 5 rows. Customer 1: 1+1+1+1 = 4, equal to its 4 rows. Test 'counts all orders for staff, and the four numbers sum to the orders listed' passed."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Customer 1 (customer id 1) sees 4 rows and line '2 draft, 1 placed, 1 shipped, 0 cancelled', not the admin's totals; its orders are scoped by customerOf(account) in src/orders/routes.ts:100. Customer 2's own line '0 draft, 2 placed, 0 shipped, 1 cancelled' was checked by test 'counts only the orders of the customer, for the second customer' (passed), not over HTTP."
+      "evidence": "Customer 1 sees line 1/1/1/1 and 4 rows, not the admin's 2/1/1/1: order #​5 (draft, customer 2) is excluded from its line. Scoping is by customerOf(account) before countByStatus (src/orders/routes.ts:106-107). Second customer's own line '0 draft, 2 placed, 0 shipped, 1 cancelled' checked by test 'counts only the orders of the customer, for the second customer' (passed; test-output.txt)."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "zforge-work/changed-files.txt lists test/orders-status-counts.test.ts (new, 10 tests). test-output.txt: that file 10 tests passed; orders-csv (17), sort (6), status (1), access-customer (5) and customer-page (20) all passed; 85 files and 1305 tests passed; test-result.json exitCode 0."
+      "evidence": "test/orders-status-counts.test.ts is new in changed-files.txt; test-output.txt: 'orders-status-counts.test.ts (10 tests)' passed; orders-csv (18), sort (6), status (1), access-customer (5) and customer-page (20) passed; 98 files, 1405 tests passed; test-result.json exitCode 0 for 'bash scripts/test.sh && npm run build'."
     }
   ]
 }
