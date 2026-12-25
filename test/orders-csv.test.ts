@@ -254,3 +254,56 @@ describe('GET /api/orders.csv', () => {
     });
   });
 });
+
+describe('golden bytes', () => {
+  const HEADER = 'order,customer,status,created,delivery,total\r\n';
+  // [customer name as stored, the bytes the export wrote for it before csv-stringify]
+  const VECTORS: [string, string][] = [
+    ['Harbour Hardware', 'Harbour Hardware'],
+    ['Smith, J', '"Smith, J"'],
+    ['say "hi"', '"say ""hi"""'],
+    ['a\nb', '"a\nb"'],
+    ['a\rb', '"a\rb"'],
+    ['=SUM(A1)', '=SUM(A1)'],
+    [' leading space', ' leading space'],
+    ['trailing space ', 'trailing space '],
+    ['', ''],
+  ];
+  let app: TestApp;
+  beforeAll(async () => {
+    app = await startApp();
+  });
+  afterAll(() => app.stop());
+
+  async function download(): Promise<string> {
+    const response = await fetch(`${app.base}/api/orders.csv`, { headers: { cookie: `session=${app.session}` } });
+    return response.text();
+  }
+
+  it('is the header alone for an empty export', async () => {
+    expect(await download()).toBe(HEADER);
+  });
+
+  it('writes every vector byte for byte, newest order first', async () => {
+    const created: number[] = [];
+    for (const [name] of VECTORS) {
+      const customer = (await app.post('/api/customers', { ...CUSTOMER, name: 'placeholder' })).json;
+      // The API trims names and refuses an empty one, so the vector is written into the row directly.
+      await app.db.pool.query('UPDATE customers SET name = $1 WHERE id = $2', [name, customer.id]);
+      created.push((await app.post('/api/orders', { customerId: customer.id, note: '' })).json.id);
+    }
+    const listed = (await app.get('/api/orders')).json.orders as { id: number; createdAt: string }[];
+    const createdAt = new Map(listed.map((order) => [order.id, order.createdAt]));
+    const expected =
+      HEADER +
+      created
+        .map((id, index) => ({ id, field: VECTORS[index]![1] }))
+        .reverse()
+        .map(
+          ({ id, field }) =>
+            `${id},${field},draft,${new Date(createdAt.get(id)!).toISOString().slice(0, 10)},,7.50\r\n`,
+        )
+        .join('');
+    expect(await download()).toBe(expected);
+  });
+});
