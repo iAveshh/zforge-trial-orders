@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer CONCERNS: performance promise overstated (now stated as rendering-only limit with SQL paging as open question); page grammar undefined (now a /^[1-9][0-9]*$/ safe-integer rule, repeated page = missing page); previous-link on out-of-range page ambiguous (now criterion 5); links keep all parameters (now only page replaced); empty list first page (criterion 7); parsePage moved to paging.ts. Headings checked against the documentation standard.",
     "at": "2026-12-25T08:39:12.889Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:46:37.798Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS): Design did not say which Next/Previous links show for an invalid page value. Added: an invalid page shows an empty table with no Next or Previous link, only First page. Its heading-count remark was checked against the standard (nine headings) and does not apply. Feedback points applied: First page rule matches criterion 7; paging-scope question moved to Assumptions, Open questions set to None.",
+    "at": "2026-12-25T08:46:56.278Z"
   }
 ]

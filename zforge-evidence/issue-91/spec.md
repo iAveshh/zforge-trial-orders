@@ -17,7 +17,7 @@ The order list at `/orders` gets longer each week and opens slowly. Every order 
 - The JSON API (`/api/orders`) and the CSV export (`/api/orders.csv`) keep returning all orders, unchanged.
 - No change to the order page, the order actions, the sort keys or the order totals.
 - No change to the database schema. No new index is added.
-- Reading less from the database (paging in SQL) is not part of this change; this change limits the rows rendered and sent. See Design and Open questions.
+- Reading less from the database (paging in SQL) is not part of this change; this change limits the rows rendered and sent. See Design and Assumptions.
 
 ## Design
 
@@ -29,10 +29,11 @@ The change is in `src/orders/` and the list page only.
 - **Rendering.** `ordersPage` takes the slice of rows and a paging object: the current page, the last page, and the current query parameters. The links are built from the current query parameters with only `page` replaced (or removed for page 1), so `sort` is kept and any other parameter is kept too. It renders:
   - a "Next" link to `page + 1` when `page + 1` is at most the last page;
   - a "Previous" link to `page - 1` when `page - 1` is at least 1 and at most the last page;
-  - a "First page" link to `/orders` (keeping the other parameters) when the page does not exist, or when the page is 1 of a list that has no orders (not shown when page 1 exists and has rows).
+  - a "First page" link to `/orders` (keeping the other parameters) only when the page does not exist, that is when `page` is past the last page or is not a valid page value. Page 1 always exists, so a "First page" link is never shown for page 1, including for a list with no orders.
+  For a page value that is not valid (criterion 6), the page shown is empty and has no Next or Previous link; only the First page link is shown.
   The sort links in the table header go to `/orders?sort=...` without a `page`, so a new sort starts at page 1.
 - **Customer view.** The customer filter (`customerOf`) is applied before paging, as today; the paging links are the same for both views.
-- **Performance.** The database still reads every order and its lines on each request, as today. This change limits the rows rendered and sent to the browser to 50 per page. Reading less from the database needs paging in SQL and a `total` sort computed in the database; that is left to a follow-up (see Open questions).
+- **Performance.** The database still reads every order and its lines on each request, as today. This change limits the rows rendered and sent to the browser to 50 per page. Reading less from the database needs paging in SQL and a `total` sort computed in the database; that is a follow-up, not part of this change (see Assumptions).
 
 ## Alternatives
 
@@ -55,7 +56,7 @@ The change is in `src/orders/` and the list page only.
 
 ## Risks and rollback
 
-- **Risk: the page still loads all rows.** The database still reads all orders and lines on each request; the change limits rendering and transfer only. Mitigation: the Open question below asks the requester whether this is enough for this change.
+- **Risk: the page still loads all rows.** The database still reads all orders and lines on each request; the change limits rendering and transfer only. The requester has accepted this for this change (see Assumptions); reading less from the database is a follow-up.
 - **Risk: rows move between pages when orders are added while a user browses.** The list is sorted by date, newest first, so a new order moves every later row one place down. Accepted; this is normal for offset paging and is not fixed here.
 - **Risk: a broken `page` value gives a wrong slice.** Covered by the parsing rule and by criterion 6, with the values listed there.
 - **Rollback:** revert the commit. No schema or data change is made, so reverting restores the full list with no data to undo.
@@ -67,7 +68,8 @@ The change is in `src/orders/` and the list page only.
 - Paging links keep every other query parameter; today the only one on `/orders` is `sort`.
 - The page size of 50 is fixed in code, not a setting.
 - The sort keys and their order do not change.
+- It is enough for this change that only the shown rows are paged; the database may still read every order on each request. Requester answer (feedback on the first draft, 2026-12-25): yes. Paging in SQL, with the `total` sort computed in the database, is a follow-up.
 
 ## Open questions
 
-- Is it enough that the database still reads every order on each request, with only the rendered rows paged? If not, the paging must move into SQL, which needs the `total` sort computed in the database. Decide before the plan.
+None.
