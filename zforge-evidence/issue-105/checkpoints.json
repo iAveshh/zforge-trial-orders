@@ -25,9 +25,9 @@
     "at": "2026-12-25T09:24:50.562Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence is complete and verified, with per-criterion tests in pr.md and review.md. The change adds no schema or data migration, and the rollback is a plain revert. The deploy script builds, starts two processes on free ports, checks /health and drops only its own generated temporary database.",
-    "at": "2026-12-25T09:25:16.010Z"
+    "summary": "APPROVE. cancelOrder checks the staff rule after the row lock and before the invoice check; both the API and form routes get it; criteria 1 to 11 have tests in test/cancel-rights.test.ts; test output shows 1306 of 1306 passing and build exit 0. Open nit (review.md): an undefined or customer viewer passes the role check; the router refuses customers first, so no hole today.",
+    "at": "2026-12-25T14:10:00.892Z"
   }
 ]

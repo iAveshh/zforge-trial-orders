@@ -1,13 +1,13 @@
-# Security review of issue-105 (only admins cancel a placed order)
+# Security review of issue-105
 
-Scan performed: yes. The diff against origin/main was read by hand. The changed files are src/orders/store.ts, src/orders/routes.ts, src/orders/pages.ts, README.md, docs/api.md and the tests.
+Scan performed. The diff against `main` was read by hand.
 
-- Injection: the change adds no SQL built from input. The only new query is the existing parameterised lockOrder call (`WHERE id = $1`). The order page output goes through the existing html template. Result: no issue.
-- Access control: the cancel check uses the signed-in user's rights, not the page. The existing route guard sets those rights. Customers are refused before cancelOrder runs. The page button is a convenience only; criterion 1 and 2 test the API and form directly. Result: no issue.
-- Authentication: no change to sign-in, sessions or cookies. Result: no issue.
-- Secrets in code or logs: no secrets, tokens or environment values in the diff. The error text "Only an admin can cancel a placed order" contains no user data. Result: no issue.
-- Dependency changes: no change to package.json or the lock file. Result: no issue.
-- Unsafe deserialization or command execution: none added. Result: no issue.
-- Race conditions: the status read and the cancel run in one transaction with FOR UPDATE on the order row, so a concurrent place or ship cannot bypass the staff check. Result: no issue.
+- Injection: `cancelOrder` uses the existing `lockOrder` and `inTransaction` helpers with parameterised SQL (`$1`). The change adds no new query and no string built from input. Result: no issue.
+- Access control: the cancel rule is checked inside the transaction, so a concurrent place or ship cannot get past it. Staff are refused a cancel of a placed order with 403 not_allowed; admins keep their rights. Customers are refused by the router, because the action helper does not set customerAllowed. The page only shows the button to staff and admins (the staff check in orderPage). Result: no weakening; the check is stronger than before.
+- Authentication: no change to sign-in, sessions or cookies. Result: not affected.
+- Secrets in code or logs: the diff adds no secret, token or environment value. The test helper adminSession creates a test account with a fixed test password and a helper.example.com e-mail, and only in the test database. Result: no secret in the production code path.
+- Information disclosure: the new 403 message ("Only an admin can cancel a placed order") does not show any other data. Result: no issue.
+- Dependencies: package.json and package-lock.json are not changed by this diff. Result: no new dependency.
+- Unsafe deserialization and command execution: none added. Result: not affected.
 
-Findings: none.
+Result: no security finding. The change narrows staff rights and adds no attack surface.
