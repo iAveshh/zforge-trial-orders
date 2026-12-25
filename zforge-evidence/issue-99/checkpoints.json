@@ -11,5 +11,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer returned CONCERNS. Changed the spec: threshold computed from line nets only (the orderTotals seed of SHIPPING_CENTS is not used for it); removed the wrong claim that goods net matches an existing order-page figure; added order list HTML and CSV totals, draft add/remove boundary, agreed-price lines and the invoice service zero-shipping test to the acceptance criteria; serviceRequest takes the shipping value as a parameter and the stored shipping_cents is used for printing old invoices; criterion 1 rewritten; the placed-but-not-invoiced case stays an open question for the requester.",
     "at": "2026-12-25T07:53:21.702Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer returned CONCERNS on the revised spec. Changed: criterion 4 limited to orders without an invoice; sort by total uses the stored-shipping total for invoiced orders; stated that lines of an invoiced order do not change and that a replacement invoice stores the shipping at its creation; stated that a placed order repriced at invoicing is shown its invoice total before payment.",
+    "at": "2026-12-25T08:02:15.270Z"
   }
 ]
