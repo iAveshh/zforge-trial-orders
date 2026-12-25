@@ -1,18 +1,30 @@
 import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
-import { AppError } from '../http/errors.js';
+import { AppError, invalid } from '../http/errors.js';
+import { MAX_ID, type Fields } from '../http/input.js';
 import { dummyHash, hashPassword, verifyPassword } from './passwords.js';
-import { createAccount, createSession, findAccountByEmail } from './store.js';
+import { createAccount, createSession, findAccountByEmail, type Account, type Role } from './store.js';
 
 const EMAIL_MAX = 254;
 const PASSWORD_MAX = 1024;
 // Any number will do; it only has to differ from the migration lock in src/db/migrate.ts.
 const ACCOUNTS_LOCK = 7_316_205;
+const ROLES: readonly string[] = ['admin', 'staff', 'customer'];
 
 const wrongCredentials = () => new AppError(401, 'wrong_credentials', 'The email or password is wrong');
 
+/** The signed-in account of a request, without its password hash. */
+export type SessionAccount = Omit<Account, 'passwordHash'>;
+
+export interface CreatedAccount {
+  id: number;
+  email: string;
+  role: Role;
+  customerId: number | null;
+}
+
 /** Each limit is counted in characters (code points), as a person reads them. */
-function wellFormed(address: string, password: unknown): password is string {
+export function wellFormed(address: string, password: unknown): password is string {
   return (
     address !== '' &&
     [...address].length <= EMAIL_MAX &&
@@ -43,6 +55,48 @@ export async function signIn(pool: pg.Pool, email: unknown, password: unknown): 
   const token = await createSession(pool, account.id);
   console.log('signed in');
   return token;
+}
+
+/**
+ * The customer id of a new account. A customer account needs a customer that exists; an admin or staff
+ * account has none, so a missing or null value is accepted and anything else is refused.
+ */
+async function customerIdFor(pool: pg.Pool, role: Role, value: unknown): Promise<number | null> {
+  if (role !== 'customer') {
+    if (value === undefined || value === null) return null;
+    throw invalid('Only a customer account can name a customer');
+  }
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > MAX_ID) {
+    throw invalid('A customer account needs the id of a customer');
+  }
+  const { rows } = await pool.query('SELECT 1 FROM customers WHERE id = $1', [value]);
+  if (rows.length === 0) throw invalid('That customer does not exist');
+  return value;
+}
+
+/**
+ * Adds an account on behalf of the signed-in caller. Only an admin may. The rules live here, so every caller
+ * gets the same answers. A refusal creates nothing. The password and its hash are never logged or returned.
+ */
+export async function createAccountAs(
+  pool: pg.Pool,
+  caller: SessionAccount | undefined,
+  fields: Fields,
+): Promise<CreatedAccount> {
+  if (caller === undefined) throw new AppError(401, 'sign_in_required', 'Sign in first');
+  if (caller.role !== 'admin') throw new AppError(403, 'not_allowed', 'Only an admin can add an account');
+  const role = fields.role;
+  if (typeof role !== 'string' || !ROLES.includes(role)) {
+    throw invalid('Role must be admin, staff or customer');
+  }
+  const accountRole = role as Role;
+  const customerId = await customerIdFor(pool, accountRole, fields.customerId);
+  const email = typeof fields.email === 'string' ? fields.email.trim() : '';
+  const password = fields.password;
+  if (!wellFormed(email, password)) throw invalid('The email or password is missing or too long');
+  const hash = await hashPassword(password);
+  const id = await createAccount(pool, email, hash, accountRole, customerId);
+  return { id, email: email.toLowerCase(), role: accountRole, customerId };
 }
 
 /** The first problem with the settings, as a log line that names the setting and never its value; or undefined. */
