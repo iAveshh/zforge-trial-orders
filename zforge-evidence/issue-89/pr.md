@@ -11,7 +11,7 @@ Staff only care about placed orders and had to scroll past the rest on `/orders`
 - The column sort links keep the active status, so sorting and filtering combine.
 - Without a status, or with an unknown or repeated status, the list shows every order, as before.
 - For a customer, the filter applies to the customer's own orders only. The customer view still has no "New order" link.
-- The helper that reads the status is in a new module next to the sort helper. The list route applies it after the customer scope.
+- The helper that reads the status is in a new module next to the sort helper. The list route applies it after the customer's own orders are selected.
 
 The JSON API and the CSV download are unchanged. No schema, data or configuration changed.
 
