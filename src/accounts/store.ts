@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import pg from 'pg';
-import { conflict, invalid } from '../http/errors.js';
+import { AppError, conflict, invalid } from '../http/errors.js';
 
 const { DatabaseError } = pg;
 
@@ -14,7 +14,11 @@ export interface Account {
   passwordHash: string;
   role: Role;
   customerId: number | null;
+  active: boolean;
 }
+
+/** The one sign-in refusal. Every failure gives this same error, so nothing tells the caller which check failed. */
+export const wrongCredentials = () => new AppError(401, 'wrong_credentials', 'The email or password is wrong');
 
 /** The SHA-256 of a session token, in lower-case hex. Only the hash is stored. */
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -62,34 +66,55 @@ export async function findAccountByEmail(pool: pg.Pool, email: string): Promise<
     password_hash: string;
     role: Role;
     customer_id: number | null;
-  }>('SELECT id, email, password_hash, role, customer_id FROM accounts WHERE lower(email) = lower($1)', [email.trim()]);
+    active: boolean;
+  }>(
+    'SELECT id, email, password_hash, role, customer_id, active FROM accounts WHERE lower(email) = lower($1)',
+    [email.trim()],
+  );
   const row = rows[0];
-  return row && { id: row.id, email: row.email, passwordHash: row.password_hash, role: row.role, customerId: row.customer_id };
+  return (
+    row && {
+      id: row.id,
+      email: row.email,
+      passwordHash: row.password_hash,
+      role: row.role,
+      customerId: row.customer_id,
+      active: row.active,
+    }
+  );
 }
 
-/** Creates a session and returns its token. Only the token's hash is stored. */
+/**
+ * Creates a session and returns its token. Only the token's hash is stored.
+ * The insert takes a share lock on the account row, so a switch-off that is under way is waited for: the session
+ * is refused with wrong_credentials when the account is off at that point, and no session row is written.
+ */
 export async function createSession(pool: pg.Pool, accountId: number): Promise<string> {
   const token = randomBytes(32).toString('base64url');
-  await pool.query(
-    'INSERT INTO sessions (token_hash, account_id, expires_at) VALUES ($1, $2, now() + make_interval(days => $3))',
+  const result = await pool.query(
+    `INSERT INTO sessions (token_hash, account_id, expires_at)
+     SELECT $1, id, now() + make_interval(days => $3) FROM accounts WHERE id = $2 AND active FOR SHARE`,
     [hashToken(token), accountId, SESSION_DAYS],
   );
+  if (result.rowCount === 0) throw wrongCredentials();
   return token;
 }
 
-/** The account of a live session, or undefined for an unknown or expired token. */
+/** The account of a live session of an active account, or undefined for an unknown, expired or switched-off one. */
 export async function findSessionAccount(
   pool: pg.Pool,
   token: string,
 ): Promise<Omit<Account, 'passwordHash'> | undefined> {
-  const { rows } = await pool.query<{ id: number; email: string; role: Role; customer_id: number | null }>(
-    `SELECT accounts.id, accounts.email, accounts.role, accounts.customer_id
+  const { rows } = await pool.query<{ id: number; email: string; role: Role; customer_id: number | null; active: boolean }>(
+    `SELECT accounts.id, accounts.email, accounts.role, accounts.customer_id, accounts.active
        FROM sessions JOIN accounts ON accounts.id = sessions.account_id
-      WHERE sessions.token_hash = $1 AND sessions.expires_at > now()`,
+      WHERE sessions.token_hash = $1 AND sessions.expires_at > now() AND accounts.active`,
     [hashToken(token)],
   );
   const row = rows[0];
-  return row && { id: row.id, email: row.email, role: row.role, customerId: row.customer_id };
+  return (
+    row && { id: row.id, email: row.email, role: row.role, customerId: row.customer_id, active: row.active }
+  );
 }
 
 /** Removes the session of this token. An unknown token does nothing. */

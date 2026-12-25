@@ -60,6 +60,9 @@ describe('migration 015 account roles', () => {
     copyFileSync(join(MIGRATIONS, '015_account_roles.sql'), join(folder, '015_account_roles.sql'));
     expect(await migrate(db.pool, folder)).toEqual(['015_account_roles.sql']);
 
+    copyFileSync(join(MIGRATIONS, '016_account_active.sql'), join(folder, '016_account_active.sql'));
+    expect(await migrate(db.pool, folder)).toEqual(['016_account_active.sql']);
+
     const { rows } = await db.pool.query('SELECT role, customer_id FROM accounts');
     expect(rows).toEqual([{ role: 'admin', customer_id: null }]);
     expect(await findAccountByEmail(db.pool, 'ann@example.com')).toMatchObject({ email: 'ann@example.com' });

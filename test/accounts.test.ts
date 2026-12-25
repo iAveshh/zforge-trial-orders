@@ -742,6 +742,7 @@ describe('admin account creation rules', () => {
     email: `${role}@example.com`,
     role,
     customerId: role === 'customer' ? customer : null,
+    active: true,
   });
   const body = (over: Record<string, unknown>) => ({
     email: 'new@example.com',

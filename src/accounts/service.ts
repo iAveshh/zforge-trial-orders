@@ -3,15 +3,20 @@ import { inTransaction } from '../db/pool.js';
 import { AppError, invalid } from '../http/errors.js';
 import { MAX_ID, type Fields } from '../http/input.js';
 import { dummyHash, hashPassword, verifyPassword } from './passwords.js';
-import { createAccount, createSession, findAccountByEmail, type Account, type Role } from './store.js';
+import {
+  createAccount,
+  createSession,
+  findAccountByEmail,
+  wrongCredentials,
+  type Account,
+  type Role,
+} from './store.js';
 
 const EMAIL_MAX = 254;
 const PASSWORD_MAX = 1024;
 // Any number will do; it only has to differ from the migration lock in src/db/migrate.ts.
 const ACCOUNTS_LOCK = 7_316_205;
 const ROLES: readonly string[] = ['admin', 'staff', 'customer'];
-
-const wrongCredentials = () => new AppError(401, 'wrong_credentials', 'The email or password is wrong');
 
 /** The signed-in account of a request, without its password hash. */
 export type SessionAccount = Omit<Account, 'passwordHash'>;
@@ -48,11 +53,18 @@ export async function signIn(pool: pg.Pool, email: unknown, password: unknown): 
   const account = await findAccountByEmail(pool, address);
   // An unknown email is checked against a dummy hash, so that the answer takes as long as a wrong password.
   const matches = await verifyPassword(password, account?.passwordHash ?? (await dummyHash()));
-  if (!account || !matches) {
+  if (!account || !matches || !account.active) {
     console.log('wrong credentials');
     throw wrongCredentials();
   }
-  const token = await createSession(pool, account.id);
+  let token: string;
+  try {
+    token = await createSession(pool, account.id);
+  } catch (error) {
+    // The account was switched off after the check above: createSession refuses it, and the log says the same as any refusal.
+    if (error instanceof AppError && error.code === 'wrong_credentials') console.log('wrong credentials');
+    throw error;
+  }
   console.log('signed in');
   return token;
 }
