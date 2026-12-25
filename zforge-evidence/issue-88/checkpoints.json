@@ -24,5 +24,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS: (1) red commit after the test-first task; (2) ordersPage row type breaks the build if the route is not changed in the same commit; (3) confirm customerId on OrderSummary and that html escapes '>'; (4) customer role loads every customer. Changes: the test is committed with the implementation; the page, route and lookup are one task so each commit compiles; customerId and escaping confirmed in src/orders/store.ts and src/web/html.ts; the cities are looked up by the listed customer ids (new citiesOf) for every role. Not changed: the before/after response comparison, since the existing API and CSV tests and a diff check cover AC5.",
     "at": "2026-12-25T08:00:56.433Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Each acceptance criterion in spec.md is met by code and tests; the customer view shows only its own city; the JSON, CSV and summary query are unchanged; test-result exit 0 with 1299 tests passed and build exit 0; review.md and security.md show no open findings.",
+    "at": "2026-12-25T08:16:55.030Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence complete and consistent; the change is read-only with no schema change; the sandbox deploy writes only under its own folder and a temporary database that it drops. Caution, not a blocker: the deploy creates a database on the server DATABASE_URL points to, so that address must be a non-production Postgres.",
+    "at": "2026-12-25T08:17:23.149Z"
   }
 ]
