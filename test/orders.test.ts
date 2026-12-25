@@ -310,6 +310,28 @@ describe('order delivery note in the API and the form', () => {
   });
 });
 
+describe('order delivery note on the pages', () => {
+  it('has a delivery note input on the new-order form', async () => {
+    const page = (await app.get('/orders/new')).text;
+    expect(page).toContain('name="deliveryNote" maxlength="200"');
+  });
+
+  it('shows the delivery note on the order page, escaped', async () => {
+    const customer = await newOrder(app);
+    const order = await createOrder(app.db.pool, customer.customerId, '', 'Back <b>gate</b>');
+    const page = (await app.get(`/orders/${order.id}`)).text;
+    expect(page).toContain('<dt>Delivery note</dt>');
+    expect(page).toContain('Back &lt;b&gt;gate&lt;/b&gt;');
+    expect(page).not.toContain('<b>gate</b>');
+  });
+
+  it('shows no delivery note entry on the order page when there is none', async () => {
+    const order = await newOrder(app);
+    const page = (await app.get(`/orders/${order.id}`)).text;
+    expect(page).not.toContain('<dt>Delivery note</dt>');
+  });
+});
+
 describe('order delivery note in the store', () => {
   it('stores the delivery note and returns it from getOrder', async () => {
     const customer = await newOrder(app);

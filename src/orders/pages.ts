@@ -59,6 +59,7 @@ export function newOrderPage(customers: Customer[]): Html {
         </select>
       </label>
       <label>Note <textarea name="note" maxlength="500" rows="3"></textarea></label>
+      <label>Delivery note <input name="deliveryNote" maxlength="200"></label>
       <button>Create order</button>
     </form>`,
   );
@@ -254,6 +255,9 @@ export function orderPage(
         ${order.note &&
         html`<dt>Note</dt>
           <dd>${order.note}</dd>`}
+        ${order.deliveryNote &&
+        html`<dt>Delivery note</dt>
+          <dd>${order.deliveryNote}</dd>`}
         ${order.shipment &&
         html`<dt>Carrier</dt>
           <dd>${order.shipment.carrier}</dd>
