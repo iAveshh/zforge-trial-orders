@@ -69,9 +69,15 @@
     "at": "2026-12-25T14:27:04.179Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Core change matches the spec: inclusive 100.00 threshold on goods net, no tax on shipping, stored invoice shipping used for invoiced orders, payments unchanged, no clash with issue-105. Concerns for the approver: the migration is 018 not the spec's 017 (017 is taken by discount code), recorded as open in review.md; the reviewer could not run commands and did not read the test files, so test coverage was checked by the verify stage, not by the reviewer.",
+    "at": "2026-12-25T14:57:57.892Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not STOP. Its main concern, that the recorded test run predates the merged work, is answered: the current tree passes the test command (101 files, 1430 tests) and npm run build, run in this verify stage; the workflow reruns the tests after this run. The other points are not defects of this change: deploy.json is written by the deploy stage; migration 018 is additive with default 750 and its forward-only rollback is documented in the spec; the API field is shippingCents, matching the other camelCase fields, while the spec wording says shipping_cents (for the approver).",
-    "at": "2026-12-25T14:29:23.991Z"
+    "summary": "CONCERNS, not blocking. The migration is additive (ADD COLUMN with DEFAULT 750) and the evidence covers all 11 criteria. Concerns for the approver: the rollback is not complete as written: invoices made during the window for goods of 100.00 or more store shipping 0, and after a code revert the old printable-invoice path would use the flat 750 and refuse them with totals_differ. Un-invoiced drafts and placed orders at 100.00 or more drop by 7.50 on deploy; the approver should accept that before deploying. Migration 018 differs from the spec's 017 (open in review.md).",
+    "at": "2026-12-25T14:58:29.615Z"
   }
 ]

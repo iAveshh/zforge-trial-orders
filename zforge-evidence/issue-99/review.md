@@ -1,35 +1,31 @@
-# Review of issue-99 (verify, second pass)
+# Review of issue-99 (free shipping on goods of 100.00 or more)
 
-Reviewed `git diff main...HEAD` by reading it, against `zforge-evidence/issue-99/spec.md` (acceptance criteria 1 to 11), and against the specs of the changes merged since the last verification: issue-103, issue-104, issue-106, issue-89, issue-91 and issue-95.
-
-## Findings
-
-1. Migration number clash (earlier failure, now resolved). The recorded run failed with "Two migrations have the number 017", because `db/migrations/017_discount_code.sql` already exists. Resolved in commit d8a0fbc, which names the invoice shipping migration `db/migrations/018_invoice_shipping.sql`. The current recorded `test-result.json` has exit code 0 and `test-output.txt` shows 92 test files and 1347 tests passing, then `npm run build` exit 0.
-
-2. Spec names a different migration number (open, not fixed here). `zforge-evidence/issue-99/spec.md`, Design, names `db/migrations/017_invoice_shipping.sql`. The code uses 018, because 017 is taken. The spec is a human-approved document, so it is not edited in this run. The behaviour is unaffected. Open: the approver should correct the spec, or accept 018 as the number.
-
-## Clashes with the changes merged since the last verification
-
-- issue-89 (status filter), issue-91 (paging) and issue-95 (status counts): all on `GET /orders` in `src/orders/routes.ts`, and already present on this branch. This change only replaces the order total with `totalsOf(lines, storedShippingOrNull)` in the row builder. The counts still use `listOrders` before the filter, the paging slices after `sortOrders`, and the `total` sort uses the same total as the displayed one. No clash found. The issue-91 non-goal "no change to the order totals" concerns paging only, not the shipping rule, so no contradiction.
-- issue-104 (csv-stringify): `src/orders/csv.ts` is not changed by this branch; `listOrderExport` in `src/orders/store.ts` now feeds it the stored-shipping total. No name or number clash.
-- issue-103 (pino) and issue-106 (`shortCode` removed): no shared names, no shipping rule, no layout conflict.
+Reviewed: `git diff main...HEAD` (src, tests, docs, README, migration, invoice-service tests, test-data) against the spec (`zforge-evidence/issue-99/spec.md`), the plan and the review rules. Also checked against the other merged ticket, issue-105 (`zforge-evidence/issue-105/spec.md`), for clashes.
 
 ## Spec compliance
 
-- AC1 and AC2: `shippingChargeCents` and `FREE_SHIPPING_FROM_CENTS = 10000` in `src/pricing/totals.ts` and `src/pricing/price.ts`; inclusive threshold; boundary tests at 9999, 10000 and 10001 in `test/totals.test.ts`.
-- AC3: `test/free-shipping.test.ts` draft test in both directions.
-- AC4: order page Shipping row (`src/orders/pages.ts`); HTML list and CSV totals through `totalsOf` (`src/orders/routes.ts`, `src/orders/store.ts`).
-- AC5 and AC6: invoice page Shipping row (`src/invoices/pages.ts`); `printableInvoice` passes the stored `shipping_cents` (`src/invoices/store.ts`); invoice service test `show_shipping` with 0 in `invoice-service/test_server.py`.
-- AC7 and AC8: `createInvoice` stores `totals.shippingCents`; `payInvoice` unchanged and charges `invoice.totalCents`.
-- AC9: shipping has no tax (`lineTaxCents` only over lines); no returns code in the diff.
-- AC10: `README.md` and `docs/api.md` updated; `test/docs.test.ts` checks them.
-- AC11: `invoiceShippingByOrder` feeds the order page, the HTML list (including its sort by total) and the CSV. `invoices.order_id` is UNIQUE (`db/migrations/003_invoicing.sql`), so one stored shipping per order is correct.
+- AC1 and AC2 (threshold at 100.00 inclusive, 7.50 below): `FREE_SHIPPING_FROM_CENTS` and `shippingChargeCents` in `src/pricing/totals.ts`; boundary tests at 9999, 10000 and 10001 cents with and without tax in `test/totals.test.ts`. Met.
+- AC3 (draft moves across the threshold both ways): `test/free-shipping.test.ts`, first test. Met.
+- AC4 (order page, HTML list and CSV show the order total): `totalsOf` is used by the order page, `listOrderExport` (CSV) and the list rows in `src/orders/routes.ts`. Met.
+- AC5 and AC6 (invoice page and printable invoice show stored shipping; old invoices still print 7.50 without `totals_differ`): `src/invoices/pages.ts` shows the stored shipping; `printableInvoice` passes `invoice.shippingCents`; migration default 750 with `test/invoice-shipping-migration.test.ts`. Met.
+- AC7 (new invoice stores the shipping it used): `createInvoice` stores `totals.shippingCents`; `test/invoices.test.ts` "invoice shipping". Met.
+- AC8 (payment is for the invoice total): `payInvoice` is unchanged; test "charges the invoice total of a free-shipping invoice". Met.
+- AC9 (no tax on shipping; returns unchanged): `totalsOf` keeps tax per line only; `src/returns/**` is not in the diff. Met.
+- AC10 (README and docs/api.md): README line and `docs/api.md` rule, threshold and `shippingCents` example; `test/docs.test.ts`. Met.
+- AC11 (invoiced order shows stored shipping in the order page, HTML list including sort by total, and CSV): `invoiceShippingByOrder` feeds `totalsOf` in the list rows, the sort (sorted from those rows) and `listOrderExport`. Met.
 
-## Code quality
+## Findings
 
-- No dead code in the diff. The old `orderTotals` seed of shipping into the net is replaced by `goodsNetCents` plus the shipping charge.
-- Edge cases: an order without lines has shipping 0; an invoiced order with no stored row uses the rule; the migration default 750 keeps existing invoices exact.
-- No unrelated changes found in the source. The evidence files in the diff are the workflow's own records.
-- `test-data/pricing-cases.json`: the "largest quantity and price" expectation changes to shipping 0, because the goods reach the threshold. The change is correct.
+1. **Migration number differs from the spec** (open, documentation only). The spec (Design, Risks, and Acceptance) names `db/migrations/017_invoice_shipping.sql`. The change uses `018_invoice_shipping.sql` because `017_discount_code.sql` already exists on main. The code, the migration test and `pr.md` all use 018 and `pr.md` states the reason. The spec file was not changed by this run (specs are changed through zforge-intake). Risk: none to behaviour; the number is only a label. The approver should know the spec's number is stale.
 
-Result: no defect found in the code. One open item (finding 2), for the approver.
+2. **Clash check with issue-105** (no clash found). issue-105 is merged into this branch: `cancelOrder` in `src/orders/store.ts` (line 239) refuses staff on a placed order with 403 `not_allowed`, and the order page passes `mayCancelPlaced` to `orderPage`. This change adds one `<dt>Shipping</dt>` row above "Net, with shipping" in the order page summary and leaves `actions()` and the cancel rule as they are. Both changes coexist. The count of summary rows in `test/orders.test.ts` went from 3 to 4 for the new Shipping row; that test's regex is also updated. No shared name or number clashes (issue-105 uses no migration number and no shipping names).
+
+3. **Changed shared test expectation** (intended). `test-data/pricing-cases.json`, case "largest quantity and price", now expects shipping 0 because its goods are far above 100.00. The invoice service test `test_totals.py` reads the per-case `shipping_cents` with the old value as the default. Intended by the rule; the Python and TypeScript totals agree on the case (test output: pytest 44 passed).
+
+4. **Edge case: empty draft.** An order without lines has shipping 0.00, as before (`shippingChargeCents` returns 0 for no lines). The order page now shows "Shipping 0.00" on an empty draft where it previously showed only the net; consistent with the spec's "an order without lines costs 0.00". No change needed.
+
+No open correctness defects found in the diff. No finding was fixed by a code change in this run, so nothing was committed here.
+
+## Tests
+
+`scripts/test.sh` (typecheck, 101 files, 1430 tests) and `npm run build` both exit 0 in `test-output.txt` and `test-result.json`. Not re-run by this stage.

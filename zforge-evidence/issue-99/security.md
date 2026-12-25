@@ -1,10 +1,15 @@
-Scan performed: yes. Read by hand: `git diff main...HEAD` (src, db, docs, test-data, invoice-service tests). The `/security-review` command was not used.
+# Security review of issue-99 (free shipping)
 
-- Injection: the new SQL in `src/orders/store.ts` (`invoiceShippingByOrder`) and `src/invoices/store.ts` (the INSERT with `shipping_cents`, and `COLUMNS`) uses bound parameters (`$1::int[]`, `$1` to `$7`). The order ids come from the database, not from the request. Result: no injection.
-- Authorization and authentication: the order list and order page routes keep their account checks (`customerOf(account)`, `isCustomer`). No route, role, session or access-gate code changed. Result: unchanged.
-- Secrets in code or logs: no secret, token, password or environment value in the diff. The changed code adds no log line. Result: none found.
-- Dependencies: no `package.json`, lock file or Python requirements change in the diff. Result: no change.
-- Unsafe deserialization and command execution: no new parse of untrusted input, no `eval`, no shell, no new file access. The changed JSON is `test-data/pricing-cases.json`, read by the tests. Result: none found.
-- Money handling: totals are integer cents; the stored invoice shipping keeps invoices made before the change exact (default 750); `payInvoice` still charges the stored invoice total. Result: consistent with the spec.
+Scan performed: yes. Read `git diff main...HEAD` in full (src, migration, invoice-service tests, docs, test data) and checked each item below.
 
-Findings: none.
+- Injection (SQL): new query in `src/orders/store.ts` `invoiceShippingByOrder` is parameterised (`ANY($1::int[])`) and takes order ids from the already-loaded orders. The migration `018_invoice_shipping.sql` is a fixed `ALTER TABLE ... ADD COLUMN ... DEFAULT 750`. Result: no injection.
+- Injection (HTML): new Shipping rows in `src/orders/pages.ts` and `src/invoices/pages.ts` render `formatCents(...)` of a number inside the existing `html` template helper. Result: no unescaped user input.
+- Authorization: [REDACTED], customerOf(account))` scopes the list; the order page loads the order before reading its invoice shipping). The new invoice-shipping query returns only `order_id` and `shipping_cents`. No route, role check or gate changed. Result: no new exposure.
+- Authentication: no change to sign-in, sessions or accounts in this diff. Result: not affected.
+- Secrets: no secrets, tokens, credentials or environment values in the diff; the new test files use fixed fixture data. Result: none found.
+- Logging: no new log lines in the diff. Result: nothing logged that was not logged before.
+- Dependencies: `package.json` and lock files are not in the diff. Result: no dependency change.
+- Unsafe deserialisation or command execution: none added. The invoice service request now carries a `shipping_cents` number from the server's own computation or the stored invoice, not from user input. Result: none.
+- Money integrity: payments charge `invoice.totalCents` (unchanged); the invoice service request shipping is checked against the local totals (`checkSameTotals`). Result: a wrong shipping from the service would be refused, as before.
+
+No vulnerability found. No code changed in this run.
