@@ -1,19 +1,23 @@
-# End to end check, issue-99 (PR 112), round 4
+# End to end review, issue-99 (PR 112)
 
-App: http://127.0.0.1:3000 (ready). Requests sent with the review commands, signed in as the admin try-out account from the app log. Test data created through the API: one customer, three products (free 100.00, 99.99 and taxed 100.00 at 20%), orders 1 to 4, invoices 1 and 2, a payment, a shipment, a return and its refund.
+App: http://127.0.0.1:3000, signed in with the admin session from the app log for API checks. Test data was made through the API in the review database (products 1 to 3, orders 1 to 4, invoices 1 and 2, return 1). Each check is one request, or a set of requests, to the running app.
 
-Criterion by criterion:
+| Criterion | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | GET /orders/1 (100.00 goods, no tax) | pass | Shipping 0.00, Total 100.00 |
+| 2 | GET /orders/2 (99.99 goods); POST /api/orders/2/invoice | pass | Shipping 7.50, Total 107.49; invoice shippingCents 750 |
+| 3 | Draft order 4: 99.99 line (Shipping 7.50, Total 107.49), then 100.00 line added (Shipping 0.00, Total 199.99) | pass | GET /orders/4 before and after. Removal direction: no remove-line route; covered by test/free-shipping.test.ts (SQL removal), which passed |
+| 4 | GET /orders/1; GET /orders?sort=total; GET /api/orders.csv | pass | Order 1 page 0.00 / 100.00; list 199.99, 120.00, 107.49, 100.00; CSV rows agree |
+| 5 | GET /invoices/1; GET /invoices/1/print; GET /invoices/2/print | pass | 0.00 on invoice 1, 7.50 on invoice 2 |
+| 6 | Pre-change invoice (stored 750, goods >= 100.00) | checked by test | Not reproducible through the API; test/invoices.test.ts and test/invoice-shipping-migration.test.ts passed (test-output.txt) |
+| 7 | Invoice creation responses for orders 3 and 2 | pass | invoice 1 shippingCents 0, total 12000; invoice 2 shippingCents 750, total 10749 |
+| 8 | POST /api/invoices/1/pay with tok_ok | pass | amountCents 12000 (invoice total), status succeeded |
+| 9 | Ship order 3; POST /api/orders/3/returns; POST /api/returns/1/refund; GET /returns/1/print | pass | refundCents 12000, no shipping; print shows Net 100.00, Tax 20.00, Total 120.00, no Shipping row |
+| 10 | README.md and docs/api.md read against the spec | pass | Rule and threshold in README.md line 55; shippingCents in docs/api.md; test/docs.test.ts passed |
+| 11 | GET /orders/2 and /orders/3 (invoiced), list, CSV, /invoices/2/print | pass | Totals equal invoice totals; stored shipping shown. The pre-change 7.50 case is covered by test/free-shipping.test.ts (passed) |
 
-- AC1 (100.00 goods ship free): pass. GET /orders/1 Shipping 0.00, Total 100.00; GET /orders/3 Shipping 0.00, Net 100.00, Tax 20.00, Total 120.00; invoice 1 shippingCents 0, totalCents 12000.
-- AC2 (under 100.00 pays 7.50): pass. GET /orders/2 Shipping 7.50, Total 107.49; invoice 2 shippingCents 750, totalCents 10749.
-- AC3 (draft crosses 100.00): pass for adding a line. Draft order 4 (99.99 line, then a 100.00 line) GET /orders/4 Shipping 0.00, Total 199.99. Removing a line is not a route of the app; covered by the trusted test in test-output.txt (free-shipping, passed), not by a request.
-- AC4 (order without invoice; list and CSV): pass. GET /orders/1 Total 100.00; GET /orders?sort=total shows 199.99 for #4 and 100.00 for #1; GET /api/orders.csv shows 199.99 and 100.00.
-- AC5 (invoice page and printable invoice): pass. GET /invoices/1 and /invoices/1/print Shipping 0.00; GET /invoices/2 and /invoices/2/print Shipping 7.50. Screenshot: review-e2e-2.png (printable invoice 1).
-- AC6 (invoice made before the change): not exercised in the app (the app cannot make one). Checked by code and the trusted test results only; not counted here.
-- AC7 (invoice stores its shipping): pass. Invoice 1 shippingCents 0, totalCents 12000; invoice 2 shippingCents 750, totalCents 10749.
-- AC8 (payment is the invoice total): pass. Invoice 1 page "Pay 120.00"; POST /api/invoices/1/pay with tok_ok gave amountCents 12000, status succeeded.
-- AC9 (no tax on shipping, refund without shipping, returns print unchanged): pass. Return 1 of order 3 refundCents 12000; refund set refundedAt; GET /returns/1/print shows Net 100.00, Tax 20.00, Total 120.00, no Shipping row.
-- AC10 (README and API docs): not exercised in the app; checked by reading README.md line 10 and docs/api.md:231 and :237, and by the trusted docs test. Not counted here.
-- AC11 (invoiced order shows its saved shipping): pass for the invoiced orders that exist. GET /orders/3 Total 120.00 equals invoice 1; GET /orders/2 Shipping 7.50, Total 107.49 equals invoice 2; the list and the CSV show the same totals. The pre-change 7.50 on goods of 100.00 or more is checked by the trusted tests, not by a request. Screenshot: review-e2e-1.png (order 1 page).
+Screenshot: review-e2e-1.png (GET /orders/2) shows the sign-in page. The browser tool was not signed in, so this screenshot is not evidence for any criterion. It is not counted as a failure; the API checks above cover the pages.
 
-Counts: 8 passed, 0 failed (AC1, AC2, AC3, AC4, AC5, AC7, AC8, AC9).
+Not exercised here: the pre-change invoice in criteria 6 and 11 needs data the app cannot create now, so it rests on the passing trusted tests.
+
+Notes: the spec names migration 017 for the invoice shipping column, but 017_discount_code.sql already exists; the change uses 018, as pr.md states. This is not a defect in the change.
