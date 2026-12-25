@@ -23,5 +23,11 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE. The diff matches the spec: a Short column after Name, filled with shortCode(name) through the escaping html tag, with tests for AC1 to AC9. No existing assertion was changed. Tests (1309) and build passed, and review.md and security.md show no open findings.",
     "at": "2026-12-25T08:32:54.092Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Code meets spec acceptance criteria 1-9 on review: header order, shortCode cell, HH, shared codes, empty cell for symbol-only names, escaping via html tag, API unchanged. Security review found nothing. Recorded test-output.txt predates commit de2cce6 (shortCode restored) and shows TS2305 errors; on the current tree bash scripts/test.sh passes (89 files, 1336 tests) and npm run build succeeds, and the workflow reruns tests after this run. Open for the human: spec says shortCode is an existing helper and test/text.test.ts is unchanged, but main lacks the helper and this change adds a test there; confirm intent or correct the spec.",
+    "at": "2026-12-25T11:46:05.050Z"
   }
 ]

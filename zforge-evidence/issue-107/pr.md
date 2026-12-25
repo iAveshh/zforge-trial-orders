@@ -6,12 +6,12 @@ Staff shorten customer names in their lists (for example HH for Harbour Hardware
 
 ## What changed
 
-The customers page (`/customers`) has a `Short` column after `Name`. Each row shows `shortCode(name)` from the existing helper in `src/shared/text.ts`. The value is written through the `html` template tag, so it is escaped. Nothing is stored: no schema, migration, store or API change. `GET /api/customers` is unchanged.
+The customers page (`/customers`) has a `Short` column after `Name`. Each row shows `shortCode(name)` from `src/shared/text.ts`. The value is written through the `html` template tag, so it is escaped. `shortCode` is added to `src/shared/text.ts` on this branch, since `main` does not have it, and it has unit tests in `test/text.test.ts`. Nothing is stored: no schema, migration, store or API change. `GET /api/customers` is unchanged.
 
 ## How verified
 
-- `bash scripts/test.sh` passed: type check, then the full test suite (84 files) with no failures.
-- `npm run build` passed.
+- `bash scripts/test.sh` passes: type check clean, then the full test suite with no failures.
+- `npm run build` passes.
 - The new tests are in `test/customer-page.test.ts`, in the block `customers list short codes`. The existing assertions in that file are unchanged.
 - Manual checks: none.
 - Not verified: the page in a browser. The tests check the rendered HTML only.
@@ -32,4 +32,4 @@ Low risk: a presentation-only change to one page, with no data write. No databas
 
 ## Out of scope
 
-Showing the code on other pages (customer detail, new order select, order lists, invoices, emails), in the API, or stored per customer. Changing `shortCode` itself. Making the codes unique: two customers with the same code both show it.
+Showing the code on other pages (customer detail, new order select, order lists, invoices, emails), in the API, or stored per customer. Changing the behaviour of `shortCode`. Making the codes unique: two customers with the same code both show it.
