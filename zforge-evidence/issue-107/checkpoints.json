@@ -17,5 +17,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS. Changed: rows are found by customer id link, not name; import order fixed; commit steps removed; API no-short-key assertion added. Name acceptance checked in readText (length and type only), so the empty-code and markup names are valid inputs.",
     "at": "2026-12-25T08:20:22.673Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. The diff matches the spec: a Short column after Name, filled with shortCode(name) through the escaping html tag, with tests for AC1 to AC9. No existing assertion was changed. Tests (1309) and build passed, and review.md and security.md show no open findings.",
+    "at": "2026-12-25T08:32:54.092Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. The evidence is complete: tests (1309) and build passed with exit 0, pr.md maps AC1 to AC9, and review.md and security.md have no open findings. The change is presentation-only with no data, schema or API write, and a revert undoes it.",
+    "at": "2026-12-25T08:33:22.640Z"
   }
 ]
