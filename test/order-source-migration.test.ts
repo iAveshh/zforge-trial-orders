@@ -30,9 +30,9 @@ function copyUpTo(last: number): void {
   }
 }
 
-describe('migration 017 order_source', () => {
+describe('migration 020 order_source', () => {
   it('gives an existing order the source phone, and refuses any other spelling', async () => {
-    copyUpTo(16);
+    copyUpTo(19);
     await migrate(db.pool, folder);
     await db.pool.query(
       `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country)
@@ -43,8 +43,8 @@ describe('migration 017 order_source', () => {
        SELECT id, 'placed', 'placed', now() FROM customers WHERE name = 'Ada'`,
     );
 
-    copyUpTo(17);
-    expect(await migrate(db.pool, folder)).toEqual(['017_order_source.sql']);
+    copyUpTo(20);
+    expect(await migrate(db.pool, folder)).toEqual(['020_order_source.sql']);
     const rows = (await db.pool.query(`SELECT note, source FROM orders ORDER BY id`)).rows;
     expect(rows).toEqual([{ note: 'placed', source: 'phone' }]);
 
