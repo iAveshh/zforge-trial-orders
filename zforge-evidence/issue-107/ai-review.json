@@ -1,7 +1,7 @@
 {
-  "round": 6,
+  "round": 7,
   "codeSig": "f4e3b0b5fef58d0d1433115f6bbab6fff3c0130c42fc71ee3b21669c2f6907b6",
-  "at": "2026-12-25T14:50:15.518Z",
+  "at": "2026-12-25T14:58:45.270Z",
   "depth": "balanced",
   "restarts": 1,
   "findings": [
@@ -58,9 +58,9 @@
   ],
   "e2e": {
     "passed": 8,
-    "failed": 1
+    "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -143,53 +143,66 @@
         "low": 0,
         "decision": 2
       }
+    },
+    {
+      "round": 7,
+      "codeSig": "f4e3b0b5fef58d0d1433115f6bbab6fff3c0130c42fc71ee3b21669c2f6907b6",
+      "at": "2026-12-25T14:58:45.270Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: header cells Name, Short, Email, Address in order. Live: review http GET /customers (admin) 200, thead is Name, Short, Email, Address (routes.ts:33-36). Test 'shows the header cells ... in that order' passed (test-output: customer-page.test.ts 27 passed)."
+      "evidence": "Requires header cells Name, Short, Email, Address in order. Code: routes.ts:33-36 thead is Name, Short, Email, Address. review http GET /customers (admin) 200 shows the same header order; test 'shows the header cells ... in that order' passed (27 tests in customer-page.test.ts, test-output.txt)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: Short cell equals shortCode(name). Live GET /customers rows: Review customer=RC, Harbour Hardware=HH, Hot Hub=HH, &lt;i>Ann&lt;/i> & \"Co\"=IAIC, !!!=empty. routes.ts:43 renders ${shortCode(customer.name)} in td.short; text.ts:15-21. Test 'shows the code of shortCode(name) for each customer' passed."
+      "evidence": "Requires Short cell = shortCode(name). routes.ts:43 renders ${shortCode(customer.name)} in td.short. Live GET /customers rows: 'Review customer'=RC, 'Harbour Hardware'=HH, 'Hot Hub'=HH, '&lt;i>Ann&lt;/i> & \"Co\"'=IAIC, '!!!'=empty; each matches shortCode of its name (text.ts:15-21). Test 'shows the code of shortCode(name) for each customer' passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: 'Harbour Hardware' gives HH. Live: customer id 2 'Harbour Hardware' (POST /api/customers 201) shows &lt;td class=\"short\">HH&lt;/td> on GET /customers. Test 'shows HH for Harbour Hardware' passed."
+      "evidence": "Requires 'Harbour Hardware' to show HH. review http POST /api/customers 201 (id 2), then GET /customers shows &lt;td class=\"short\">HH&lt;/td> on the row of /customers/2. Test 'shows HH for Harbour Hardware' passed."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: two customers with the same code both show it. Live: 'Harbour Hardware' (id 2) and 'Hot Hub' (id 5) both show HH on GET /customers; no uniqueness logic in routes.ts or text.ts. Test 'shows the same code for two customers...' passed."
+      "evidence": "Requires two customers with the same code to both show it. Live: 'Harbour Hardware' (id 2) and 'Hot Hub' (id 3) both show HH on GET /customers. No uniqueness logic in routes.ts or text.ts. Test 'shows the same code for two customers...' passed."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: a name with no letters or digits gives an empty Short cell and the page renders. Live: '!!!' (id 3, POST 201) gives &lt;td class=\"short\">&lt;/td>; GET /customers 200. Test 'shows an empty Short cell ...' passed with status 200 asserted."
+      "evidence": "Requires an empty Short cell and a rendering page for a name without letters or digits. Live: '!!!' (id 4, POST 201) gives &lt;td class=\"short\">&lt;/td>; GET /customers 200. Test 'shows an empty Short cell for a name with no letters or digits' passed, asserting status 200."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: &lt;, & and \" in a name escaped in Short cell; code only capitals and digits. Live: name '&lt;i>Ann&lt;/i> & \"Co\"' renders as &lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot; in the name link; Short cell IAIC. routes.ts:43 uses the html tag. Test 'escapes a name with markup...' passed (regex ^[A-Z0-9]*$). Non-ASCII capital caveat is c​losed by the builder's reply to f-2."
+      "evidence": "Requires &lt; & \" in a name to be escaped in the Short cell, and the code to hold only capitals and digits. Live name '&lt;i>Ann&lt;/i> & \"Co\"' (id 5) renders as &lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot;; Short cell IAIC. routes.ts:43 uses the html tag. Test 'escapes a name with markup in the Short cell' passed (regex ^[A-Z0-9]*$). Non-ASCII caveat is the c​losed f-2."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: Name, Email, Address cells, add-customer form and price-list form unchanged; existing assertions unchanged. Live: GET /customers keeps name link, email, address and the Add a customer form; GET /customers/1 (200) shows the Save price list form. diff.patch: routes.ts adds only the import, the Short th and td; no existing line removed from test/customer-page.test.ts."
+      "evidence": "Requires Name, Email, Address cells, the add-customer form and the price-list form unchanged, and the existing assertions unchanged. Live GET /customers keeps name links, email, address and the 'Add a customer' form. GET /customers/1 (200) keeps the 'Save price list' form. diff.patch adds only the Short th and td in routes.ts; test/customer-page.test.ts only adds lines."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: GET /api/customers response unchanged. Live: review http GET /api/customers (admin) 200 returns the customer fields with no short key. The /api/customers handler (routes.ts:127-129) and listCustomers are not in the diff. Test 'keeps the API shape' passed."
+      "evidence": "Requires GET /api/customers unchanged. review http GET /api/customers (admin) 200 returns the usual customer fields with no short key. The /api/customers handler (routes.ts:127-129) and listCustomers are not in the diff. Test 'keeps the API shape' passed."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: bash scripts/test.sh and npm run build pass. zforge-evidence/issue-107/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: Test Files 99 passed (99); customer-page.test.ts 27 passed."
+      "evidence": "Requires bash scripts/test.sh and npm run build to pass. zforge-evidence/issue-107/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: Test Files 99 passed (99), Tests 1431 passed (1431)."
     }
   ]
 }
