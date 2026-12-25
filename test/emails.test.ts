@@ -17,6 +17,7 @@ const ORDER: Order = {
   note: '',
   createdAt: new Date('2026-12-24T09:00:00Z'),
   placedAt: new Date('2026-12-24T09:05:00Z'),
+  source: 'phone',
   warehouseId: null,
   warehouseName: null,
   invoiceId: null,

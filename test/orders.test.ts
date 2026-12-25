@@ -218,6 +218,52 @@ describe('orders', () => {
   });
 });
 
+describe('order source', () => {
+  const customerId = async () => (await app.post('/api/customers', CUSTOMER)).json.id as number;
+  const orderCount = async () => (await app.get('/api/orders')).json.orders.length as number;
+
+  it('is phone when the API call leaves it out or sends null', async () => {
+    const id = await customerId();
+    const omitted = await app.post('/api/orders', { customerId: id, note: '' });
+    const nulled = await app.post('/api/orders', { customerId: id, note: '', source: null });
+    expect(omitted.status).toBe(201);
+    expect(omitted.json.source).toBe('phone');
+    expect(nulled.status).toBe(201);
+    expect(nulled.json.source).toBe('phone');
+  });
+
+  it.each(['phone', 'email', 'web'])('keeps the source %s that the API call names', async (source) => {
+    const response = await app.post('/api/orders', { customerId: await customerId(), note: '', source });
+    expect(response.status).toBe(201);
+    expect(response.json.source).toBe(source);
+  });
+
+  it.each([
+    ['an empty text', ''],
+    ['a capitalised name', 'Phone'],
+    ['a name that is not offered', 'fax'],
+    ['a number', 1],
+    ['a boolean', true],
+  ])('refuses %s as a source, with 400 and no order', async (_name, source) => {
+    const id = await customerId();
+    const before = await orderCount();
+    const response = await app.post('/api/orders', { customerId: id, note: '', source });
+    expect(response.status).toBe(400);
+    expect(response.json.error.code).toBe('invalid_input');
+    expect(await orderCount()).toBe(before);
+  });
+
+  it('carries the source on the answer of the add-line call and in the list', async () => {
+    const product = await newProduct(app);
+    const order = (await app.post('/api/orders', { customerId: await customerId(), note: '', source: 'web' })).json;
+    const line = await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 1 });
+    expect(line.status).toBe(201);
+    expect(line.json.source).toBe('web');
+    const listed = (await app.get('/api/orders')).json.orders.find((row: { id: number }) => row.id === order.id);
+    expect(listed.source).toBe('web');
+  });
+});
+
 describe('order page and invoice', () => {
   let stub: Running;
   let invoiceApp: TestApp;
@@ -465,6 +511,7 @@ describe('order list sorting', () => {
       'id',
       'note',
       'placedAt',
+      'source',
       'status',
       'warehouseId',
       'warehouseName',

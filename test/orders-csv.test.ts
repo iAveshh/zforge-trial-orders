@@ -122,6 +122,7 @@ describe('order export rows', () => {
           'id',
           'note',
           'placedAt',
+          'source',
           'status',
           'totalCents',
           'warehouseId',

@@ -5,6 +5,7 @@ import { conflict, notFound } from '../http/errors.js';
 import { orderTotals, type PricedLine } from '../pricing/price.js';
 import { deliveryDate } from './delivery.js';
 import { placedEmail, shippedEmail } from './emails.js';
+import type { Source } from './input.js';
 import { canMove, type Status } from './status.js';
 
 export interface OrderSummary {
@@ -16,6 +17,8 @@ export interface OrderSummary {
   note: string;
   createdAt: Date;
   placedAt: Date | null;
+  /** Where the order came from: phone, email or web. */
+  source: Source;
   /** The warehouse the order ships from; null until the order is placed. */
   warehouseId: number | null;
   warehouseName: string | null;
@@ -52,7 +55,7 @@ type Queryable = pg.Pool | pg.PoolClient;
 
 const SUMMARY = `SELECT o.id, o.customer_id AS "customerId", c.name AS "customerName", o.status,
     o.delivery_date AS "deliveryDate", o.note, o.created_at AS "createdAt", o.placed_at AS "placedAt",
-    o.warehouse_id AS "warehouseId", w.name AS "warehouseName"
+    o.source, o.warehouse_id AS "warehouseId", w.name AS "warehouseName"
   FROM orders o JOIN customers c ON c.id = o.customer_id LEFT JOIN warehouses w ON w.id = o.warehouse_id`;
 
 /** Every order, newest first; only the orders of one customer when a customer id is given. */
@@ -134,10 +137,15 @@ export async function getOrder(db: Queryable, id: number): Promise<Order> {
   };
 }
 
-export async function createOrder(pool: pg.Pool, customerId: number, note: string): Promise<Order> {
+export async function createOrder(
+  pool: pg.Pool,
+  customerId: number,
+  note: string,
+  source: Source = 'phone',
+): Promise<Order> {
   const result = await pool.query(
-    'INSERT INTO orders (customer_id, note) SELECT id, $2 FROM customers WHERE id = $1 RETURNING id',
-    [customerId, note],
+    'INSERT INTO orders (customer_id, note, source) SELECT id, $2, $3 FROM customers WHERE id = $1 RETURNING id',
+    [customerId, note, source],
   );
   if (!result.rows[0]) throw notFound('Customer');
   return getOrder(pool, result.rows[0].id);
