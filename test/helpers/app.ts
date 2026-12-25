@@ -1,5 +1,6 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import pino from 'pino';
 import { createApp, type AppOptions } from '../../src/app.js';
 import { hashPassword } from '../../src/accounts/passwords.js';
 import { createAccount, createSession, type Role } from '../../src/accounts/store.js';
@@ -53,6 +54,9 @@ async function read(response: Response): Promise<Answer> {
   };
 }
 
+/** The request log of the helper's apps: silent, so test output stays readable. A test may pass its own logger. */
+const silent = pino({ level: 'silent' });
+
 /** The application on a free port, with a database of its own. */
 export async function startApp(options: StartOptions = {}): Promise<TestApp> {
   const { session: withSession = true, pool: ownPool, ...rest } = options;
@@ -64,7 +68,7 @@ export async function startApp(options: StartOptions = {}): Promise<TestApp> {
     session = await createSession(db.pool, id);
   }
   // The rows the helper creates are in db.pool; a test's own pool (health checks) is passed to the app only.
-  const server: Server = createApp({ ...rest, pool: ownPool ?? db.pool });
+  const server: Server = createApp({ logger: silent, ...rest, pool: ownPool ?? db.pool });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const cookie: Record<string, string> = session === undefined ? {} : { cookie: `session=${session}` };
