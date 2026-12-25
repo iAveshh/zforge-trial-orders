@@ -39,6 +39,20 @@ export function adminAccountsPage(accounts: AccountRow[]): Html {
             )}
           </tbody>
         </table>
-      </div>`,
+      </div>
+      <h2>Add an account</h2>
+      <form class="fields" method="post" action="/admin/accounts">
+        <label>Email <input name="email" type="email" autocomplete="off" required maxlength="254" /></label>
+        <label>Password <input name="password" type="password" autocomplete="new-password" required maxlength="1024" /></label>
+        <label>Role
+          <select name="role" required>
+            <option value="admin">admin</option>
+            <option value="staff">staff</option>
+            <option value="customer">customer</option>
+          </select>
+        </label>
+        <label>Customer id (customer accounts only) <input name="customerId" inputmode="numeric" /></label>
+        <button type="submit">Add account</button>
+      </form>`,
   );
 }

@@ -391,3 +391,106 @@ describe('the admin accounts page', () => {
     expect((await send(app, 'GET', '/orders', customer)).text).not.toContain('href="/admin/accounts"');
   });
 });
+
+describe('the add-account form on the admin accounts page', () => {
+  let app: TestApp;
+  let admin: string;
+  let staff: string;
+  let customer: string;
+  let customerId: number;
+
+  beforeEach(async () => {
+    app = await startApp({ session: false });
+    const { rows } = await app.db.pool.query(
+      `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country)
+       VALUES ('Harbour', 'orders@harbour.example.com', '1 Quay', '', 'Town', 'AB1', 'GB') RETURNING id`,
+    );
+    customerId = rows[0].id;
+    const signedIn = async (email: string, role: 'admin' | 'staff' | 'customer', customer: number | null = null) =>
+      createSession(app.db.pool, await createAccount(app.db.pool, email, 'hash-1', role, customer));
+    admin = await signedIn('admin@example.com', 'admin');
+    staff = await signedIn('staff@example.com', 'staff');
+    customer = await signedIn('cust@example.com', 'customer', customerId);
+    await createAccount(app.db.pool, 'taken@example.com', 'hash-1', 'staff', null);
+  });
+
+  afterEach(async () => {
+    await app.stop();
+  });
+
+  const count = async () => (await app.db.pool.query('SELECT count(*)::int AS n FROM accounts')).rows[0].n as number;
+  const dataCode = (text: string) => /data-code="([^"]+)"/.exec(text)?.[1];
+  const formPost = (fields: Record<string, string>, token?: string) =>
+    app.form('/admin/accounts', fields, token === undefined ? {} : { cookie: `session=${token}` });
+
+  it('answers each refusal the way POST /api/accounts does for the same input, and creates nothing', async () => {
+    const good = { email: 'new@example.com', password: 'secret-pass-123' };
+    const cases: { name: string; form: Record<string, string>; json: Record<string, unknown> }[] = [
+      {
+        name: 'email in use',
+        form: { ...good, email: 'taken@example.com', role: 'staff' },
+        json: { ...good, email: 'taken@example.com', role: 'staff' },
+      },
+      {
+        name: 'customer role without a customer',
+        form: { ...good, role: 'customer', customerId: '' },
+        json: { ...good, role: 'customer' },
+      },
+      {
+        name: 'admin role with a customer',
+        form: { ...good, role: 'admin', customerId: String(customerId) },
+        json: { ...good, role: 'admin', customerId },
+      },
+      {
+        name: 'staff role with a customer',
+        form: { ...good, role: 'staff', customerId: String(customerId) },
+        json: { ...good, role: 'staff', customerId },
+      },
+      { name: 'unknown role', form: { ...good, role: 'owner' }, json: { ...good, role: 'owner' } },
+      { name: 'blank email', form: { ...good, email: '   ', role: 'staff' }, json: { ...good, email: '   ', role: 'staff' } },
+      { name: 'blank password', form: { ...good, password: '', role: 'staff' }, json: { ...good, password: '', role: 'staff' } },
+    ];
+    const before = await count();
+    for (const item of cases) {
+      const api = await send(app, 'POST', '/api/accounts', admin, item.json);
+      const form = await formPost(item.form, admin);
+      expect(form.status, item.name).toBe(api.status);
+      expect(dataCode(form.text), item.name).toBe(api.json.error.code);
+      expect(await count(), item.name).toBe(before);
+    }
+  });
+
+  it('creates an account from the form and redirects to the page, for a customer and for a blank customer on staff', async () => {
+    const customerForm = await formPost(
+      { email: ' Ann@Example.COM ', password: 'secret-pass-123', role: 'customer', customerId: String(customerId) },
+      admin,
+    );
+    expect(customerForm.status).toBe(303);
+    expect(customerForm.location).toBe('/admin/accounts');
+
+    const staffForm = await formPost({ email: 'desk@example.com', password: 'secret-pass-123', role: 'staff', customerId: '' }, admin);
+    expect(staffForm.status).toBe(303);
+
+    const list = await send(app, 'GET', '/admin/accounts', admin);
+    expect(list.text).toContain('ann@example.com');
+    expect(list.text).toContain('desk@example.com');
+    const { rows } = await app.db.pool.query("SELECT role, customer_id FROM accounts WHERE email = 'ann@example.com'");
+    expect(rows).toEqual([{ role: 'customer', customer_id: customerId }]);
+  });
+
+  it('answers a staff or customer session 403 before any field is checked, and creates nothing', async () => {
+    const before = await count();
+    for (const token of [staff, customer]) {
+      const answer = await formPost({ email: 'x', password: '', role: 'owner', customerId: 'abc' }, token);
+      expect(answer.status).toBe(403);
+      expect(dataCode(answer.text)).toBe('not_allowed');
+    }
+    expect(await count()).toBe(before);
+  });
+
+  it('sends a request with no session to sign-in', async () => {
+    const answer = await formPost({ email: 'new@example.com', password: 'secret-pass-123', role: 'staff' });
+    expect(answer.status).toBe(303);
+    expect(answer.location).toBe('/sign-in');
+  });
+});

@@ -53,7 +53,8 @@ describe('a staff session answers every route as an admin does (criterion 3)', (
         const answer = await send(app, attempt.method, attempt.path, staff, {});
         const plain = attempt.path.split('?')[0];
         const adminOnly =
-          (attempt.method === 'POST' && plain === '/api/accounts') || (attempt.method === 'GET' && plain === ADMIN_PAGE);
+          (attempt.method === 'POST' && (plain === '/api/accounts' || plain === ADMIN_PAGE)) ||
+          (attempt.method === 'GET' && plain === ADMIN_PAGE);
         if (answer.status === 401) failures.push(`${attempt.method} ${attempt.path}: 401`);
         if (answer.status === 403 && !adminOnly) failures.push(`${attempt.method} ${attempt.path}: 403`);
       }
