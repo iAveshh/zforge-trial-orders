@@ -37,5 +37,23 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Changed the plan: the customer test now uses 60 and 5 orders and signs in as customer A; labels and placement of the links are pinned; the full ordersPage call and the page-1 link rule are stated; the imports of paging.ts and the expected type-check failures are named; the fixtures make the total sort differ from the date sort. Paging rules and allowed commands were confirmed correct.",
     "at": "2026-12-25T08:55:09.090Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Complete and safe for human review: tests and build pass (1327 tests), spec ACs mapped to tests, review.md and security.md show no open findings.",
+    "at": "2026-12-25T09:15:48.704Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Each acceptance criterion maps to code and a test; the route sorts the full list before slicing; JSON and CSV routes untouched; page links use URLSearchParams and the escaping template, no injection path. Test run passed (1327 tests) and build exit 0. review.md and security.md were written by the same run, so they are not independent.",
+    "at": "2026-12-25T09:16:11.309Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence complete: test and build exit 0, review.md, security.md and pr.md present and verified. No schema or data change; rollback is a revert; the database read load is unchanged.",
+    "at": "2026-12-25T09:16:30.044Z"
   }
 ]
