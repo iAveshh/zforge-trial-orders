@@ -11,5 +11,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS: (1) zero/one-list tests cannot run on the shared app, so they use a fresh startApp() in their own describe block; (2) placement under the layout h1 checked in src/web/layout.ts, and the zero case's second sentence is stated as the empty-state message; (3) added a test comparing the page count with GET /api/price-lists. Spec revised and stored.",
     "at": "2026-12-25T06:33:42.140Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: zero and one cases shared one app and were order-dependent; assertions were not exact; commit steps were missing; build-failure path was open. Changed: each zero/one case now starts its own app (startApp creates its own database, checked in test/helpers/app.ts); exact assertions and row counting written out; explicit commit messages; build-failure path defined. Criterion 5 is covered by construction and the existing escape test.",
+    "at": "2026-12-25T06:41:34.366Z"
   }
 ]
