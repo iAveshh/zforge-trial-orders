@@ -30,5 +30,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS, all four fixed in the plan: Task 2 now has a failing test for the invoiced heavy CSV total, and that total moved to Task 4 where its loader exists; Tasks 6 and 7 are marked as stated exceptions to test-first (regression pin and prose-only docs); the install command was removed from the allowed commands. The Tasks 1 and 2 shared commit is kept and explained.",
     "at": "2026-12-25T08:21:08.591Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:30:51.017Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: COLUMNS not exported from invoices/store.ts (cycle risk), and /orders/:id had no invoice totals loader. Changed: listInvoiceTotalsOf spells its columns and local type in orders/store.ts; /orders/:id calls listInvoiceTotalsOf(pool, [id]); listOrderExport line type noted as WeighedLine. Reviewer's minor note applied.",
+    "at": "2026-12-25T08:32:00.374Z"
   }
 ]
