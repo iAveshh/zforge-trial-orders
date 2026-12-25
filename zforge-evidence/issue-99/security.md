@@ -1,12 +1,12 @@
-Security review of issue-99 (free shipping over 100), verify stage. Scan performed: yes, by reading `git diff origin/main...HEAD` (src/pricing, src/invoices, src/orders, db/migrations/017_invoice_shipping.sql, invoice-service tests, test-data, docs).
+# Security review of issue-99 (medium tier)
 
-- Injection (SQL): the new query `invoiceShippingByOrder` in `src/orders/store.ts` uses a parameter (`order_id = ANY($1::int[])`) with ids from the database and the route; no string concatenation. Result: no issue.
-- Injection (HTML): the new Shipping rows in `src/orders/pages.ts` and `src/invoices/pages.ts` print `formatCents` of an integer taken from the database or from the pricing rule; the value is never user text. Result: no issue.
-- Authorization: [REDACTED], as before). No new route and no change to access checks. Result: no issue; existing tests `test/access-customer.test.ts` and `test/access-ownership.test.ts` still pass.
-- Authentication: no change to sign-in, sessions or cookies. Result: no issue.
-- Secrets in code or logs: no secret, token or environment value added; the changed files contain none. Result: no issue.
-- Dependency changes: no change to package.json, lock files or the Python requirements. Result: no issue.
-- Unsafe deserialization or command execution: no new parsing of untrusted input and no new process execution. The invoice service request now carries `shipping_cents` as a computed integer (`createInvoice`) or a stored integer (`printableInvoice`). Result: no issue.
-- Money integrity: the migration default (750) keeps existing invoices at their saved charge; payments charge the invoice total, unchanged. Result: no issue.
+Scan performed: yes. Read by hand: git diff origin/main (src, db, invoice-service tests, docs). The /security-review command was not used.
 
-Conclusion: no security finding in this change.
+- Injection: the new SQL in src/orders/store.ts (invoiceShippingByOrder) and src/invoices/store.ts (INSERT with shipping_cents, COLUMNS) uses bound parameters ($1::int[], $1..$7). The order ids come from the database, not from the request string. Result: no injection.
+- Authorization and authentication: the order list and order page routes keep their existing account checks (customerOf(account), isCustomer). No route, role or session code changed. Result: unchanged.
+- Secrets in code or logs: no secret, token or environment value in the diff. Result: none found.
+- Dependencies: no package.json, lockfile or requirements change in the diff. Result: no change.
+- Unsafe deserialization and command execution: no new parse of untrusted data, no eval, no shell. The changed JSON in test-data/pricing-cases.json and the invoice service test only. Result: none found.
+- Money handling: totals are integer cents; the migration default 750 keeps stored invoices exact; payInvoice still charges the stored invoice total. Result: consistent with spec.
+
+Findings: none.

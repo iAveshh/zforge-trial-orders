@@ -55,5 +55,11 @@
     "source": "reviewer-subagent",
     "summary": "CONCERNS, not blocking: every acceptance criterion has a test and the threshold, stored-shipping paths and migration default check out. Open for a human: the API field is shippingCents (camelCase, as the API uses) while spec AC10 says shipping_cents. Test output shows 87 files and 1320 tests passed, exit 0.",
     "at": "2026-12-25T10:46:26.823Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Code matches the spec on every point checked: inclusive 100.00 threshold, stored invoice shipping (default 750), order page, HTML list, CSV and invoice totals, no unrelated changes. Non-blocking: the recorded test-output is from before commit d8a0fbc (the workflow reruns tests); spec.md still names migration 017_invoice_shipping.sql where the code uses 018.",
+    "at": "2026-12-25T11:24:52.051Z"
   }
 ]
