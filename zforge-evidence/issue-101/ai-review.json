@@ -1,0 +1,73 @@
+{
+  "round": 1,
+  "codeSig": "34a4dc17a8265aa339e3d21797e45f49ae3b4366ce847ba387b86dc602a38420",
+  "at": "2026-12-25T08:15:48.023Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Open question: do the Totals and PricedLine types move to totals.ts?",
+      "body": "On zforge-evidence/issue-101/spec.md (not a file this change touches):\n\nThe spec's Open questions section lists one item: if the reviewer expects the types to stay in price.ts, that is a change of the Design section. As built, PricedLine and Totals are moved to src/pricing/totals.ts (the Design section and AC1 say so). Options: (a) keep the types in totals.ts as built, so price.ts exports only SHIPPING_CENTS as AC1 requires; (b) keep the types in price.ts and import them into totals.ts, which would break AC1 as written. A person should confirm option (a).",
+      "status": "open",
+      "outside": true,
+      "evidence": "zforge-evidence/issue-101/spec.md:81 \"None for the requester. If the reviewer expects the types to stay in `price.ts`, that is a change of the Design section, not of the goal.\" src/pricing/totals.ts:4-14 declares PricedLine and Totals.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 3,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "34a4dc17a8265aa339e3d21797e45f49ae3b4366ce847ba387b86dc602a38420",
+      "at": "2026-12-25T08:15:48.023Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec requires totals.ts to export lineNetCents, lineTaxCents, orderTotals, PricedLine, Totals and price.ts to export only SHIPPING_CENTS. src/pricing/totals.ts exports all five (lines 4-32); src/pricing/price.ts line 2 is the only export."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec requires unchanged bodies and tests passing unchanged. diff.patch removed lines 18-34 of price.ts and added the same bodies in totals.ts (lines 16-32), differing only in the SHIPPING_CENTS import. test-output.txt: test/totals.test.ts 10 tests passed, including 'computes one line' and the shared cases."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Grep of src/, test/, scripts/ for pricing/price.js and pricing/totals.js: the only price.js imports are SHIPPING_CENTS in src/invoices/store.ts:8 and test/price.test.ts:3. All other moved-name imports use totals.js. No script imports price.js."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "test-result.json: 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 85 test files and 1295 tests passed, 0 failed. Moved tests sit in test/totals.test.ts (10 tests); diff shows them moved with identical content, not removed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "test-output.txt ends with '$ npm run build' and '[exit 0]' (tsc -p tsconfig.build.json). test-result.json exitCode 0 covers the build command."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "No visible change: the moved code is unchanged and the page, CSV, invoice, returns and refund tests (orders-csv, orders, returns-refund, returns-print, invoices) pass with no changed expected values (test-output.txt). End to end: GET /api/orders.csv returned 200 with the header row; GET /api/orders returned 200. The review database holds no orders, so totals were not compared through the running app."
+    }
+  ]
+}
