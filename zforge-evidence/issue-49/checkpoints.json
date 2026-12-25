@@ -49,5 +49,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS on the revised plan; changed: the admin and staff projects set ZFORGE_TEST_ROLE explicitly; the staff-session test creates its own staff account; the staff run file list is named; any unexplained staff failure stops the build. Criteria 1-12 and the seven feedback points were found covered.",
     "at": "2026-12-25T01:53:40.345Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Gate order, deny-by-default customer list (the ten routes of spec step 5), ownership checks before other services, customer-filtered lists and CSV, session expiry and customer views were checked against the code; no blocking defect. Open nits: anonymous visitors see the staff navigation (page names only, gate refuses them); a fallback navigation on a double lookup failure. Test output, review.md and security.md give no concern.",
+    "at": "2026-12-25T02:20:27.591Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. The deploy is the sandbox check in scripts/deploy-sandbox.mjs: it builds, starts the app with a temporary database, checks GET /health and stops it, with no hosting call. Its only irreversible step drops its own temporary database. The health check does not exercise the sign-in gate, so the rollout note (ADMIN_EMAIL and ADMIN_PASSWORD on first start) still applies and is documented in pr.md. Evidence is internally consistent; the pre-done review covers the change.",
+    "at": "2026-12-25T02:21:19.409Z"
   }
 ]
