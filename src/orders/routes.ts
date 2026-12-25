@@ -100,12 +100,6 @@ export const orderRoutes: Route[] = [
     customerAllowed: true,
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
-<<<<<<< 25784c3df781b3e7d09f3cab35dd5cb878e18c73
-      const orders = await listOrders(pool, customerOf(account));
-      const ids = orders.map((order) => order.id);
-      const lines = await listLinesOf(pool, ids);
-      const shipping = await invoiceShippingByOrder(pool, ids);
-=======
       const page = parsePage(query);
       const status = parseStatusFilter(query);
       // The customer scope applies first, so a customer only ever sees its own orders. The counts cover all of them,
@@ -113,8 +107,9 @@ export const orderRoutes: Route[] = [
       const scoped = await listOrders(pool, customerOf(account));
       const counts = countByStatus(scoped);
       const orders = filterByStatus(scoped, status);
-      const lines = await listLinesOf(pool, orders.map((order) => order.id));
->>>>>>> d1b7ec5511974a4cfb0829f1ced6bef0d3920ffc
+      const ids = orders.map((order) => order.id);
+      const lines = await listLinesOf(pool, ids);
+      const shipping = await invoiceShippingByOrder(pool, ids);
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       const rows = orders.map((order) => {
         const orderLines = lines.get(order.id) ?? [];
