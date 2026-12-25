@@ -1,0 +1,538 @@
+import { createHash, randomBytes, scrypt as scryptCallback } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readSessionCookie } from '../src/accounts/cookie.js';
+import type { TestApp } from './helpers/app.js';
+import { startApp } from './helpers/app.js';
+import { ensureFirstAccount, signIn } from '../src/accounts/service.js';
+import { dummyHash, hashPassword, verifyPassword } from '../src/accounts/passwords.js';
+import { AppError } from '../src/http/errors.js';
+import {
+  createAccount,
+  createSession,
+  deleteSession,
+  findAccountByEmail,
+  findSessionAccount,
+} from '../src/accounts/store.js';
+import { createTestDatabase, type TestDatabase } from './helpers/database.js';
+
+let db: TestDatabase;
+
+beforeEach(async () => {
+  db = await createTestDatabase();
+});
+
+afterEach(async () => {
+  await db.drop();
+});
+
+async function columns(table: string) {
+  const { rows } = await db.pool.query(
+    `SELECT column_name, data_type, is_nullable, column_default
+       FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = $1
+      ORDER BY ordinal_position`,
+    [table],
+  );
+  return rows as { column_name: string; data_type: string; is_nullable: string; column_default: string | null }[];
+}
+
+describe('migration 014: accounts and sessions', () => {
+  it('creates accounts with the expected columns', async () => {
+    const cols = await columns('accounts');
+    expect(cols.map((c) => c.column_name)).toEqual(['id', 'email', 'password_hash', 'created_at']);
+    expect(cols.find((c) => c.column_name === 'id')?.data_type).toBe('bigint');
+    expect(cols.find((c) => c.column_name === 'email')).toMatchObject({ data_type: 'text', is_nullable: 'NO' });
+    expect(cols.find((c) => c.column_name === 'password_hash')).toMatchObject({ data_type: 'text', is_nullable: 'NO' });
+    expect(cols.find((c) => c.column_name === 'created_at')).toMatchObject({
+      data_type: 'timestamp with time zone',
+      is_nullable: 'NO',
+    });
+    expect(cols.find((c) => c.column_name === 'created_at')?.column_default).toContain('now()');
+  });
+
+  it('creates sessions with the expected columns and a primary key on token_hash', async () => {
+    const cols = await columns('sessions');
+    expect(cols.map((c) => c.column_name)).toEqual(['token_hash', 'account_id', 'created_at', 'expires_at']);
+    expect(cols.find((c) => c.column_name === 'token_hash')).toMatchObject({ data_type: 'text', is_nullable: 'NO' });
+    expect(cols.find((c) => c.column_name === 'account_id')).toMatchObject({ data_type: 'bigint', is_nullable: 'NO' });
+    expect(cols.find((c) => c.column_name === 'created_at')).toMatchObject({
+      data_type: 'timestamp with time zone',
+      is_nullable: 'NO',
+    });
+    expect(cols.find((c) => c.column_name === 'expires_at')).toMatchObject({
+      data_type: 'timestamp with time zone',
+      is_nullable: 'NO',
+    });
+    const { rows } = await db.pool.query(
+      `SELECT a.attname FROM pg_index i
+         JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
+        WHERE i.indrelid = 'sessions'::regclass AND i.indisprimary`,
+    );
+    expect(rows.map((r) => r.attname)).toEqual(['token_hash']);
+  });
+
+  it('has a unique index on lower(email) in accounts', async () => {
+    const { rows } = await db.pool.query(
+      `SELECT indexdef FROM pg_indexes WHERE tablename = 'accounts' AND indexdef LIKE 'CREATE UNIQUE INDEX%(lower(email))%'`,
+    );
+    expect(rows.map((r) => r.indexdef)).toEqual([
+      'CREATE UNIQUE INDEX accounts_email_lower_key ON public.accounts USING btree (lower(email))',
+    ]);
+  });
+
+  it('has a foreign key from sessions.account_id to accounts with on delete cascade', async () => {
+    const { rows } = await db.pool.query(
+      `SELECT confdeltype FROM pg_constraint
+        WHERE conrelid = 'sessions'::regclass AND contype = 'f' AND confrelid = 'accounts'::regclass`,
+    );
+    expect(rows).toEqual([{ confdeltype: 'c' }]);
+  });
+
+  it('deletes the sessions of an account when the account is deleted', async () => {
+    const { rows } = await db.pool.query(
+      `INSERT INTO accounts (email, password_hash) VALUES ('a@example.com', 'x') RETURNING id`,
+    );
+    const id = rows[0].id;
+    await db.pool.query(
+      `INSERT INTO sessions (token_hash, account_id, expires_at) VALUES ('h1', $1, now() + interval '1 day')`,
+      [id],
+    );
+    await db.pool.query('DELETE FROM accounts WHERE id = $1', [id]);
+    const left = await db.pool.query('SELECT count(*)::int AS n FROM sessions');
+    expect(left.rows[0].n).toBe(0);
+  });
+});
+
+describe('session cookie reading', () => {
+  it('gives nothing when there is no cookie header', () => {
+    expect(readSessionCookie(undefined)).toBeUndefined();
+  });
+
+  it('reads the session value among other cookies', () => {
+    expect(readSessionCookie('a=1; session=abc; b=2')).toBe('abc');
+  });
+
+  it('matches the name exactly', () => {
+    expect(readSessionCookie('xsession=abc')).toBeUndefined();
+    expect(readSessionCookie('session_old=abc')).toBeUndefined();
+  });
+
+  it('treats an empty session value as no cookie', () => {
+    expect(readSessionCookie('session=')).toBeUndefined();
+  });
+
+  it('returns the first of two session parts', () => {
+    expect(readSessionCookie('session=first; session=second')).toBe('first');
+  });
+});
+
+describe('sign-in service', () => {
+  const WRONG = 'The email or password is wrong';
+  let logs: ReturnType<typeof vi.spyOn>;
+  let errors: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    logs = vi.spyOn(console, 'log').mockImplementation(() => {});
+    errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const account = async (email: string, password: string) =>
+    createAccount(db.pool, email, await hashPassword(password));
+
+  const wrongCredentials = (promise: Promise<unknown>) =>
+    expect(promise).rejects.toMatchObject({ status: 401, code: 'wrong_credentials', message: WRONG });
+
+  it('returns a token for the correct pair', async () => {
+    await account('ann@example.com', 'secret');
+    expect(await signIn(db.pool, 'ann@example.com', 'secret')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  });
+
+  it('gives the same 401 for every malformed or wrong input, without a database lookup', async () => {
+    await account('ann@example.com', 'secret');
+    const lookup = vi.spyOn(db.pool, 'query');
+    const bad: [unknown, unknown][] = [
+      ['ann@example.com', 'nope'],
+      ['bob@example.com', 'secret'],
+      ['', 'secret'],
+      [undefined, 'secret'],
+      [123, 'secret'],
+      [{}, 'secret'],
+      ['a\u0000@example.com', 'secret'],
+      ['a'.repeat(250) + '@example.com', 'secret'],
+      ['ann@example.com', ''],
+      ['ann@example.com', undefined],
+      ['ann@example.com', 123],
+      ['ann@example.com', 'p'.repeat(1025)],
+    ];
+    for (const [email, password] of bad) {
+      await wrongCredentials(signIn(db.pool, email, password));
+    }
+    const zeroByte = signIn(db.pool, 'a\u0000@example.com', 'secret');
+    await expect(zeroByte).rejects.toBeInstanceOf(AppError);
+    // Only the lookups of the unknown email reach the database; the malformed ones never do.
+    expect(lookup.mock.calls.filter(([sql]) => String(sql).includes('FROM accounts'))).toHaveLength(2);
+  });
+
+  it('matches the email ignoring letter case and surrounding spaces', async () => {
+    await account('ann@example.com', 'secret');
+    expect(await signIn(db.pool, '  ANN@Example.com ', 'secret')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  });
+
+  it('uses the password exactly as sent', async () => {
+    await account('ann@example.com', ' secret ');
+    expect(await signIn(db.pool, 'ann@example.com', ' secret ')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    await wrongCredentials(signIn(db.pool, 'ann@example.com', 'secret'));
+  });
+
+  it('logs no email, password or token', async () => {
+    await account('ann@example.com', 'secret');
+    const token = await signIn(db.pool, 'ann@example.com', 'secret');
+    await wrongCredentials(signIn(db.pool, 'ann@example.com', 'secret-wrong'));
+    const printed = JSON.stringify([logs.mock.calls, errors.mock.calls]);
+    expect(printed).not.toContain('ann@example.com');
+    expect(printed).not.toContain('secret');
+    expect(printed).not.toContain(token);
+  });
+});
+
+describe('first account bootstrap', () => {
+  let logs: ReturnType<typeof vi.spyOn>;
+  let errors: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    logs = vi.spyOn(console, 'log').mockImplementation(() => {});
+    errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const count = async () => (await db.pool.query('SELECT count(*)::int AS n FROM accounts')).rows[0].n as number;
+  const both = { ADMIN_EMAIL: '  Admin@Example.COM ', ADMIN_PASSWORD: 'admin-pass' };
+  const printed = () => JSON.stringify([logs.mock.calls, errors.mock.calls]);
+
+  it('creates one account from both settings, and a second call creates nothing more', async () => {
+    await ensureFirstAccount(db.pool, both);
+    await ensureFirstAccount(db.pool, both);
+    const { rows } = await db.pool.query('SELECT email, password_hash FROM accounts');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].email).toBe('admin@example.com');
+    expect(rows[0].password_hash.startsWith('scrypt$')).toBe(true);
+    expect(rows[0].password_hash).not.toContain('admin-pass');
+  });
+
+  it('creates exactly one account when two starts run at the same time', async () => {
+    await Promise.all([ensureFirstAccount(db.pool, both), ensureFirstAccount(db.pool, both)]);
+    expect(await count()).toBe(1);
+  });
+
+  it('changes nothing when an account already exists', async () => {
+    const before = await createAccount(db.pool, 'ann@example.com', await hashPassword('secret'));
+    const hashBefore = (await db.pool.query('SELECT password_hash FROM accounts')).rows[0].password_hash;
+    await ensureFirstAccount(db.pool, both);
+    const { rows } = await db.pool.query('SELECT id, email, password_hash FROM accounts');
+    expect(rows).toEqual([{ id: before, email: 'ann@example.com', password_hash: hashBefore }]);
+  });
+
+  it('does nothing and logs nothing when both settings are missing or blank', async () => {
+    await ensureFirstAccount(db.pool, {});
+    await ensureFirstAccount(db.pool, { ADMIN_EMAIL: '  ', ADMIN_PASSWORD: '' });
+    expect(await count()).toBe(0);
+    expect(logs).not.toHaveBeenCalled();
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it('logs the missing setting and creates nothing when exactly one is set', async () => {
+    await ensureFirstAccount(db.pool, { ADMIN_EMAIL: 'admin@example.com' });
+    expect(logs.mock.calls).toEqual([['ADMIN_PASSWORD is not set; no first account is created']]);
+    logs.mockClear();
+    await ensureFirstAccount(db.pool, { ADMIN_EMAIL: '  ', ADMIN_PASSWORD: 'admin-pass' });
+    expect(logs.mock.calls).toEqual([['ADMIN_EMAIL is not set; no first account is created']]);
+    expect(await count()).toBe(0);
+  });
+
+  it('refuses over-limit or zero-byte settings, logs the setting but never its value', async () => {
+    await ensureFirstAccount(db.pool, { ADMIN_EMAIL: 'a'.repeat(250) + '@example.com', ADMIN_PASSWORD: 'pw' });
+    expect(logs.mock.calls.at(-1)?.[0]).toContain('ADMIN_EMAIL');
+    expect(logs.mock.calls.at(-1)?.[0]).toContain('254');
+    await ensureFirstAccount(db.pool, { ADMIN_EMAIL: 'admin@example.com', ADMIN_PASSWORD: 'p'.repeat(1025) });
+    expect(logs.mock.calls.at(-1)?.[0]).toContain('ADMIN_PASSWORD');
+    expect(logs.mock.calls.at(-1)?.[0]).toContain('1024');
+    await ensureFirstAccount(db.pool, { ADMIN_EMAIL: 'a\u0000@example.com', ADMIN_PASSWORD: 'admin-pass' });
+    expect(logs.mock.calls.at(-1)?.[0]).toContain('ADMIN_EMAIL');
+    expect(logs.mock.calls.at(-1)?.[0]).toContain('zero byte');
+    expect(await count()).toBe(0);
+    expect(printed()).not.toContain('example.com');
+    expect(printed()).not.toContain('admin-pass');
+  });
+
+  it('logs no password or email when the account is created', async () => {
+    await ensureFirstAccount(db.pool, both);
+    expect(logs.mock.calls).toEqual([['first account created']]);
+    expect(printed()).not.toContain('admin-pass');
+    expect(printed()).not.toContain('admin@example.com');
+  });
+});
+
+describe('account and session store', () => {
+  it('stores the trimmed, lower-cased email', async () => {
+    await createAccount(db.pool, '  Ann@Example.COM ', 'hash-1');
+    const { rows } = await db.pool.query('SELECT email, password_hash FROM accounts');
+    expect(rows).toEqual([{ email: 'ann@example.com', password_hash: 'hash-1' }]);
+  });
+
+  it('finds an account ignoring letter case and surrounding spaces, and nothing for no match', async () => {
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    expect(await findAccountByEmail(db.pool, '  ANN@example.com ')).toMatchObject({ id, email: 'ann@example.com' });
+    expect(await findAccountByEmail(db.pool, 'bob@example.com')).toBeUndefined();
+  });
+
+  it('creates a session whose token is 43 base64url characters and stores only its SHA-256 hash', async () => {
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const token = await createSession(db.pool, id);
+    expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    const expected = createHash('sha256').update(token).digest('hex');
+    const { rows } = await db.pool.query('SELECT token_hash, account_id FROM sessions');
+    expect(rows).toEqual([{ token_hash: expected, account_id: id }]);
+    const everything = JSON.stringify(
+      (await db.pool.query('SELECT * FROM sessions')).rows,
+    );
+    expect(everything).not.toContain(token);
+  });
+
+  it('finds the account of a live session, and nothing for an unknown token', async () => {
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const token = await createSession(db.pool, id);
+    expect(await findSessionAccount(db.pool, token)).toMatchObject({ id, email: 'ann@example.com' });
+    expect(await findSessionAccount(db.pool, 'unknown-token')).toBeUndefined();
+  });
+
+  it('gives nothing for a session that has expired', async () => {
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const token = await createSession(db.pool, id);
+    await db.pool.query("UPDATE sessions SET expires_at = now() - interval '1 second'");
+    expect(await findSessionAccount(db.pool, token)).toBeUndefined();
+  });
+
+  it('sets a session to expire 30 days after it is created', async () => {
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    await createSession(db.pool, id);
+    const { rows } = await db.pool.query(
+      "SELECT (expires_at - created_at) = interval '30 days' AS thirty FROM sessions",
+    );
+    expect(rows).toEqual([{ thirty: true }]);
+  });
+
+  it('deletes the session with the matching token and does nothing for an unknown one', async () => {
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const token = await createSession(db.pool, id);
+    await deleteSession(db.pool, 'unknown-token');
+    expect(await findSessionAccount(db.pool, token)).toMatchObject({ id });
+    await deleteSession(db.pool, token);
+    expect(await findSessionAccount(db.pool, token)).toBeUndefined();
+    expect((await db.pool.query('SELECT count(*)::int AS n FROM sessions')).rows[0].n).toBe(0);
+  });
+});
+
+describe('sign-in routes', () => {
+  let app: TestApp;
+
+  beforeEach(async () => {
+    app = await startApp();
+    await createAccount(app.db.pool, 'ann@example.com', await hashPassword('secret'));
+  });
+
+  afterEach(async () => {
+    await app.stop();
+  });
+
+  const postJson = (path: string, body: string, headers: Record<string, string> = {}) =>
+    fetch(app.base + path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body,
+    });
+
+  it('signs in through the API: 200, the body is exactly { ok: true }, and the token is only in the cookie', async () => {
+    const response = await postJson('/api/sign-in', JSON.stringify({ email: 'ann@example.com', password: 'secret' }));
+    expect(response.status).toBe(200);
+    const cookie = response.headers.get('set-cookie') ?? '';
+    expect(cookie).toMatch(/^session=/);
+    for (const part of ['HttpOnly', 'SameSite=Lax', 'Path=/', 'Max-Age=2592000']) expect(cookie).toContain(part);
+    const text = await response.text();
+    expect(JSON.parse(text)).toEqual({ ok: true });
+    const token = /^session=([^;]+)/.exec(cookie)![1]!;
+    expect(text).not.toContain(token);
+    const { rows } = await app.db.pool.query('SELECT token_hash FROM sessions');
+    expect(rows).toEqual([{ token_hash: createHash('sha256').update(token).digest('hex') }]);
+  });
+
+  it('answers the same 401 wrong_credentials for every malformed or wrong input', async () => {
+    const bodies = [
+      { email: 'ann@example.com', password: 'nope' },
+      { email: 'bob@example.com', password: 'secret' },
+      { email: '', password: 'secret' },
+      { password: 'secret' },
+      { email: 'a\u0000@example.com', password: 'secret' },
+      { email: 'ann@example.com', password: '' },
+      { email: 'ann@example.com', password: 123 },
+      { email: 'ann@example.com', password: 'p'.repeat(1025) },
+      { email: 'a'.repeat(250) + '@example.com', password: 'secret' },
+    ];
+    const texts = new Set<string>();
+    for (const body of bodies) {
+      const response = await postJson('/api/sign-in', JSON.stringify(body));
+      expect(response.status).toBe(401);
+      const text = await response.text();
+      expect(JSON.parse(text).error.code).toBe('wrong_credentials');
+      texts.add(text);
+    }
+    expect(texts.size).toBe(1);
+  });
+
+  it('shows the sign-in page with the form', async () => {
+    const page = await app.get('/sign-in');
+    expect(page.status).toBe(200);
+    expect(page.text).toContain('<h1>Sign in</h1>');
+    expect(page.text).toContain('method="post"');
+    expect(page.text).toContain('action="/sign-in"');
+    expect(page.text).toMatch(/<input[^>]*name="email"/);
+    expect(page.text).toMatch(/<input[^>]*name="password"[^>]*type="password"|<input[^>]*type="password"[^>]*name="password"/);
+  });
+
+  it('signs in from the form: 303 to /, with the cookie; a wrong pair is a 401 page with no cookie', async () => {
+    const good = await fetch(app.base + '/sign-in', {
+      method: 'POST',
+      headers: { origin: app.base, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ email: 'ann@example.com', password: 'secret' }),
+      redirect: 'manual',
+    });
+    expect(good.status).toBe(303);
+    expect(good.headers.get('location')).toBe('/');
+    expect(good.headers.get('set-cookie')).toMatch(/^session=/);
+
+    const bad = await fetch(app.base + '/sign-in', {
+      method: 'POST',
+      headers: { origin: app.base, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ email: 'ann@example.com', password: 'nope' }),
+      redirect: 'manual',
+    });
+    expect(bad.status).toBe(401);
+    expect(await bad.text()).toContain('data-code="wrong_credentials"');
+    expect(bad.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('signs out: 204 deletes the session and clears the cookie; with no or an unknown cookie it is still 204', async () => {
+    const signIn = await postJson('/api/sign-in', JSON.stringify({ email: 'ann@example.com', password: 'secret' }));
+    const token = /^session=([^;]+)/.exec(signIn.headers.get('set-cookie') ?? '')![1]!;
+
+    const out = await postJson('/api/sign-out', '', { cookie: `session=${token}` });
+    expect(out.status).toBe(204);
+    expect(out.headers.get('set-cookie')).toContain('Max-Age=0');
+    expect((await app.db.pool.query('SELECT count(*)::int AS n FROM sessions')).rows[0].n).toBe(0);
+
+    const none = await postJson('/api/sign-out', '');
+    expect(none.status).toBe(204);
+    expect(none.headers.get('set-cookie')).toContain('Max-Age=0');
+
+    const unknown = await postJson('/api/sign-out', '', { cookie: 'session=not-a-token' });
+    expect(unknown.status).toBe(204);
+    expect(unknown.headers.get('set-cookie')).toContain('Max-Age=0');
+  });
+
+  it('leaves the existing pages answering 200 with no cookie', async () => {
+    expect((await app.get('/')).status).toBe(200);
+    expect((await app.get('/api/products')).status).toBe(200);
+  });
+});
+
+describe('startup and documentation', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+  it('runs the first-account bootstrap after the migrations and before the server listens', () => {
+    const text = read('../src/server.ts');
+    const migrated = text.indexOf('await migrate(');
+    const bootstrap = text.indexOf('await ensureFirstAccount(pool, process.env);');
+    expect(migrated).toBeGreaterThan(-1);
+    expect(bootstrap).toBeGreaterThan(migrated);
+    expect(text.indexOf('createApp(')).toBeGreaterThan(bootstrap);
+  });
+
+  it('documents the settings and the sign-in calls, and drops the no-sign-in sentence', () => {
+    const readme = read('../README.md');
+    expect(readme).toContain('ADMIN_EMAIL');
+    expect(readme).toContain('ADMIN_PASSWORD');
+    expect(readme).not.toContain('There is no sign-in yet');
+    const api = read('../docs/api.md');
+    expect(api).toContain('POST /api/sign-in');
+    expect(api).toContain('POST /api/sign-out');
+    expect(api).toMatch(/\| `wrong_credentials` \| 401 \|/);
+  });
+
+  it('lists the two calls in each Errors row that applies to every POST', () => {
+    const lines = read('../docs/api.md').split('\n');
+    for (const code of ['foreign_origin', 'invalid_input', 'too_large', 'internal_error', 'wrong_credentials']) {
+      const row = lines.find((line) => line.startsWith(`| \`${code}\``)) ?? '';
+      expect(row, code).not.toBe('');
+      if (code === 'wrong_credentials') {
+        expect(row).toContain('`POST /api/sign-in`');
+        continue;
+      }
+      expect(row, code).toContain('`POST /api/sign-in`');
+      expect(row, code).toContain('`POST /api/sign-out`');
+    }
+  });
+});
+
+describe('password hashing', () => {
+  it('verifies the password that was hashed and refuses another', async () => {
+    const stored = await hashPassword('correct horse');
+    expect(await verifyPassword('correct horse', stored)).toBe(true);
+    expect(await verifyPassword('wrong horse', stored)).toBe(false);
+  });
+
+  it('gives two different hashes for the same password, because the salt is random', async () => {
+    expect(await hashPassword('same')).not.toBe(await hashPassword('same'));
+  });
+
+  it('stores the scrypt parameters, the 16-byte salt and the 64-byte key', async () => {
+    const stored = await hashPassword('secret');
+    expect(stored.startsWith('scrypt$N=16384$r=8$p=5$')).toBe(true);
+    const [scheme, n, r, p, salt, key] = stored.split('$');
+    expect([scheme, n, r, p]).toEqual(['scrypt', 'N=16384', 'r=8', 'p=5']);
+    expect(Buffer.from(salt!, 'base64')).toHaveLength(16);
+    expect(Buffer.from(key!, 'base64')).toHaveLength(64);
+  });
+
+  it('reads the parameters from the stored string', async () => {
+    const salt = randomBytes(16);
+    const key = await new Promise<Buffer>((resolve, reject) =>
+      scryptCallback('pw', salt, 64, { N: 1024, r: 8, p: 1 }, (error, derived) =>
+        error ? reject(error) : resolve(derived),
+      ),
+    );
+    const stored = `scrypt$N=1024$r=8$p=1$${salt.toString('base64')}$${key.toString('base64')}`;
+    expect(await verifyPassword('pw', stored)).toBe(true);
+    const otherSalt = randomBytes(16).toString('base64');
+    expect(await verifyPassword('pw', stored.replace(salt.toString('base64'), otherSalt))).toBe(false);
+  });
+
+  it('returns false for a malformed stored string', async () => {
+    expect(await verifyPassword('pw', 'not a hash')).toBe(false);
+    expect(await verifyPassword('pw', 'scrypt$N=abc$r=8$p=5$AAAA$AAAA')).toBe(false);
+    expect(await verifyPassword('pw', '')).toBe(false);
+  });
+
+  it('computes the dummy hash once and it is a valid stored string', async () => {
+    const first = await dummyHash();
+    expect(await dummyHash()).toBe(first);
+    expect(first.startsWith('scrypt$N=16384$r=8$p=5$')).toBe(true);
+    expect(await verifyPassword('anything', first)).toBe(false);
+  });
+});

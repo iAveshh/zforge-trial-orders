@@ -11,13 +11,18 @@ export interface Context {
   fields: Fields;
   /** The query string of the request; empty when there is none. */
   query: URLSearchParams;
+  /** The token of the session cookie, or undefined when there is none. */
+  session: string | undefined;
 }
 
+type Headers = Record<string, string | string[]>;
+
 export type Reply =
-  | { status?: number; json: unknown }
-  | { status?: number; page: Html }
-  | { status?: number; text: string; contentType: string; filename?: string }
-  | { redirect: string };
+  | { status?: number; json: unknown; headers?: Headers }
+  | { status?: number; page: Html; headers?: Headers }
+  | { status?: number; text: string; contentType: string; filename?: string; headers?: Headers }
+  | { redirect: string; headers?: Headers }
+  | { status: 204; empty: true; headers?: Headers };
 
 export interface Route {
   method: 'GET' | 'POST';
