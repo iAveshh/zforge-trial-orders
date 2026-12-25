@@ -36,5 +36,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer (CONCERNS) on the draft: added the session-lookup active field and the log line on the race path, the lock-order spy test, dropped the optional add-path lock (not in spec), fixed the 4a wording, and set a stop rule for the access-route test files. The harness has no advisor tool, so the reviewer subagent was used.",
     "at": "2026-12-25T03:29:45.595Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change matches the spec; sign-in and session refusal for a switched-off account, admin-only checks on the new routes, the lock order, form parity with the API and the narrowed staff-session exemption were checked against the diff. Tests passed (84 files, 1276 tests) and the build exited 0. No blocking concern.",
+    "at": "2026-12-25T04:56:08.991Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the verified evidence is complete (tests and build exited 0, review and security files have no open findings, each criterion maps to a passing test). The migration is one additive column with a default, and the sandbox deploy uses a temporary database and touches no real host. The page has not been checked in a browser; the HTTP tests cover the HTML.",
+    "at": "2026-12-25T04:56:44.017Z"
   }
 ]
