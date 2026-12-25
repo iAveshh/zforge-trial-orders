@@ -1,0 +1,6 @@
+{
+  "f-1": {
+    "text": "The helper and its test are added on this branch on purpose: main does not have shortCode, so the change needs it, and pr.md discloses the addition. The spec's Design note (that shortCode already exists and test/text.test.ts is unchanged) is out of date, and the code is correct as it is. Leaving the code unchanged.",
+    "at": "2026-12-25T11:49:56.098Z"
+  }
+}
