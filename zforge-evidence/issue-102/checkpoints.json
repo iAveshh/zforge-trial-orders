@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:51:27.169Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS. Changed: empty-order case kept out of the shared fixture (Python test runs all shared cases with 750 shipping; empty orders never reach the invoice service); invoice wording corrected; docs/api.md line and README line both updated; test references made exact; risks now cite that placing rejects empty orders; contradictory open question removed.",
+    "at": "2026-12-25T07:52:07.973Z"
+  }
+]
