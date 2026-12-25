@@ -58,16 +58,15 @@
     "at": "2026-12-25T08:47:57.048Z"
   },
   {
-    "id": "pre-deploy",
-    "source": "advisor",
-    "summary": "",
-    "at": "2026-12-25T08:48:08.783Z",
-    "advisorError": "no advisor tool is available in this harness"
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS. All five acceptance criteria are covered by tests and the test/build run passed (exit 0). Security review found no issue. Open, for a human to decide: the merged specs of issue-88 and issue-90 say the JSON API, the order detail page and the shared summary query stay unchanged, and this change adds discountCode to them. Not a blocker for human review.",
+    "at": "2026-12-25T10:45:50.893Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence complete; migration 017 is additive (nullable column, no default, no rewrite) and applied at startup; old code does not use the column; tests and build exit 0; review and security show no open findings. Rollback drops the column and any codes stored since deploy, which is a rollback cost, not a deploy risk.",
-    "at": "2026-12-25T08:48:25.857Z"
+    "summary": "CONCERNS, not a blocker. The migration is an additive nullable column with no default. Tests and build passed (exit 0) and the security review found nothing. Points for the human: rolling back by dropping discount_code would destroy every stored code, which the spec's rollback text does not say; the merged specs of issue-88 and issue-90 conflict with adding discountCode to GET /api/orders and the order page (open in review.md); the code is shown to customers on their own order pages, which is assumed, not confirmed.",
+    "at": "2026-12-25T10:46:17.853Z"
   }
 ]

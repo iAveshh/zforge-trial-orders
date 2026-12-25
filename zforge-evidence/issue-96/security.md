@@ -1,14 +1,14 @@
 # Security review of issue-96 (discount code on orders)
 
-Scan performed. Read by hand from `git diff origin/main...HEAD`; `/security-review` was not run.
+Scan performed: yes. Read by hand from `git diff main...HEAD` (source, migration 017, docs/api.md, tests). `/security-review` was not called.
 
-- Injection: the code is bound as a query parameter (`$3`) in `src/orders/store.ts`; no string concatenation of user input into SQL. Result: no issue.
-- Output encoding (XSS): the code is rendered on the order page with the `html` tagged template (`src/web/html.ts`), which renders interpolated values through `render`, the same path as the existing `note` field. The form input is a plain `<input maxlength="20">` with no raw HTML. Result: no issue.
-- Input validation: the reader enforces `max: 20` on the server for both the JSON body and the HTML form POST, so a longer value is refused, not truncated. Result: no issue.
-- Authorization and authentication: no route, role or session check is added or changed. The new field is set only through the existing create routes, which keep their checks. The order page is shared with customers, who see the code only on their own orders, as with the rest of the page (the spec records this as an assumption). Result: no change to access rules.
-- Secrets and logging: no secret, token or environment value is added, and no new log line is written. Result: no issue.
-- Dependencies: no package or lockfile change in the diff. Result: none.
-- Unsafe deserialization and command execution: none added; the migration is a fixed `ALTER TABLE ... ADD COLUMN`. Result: none.
-- Data exposure: the code is returned only in order answers that already return the order; the CSV export and e-mails are unchanged. Result: no new exposure.
+Items examined and result:
 
-Findings: none.
+- Injection: the code is written with a bound parameter (`$3`) in `createOrder` (`src/orders/store.ts`). Output is rendered in `orderPage` (`src/orders/pages.ts`) through the escaping `html` template (`src/web/html.ts`), like every other value on the page. Result: no injection found.
+- Authorization and authentication: no route is added. `POST /api/orders` and the form `POST /orders` keep their existing session and role checks; the order page keeps its existing owner check. The code is shown to whoever may already see the order, as the spec states. Result: unchanged, no new exposure.
+- Secrets in code or logs: no secret, token or environment value is added. The code is not logged by the new code. Result: none found.
+- Dependency changes: `package.json` and the lock file are not in the diff. Result: none.
+- Unsafe deserialization or command execution: none added. Input is read by the existing `readText` reader with a 20-character maximum (server-side, so a longer value sent straight to the API is refused). Result: none found.
+- Data exposure: the discount code of an order is shown only on that order's page; the list, CSV export and e-mails do not carry it (the list JSON does, as the spec intends). Result: no new exposure beyond the spec.
+
+Result: no security finding.
