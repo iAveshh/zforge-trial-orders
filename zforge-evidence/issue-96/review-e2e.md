@@ -1,34 +1,36 @@
-# End to end review, issue-96 (PR 111)
+# End to end check: issue-96, PR 111
 
-The app ran at http://127.0.0.1:3000 (GET /health: 200, database and invoice service ok). Requests went through `review http` with the admin, staff and customer cookies listed in the app log; the cookie values are not repeated here. The database was empty at the start, so the test customer, product and orders were created during this review.
+App: http://127.0.0.1:3000 (running). Used: api (`review http`) and browser (`review screenshot`). Sessions: admin, staff and customer cookies from `zforge-work/e2e/app.log`.
 
-## Criterion 1: optional discount code, at most 20 characters, refused above
+## Criterion 1: optional discount code, at most 20 characters, refused when longer
 
-1. pass: POST /api/orders with a 21-character code: 400 invalid_input, "Discount code is too long (at most 20 characters)".
-2. pass: POST /api/orders with a 20-character code: 201, discountCode returned unchanged (order 1).
-3. pass: POST /orders (form) with a 21-character code: 400, page text "Discount code is too long (at most 20 characters)".
-4. pass: POST /orders (form) with discountCode FORM-2026: 303 to /orders/4, and the order lists the code.
-5. pass: GET /orders/new: input name="discountCode" maxlength="20".
+- POST /api/orders with 21 characters (admin): 400 invalid_input, "Discount code is too long (at most 20 characters)". PASS
+- POST /api/orders with 20 characters (admin): 201, code kept (order 1). PASS
+- POST /orders with 21 characters (urlencoded form, admin): 400, same message, no order created. PASS
+- POST /orders with a valid code (admin): 303 to /orders/3. PASS
+- GET /orders/new: input name="discountCode" maxlength="20". PASS
 
-## Criterion 2: discountCode in the API, the stored code or null
+## Criterion 2: the order carries discountCode, the code or null
 
-6. pass: POST /api/orders with FLYER-2026: discountCode FLYER-2026 (order 2).
-7. pass: POST /api/orders with a blank code "   ": discountCode null (order 3).
-8. pass: GET /api/orders lists orders 1 to 4 with their codes or null.
+- Order 1 (20-character code): discountCode echoed. PASS
+- Order 2 (no code): discountCode null. PASS
+- Blank code "   " (order 2 request body with blank value): discountCode null. PASS
+- GET /api/orders: each order shows its code or null (orders 1 to 3). PASS
 
 ## Criterion 3: the order page shows the code
 
-9. pass: GET /orders/2 as admin: `<dt>Discount code</dt> <dd>FLYER-2026</dd>`.
-10. pass: GET /orders/2 as the customer account review-customer: the same row.
+- GET /orders/1 as the customer account: "Discount code" row with AAAAAAAAAAAAAAAAAAAA. PASS
+- Browser screenshot of /orders/1 (review-e2e-1.png): shows the sign-in page, since the browser holds no session. Not counted as evidence; the API check above covers the page.
 
-Screenshot review-e2e-1.png: the browser held no session, so it shows the sign-in page. It is not evidence for this criterion; checks 9 and 10 are the evidence.
+## Criterion 4: orders made before the change
 
-## Criterion 4: orders from before the change show null and no code
-
-11. pass: order 3, made with no code: discountCode null in GET /api/orders, and GET /orders/3 has no Discount code row. No order from before the migration exists in the review database; the pre-migration case is covered by the migration test in the trusted test output, which passed.
+- Order 2 (no code): discountCode null in GET /api/orders; GET /orders/2 has no Discount code row. PASS
+- No pre-change order exists in the review database. The pre-migration path rests on the trusted migration test, which passed (test-output.txt).
 
 ## Criterion 5: the code changes no price, total or invoice
 
-12. pass: orders 2 (with code) and 3 (without) each had one line (REV-1, quantity 2, 1250 cents, tax 2000), were placed and invoiced: INV-2026-00001 and INV-2026-00002 both net 3250, tax 500, total 3750.
+- Orders 1 (code) and 2 (no code), same line (REV-1, quantity 2, 1250, tax 2000), placed and invoiced: INV-2026-00001 and INV-2026-00002, both net 3250, tax 500, total 3750. PASS
 
-Totals: 12 passed, 0 failed.
+## Totals
+
+- Passed: 10. Failed: 0. The browser screenshot is not counted.
