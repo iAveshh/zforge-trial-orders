@@ -12,9 +12,9 @@ import type { ListedOrder } from './sort.js';
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
 /**
- * Whether a placed order is past its delivery date on `today` (YYYY-MM-DD). The comparison is a plain string
- * comparison of YYYY-MM-DD values, correct because `src/db/pool.ts` maps DATE to text. On the delivery date
- * itself the order is not yet overdue.
+ * An order is overdue when it is placed, not shipped yet, and its delivery date has passed. On the delivery date
+ * itself it is still in time. `today` is YYYY-MM-DD, and so is the delivery date (`src/db/pool.ts` maps DATE to
+ * text), so comparing the texts compares the days.
  */
 export function isOverdue(order: Pick<OrderSummary, 'status' | 'deliveryDate'>, today: string): boolean {
   return order.status === 'placed' && order.deliveryDate !== null && order.deliveryDate < today;
