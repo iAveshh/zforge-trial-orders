@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "bdcb5c408aa307dab9de3d863d0a67a725b371848e50151bac6be5b4ad6ea106",
-  "at": "2026-12-25T09:29:03.308Z",
+  "at": "2026-12-25T09:37:02.723Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -22,12 +22,25 @@
     "passed": 11,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "bdcb5c408aa307dab9de3d863d0a67a725b371848e50151bac6be5b4ad6ea106",
       "at": "2026-12-25T09:29:03.308Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "bdcb5c408aa307dab9de3d863d0a67a725b371848e50151bac6be5b4ad6ea106",
+      "at": "2026-12-25T09:37:02.723Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -42,62 +55,62 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires staff API cancel of a placed order to be 403 not_allowed, order stays placed. E2E: POST /api/orders/3/cancel as staff -> 403 {\"error\":{\"code\":\"not_allowed\"}}; GET /api/orders as admin shows order 3 still placed. Code: src/orders/store.ts:227-229 throws AppError(403,'not_allowed') after lockOrder when viewer==='staff' && from==='placed'."
+      "evidence": "Spec: staff API cancel of a placed order is 403 not_allowed, order stays placed. Review http POST /api/orders/3/cancel as staff (order 3 placed): 403 {\"error\":{\"code\":\"not_allowed\",\"message\":\"Only an admin can cancel a placed order\"}}. Code: src/orders/store.ts:226-229. Stays placed: orders 4 and 5 remained placed after their refused cancels (GET /api/orders)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires form cancel of placed order refused with same error, order stays placed. E2E: POST /orders/4/cancel as staff -> 403 HTML page with data-code=\"not_allowed\"; order 4 still placed in GET /api/orders. Form route shares action() in src/orders/routes.ts:91."
+      "evidence": "Spec: staff form cancel of a placed order is refused with the same error, order stays placed. Review http POST /orders/4/cancel as staff (order 4 placed): 403 HTML with data-code=\"not_allowed\" and the message 'Only an admin can cancel a placed order'. GET /api/orders afterwards shows order 4 placed. Form route shares action('cancel') in src/orders/routes.ts."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires no Cancel button for staff on a placed order. E2E: GET /orders/4 as staff (status placed) shows Ship and Create invoice buttons and no form action=\"/orders/4/cancel\". Code: src/orders/pages.ts:98-99 gates the button on mayCancelPlaced."
+      "evidence": "Spec: staff order page of a placed order has no Cancel order button. Review http GET /orders/3 as staff (status placed): actions contain only Ship order and Create invoice forms; no form with action=\"/orders/3/cancel\". Code: src/orders/pages.ts:98-99 gates the button on mayCancelPlaced. Screenshot review-e2e-1.png shows the sign-in page (the browser has no session), so this check rests on the HTTP response."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires staff to see Cancel on a draft and cancel through it. E2E: GET /orders/1 as staff (draft) shows &lt;form method=\"post\" action=\"/orders/1/cancel\">&lt;button>Cancel order&lt;/button>; POST /orders/1/cancel as staff -> 303 location /orders/1; order 1 now cancelled in GET /api/orders."
+      "evidence": "Spec: staff sees Cancel order on a draft and cancelling through it works. Review http GET /orders/1 as staff (draft): form method=post action=\"/orders/1/cancel\" with button 'Cancel order'. POST /orders/1/cancel as staff: 303 location /orders/1; GET /api/orders then shows order 1 cancelled."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires staff API cancel of a draft 200 and cancelled. E2E: POST /api/orders/2/cancel as staff -> 200, status cancelled; order 2 cancelled in GET /api/orders."
+      "evidence": "Spec: staff API cancel of a draft is 200 and status cancelled. Review http POST /api/orders/2/cancel as staff (draft): 200, body status \"cancelled\"."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires admin cancel of a draft and a placed order, 200 cancelled. E2E: POST /api/orders/9/cancel (draft) as admin -> 200 cancelled; POST /api/orders/5/cancel (placed) as admin -> 200 status cancelled, confirmed in GET /api/orders."
+      "evidence": "Spec: admin cancel of a draft and of a placed order both 200 cancelled. Review http POST /api/orders/7/cancel as admin (draft): 200 cancelled. POST /api/orders/3/cancel as admin (placed): 200, status cancelled. Both confirmed in GET /api/orders."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires admin to see Cancel on a placed order. E2E: GET /orders/5 as admin (placed) contains &lt;form method=\"post\" action=\"/orders/5/cancel\">&lt;button>Cancel order&lt;/button>."
+      "evidence": "Spec: admin sees Cancel order on a placed order. Review http GET /orders/3 as admin (placed, before its cancel): form method=post action=\"/orders/3/cancel\" with button 'Cancel order'. Code: src/orders/routes.ts passes account?.role === 'admin' to orderPage."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Requires customer cancel refused 403 not_allowed. E2E: POST /api/orders/3/cancel as customer -> 403 {\"error\":{\"code\":\"not_allowed\",\"message\":\"Not allowed for a customer account\"}}; order 3 stayed placed. Test: test/cancel-rights.test.ts 'criterion 8'."
+      "evidence": "Spec: customer cancel refused 403 not_allowed. Review http POST /api/orders/4/cancel as customer (placed): 403 {\"error\":{\"code\":\"not_allowed\",\"message\":\"Not allowed for a customer account\"}}. Order 4 stays placed in GET /api/orders."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Requires admin cancel of an invoiced order to be 409 invoiced. E2E: invoice created for order 6 (INV-2026-00001), then POST /api/orders/6/cancel as admin -> 409 {\"code\":\"invoiced\"}; order 6 still placed. Code: src/orders/store.ts:232-233 unchanged."
+      "evidence": "Spec: admin cancel of an invoiced order is 409 invoiced. Invoice INV-2026-00001 created on order 5 (review http POST /api/orders/5/invoice). Review http POST /api/orders/5/cancel as admin: 409 {\"error\":{\"code\":\"invoiced\",\"message\":\"An order with an invoice cannot be cancelled\"}}. Order 5 stays placed. Code: src/orders/store.ts:232-234."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "Requires staff cancel of a shipped order 409 wrong_status. E2E: order 7 shipped by admin, then POST /api/orders/7/cancel as staff -> 409 {\"code\":\"wrong_status\",\"message\":\"An order that is shipped cannot become cancelled\"}. Viewer check only fires for status placed (store.ts:227)."
+      "evidence": "Spec: staff cancel of a shipped order is 409 wrong_status. Order 6 shipped by admin (review http POST /api/orders/6/ship: status shipped). Review http POST /api/orders/6/cancel as staff: 409 {\"error\":{\"code\":\"wrong_status\",\"message\":\"An order that is shipped cannot become cancelled\"}}. The 403 check only applies to status placed (src/orders/store.ts:227)."
     },
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "Requires staff cancel of an invoiced placed order to be 403 not_allowed, not 409, and stay placed. E2E: invoice INV-2026-00002 on order 8, then POST /api/orders/8/cancel as staff -> 403 {\"code\":\"not_allowed\"}; GET /api/orders shows order 8 placed. The 403 check runs before the invoice check (store.ts:227 before :232). Test: test/cancel-rights.test.ts 'criterion 11'."
+      "evidence": "Spec: staff cancel of an invoiced placed order is 403 not_allowed, not 409, and stays placed. Review http POST /api/orders/5/cancel as staff (order 5 invoiced, placed): 403 {\"error\":{\"code\":\"not_allowed\"}}. GET /api/orders shows order 5 still placed. The 403 check runs before the invoice check (src/orders/store.ts:227 before :232)."
     },
     {
       "criterion": 12,
       "verdict": "met",
-      "evidence": "Requires automated tests for criteria 1 to 11 and npm run build and bash scripts/test.sh passing. Trusted zforge-evidence/issue-105/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: test/cancel-rights.test.ts 11 tests passed; 85 files, 1306 tests passed; build exit 0. The eleven 'criterion N' cases are in test/cancel-rights.test.ts."
+      "evidence": "Spec: automated tests cover criteria 1 to 11; npm run build and bash scripts/test.sh pass. Trusted zforge-evidence/issue-105/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: test/cancel-rights.test.ts 11 tests passed; 85 files, 1306 tests passed; build exit 0. Names in pr.md match the 'criterion N' cases in test/cancel-rights.test.ts."
     }
   ]
 }

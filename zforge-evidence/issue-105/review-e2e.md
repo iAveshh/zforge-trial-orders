@@ -1,22 +1,23 @@
-# End to end review, issue-105 (PR 127)
+# End to end check: issue-105 (PR 127)
 
-App at http://127.0.0.1:3000 (started by zforge; ready at /health). Sessions taken from the review log for the admin, staff and customer accounts. Requests sent with `node .zforge/zforge.mjs review http`. The review product (id 1) and orders 1 to 9 were created through the API for these checks.
+App: http://127.0.0.1:3000 (ready at /health). Requests sent with review http, using the admin, staff and customer Cookie headers from the app log. Set-up: product REV-1 (id 1), draft orders 1 to 7 for customer 1.
 
-| Criterion | Check | Result |
-|---|---|---|
-| 1 | POST /api/orders/3/cancel as staff (placed) -> 403 not_allowed; order 3 still placed | pass |
-| 2 | POST /orders/4/cancel as staff (placed, form) -> 403 page with data-code="not_allowed"; order 4 still placed | pass |
-| 3 | GET /orders/4 as staff (placed): no form action=/orders/4/cancel | pass |
-| 4 | GET /orders/1 as staff (draft): Cancel order button; POST /orders/1/cancel -> 303, order cancelled | pass |
-| 5 | POST /api/orders/2/cancel as staff (draft) -> 200, cancelled | pass |
-| 6 | POST /api/orders/9/cancel (draft) and POST /api/orders/5/cancel (placed) as admin -> 200, cancelled | pass |
-| 7 | GET /orders/5 as admin (placed): Cancel order button present | pass |
-| 8 | POST /api/orders/3/cancel as customer -> 403 not_allowed | pass |
-| 9 | POST /api/orders/6/cancel as admin (invoiced) -> 409 invoiced; order stays placed | pass |
-| 10 | POST /api/orders/7/cancel as staff (shipped) -> 409 wrong_status | pass |
-| 11 | POST /api/orders/8/cancel as staff (invoiced, placed) -> 403 not_allowed; order stays placed | pass |
-| 12 | Not an end to end check: the trusted test-result.json and test-output.txt show `bash scripts/test.sh && npm run build` exit 0 | (see criteria) |
+| Criterion | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | staff POST /api/orders/3/cancel (placed) | pass | 403 not_allowed; orders 4 and 5 stay placed |
+| 2 | staff POST /orders/4/cancel (form, placed) | pass | 403, data-code="not_allowed"; order 4 stays placed |
+| 3 | staff GET /orders/3 (placed) | pass | no form action="/orders/3/cancel" |
+| 4 | staff GET /orders/1 (draft), then staff form cancel | pass | button present; 303 to /orders/1; order 1 cancelled |
+| 5 | staff POST /api/orders/2/cancel (draft) | pass | 200, cancelled |
+| 6 | admin cancel of draft 7 and placed 3 | pass | 200, cancelled both |
+| 7 | admin GET /orders/3 (placed) | pass | form action="/orders/3/cancel" present |
+| 8 | customer POST /api/orders/4/cancel | pass | 403 not_allowed; order 4 stays placed |
+| 9 | admin POST /api/orders/5/cancel (invoiced) | pass | 409 invoiced; order 5 stays placed |
+| 10 | staff POST /api/orders/6/cancel (shipped) | pass | 409 wrong_status |
+| 11 | staff POST /api/orders/5/cancel (invoiced, placed) | pass | 403 not_allowed; order 5 stays placed |
 
-Screenshot: `review-e2e-1.png` was taken of /orders/4 without a session cookie, so it shows the sign-in page and is not evidence for any criterion. The checks above rely on the HTTP responses, not on that image.
+Screenshot: review-e2e-1.png shows the sign-in page, because the browser has no session. The signed-in page checks for criteria 3, 4 and 7 were made with review http, and the HTML of each response was read.
 
-Counts: criteria 1 to 11 checked end to end, 11 passed, 0 failed.
+Criterion 12 (tests and build) is not an end to end check; it rests on the trusted test-result.json and test-output.txt.
+
+Totals: 11 passed, 0 failed.
