@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:59:34.921Z",
+    "advisorError": "No advisor tool is available in this harness (advisor is disabled in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said STOP on the first draft: (1) invoices store no shipping column, so reprints of old invoices would send 1500 and fail checkSameTotals; (2) loaders for OrderLine lacked a products join; (3) heavy cases in the shared pricing JSON break the Python test. Changed: shipping on a stored invoice is derived as net minus line net (no migration), reprints use it, loaders named with JOIN products and weightGrams, heavy cases moved to test/price.test.ts.",
+    "at": "2026-12-25T08:00:28.444Z"
+  }
+]
