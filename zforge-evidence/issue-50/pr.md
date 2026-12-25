@@ -6,13 +6,13 @@ Accounts could only be added through the API, and an account could not be switch
 ## What changed
 - Migration `016_account_active.sql` adds `accounts.active` (boolean, default true), so every existing account stays on.
 - Sign-in refuses an account that is off with the same `wrong_credentials` answer and log line as a wrong password. A session is created only for an active account. The session lookup requires an active account, so a switched-off account loses access on its next request. A switch-off also deletes that account's sessions; switching it on again does not bring them back, and the account signs in again.
-- `GET /admin/accounts` (admins only) lists every account with its email, role, customer id and whether it is on or off. It has a form that adds an account with the same rules as `POST /api/accounts`, and a switch per account.
-- The switch is `POST /admin/accounts/:id/active`. An admin cannot switch off their own account. A switch takes a lock on the active admin rows in a fixed order, so two admins switching each other off at once cannot leave no active admin.
+- `GET /admin/accounts` (admins only) lists every account with its email, role, customer id and whether it is on or off. It has a form that adds an account with the same rules as `POST /api/accounts`, and a switch for each account other than the signed-in admin's own row.
+- The switch is `POST /admin/accounts/:id/active`. An admin cannot switch off their own account. A switch locks the active admin rows in a fixed order, so two admins switching each other off at once cannot leave no active admin.
 - The "Accounts" link in the navigation is shown to admins only.
 - `docs/api.md` and the accounts paragraph in `README.md` describe the page, its two form posts, the access rule, the `wrong_credentials` answer for an account that is off, and the `not_allowed` answers.
 
 ## How verified
-- `bash scripts/test.sh` (type check, the full test suite and the invoice service tests) and `npm run build` both passed in the verify run.
+- `bash scripts/test.sh` (type check and the full test suite) passed, and `npm run build` passed, in the verify run.
 - Existing tests were changed only where the spec says: the column list of `accounts`, the migration 015 test (which now also applies 016), and the staff-session comparison, which exempts only the new admin page, its two posts and the admin link. Every other page is still compared for admin and staff.
 - One line per acceptance criterion:
 - AC1: test/admin-accounts.test.ts "the admin accounts page", "shows admin every account with its email, role, customer id and on or off state, and no password hash" - passed
@@ -32,7 +32,8 @@ Accounts could only be added through the API, and an account could not be switch
 - AC15: test/admin-accounts.test.ts "the admin accounts page", "shows the Accounts link to an admin only" - passed
 - AC16: test/admin-accounts.test.ts "the switch form on the admin accounts page", "sends a request with no session to sign-in"; and "the add-account form on the admin accounts page", "sends a request with no session to sign-in" - passed
 - AC17: test/admin-accounts.test.ts "documentation of the admin accounts page", "documents the page, its two posts, the switch-off answer and the refusals in docs/api.md" and "says in README.md that admins manage accounts in the browser and can switch them off and on" - passed
-- Not verified: the page has not been looked at in a browser. Its HTML is checked by the HTTP tests, not by eye.
+- Manual checks: none. The page has not been looked at in a browser. Its HTML is checked by the HTTP tests, not by eye.
+- Not verified: a browser walk-through of the page. The reviewer's AI-review record lists acceptance criteria 1-10 and 12-15 as unverified in its own run, because it had no admin session. Their tests are listed above and passed in the test run, but a person still needs to check them.
 
 ## Risk and rollback
 Risk is high: the change touches sign-in and sessions. The safeguards are: a switched-off account answers exactly like a wrong password; the session lookup requires an active account, so access ends on the next request even if the session delete is slow; the session insert at sign-in is guarded against a switch-off that is under way; an admin cannot switch off their own account; and the active admin rows are locked in a fixed order, with the caller re-checked under the lock.
