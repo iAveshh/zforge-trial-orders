@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T00:06:27.228Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Applied: docs Errors table rows; POST check order (origin/size, session, admin, body, email_taken); missing or unknown role refused as invalid_input; input limits named; migration default-then-drop spelled out; integer type for customer_id matching orders; risk wording on open routes; admin-creates-admin recorded as intended; unknown customerId as invalid_input recorded in Assumptions.",
+    "at": "2026-12-25T00:07:04.102Z"
+  }
+]
