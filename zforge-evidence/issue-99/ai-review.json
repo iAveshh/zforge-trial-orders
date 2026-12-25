@@ -1,7 +1,7 @@
 {
-  "round": 7,
-  "codeSig": "3dcc9c619a98c72e1a947a50f344bfda58e6e47103f0ed3f0404a6a94261516f",
-  "at": "2026-12-25T14:44:47.388Z",
+  "round": 8,
+  "codeSig": "cab63b12422f27727adcbe0763674dc4fb387d4109e96117941a2c4f91ed39c5",
+  "at": "2026-12-25T15:03:38.519Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -16,6 +16,18 @@
       "evidence": "docs/api.md:231 \"shippingCents\": 750, and docs/api.md:237 \"shippingCents is the shipping charged on the invoice\". Spec criterion 10: \"the invoice example in docs/api.md shows shipping_cents\". test/docs.test.ts asserts API does not contain shipping_cents.",
       "line": 231,
       "raisedRound": 1
+    },
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "src/pricing/totals.ts",
+      "title": "Threshold rule sits in totals.ts; the spec places it in price.ts",
+      "body": "The spec (Design) says the rule lives in one place, src/pricing/price.ts, with a function that takes priced lines and returns the shipping charge. The change keeps only the constants there (SHIPPING_CENTS, FREE_SHIPPING_FROM_CENTS). goodsNetCents, shippingChargeCents and totalsOf are in src/pricing/totals.ts. Behaviour is correct and pr.md discloses the location, so this is a layout difference, not a defect.",
+      "status": "open",
+      "suggestion": "Either move goodsNetCents and shippingChargeCents into src/pricing/price.ts (totals.ts imports them from there, as it already imports the constants), or amend the spec's Design line to name src/pricing/totals.ts.",
+      "evidence": "src/pricing/totals.ts:34 'export function shippingChargeCents(lines: PricedLine[]): number {'; src/pricing/price.ts holds only SHIPPING_CENTS and FREE_SHIPPING_FROM_CENTS. Spec Design: 'The rule lives in one place, src/pricing/price.ts'.",
+      "line": 34,
+      "raisedRound": 8
     }
   ],
   "bodyOnly": [
@@ -56,7 +68,7 @@
     "passed": 11,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -152,63 +164,78 @@
         "low": 0,
         "decision": 3
       }
+    },
+    {
+      "round": 8,
+      "codeSig": "cab63b12422f27727adcbe0763674dc4fb387d4109e96117941a2c4f91ed39c5",
+      "at": "2026-12-25T15:03:38.519Z",
+      "open": [
+        "src/pricing/totals.ts\u0000Threshold rule sits in totals.ts; the spec places it in price.ts"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 3
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: goods >= 100.00 net give shipping 0.00, total = goods + tax. App: GET /orders/1 (placed, goods 100.00, tax 20.00) Shipping 0.00, Net 100.00, Tax 20.00, Total 120.00; invoice 1 shippingCents 0, totalCents 12000. Code: src/pricing/totals.ts shippingChargeCents, inclusive threshold 10000."
+      "evidence": "Spec: goods >= 100.00 net give shipping 0.00, total = goods + tax. App: GET /orders/1 (draft, REV-A 100.00 at 20%) Shipping 0.00, Net 100.00, Tax 20.00, Total 120.00; POST /api/orders/1/invoice shippingCents 0, netCents 10000, totalCents 12000. Code: src/pricing/totals.ts shippingChargeCents, inclusive threshold."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: goods &lt; 100.00 net give 7.50, total = goods + tax + 7.50. App: GET /orders/3 (draft, goods 99.99, no tax) Shipping 7.50, Net 107.49, Total 107.49; GET /orders/4 and invoice 2 (goods 10.00, tax 2.00) Shipping 7.50, Net 17.50, Total 19.50, print shows Shipping 7.50."
+      "evidence": "Spec: goods &lt; 100.00 net give 7.50, total = goods + tax + 7.50. App: GET /orders/2 (draft, REV-B 99.99 at 0%) Shipping 7.50, Net 107.49, Total 107.49; POST /api/orders/3/invoice shippingCents 750, netCents 10749, totalCents 10749; GET /invoices/3 shows Shipping 7.50."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: draft total moves across 100.00 both ways. App, up: order 3 went from goods 99.99 (GET /orders/3 Shipping 7.50, Total 107.49) to 109.99 after adding product C (api CSV row 3 total 111.99, shipping 0.00 by the rule); order 2 at 109.99 shows Shipping 0.00, Total 111.99. Down: the app has no remove-line route; test/free-shipping.test.ts 'drops the shipping and the total by 7.50 ... and restores them when a line goes' removes the line by SQL and passed in test-output.txt."
+      "evidence": "Spec: a draft total moves across 100.00 both ways. Up: POST /api/orders/2/lines added REV-C at 0.01 to a 99.99 draft; GET /api/orders.csv row 2 total 100.00 (was 107.49, shipping now 0). Down: the app has no remove-line route; test/free-shipping.test.ts 'drops the shipping and the total by 7.50 ... and restores them when a line goes' removes the line by SQL and passed (zforge-evidence/issue-99/test-output.txt)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: order without invoice shows a Shipping row matching its total; HTML list and CSV totals equal it. App: GET /orders/2 (draft, no invoice) Shipping 0.00, Total 111.99; GET /orders?sort=total lists #​2 at 111.99; GET /api/orders.csv row 2 total 111.99. GET /orders/3 total 111.99 in list and CSV. src/orders/pages.ts adds the Shipping row."
+      "evidence": "Spec: an order without invoice shows a Shipping row matching its total; HTML list and CSV total equal it. App: draft order 1 GET /orders/1 Shipping 0.00, Total 120.00, CSV row 1 = 120.00; draft order 2 GET /orders/2 Shipping 7.50, Total 107.49 (CSV 100.00 after line C). src/orders/pages.ts adds the Shipping row. The HTML list was requested only after the orders were invoiced (GET /orders?sort=total shows 120.00, 107.49, 100.00), so the no-invoice list row is checked through the CSV, which uses the same totals."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: invoice page and printable invoice show the stored shipping. App: GET /invoices/2 Shipping 7.50, Total 19.50; GET /invoices/2/print Shipping 7.50, Total 19.50; GET /invoices/1/print Shipping 0.00, Total 120.00. Code: src/invoices/pages.ts Shipping row from invoice.shippingCents; src/invoices/store.ts printableInvoice passes invoice.shippingCents."
+      "evidence": "Spec: invoice page and printable invoice show the stored invoice's shipping. App: GET /invoices/3 Shipping 7.50, Total 107.49; GET /invoices/3/print Shipping 7.50, Total 107.49; GET /invoices/1/print Shipping 0.00, Total 120.00. Code: src/invoices/pages.ts Shipping row from invoice.shippingCents; printableInvoice passes invoice.shippingCents."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: an invoice made before the change prints 7.50 with its saved totals, no totals_differ. The app cannot create a pre-change invoice, so checked by tests that passed in test-output.txt: test/invoices.test.ts 'prints an invoice with stored shipping of 7.50 for goods of 100.00 or more, without a totals mismatch'; test/invoice-shipping-migration.test.ts 'stores 750 for an invoice made before the column existed'."
+      "evidence": "Spec: an invoice made before the change prints 7.50 with its saved totals, no totals_differ. The app cannot make a pre-change invoice now, so checked by passing tests (zforge-evidence/issue-99/test-output.txt, invoices.test.ts and invoice-shipping-migration.test.ts both passed): 'prints an invoice with stored shipping of 7.50 for goods of 100.00 or more, without a totals mismatch' and 'stores 750 for an invoice made before the column existed'."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: an invoice stores the shipping it used; total = goods net + tax + that charge. App: POST /api/orders/1/invoice gives shippingCents 0, netCents 10000, taxCents 2000, totalCents 12000; POST /api/orders/4/invoice gives shippingCents 750, netCents 1750, taxCents 200, totalCents 1950. Code: src/invoices/store.ts INSERT stores totals.shippingCents."
+      "evidence": "Spec: an invoice stores the shipping it used; total = goods net + tax + that charge. App: invoice 1 shippingCents 0, netCents 10000, taxCents 2000, totalCents 12000; invoice 2 shippingCents 0, totalCents 10000; invoice 3 shippingCents 750, netCents 10749, taxCents 0, totalCents 10749. Code: src/invoices/store.ts INSERT stores totals.shippingCents."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: payment is for the invoice total, with no shipping added. App: POST /api/invoices/1/pay (tok_ok) payment amountCents 12000 = invoice total 12000; POST /api/invoices/2/pay payment amountCents 1950 = invoice total 1950 (shipping included once, in the total). Code: src/invoices/store.ts payInvoice charges invoice.totalCents, unchanged."
+      "evidence": "Spec: payment is for the invoice total, with no shipping added. App: POST /api/invoices/1/pay with tok_ok returns payment amountCents 12000 (status succeeded), equal to invoice totalCents 12000; invoice status paid. Code: payInvoice charges invoice.totalCents, unchanged."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: shipping carries no tax; a refund never includes shipping; returns print unchanged. App: POST /api/orders/4/returns (shipped order with 7.50 shipping) gives refundCents 1200 = 10.00 + 2.00 tax; POST /api/returns/1/refund gives refundCents 1200. GET /returns/1/print shows Net 10.00, Tax 2.00, Total 12.00, no Shipping row. src/returns/print.ts is not in the diff."
+      "evidence": "Spec: shipping carries no tax; a refund never includes shipping; returns print unchanged. App: POST /api/orders/1/returns refundCents 12000 = net 10000 + tax 2000, no shipping; POST /api/returns/1/refund 200 refundCents 12000; GET /returns/1/print shows Net 100.00, Tax 20.00, Total 120.00 with no Shipping row. src/returns/print.ts is not in the change."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "Spec: README and docs/api.md describe the rule and the 100.00 threshold; the invoice example shows the shipping field. README.md line 55 states goods of 100.00 or more net ship free and that an invoiced order keeps its saved shipping. docs/api.md line 231 shows \"shippingCents\": 750 with netCents 3250 and line 237 describes it. The field name was accepted in d-1. test/docs.test.ts passed."
+      "evidence": "Spec: README and docs/api.md describe the rule and the 100.00 threshold; the invoice example shows the shipping field. README.md line 10 (diff) states goods of 100.00 or more net ship free and that an invoiced order keeps its saved shipping. docs/api.md invoice example shows \"shippingCents\": 750 with netCents 3250 and the paragraph below it describes it; field name per decision d-1. test/docs.test.ts passed."
     },
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "Spec: an invoiced order shows its saved shipping on the order page, the HTML list (incl. sort) and the CSV, total = invoice total; the printed invoice matches. App: GET /orders/4 Shipping 7.50, Total 19.50 = invoice 2; GET /orders?sort=total lists 120.00, 111.99, 111.99, 19.50; GET /invoices/2/print Shipping 7.50. The pre-change case (stored 750 on goods >= 100.00) is covered by test/free-shipping.test.ts 'shows the 7.50 saved with the invoice everywhere' and 'sorts the invoiced order by the 7.50 saved with its invoice', which passed."
+      "evidence": "Spec: an invoiced order shows its saved shipping on the order page, in the HTML list (incl. sort) and in the CSV; total = invoice total; printed invoice matches. App: GET /orders/3 Shipping 7.50, Total 107.49 = invoice 3; list sort=total 120.00, 107.49, 100.00; CSV rows 1, 2, 3 = 120.00, 100.00, 107.49 = invoice totals; /invoices/3/print Shipping 7.50. Pre-change case (stored 750, goods >= 100.00): test/free-shipping.test.ts 'shows the 7.50 saved with the invoice everywhere' and 'sorts the invoiced order by the 7.50 saved with its invoice' passed."
     }
   ]
 }
