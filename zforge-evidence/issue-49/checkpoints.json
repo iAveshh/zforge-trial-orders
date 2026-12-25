@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS with 8 points: unknown /api paths order vs session gate; wording of writes in the customer list; customer order page must omit the product list and forms server-side; no invoice API exists; returns scope needed an assumption; ownership before invoice service calls; reuse of Context.session and one account lookup; README sentence on ADMIN_EMAIL/ADMIN_PASSWORD at first start. All 8 applied to the spec; the returns scope is kept and recorded under Assumptions for the spec gate.",
     "at": "2026-12-25T01:21:48.858Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T01:29:46.470Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS (wording/consistency). Changed: criterion 1 excludes open routes (covered by 2); open sign-in/sign-out POSTs answer as for anyone, so criterion 6 excludes them; unknown paths and methods for a customer answer 403 not_allowed (criterion 7); list route GET /api/orders/:id/returns uses Order not found; body checks and foreign Origin rule stated for any request with a body or changing method (criterion 11).",
+    "at": "2026-12-25T01:30:19.157Z"
   }
 ]
