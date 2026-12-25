@@ -50,5 +50,11 @@
     "summary": "",
     "at": "2026-12-25T08:42:16.608Z",
     "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence complete for a staging deploy of PR 113. Migration 017 adds a nullable column with a CHECK, no backfill, brief lock, low risk. Tests and build passed. Open decision d-1 is answered in the decisions file and the code matches it. Nit only: misleading variable name in getOrder.",
+    "at": "2026-12-25T09:04:52.539Z"
   }
 ]
