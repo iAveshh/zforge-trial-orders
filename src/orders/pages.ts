@@ -11,8 +11,45 @@ import type { ListedOrder } from './sort.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
-/** The list of orders. A customer's list has no "New order" link: a customer creates nothing. */
-export function ordersPage(orders: ListedOrder[], customerView = false): Html {
+/**
+ * The page of the order list: `page` is the page shown (null: a page value that is not valid), `lastPage` the number
+ * of the last page, and `query` the parameters of the request, which the page links keep.
+ */
+export interface Paging {
+  page: number | null;
+  lastPage: number;
+  query: URLSearchParams;
+}
+
+/** The address of a page of the order list: the other parameters kept, and no `page` for page 1. */
+function pageHref(query: URLSearchParams, page: number): string {
+  const params = new URLSearchParams(query);
+  params.delete('page');
+  if (page !== 1) params.set('page', String(page));
+  const text = params.toString();
+  return text === '' ? '/orders' : `/orders?${text}`;
+}
+
+/** The links between the pages: First page when the page is not valid or past the last one, then Previous and Next. */
+function pagingLinks({ page, lastPage: last, query }: Paging): Html | undefined {
+  const first =
+    page === null || page > last ? html`<a href="${pageHref(query, 1)}">First page</a>` : undefined;
+  const previous =
+    page !== null && page - 1 >= 1 && page - 1 <= last
+      ? html`<a href="${pageHref(query, page - 1)}">Previous</a>`
+      : undefined;
+  const next = page !== null && page + 1 <= last ? html`<a href="${pageHref(query, page + 1)}">Next</a>` : undefined;
+  if (first === undefined && previous === undefined && next === undefined) return undefined;
+  return html`<p>${first} ${previous} ${next}</p>`;
+}
+
+/**
+ * The list of orders. A customer's list has no "New order" link: a customer creates nothing. With `paging` the rows
+ * are shown only for a valid page up to the last one, and the page links follow the table; without it every row
+ * of `orders` is shown.
+ */
+export function ordersPage(orders: ListedOrder[], customerView = false, paging?: Paging): Html {
+  const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
@@ -29,7 +66,7 @@ export function ordersPage(orders: ListedOrder[], customerView = false): Html {
             </tr>
           </thead>
           <tbody>
-            ${orders.map(
+            ${shown.map(
               (order) => html`<tr>
                 <td><a href="/orders/${order.id}">#${order.id}</a></td>
                 <td class="name">${order.customerName}</td>
@@ -41,7 +78,8 @@ export function ordersPage(orders: ListedOrder[], customerView = false): Html {
             )}
           </tbody>
         </table>
-      </div>`,
+      </div>
+      ${paging && pagingLinks(paging)}`,
   );
 }
 
