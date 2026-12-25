@@ -6,10 +6,19 @@ import type { ReturnRecord } from '../returns/store.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
-import type { Order } from './store.js';
+import type { Order, OrderSummary } from './store.js';
 import type { ListedOrder } from './sort.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
+
+/**
+ * Whether a placed order is past its delivery date on `today` (YYYY-MM-DD). The comparison is a plain string
+ * comparison of YYYY-MM-DD values, correct because `src/db/pool.ts` maps DATE to text. On the delivery date
+ * itself the order is not yet overdue.
+ */
+export function isOverdue(order: Pick<OrderSummary, 'status' | 'deliveryDate'>, today: string): boolean {
+  return order.status === 'placed' && order.deliveryDate !== null && order.deliveryDate < today;
+}
 
 /** The list of orders. A customer's list has no "New order" link: a customer creates nothing. */
 export function ordersPage(orders: ListedOrder[], customerView = false): Html {
