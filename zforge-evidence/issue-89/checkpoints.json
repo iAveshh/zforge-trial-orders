@@ -37,5 +37,31 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS. Applied: the customer fixture is now named (access-customer setup, two orders for the customer plus one for another, with the expected rows); the AC5 test checks total order; order rows are identified by href=/orders/<id> instead of #<id>; Task 4 is stated as an explicit characterisation exception. Not applied: removing scripts/install.sh from the header, because it is the configured stack.installCommand, which the rules allow; the revision feedback is applied as before.",
     "at": "2026-12-25T08:49:23.471Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:07:57.995Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. The change meets acceptance criteria 1 to 7 of the spec; customer scope runs before the status filter; the API and CSV are untouched; the status values come only from the fixed STATUSES list. Test output shows 87 files and 1315 tests passing, the typecheck and the build passing. No blocking concern.",
+    "at": "2026-12-25T09:08:33.487Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:08:45.307Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: the change is low risk and the sandbox deploy is contained (temporary database only, no hosting). The only concern is that this verdict had not been recorded yet, which this record fixes. Evidence is complete (evidence verify passed with deploy.json excluded). Test result exit 0. Non-blocking notes: network.json lists refused hosts in report mode from earlier stages, and the tests still passed.",
+    "at": "2026-12-25T09:09:09.792Z"
   }
 ]
