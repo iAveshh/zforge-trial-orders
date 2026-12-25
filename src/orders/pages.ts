@@ -12,82 +12,64 @@ import { STATUSES, type Status } from './status.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
-<<<<<<< 6ed43ebc8a4913ab3ce0832c142cec408ff86e03
-/**
- * A sort link of the list. It keeps the customer search when there is one. A plain string, not Html: the template
- * escapes it, so the `&` between the parameters is written as `&amp;`.
- */
-function sortHref(key: string, search: string): string {
-  return search === '' ? `/orders?sort=${key}` : `/orders?sort=${key}&customer=${encodeURIComponent(search)}`;
-}
-
-/**
- * The list of orders, with the customer search field above it, holding the search text. A customer's list has no
- * "New order" link: a customer creates nothing.
- */
-export function ordersPage(orders: ListedOrder[], customerView = false, search = ''): Html {
-  return layout(
-    'Orders',
-    html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
-      <form method="get" action="/orders">
-        <label>Customer <input name="customer" maxlength="100" value="${search}"></label>
-        <button>Search</button>
-      </form>
-=======
 const capitalised = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
-/** A sort link of the list; the active status stays in it. */
-function listHref(sort: SortKey, status: Status | undefined): string {
-  return `/orders?sort=${sort}${status === undefined ? '' : `&status=${status}`}`;
+/**
+ * The address of the list with the parameters that are set: the sort, the status and the customer search. The search
+ * is URL-encoded, so `Miller & Sons` stays one value. The template escapes the `&` between the parameters.
+ */
+function listHref(sort: SortKey | undefined, status: Status | undefined, search: string): string {
+  const params: string[] = [];
+  if (sort !== undefined) params.push(`sort=${sort}`);
+  if (status !== undefined) params.push(`status=${status}`);
+  if (search !== '') params.push(`customer=${encodeURIComponent(search)}`);
+  return params.length === 0 ? '/orders' : `/orders?${params.join('&')}`;
 }
 
 /**
  * The status links above the list. With no filter, All is plain text; with a filter, All is a link and the active
- * status is plain text.
+ * status is plain text. The links keep the customer search.
  */
-function statusLinks(status: Status | undefined): Html {
-  const all = status === undefined ? 'All' : html`<a href="/orders">All</a>`;
+function statusLinks(status: Status | undefined, search: string): Html {
+  const all = status === undefined ? 'All' : html`<a href="${listHref(undefined, undefined, search)}">All</a>`;
   return html`<p class="statuses">${all}${STATUSES.map(
     (value) =>
-      html` ${value === status ? capitalised(value) : html`<a href="/orders?status=${value}">${capitalised(value)}</a>`}`,
+      html` ${value === status ? capitalised(value) : html`<a href="${listHref(undefined, value, search)}">${capitalised(value)}</a>`}`,
   )}</p>`;
 }
 
 /**
- * The list of orders, filtered by `status` when one is given (the rows are already filtered by the route).
- * A customer's list has no "New order" link: a customer creates nothing.
+ * The list of orders, with the customer search field above it holding the search text, and the status links. The
+ * rows are already filtered by the route. A customer's list has no "New order" link: a customer creates nothing.
  */
 export function ordersPage(
   orders: ListedOrderRow[],
   customerView: boolean,
   status: Status | undefined,
   sort: SortKey,
+  search = '',
 ): Html {
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
-      ${statusLinks(status)}
->>>>>>> e0e8ebfcfeb40e8720187d8def2c8fae98477c50
+      ${statusLinks(status, search)}
+      <form method="get" action="/orders">
+        ${status !== undefined && html`<input type="hidden" name="status" value="${status}">`}
+        <label>Customer <input name="customer" maxlength="100" value="${search}"></label>
+        <button>Search</button>
+      </form>
       <div class="table">
         <table>
           <thead>
             <tr>
               <th>Order</th>
-<<<<<<< 6ed43ebc8a4913ab3ce0832c142cec408ff86e03
-              <th><a href="${sortHref('customer', search)}">Customer</a></th>
-              <th>Status</th>
-              <th><a href="${sortHref('date', search)}">Created</a></th>
-              <th>Delivery</th>
-              <th class="number"><a href="${sortHref('total', search)}">Total</a></th>
-=======
-              <th><a href="${listHref('customer', status)}">Customer</a></th>
+              <th><a href="${listHref('customer', status, search)}">Customer</a></th>
               <th>City</th>
               <th>Status</th>
-              <th><a href="${listHref('date', status)}">Created</a></th>
+              <th><a href="${listHref('date', status, search)}">Created</a></th>
               <th>Delivery</th>
               <th class="number">Lines</th>
-              <th class="number"><a href="${listHref('total', status)}">Total</a></th>
->>>>>>> e0e8ebfcfeb40e8720187d8def2c8fae98477c50
+              <th class="number"><a href="${listHref('total', status, search)}">Total</a></th>
             </tr>
           </thead>
           <tbody>

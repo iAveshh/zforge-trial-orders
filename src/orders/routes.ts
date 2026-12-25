@@ -98,17 +98,11 @@ export const orderRoutes: Route[] = [
     customerAllowed: true,
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
-<<<<<<< 6ed43ebc8a4913ab3ce0832c142cec408ff86e03
+      const status = parseStatusFilter(query);
       // The search narrows the orders the customer restriction already allows; it never widens them.
       const search = parseCustomerSearch(query);
-      const orders = await listOrders(pool, customerOf(account), search);
-      const lines = await listLinesOf(pool, orders.map((order) => order.id));
-      const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account), search) };
-=======
-      const status = parseStatusFilter(query);
       // The customer scope applies first, so a customer only ever sees its own orders.
-      const orders = filterByStatus(await listOrders(pool, customerOf(account)), status);
+      const orders = filterByStatus(await listOrders(pool, customerOf(account), search), status);
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       const rows = orders.map((order) => {
@@ -120,8 +114,7 @@ export const orderRoutes: Route[] = [
           customerCity: cities.get(order.customerId) ?? '',
         };
       });
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account), status, sort) };
->>>>>>> e0e8ebfcfeb40e8720187d8def2c8fae98477c50
+      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account), status, sort, search) };
     },
   },
   {
