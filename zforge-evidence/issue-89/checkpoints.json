@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict APPROVE. Nit applied: the spec now says ordersPage gains the active status and sort key parameters and that its callers are updated. Also reworded the tier sentence in Risks and rollback to cite the run prompt's medium tier and the touched files.",
     "at": "2026-12-25T08:35:52.538Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:41:18.927Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, all addressed in the plan: one commit rule for Tasks 2 and 3 removed (each commit green, Task 2 passes undefined status); Task 4 marked as characterisation, not a red step; test helpers named (startApp, newProduct, placedOrder, access-customer setup); the All link is always a link; ordersPage caller confirmed as src/orders/routes.ts only and OrderSummary.status typed Status.",
+    "at": "2026-12-25T08:42:01.577Z"
   }
 ]
