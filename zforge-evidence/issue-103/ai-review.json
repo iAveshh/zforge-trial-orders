@@ -22,25 +22,25 @@
       "id": "d-pino-version",
       "severity": "decision",
       "file": "PR description",
+      "criterion": 7,
       "title": "Accept pino 10.4.0 as the pinned version?",
       "body": "On zforge-evidence/issue-103/spec.md (not a file this change touches):\n\nOpen question in the spec: which exact pino version to pin. The build chose pino 10.4.0 (the latest stable release it could find that supports Node >=22) and recorded it in package.json and package-lock.json. This review could not check the registry, so the choice of 10.4.0 as the latest stable release is not confirmed here. Options: (a) accept 10.4.0 as the pinned version; (b) ask for a different exact version, which the builder would then pin in a new round. The pull request description names 10.4.0 and states that pino declares no Node engines field, so the Node >=22 check rests on the test and build runs.",
-      "status": "open",
-      "outside": true,
-      "criterion": 7,
       "suggestion": "Accept 10.4.0, or name another exact version.",
+      "status": "open",
       "evidence": "zforge-evidence/issue-103/spec.md Open questions: 'Exact pino version to pin ... the registry could not be consulted during intake'. package.json diff: \"pino\": \"10.4.0\". pr.md How verified AC7 and Risk: pino 10.4.0 pinned exactly in both files.",
+      "outside": true,
       "raisedRound": 1
     },
     {
       "id": "d-log-identifiers",
       "severity": "decision",
       "file": "PR description",
+      "criterion": 1,
       "title": "Accept matched paths with ids in the request log?",
       "body": "On zforge-evidence/issue-103/spec.md (not a file this change touches):\n\nTrade-off in logging. Each request line on standard output holds the method, the matched path as requested (for example /api/orders/123/lines, so the numeric ids of orders, customers and similar records), the status and the duration. Nothing else is logged. Stored: the lines are written to standard output, so whatever keeps the process output keeps them. Retention: the application does not set one; it depends on the host or the log collector. Who can read: anyone with access to those logs. The spec accepts this under Risks and rollback; this decision confirms it. Options: (a) accept matched paths as they are, as the ticket asks; (b) log route templates such as /api/orders/:id instead, which the spec rejects in Alternatives.",
       "status": "open",
-      "outside": true,
-      "criterion": 1,
       "evidence": "src/app.ts:178-186: path: found ? path : undefined, the real request path. zforge-evidence/issue-103/spec.md Risks and rollback: 'Path segments of matched routes are logged as requested ... The ticket asks for the path, so this is accepted.' zforge-work/e2e/app.log lines 22-29: path values such as \"/api/me\" and \"/api/sign-out\" with no query string, cookie or body.",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -48,8 +48,8 @@
       "severity": "high",
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
-      "status": "open",
       "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: Pin, lock and tests are met: package.json and package-lock.json pin pino 10.4.0 with no range; test-result.json exitCode 0. Node >=22 compatibility cannot be checked here: pino 10.4.0 declares no engi",
+      "status": "open",
       "raisedRound": 3
     }
   ],
@@ -143,5 +143,6 @@
       "verdict": "unverified",
       "evidence": "Pin, lock and tests are met: package.json and package-lock.json pin pino 10.4.0 with no range; test-result.json exitCode 0. Node >=22 compatibility cannot be checked here: pino 10.4.0 declares no engines field and the registry is not reachable. pr.md names 10.4.0 but lists its Node >=22 compatibility as not verified. A person must decide."
     }
-  ]
+  ],
+  "dismissReadTo": 8062205332
 }
