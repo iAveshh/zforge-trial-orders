@@ -1,0 +1,41 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T06:32:42.563Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: AC4 was not testable and AC3 had no named test; AC4 now names the products and warehouse-detail pages in the new test; the new test is named as covering AC1 to AC4; verified that layout renders the h1 before content.",
+    "at": "2026-12-25T06:32:59.432Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T06:47:52.269Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change is small, matches the spec (AC1 to AC4 in the new test, AC5 from test-result.json exit 0 and build exit 0), and review.md and security.md agree with the diff. No blocking concern.",
+    "at": "2026-12-25T06:48:09.005Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T06:48:21.869Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete and verified; the change is one static sentence on one page with no data, schema, route or dependency change; rollback is a plain revert. Deploy is a sandbox check, not irreversible.",
+    "at": "2026-12-25T06:48:40.319Z"
+  }
+]

@@ -157,6 +157,7 @@ describe('warehouses overview', () => {
     }
   });
 
+<<<<<<< f83330fd4a7c06a3299a82daceb4dcf016c4bee8
   it('shows the count paragraph once, between the heading and the table, with the number of listed warehouses (AC1, AC4)', async () => {
     const page = (await app.get('/warehouses')).text;
     expect(page.split('class="count"').length - 1).toBe(1);
@@ -187,6 +188,21 @@ describe('warehouses count with one warehouse', () => {
 describe('warehouses count with no warehouses', () => {
   it('reads 0 warehouses with no warehouses (AC3)', () => {
     expect(warehousesPage([]).text).toContain('<p class="count">0 warehouses</p>');
+=======
+  it('says in one sentence between the heading and the table that a click on a name shows the stock (AC1 to AC4)', async () => {
+    const sentence = 'Click a name to see the stock of a warehouse.';
+    const page = (await app.get('/warehouses')).text;
+    expect(page).toContain(sentence);
+    expect(page.indexOf('<h1>Warehouses</h1>')).toBeLessThan(page.indexOf(sentence));
+    expect(page.indexOf(sentence)).toBeLessThan(page.indexOf('<div class="table">'));
+    expect(headerCells(page)).toEqual(['Name', 'City']);
+    for (const warehouse of listedWarehouses(page)) {
+      expect(page).toContain(`<a href="/warehouses/${warehouse.id}">${warehouse.name}</a>`);
+    }
+    const main = await mainId(app);
+    expect((await app.get('/products')).text).not.toContain(sentence);
+    expect((await app.get(`/warehouses/${main}`)).text).not.toContain(sentence);
+>>>>>>> 5af7015b634025881ba898dbb40d50e25d8a2d5a
   });
 });
 

@@ -7,7 +7,11 @@ export function warehousesPage(warehouses: Warehouse[]): Html {
   const count = warehouses.length === 1 ? '1 warehouse' : `${warehouses.length} warehouses`;
   return layout(
     'Warehouses',
+<<<<<<< f83330fd4a7c06a3299a82daceb4dcf016c4bee8
     html`<p class="count">${count}</p>
+=======
+    html`<p>Click a name to see the stock of a warehouse.</p>
+>>>>>>> 5af7015b634025881ba898dbb40d50e25d8a2d5a
       <div class="table">
         <table>
           <thead><tr><th>Name</th><th>City</th></tr></thead>
