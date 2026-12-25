@@ -1,0 +1,71 @@
+{
+  "round": 1,
+  "codeSig": "59b5cabd12671ad8a4df5e2f5c7070bd394ec2b5654ab74118302e392bcb9281",
+  "at": "2026-12-25T09:08:56.193Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 5,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "59b5cabd12671ad8a4df5e2f5c7070bd394ec2b5654ab74118302e392bcb9281",
+      "at": "2026-12-25T09:08:56.193Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires a placed order with a delivery date before today to show Overdue. src/orders/pages.ts:19-21 isOverdue and :45 render it. No past date can be set through the app (placing gives +5 days). Trusted test 'marks a placed order whose delivery date is in the past' passed (zforge-evidence/issue-92/test-output.txt)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires no Overdue for placed orders on or after today. GET /orders as staff: row #​2 'placed', delivery 2026-12-30, no Overdue. Trusted tests 'does not mark a placed order whose delivery date is in the future' and 'is not overdue on the delivery date itself' passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires no Overdue for drafts. GET /orders as staff: row #​1 'draft', no Overdue. isOverdue requires status placed (src/orders/pages.ts:20). Trusted test 'does not mark a draft, even with a past delivery date' passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires no Overdue for shipped orders. GET /orders as staff: row #​3 'shipped', no Overdue. Trusted test 'does not mark a shipped order, even with a past delivery date' passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires no Overdue for cancelled orders. GET /orders as staff: row #​4 'cancelled', no Overdue. Trusted test 'does not mark a cancelled order, even with a past delivery date' passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires the same mark in the staff and customer lists. One row template in src/orders/pages.ts:42-49 serves both views; routes.ts:102 passes the same today. Trusted test 'shows the mark to a customer on its own list, and the staff row for the same order matches' passed. The customer account has no orders in the review database, so not checked over HTTP."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Requires no Overdue on the order page, customer-detail table and CSV. GET /orders/2, GET /customers/2 and GET /api/orders.csv contain no Overdue. The diff changes only ordersPage in src/orders/pages.ts."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Requires the existing tests and npm run build to pass. zforge-evidence/issue-92/test-result.json: 'bash scripts/test.sh && npm run build', exitCode 0; test-output.txt shows 1309 tests passed in 85 files, and the build exited 0."
+    }
+  ]
+}
