@@ -9,7 +9,7 @@ import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
-import { parseSort, sortOrders } from './sort.js';
+import { parseSort, sortOrders, type ListedOrder } from './sort.js';
 import {
   addLine,
   cancelOrder,
@@ -22,6 +22,15 @@ import {
   shipOrder,
   type Order,
 } from './store.js';
+
+/** The status of the invoice of each order that has one, by order id. An order with no invoice is not in the map. */
+async function listInvoiceStates(pool: Context['pool'], orderIds: number[]): Promise<Map<number, 'open' | 'paid'>> {
+  const states = new Map<number, 'open' | 'paid'>();
+  if (orderIds.length === 0) return states;
+  const result = await pool.query('SELECT order_id, status FROM invoices WHERE order_id = ANY($1::int[])', [orderIds]);
+  for (const row of result.rows) states.set(row.order_id, row.status);
+  return states;
+}
 
 function create({ pool, fields }: Context, read: Fields = fields): Promise<Order> {
   const { customerId, note } = readNewOrder(read);
@@ -97,8 +106,14 @@ export const orderRoutes: Route[] = [
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
       const orders = await listOrders(pool, customerOf(account));
-      const lines = await listLinesOf(pool, orders.map((order) => order.id));
-      const rows = orders.map((order) => ({ ...order, totals: orderTotals(lines.get(order.id) ?? []) }));
+      const ids = orders.map((order) => order.id);
+      const lines = await listLinesOf(pool, ids);
+      const states = await listInvoiceStates(pool, ids);
+      const rows: ListedOrder[] = orders.map((order) => ({
+        ...order,
+        totals: orderTotals(lines.get(order.id) ?? []),
+        invoiceState: states.get(order.id) ?? 'none',
+      }));
       return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
     },
   },

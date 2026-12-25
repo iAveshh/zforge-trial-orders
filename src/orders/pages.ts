@@ -23,6 +23,7 @@ export function ordersPage(orders: ListedOrder[], customerView = false): Html {
               <th>Order</th>
               <th><a href="/orders?sort=customer">Customer</a></th>
               <th>Status</th>
+              <th>Invoice</th>
               <th><a href="/orders?sort=date">Created</a></th>
               <th>Delivery</th>
               <th class="number"><a href="/orders?sort=total">Total</a></th>
@@ -34,6 +35,7 @@ export function ordersPage(orders: ListedOrder[], customerView = false): Html {
                 <td><a href="/orders/${order.id}">#${order.id}</a></td>
                 <td class="name">${order.customerName}</td>
                 <td>${order.status}</td>
+                <td>${order.invoiceState}</td>
                 <td>${day(order.createdAt)}</td>
                 <td>${order.deliveryDate}</td>
                 <td class="number">${formatCents(order.totals.totalCents)}</td>

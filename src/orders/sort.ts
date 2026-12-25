@@ -5,9 +5,10 @@ export type SortKey = 'date' | 'customer' | 'total';
 
 const KEYS: readonly SortKey[] = ['date', 'customer', 'total'];
 
-/** An order of the list, with the totals shown in the Total column. */
+/** An order of the list, with the totals shown in the Total column and the state shown in the Invoice column. */
 export interface ListedOrder extends OrderSummary {
   totals: Totals;
+  invoiceState: 'none' | 'open' | 'paid';
 }
 
 /** The sort of the list from the query string. One value only; anything else means date. */
