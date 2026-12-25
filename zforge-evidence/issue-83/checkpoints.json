@@ -38,9 +38,29 @@
     "at": "2026-12-25T07:17:02.463Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:38:22.633Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Source change limited to src/price-lists/pages.ts and test/price-list-pages.test.ts; the count uses lists.length through the html template and the singular rule matches the spec. Tests cover AC1 to AC4 and AC6; test run exit 0 with 1289 passing and build exit 0 (test-output.txt). review.md and security.md show no findings. No clash with issue-81 (different page). Nit only: no class on the count paragraph, unlike the warehouses sentence.",
+    "at": "2026-12-25T07:38:42.394Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:38:47.664Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not STOP: change is presentation-only (one sentence in priceListsPage plus tests), no schema, config or dependency change, rollback is a revert. Non-blocking notes: AC5 escaping is checked by reading, not a test; the open question on showing 0 price lists is still open; network refusals are reported in network.json, not enforced; evidence files are uncommitted for the workflow to persist.",
-    "at": "2026-12-25T07:17:34.819Z"
+    "summary": "CONCERNS, not STOP. Source change is correct and covered by tests; evidence verifies complete. Concerns for the human: deploy.json (07:26) predates this pre-deploy record (07:38), so the deploy gate was recorded after the deploy ran; the commit in deploy.json is an earlier evidence commit; refused egress to a logging host and pypi.org is in network.json and not explained in the evidence. The AI-review findings were checked: round 3 is green with no open findings, and the one open decision was answered by a person on the PR and matches the code.",
+    "at": "2026-12-25T07:39:22.378Z"
   }
 ]
