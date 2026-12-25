@@ -3,6 +3,7 @@ import { formWhole, MAX_ID, readWhole } from '../http/input.js';
 import type { Route } from '../http/router.js';
 import { listOrdersOfCustomer, type OrderSummary } from '../orders/store.js';
 import { listPriceListNames } from '../price-lists/store.js';
+import { shortCode } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import {
@@ -30,6 +31,7 @@ function customersPage(customers: Customer[]): Html {
           <thead>
             <tr>
               <th>Name</th>
+              <th>Short</th>
               <th>Email</th>
               <th>Address</th>
             </tr>
@@ -38,6 +40,7 @@ function customersPage(customers: Customer[]): Html {
             ${customers.map(
               (customer) => html`<tr>
                 <td class="name"><a href="/customers/${customer.id}">${customer.name}</a></td>
+                <td class="short">${shortCode(customer.name)}</td>
                 <td>${customer.email}</td>
                 <td class="name">${addressOf(customer)}</td>
               </tr>`,

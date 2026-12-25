@@ -1,10 +1,14 @@
+import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deliveryDate } from '../src/orders/delivery.js';
-import { listLinesOf } from '../src/orders/store.js';
+import { readNewOrder } from '../src/orders/input.js';
+import { createOrder, getOrder, listLinesOf, listOrders } from '../src/orders/store.js';
 import { formatCents } from '../src/shared/text.js';
 import { send } from './helpers/access.js';
 import { adminSession, startApp, type TestApp } from './helpers/app.js';
 import { startInvoiceService, type Running } from './helpers/invoice-service.js';
+import { hashPassword } from '../src/accounts/passwords.js';
+import { createAccount, createSession } from '../src/accounts/store.js';
 import { CUSTOMER } from './helpers/fixtures.js';
 import { mainStockOf, newOrder, newProduct, placedOrder, SHIPMENT, stockOf } from './helpers/orders.js';
 
@@ -17,6 +21,30 @@ afterAll(() => app.stop());
 /** The order page must not show the probe product as a line: a refused quantity saves nothing. */
 const expectNoProbeLine = async (orderId: number) =>
   expect((await app.get(`/orders/${orderId}`)).text).not.toContain('<td class="name">Quantity probe</td>');
+
+describe('reading a new order', () => {
+  const fields = (deliveryNote: unknown) => ({ customerId: 1, note: '', deliveryNote });
+
+  it('accepts a delivery note of 200 characters and refuses one of 201', () => {
+    expect(readNewOrder(fields('x'.repeat(200))).deliveryNote).toBe('x'.repeat(200));
+    expect(() => readNewOrder(fields('x'.repeat(201)))).toThrow('Delivery note is too long (at most 200 characters)');
+  });
+
+  it('does not count padding spaces, and saves the trimmed text', () => {
+    expect(readNewOrder(fields(`  ${'x'.repeat(200)}  `)).deliveryNote).toBe('x'.repeat(200));
+    expect(readNewOrder(fields('  ring at the back door  ')).deliveryNote).toBe('ring at the back door');
+  });
+
+  it('reads an empty or missing delivery note as null', () => {
+    expect(readNewOrder(fields('')).deliveryNote).toBeNull();
+    expect(readNewOrder(fields('   ')).deliveryNote).toBeNull();
+    expect(readNewOrder({ customerId: 1 }).deliveryNote).toBeNull();
+  });
+
+  it('refuses a delivery note that is not text', () => {
+    expect(() => readNewOrder(fields(42))).toThrow('Delivery note must be text');
+  });
+});
 
 describe('orders', () => {
   it('starts as a draft and lists the newest first', async () => {
@@ -217,6 +245,156 @@ describe('orders', () => {
       { quantity: 3, unitPriceCents: 250, taxRate: 2000, weightGrams: 300 },
     ]);
     expect((await listLinesOf(app.db.pool, [])).size).toBe(0);
+  });
+});
+
+describe('order source', () => {
+  const customerId = async () => (await app.post('/api/customers', CUSTOMER)).json.id as number;
+  const orderCount = async () => (await app.get('/api/orders')).json.orders.length as number;
+
+  it('is phone when the API call leaves it out or sends null', async () => {
+    const id = await customerId();
+    const omitted = await app.post('/api/orders', { customerId: id, note: '' });
+    const nulled = await app.post('/api/orders', { customerId: id, note: '', source: null });
+    expect(omitted.status).toBe(201);
+    expect(omitted.json.source).toBe('phone');
+    expect(nulled.status).toBe(201);
+    expect(nulled.json.source).toBe('phone');
+  });
+
+  it.each(['phone', 'email', 'web'])('keeps the source %s that the API call names', async (source) => {
+    const response = await app.post('/api/orders', { customerId: await customerId(), note: '', source });
+    expect(response.status).toBe(201);
+    expect(response.json.source).toBe(source);
+  });
+
+  it.each([
+    ['an empty text', ''],
+    ['a capitalised name', 'Phone'],
+    ['a name that is not offered', 'fax'],
+    ['a number', 1],
+    ['a boolean', true],
+  ])('refuses %s as a source, with 400 and no order', async (_name, source) => {
+    const id = await customerId();
+    const before = await orderCount();
+    const response = await app.post('/api/orders', { customerId: id, note: '', source });
+    expect(response.status).toBe(400);
+    expect(response.json.error.code).toBe('invalid_input');
+    expect(await orderCount()).toBe(before);
+  });
+
+  it('carries the source on the answer of the add-line call and in the list', async () => {
+    const product = await newProduct(app);
+    const order = (await app.post('/api/orders', { customerId: await customerId(), note: '', source: 'web' })).json;
+    const line = await app.post(`/api/orders/${order.id}/lines`, { productId: product.id, quantity: 1 });
+    expect(line.status).toBe(201);
+    expect(line.json.source).toBe('web');
+    const listed = (await app.get('/api/orders')).json.orders.find((row: { id: number }) => row.id === order.id);
+    expect(listed.source).toBe('web');
+  });
+});
+
+describe('order delivery note in the API and the form', () => {
+  const newCustomer = async () => (await app.post('/api/customers', CUSTOMER)).json;
+
+  it('takes deliveryNote on POST /api/orders and returns it in the order', async () => {
+    const customer = await newCustomer();
+    const response = await app.post('/api/orders', {
+      customerId: customer.id,
+      note: '',
+      deliveryNote: 'Ring at the back door',
+    });
+    expect(response.status).toBe(201);
+    expect(response.json.deliveryNote).toBe('Ring at the back door');
+  });
+
+  it('gives deliveryNote null on POST /api/orders without one', async () => {
+    const customer = await newCustomer();
+    const response = await app.post('/api/orders', { customerId: customer.id, note: '' });
+    expect(response.status).toBe(201);
+    expect(response.json.deliveryNote).toBeNull();
+  });
+
+  it('refuses a deliveryNote of 201 characters on POST /api/orders', async () => {
+    const customer = await newCustomer();
+    const response = await app.post('/api/orders', {
+      customerId: customer.id,
+      note: '',
+      deliveryNote: 'x'.repeat(201),
+    });
+    expect(response.status).toBe(400);
+    expect(response.json.error.code).toBe('invalid_input');
+  });
+
+  it('saves a padded deliveryNote trimmed', async () => {
+    const customer = await newCustomer();
+    const response = await app.post('/api/orders', {
+      customerId: customer.id,
+      note: '',
+      deliveryNote: '  Side gate  ',
+    });
+    expect(response.json.deliveryNote).toBe('Side gate');
+  });
+
+  it('saves the deliveryNote sent with the new-order form', async () => {
+    const customer = await newCustomer();
+    const created = await app.form('/orders', {
+      customerId: String(customer.id),
+      note: '',
+      deliveryNote: 'Ring twice',
+    });
+    expect(created.status).toBe(303);
+    const id = Number(created.location.split('/').pop());
+    expect((await getOrder(app.db.pool, id)).deliveryNote).toBe('Ring twice');
+  });
+
+  it('documents deliveryNote in the Orders section of docs/api.md', async () => {
+    const docs = await readFile(new URL('../docs/api.md', import.meta.url), 'utf8');
+    const start = docs.indexOf('## Orders');
+    const section = docs.slice(start, docs.indexOf('## Returns'));
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(section).toContain('deliveryNote');
+    const row = section.split('\n').find((line) => line.startsWith('| `POST /api/orders` |'));
+    expect(row).toContain('deliveryNote');
+    expect(row).toContain('at most 200 characters');
+  });
+});
+
+describe('order delivery note on the pages', () => {
+  it('has a delivery note input on the new-order form', async () => {
+    const page = (await app.get('/orders/new')).text;
+    expect(page).toContain('name="deliveryNote" maxlength="200"');
+  });
+
+  it('shows the delivery note on the order page, escaped', async () => {
+    const customer = await newOrder(app);
+    const order = await createOrder(app.db.pool, customer.customerId, '', 'Back <b>gate</b>');
+    const page = (await app.get(`/orders/${order.id}`)).text;
+    expect(page).toContain('<dt>Delivery note</dt>');
+    expect(page).toContain('Back &lt;b&gt;gate&lt;/b&gt;');
+    expect(page).not.toContain('<b>gate</b>');
+  });
+
+  it('shows no delivery note entry on the order page when there is none', async () => {
+    const order = await newOrder(app);
+    const page = (await app.get(`/orders/${order.id}`)).text;
+    expect(page).not.toContain('<dt>Delivery note</dt>');
+  });
+});
+
+describe('order delivery note in the store', () => {
+  it('stores the delivery note and returns it from getOrder', async () => {
+    const customer = await newOrder(app);
+    const order = await createOrder(app.db.pool, customer.customerId, '', 'Ring at the back door');
+    expect(order.deliveryNote).toBe('Ring at the back door');
+    expect((await getOrder(app.db.pool, order.id)).deliveryNote).toBe('Ring at the back door');
+  });
+
+  it('gives null when an order is created without a delivery note', async () => {
+    const customer = await newOrder(app);
+    const order = await createOrder(app.db.pool, customer.customerId, 'no note');
+    expect(order.deliveryNote).toBeNull();
+    expect((await getOrder(app.db.pool, order.id)).deliveryNote).toBeNull();
   });
 });
 
@@ -511,6 +689,7 @@ describe('order list sorting', () => {
       'id',
       'note',
       'placedAt',
+      'source',
       'status',
       'warehouseId',
       'warehouseName',
@@ -529,5 +708,147 @@ describe('order list sorting', () => {
         expect.objectContaining({ id, customerName, status: 'draft', note: '', deliveryDate: null }),
       ),
     );
+  });
+});
+
+describe('order list customer search', () => {
+  const NAMES = [
+    'Miller & Sons',
+    'Ann Mill',
+    'Smith',
+    '100% Pure',
+    '1000 Pure',
+    'a_b Ltd',
+    'axb Ltd',
+    'C:\\Back\\slash',
+    "O'Neil",
+  ] as const;
+  // One order per customer created in this block; the database is shared, so other customers may match too.
+  const customerIds = new Map<string, number>();
+  const orderIds = new Map<string, number>();
+  beforeAll(async () => {
+    for (const name of NAMES) {
+      const customer = (await app.post('/api/customers', { ...CUSTOMER, name })).json;
+      const order = (await app.post('/api/orders', { customerId: customer.id, note: '' })).json;
+      customerIds.set(name, customer.id);
+      orderIds.set(name, order.id);
+    }
+  });
+
+  /** The ids of the orders of this block that the search returns, in the order listed. */
+  async function found(nameContains?: string, customerId?: number): Promise<string[]> {
+    const rows = await listOrders(app.db.pool, customerId, nameContains);
+    const mine = new Map([...orderIds].map(([name, id]) => [id, name]));
+    return rows.map((row) => mine.get(row.id)).filter((name): name is string => name !== undefined);
+  }
+
+  it('finds the customers whose name contains the text, ignoring letter case', async () => {
+    for (const text of ['mill', 'MILL', 'Mill']) {
+      expect((await found(text)).sort()).toEqual(['Ann Mill', 'Miller & Sons']);
+    }
+  });
+
+  it('matches a literal percent sign, underscore and backslash', async () => {
+    expect(await found('100%')).toEqual(['100% Pure']);
+    expect(await found('a_b')).toEqual(['a_b Ltd']);
+    expect(await found('\\')).toEqual(['C:\\Back\\slash']);
+  });
+
+  it('matches a name with an apostrophe as text', async () => {
+    expect(await found("o'neil")).toEqual(["O'Neil"]);
+  });
+
+  it('keeps the search in each sort link, escaped', async () => {
+    const page = (await app.get('/orders?customer=Miller%20%26%20Sons')).text;
+    expect(page).toContain('href="/orders?sort=customer&amp;customer=Miller%20%26%20Sons"');
+    expect(page).toContain('href="/orders?sort=date&amp;customer=Miller%20%26%20Sons"');
+    expect(page).toContain('href="/orders?sort=total&amp;customer=Miller%20%26%20Sons"');
+  });
+
+  it('keeps the search when the list is sorted', async () => {
+    const page = (await app.get('/orders?sort=total&customer=mill')).text;
+    expect(pageIds(page).sort()).toEqual(['Ann Mill', 'Miller & Sons']);
+    expect(page).toContain('href="/orders?sort=total&amp;customer=mill"');
+  });
+
+  it('keeps the search text unchanged in the form when it has no spaces', async () => {
+    expect((await app.get('/orders?customer=Smith')).text).toContain('value="Smith">');
+  });
+
+  // Not a failing-first test: the API and the CSV already ignore the query. It guards against a regression.
+  it('leaves the API list and the CSV export whole under a customer search', async () => {
+    const api = (await app.get('/api/orders?customer=mill')).json.orders.map((order: { id: number }) => order.id);
+    expect(api).toEqual(expect.arrayContaining([...orderIds.values()]));
+    const csv = (await app.get('/api/orders.csv?customer=mill')).text;
+    expect(csv).toContain('Smith');
+    expect(csv).toContain('Miller');
+  });
+
+  it('keeps only the orders of the customer id when both are given', async () => {
+    const miller = customerIds.get('Miller & Sons');
+    const smith = customerIds.get('Smith');
+    expect(await found('mill', miller)).toEqual(['Miller & Sons']);
+    expect(await found('mill', smith)).toEqual([]);
+  });
+
+  it('returns every order when there is no search text', async () => {
+    const all = await found();
+    expect(all.sort()).toEqual([...NAMES].sort());
+    expect((await found('')).sort()).toEqual([...NAMES].sort());
+  });
+
+  /** The ids of the orders of this block that a list page shows, in the order listed. */
+  function pageIds(text: string): string[] {
+    const mine = new Map([...orderIds].map(([name, id]) => [id, name]));
+    const shown = [...text.matchAll(/<td><a href="\/orders\/(\d+)">#\d+<\/a><\/td>/g)].map((match) => Number(match[1]));
+    return shown.map((id) => mine.get(id)).filter((name): name is string => name !== undefined);
+  }
+
+  it('shows only the matching orders on the staff list', async () => {
+    const page = (await app.get('/orders?customer=mill')).text;
+    expect(pageIds(page).sort()).toEqual(['Ann Mill', 'Miller & Sons']);
+  });
+
+  it('shows the full list for an empty or spaces-only search', async () => {
+    for (const path of ['/orders?customer=', '/orders?customer=%20%20']) {
+      expect(pageIds((await app.get(path)).text).sort()).toEqual([...NAMES].sort());
+    }
+  });
+
+  it('uses the first customer value when the parameter is repeated', async () => {
+    const page = (await app.get('/orders?customer=mill&customer=smith')).text;
+    expect(pageIds(page).sort()).toEqual(['Ann Mill', 'Miller & Sons']);
+  });
+
+  it('shows the trimmed search text in the search field, escaped', async () => {
+    const page = (await app.get('/orders?customer=%20%20Mill%20')).text;
+    expect(page).toContain('<input name="customer" maxlength="100" value="Mill">');
+    const quoted = (await app.get('/orders?customer=%22%3C%26')).text;
+    expect(quoted).toContain('value="&quot;&lt;&amp;"');
+  });
+
+  it('answers a search with a NUL character with an empty list, not a server error', async () => {
+    const page = await app.get('/orders?customer=%00');
+    expect(page.status).toBe(200);
+    expect(pageIds(page.text)).toEqual([]);
+    const mixed = await app.get('/orders?customer=mill%00');
+    expect(mixed.status).toBe(200);
+    expect(pageIds(mixed.text)).toEqual([]);
+  });
+
+  it('keeps a customer account to its own orders under a search', async () => {
+    const ann = customerIds.get('Ann Mill')!;
+    const email = 'search-ann-mill@example.com';
+    const accountId = await createAccount(app.db.pool, email, await hashPassword('customer-secret'), 'customer', ann);
+    const token = await createSession(app.db.pool, accountId);
+
+    const other = await send(app, 'GET', '/orders?customer=Miller', token);
+    expect(other.status).toBe(200);
+    expect(pageIds(other.text)).toEqual([]);
+
+    const own = await send(app, 'GET', '/orders?customer=mill', token);
+    expect(own.status).toBe(200);
+    expect(pageIds(own.text)).toEqual(['Ann Mill']);
+    expect(own.text).toContain('<input name="customer" maxlength="100" value="mill">');
   });
 });

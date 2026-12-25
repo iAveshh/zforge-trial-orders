@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MAX_ID } from '../src/http/input.js';
+import { shortCode } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { CUSTOMER } from './helpers/fixtures.js';
 import { newProduct, placedOrder } from './helpers/orders.js';
@@ -109,6 +110,67 @@ describe('customers list links', () => {
     const customer = await newCustomer({ name: 'Linked Name Ltd', email: 'linked@example.com' });
     const response = await app.get('/customers');
     expect(response.text).toContain(`href="/customers/${customer.id}"`);
+  });
+});
+
+describe('customers list short codes', () => {
+  /** The text of the Short cell in the row of the customer with this id (matched by its link, never by name). */
+  async function shortCellOf(customerId: number): Promise<string> {
+    const response = await app.get('/customers');
+    const rows = response.text.match(/<tr>[\s\S]*?<\/tr>/g) ?? [];
+    const row = rows.find((tr) => tr.includes(`href="/customers/${customerId}"`));
+    const cell = row ? /<td class="short">([\s\S]*?)<\/td>/.exec(row) : null;
+    if (!cell) throw new Error(`no Short cell in the row of customer ${customerId}`);
+    return cell[1]!;
+  }
+
+  it('shows the header cells Name, Short, Email, Address in that order', async () => {
+    const response = await app.get('/customers');
+    const headers = [...response.text.matchAll(/<th>([^<]*)<\/th>/g)].map((match) => match[1]);
+    expect(headers).toEqual(['Name', 'Short', 'Email', 'Address']);
+  });
+
+  it('shows HH for Harbour Hardware', async () => {
+    const customer = await newCustomer({ name: 'Harbour Hardware', email: 'harbour.hardware@example.com' });
+    expect(await shortCellOf(customer.id)).toBe('HH');
+  });
+
+  it('shows the code of shortCode(name) for each customer', async () => {
+    const blue = await newCustomer({ name: 'Blue-Green Ltd', email: 'blue.green@example.com' });
+    const harbour = await newCustomer({ name: 'Harbour Hardware Ltd', email: 'harbour.ltd@example.com' });
+    expect(await shortCellOf(blue.id)).toBe('BGL');
+    expect(await shortCellOf(harbour.id)).toBe(shortCode('Harbour Hardware Ltd'));
+    expect(await shortCellOf(harbour.id)).toBe('HHL');
+  });
+
+  it('shows the same code for two customers whose names give the same code', async () => {
+    const first = await newCustomer({ name: 'Harbour Hardware', email: 'same.first@example.com' });
+    const second = await newCustomer({ name: 'Hot Hub', email: 'same.second@example.com' });
+    expect(await shortCellOf(first.id)).toBe('HH');
+    expect(await shortCellOf(second.id)).toBe('HH');
+  });
+
+  it('shows an empty Short cell for a name with no letters or digits', async () => {
+    const customer = await newCustomer({ name: '!!!', email: 'symbols@example.com' });
+    const response = await app.get('/customers');
+    expect(response.status).toBe(200);
+    expect(await shortCellOf(customer.id)).toBe('');
+  });
+
+  it('escapes a name with markup in the Short cell', async () => {
+    const customer = await newCustomer({ name: '<i>Ann</i>', email: 'markup.short@example.com' });
+    const response = await app.get('/customers');
+    expect(response.text).not.toContain('<i>Ann</i>');
+    const code = await shortCellOf(customer.id);
+    expect(code).toBe(shortCode('<i>Ann</i>'));
+    expect(code).toMatch(/^[A-Z0-9]*$/);
+  });
+
+  it('keeps the API shape: no short key in the customers of GET /api/customers', async () => {
+    await newCustomer({ name: 'Api Shape Ltd', email: 'api.shape@example.com' });
+    const customers = (await app.get('/api/customers')).json.customers as Record<string, unknown>[];
+    expect(customers.length).toBeGreaterThan(0);
+    for (const customer of customers) expect(customer).not.toHaveProperty('short');
   });
 });
 

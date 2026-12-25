@@ -6,11 +6,20 @@ import type { ReturnRecord } from '../returns/store.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
-import type { Order } from './store.js';
+import type { Order, OrderSummary } from './store.js';
 import type { ListedOrderRow, SortKey } from './sort.js';
 import { STATUSES, type Status } from './status.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
+
+/**
+ * An order is overdue when it is placed, not shipped yet, and its delivery date has passed. On the delivery date
+ * itself it is still in time. `today` is YYYY-MM-DD, and so is the delivery date (`src/db/pool.ts` maps DATE to
+ * text), so comparing the texts compares the days.
+ */
+export function isOverdue(order: Pick<OrderSummary, 'status' | 'deliveryDate'>, today: string): boolean {
+  return order.status === 'placed' && order.deliveryDate !== null && order.deliveryDate < today;
+}
 
 /**
  * The page of the order list: `page` is the page shown (null: a page value that is not valid), `lastPage` the number
@@ -46,29 +55,36 @@ function pagingLinks({ page, lastPage: last, query }: Paging): Html | undefined 
 
 const capitalised = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
-/** A sort link of the list; the active status stays in it. */
-function listHref(sort: SortKey, status: Status | undefined): string {
-  return `/orders?sort=${sort}${status === undefined ? '' : `&status=${status}`}`;
+/**
+ * The address of the list with the parameters that are set: the sort, the status and the customer search. The search
+ * is URL-encoded, so `Miller & Sons` stays one value. The template escapes the `&` between the parameters.
+ */
+function listHref(sort: SortKey | undefined, status: Status | undefined, search: string): string {
+  const params: string[] = [];
+  if (sort !== undefined) params.push(`sort=${sort}`);
+  if (status !== undefined) params.push(`status=${status}`);
+  if (search !== '') params.push(`customer=${encodeURIComponent(search)}`);
+  return params.length === 0 ? '/orders' : `/orders?${params.join('&')}`;
 }
 
 /**
  * The status links above the list. With no filter, All is plain text; with a filter, All is a link and the active
- * status is plain text.
+ * status is plain text. The links keep the customer search.
  */
-function statusLinks(status: Status | undefined): Html {
-  const all = status === undefined ? 'All' : html`<a href="/orders">All</a>`;
+function statusLinks(status: Status | undefined, search: string): Html {
+  const all = status === undefined ? 'All' : html`<a href="${listHref(undefined, undefined, search)}">All</a>`;
   return html`<p class="statuses">${all}${STATUSES.map(
     (value) =>
-      html` ${value === status ? capitalised(value) : html`<a href="/orders?status=${value}">${capitalised(value)}</a>`}`,
+      html` ${value === status ? capitalised(value) : html`<a href="${listHref(undefined, value, search)}">${capitalised(value)}</a>`}`,
   )}</p>`;
 }
 
 /**
- * The list of orders, filtered by `status` when one is given (the rows are already filtered by the route).
- * A customer's list has no "New order" link: a customer creates nothing. With `paging` the rows are shown only for a
- * valid page up to the last one, and the page links follow the table; without it every row of `orders` is shown.
- * With `counts` (taken by the route from all orders the viewer may see) the count of each status is shown above the
- * table.
+ * The list of orders, with the customer search field, holding the search text, and the status links above it.
+ * The rows are already filtered by the route. With `paging` the rows are shown only for a valid page up to the last
+ * one, and the page links follow the table; without it every row of `orders` is shown. With `counts` (taken by the
+ * route from all orders the viewer may see) the count of each status is shown above the table. A customer's list has
+ * no "New order" link: a customer creates nothing.
  */
 export function ordersPage(
   orders: ListedOrderRow[],
@@ -76,12 +92,19 @@ export function ordersPage(
   paging?: Paging,
   status?: Status,
   counts?: Record<Status, number>,
+  search = '',
+  today = day(new Date()),
 ): Html {
   const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
-      ${statusLinks(status)}
+      <form method="get" action="/orders">
+        ${status !== undefined && html`<input type="hidden" name="status" value="${status}">`}
+        <label>Customer <input name="customer" maxlength="100" value="${search}"></label>
+        <button>Search</button>
+      </form>
+      ${statusLinks(status, search)}
       ${counts &&
       html`<p>${STATUSES.map((value, index) => html`${index > 0 ? ', ' : ''}${counts[value]} ${value}`)}</p>`}
       <div class="table">
@@ -89,13 +112,14 @@ export function ordersPage(
           <thead>
             <tr>
               <th>Order</th>
-              <th><a href="${listHref('customer', status)}">Customer</a></th>
+              <th><a href="${listHref('customer', status, search)}">Customer</a></th>
               <th>City</th>
               <th>Status</th>
-              <th><a href="${listHref('date', status)}">Created</a></th>
+              <th>Invoice</th>
+              <th><a href="${listHref('date', status, search)}">Created</a></th>
               <th>Delivery</th>
               <th class="number">Lines</th>
-              <th class="number"><a href="${listHref('total', status)}">Total</a></th>
+              <th class="number"><a href="${listHref('total', status, search)}">Total</a></th>
             </tr>
           </thead>
           <tbody>
@@ -104,7 +128,8 @@ export function ordersPage(
                 <td><a href="/orders/${order.id}">#${order.id}</a></td>
                 <td class="name">${order.customerName}</td>
                 <td>${order.customerCity}</td>
-                <td>${order.status}</td>
+                <td>${order.status}${isOverdue(order, today) && html` Overdue`}</td>
+                <td>${order.invoiceState}</td>
                 <td>${day(order.createdAt)}</td>
                 <td>${order.deliveryDate}</td>
                 <td class="number">${order.lineCount}</td>
@@ -132,7 +157,16 @@ export function newOrderPage(customers: Customer[]): Html {
         </select>
       </label>
       <label>Note <textarea name="note" maxlength="500" rows="3"></textarea></label>
+      <label>Delivery note <input name="deliveryNote" maxlength="200" /></label>
       <label>Discount code <input name="discountCode" maxlength="20" /></label>
+      <label>
+        Source
+        <select name="source">
+          <option value="phone" selected>phone</option>
+          <option value="email">email</option>
+          <option value="web">web</option>
+        </select>
+      </label>
       <button>Create order</button>
     </form>`,
   );
@@ -317,6 +351,8 @@ export function orderPage(
         <dd>${order.customerName}</dd>
         <dt>Status</dt>
         <dd>${order.status}</dd>
+        <dt>Source</dt>
+        <dd>${order.source}</dd>
         <dt>Warehouse</dt>
         <dd>${order.warehouseName ??
           (order.status === 'cancelled'
@@ -330,6 +366,9 @@ export function orderPage(
         ${order.note &&
         html`<dt>Note</dt>
           <dd>${order.note}</dd>`}
+        ${order.deliveryNote &&
+        html`<dt>Delivery note</dt>
+          <dd>${order.deliveryNote}</dd>`}
         ${order.discountCode &&
         html`<dt>Discount code</dt>
           <dd>${order.discountCode}</dd>`}

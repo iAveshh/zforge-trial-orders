@@ -66,6 +66,13 @@ describe('the order list line of counts', () => {
       expect(lineOf(response.text)).toBe(expected);
     }
   });
+
+  it('counts all orders also with a search and a filter', async () => {
+    const expected = await expectedLine(app);
+    for (const query of ['customer=nobody-has-this', 'status=placed&customer=nobody-has-this']) {
+      expect(lineOf((await app.get(`/orders?${query}`)).text)).toBe(expected);
+    }
+  });
 });
 
 describe('the order list line with a status that has no orders', () => {

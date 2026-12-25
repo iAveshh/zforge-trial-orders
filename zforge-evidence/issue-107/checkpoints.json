@@ -1,0 +1,45 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:05:41.850Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS) asked for exact header order, testable criteria for escaping, duplicate codes and empty names, the test file names, and the tokenisation rule. All applied; html escaping and npm run build were checked in the repo. Advisor was not available in this harness.",
+    "at": "2026-12-25T08:06:13.881Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS. Changed: rows are found by customer id link, not name; import order fixed; commit steps removed; API no-short-key assertion added. Name acceptance checked in readText (length and type only), so the empty-code and markup names are valid inputs.",
+    "at": "2026-12-25T08:20:22.673Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. The diff matches the spec: a Short column after Name, filled with shortCode(name) through the escaping html tag, with tests for AC1 to AC9. No existing assertion was changed. Tests (1309) and build passed, and review.md and security.md show no open findings.",
+    "at": "2026-12-25T08:32:54.092Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Code meets spec acceptance criteria 1-9 on review: header order, shortCode cell, HH, shared codes, empty cell for symbol-only names, escaping via html tag, API unchanged. Security review found nothing. Recorded test-output.txt predates commit de2cce6 (shortCode restored) and shows TS2305 errors; on the current tree bash scripts/test.sh passes (89 files, 1336 tests) and npm run build succeeds, and the workflow reruns tests after this run. Open for the human: spec says shortCode is an existing helper and test/text.test.ts is unchanged, but main lacks the helper and this change adds a test there; confirm intent or correct the spec.",
+    "at": "2026-12-25T11:46:05.050Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: code, tests (1336 passed) and build pass; spec says shortCode is an existing helper but this branch adds it (main has none), so the human should acknowledge the spec gap; issue-106 (unmerged) deletes shortCode, which clashes with this change if it lands first; no clash with issues 89, 91, 95, 103, 104, 105.",
+    "at": "2026-12-25T14:47:08.084Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: evidence complete (tests and build exit 0), nothing irreversible (presentation column and helper only, rollback by revert). Human should acknowledge that the spec called shortCode an existing helper while this branch adds it, and decide merge order against the pending change that deletes shortCode. Nit: letters beyond ASCII pass through shortCode; escaping holds, the ASCII-only test does not cover it.",
+    "at": "2026-12-25T14:47:41.957Z"
+  }
+]

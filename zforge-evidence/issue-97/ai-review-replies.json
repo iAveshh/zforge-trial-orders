@@ -1,0 +1,6 @@
+{
+  "f-1": {
+    "text": "Not changed. The migration is numbered 019 because 017 is already used by db/migrations/017_discount_code.sql, so the 017 name in the approved spec and plan could not be used. The migration itself is correct (nullable column, no default, no backfill) and its test uses 019. Keeping the approved spec and plan as they are; the pull request description records the number used.",
+    "at": "2026-12-25T11:35:37.256Z"
+  }
+}

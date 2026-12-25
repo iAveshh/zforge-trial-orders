@@ -1,0 +1,113 @@
+{
+  "round": 3,
+  "codeSig": "c3db1b04691a9758a4ab65f8371191784999a744af5b7b7798187ffe99697918",
+  "at": "2026-12-25T13:51:59.041Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "src/orders/pages.ts",
+      "title": "Route does not pass today; the spec's Design says it does",
+      "body": "The route now passes the UTC date explicitly: src/orders/routes.ts computes `today` and passes it to ordersPage, matching the spec's Design. The optional default in ordersPage remains but is no longer relied on by the route.",
+      "status": "fixed",
+      "evidence": "src/orders/routes.ts:120-121: `const today = new Date().toISOString().slice(0, 10);` and `ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status, today)`. src/orders/routes.ts is in zforge-work/changed-files.txt.",
+      "line": 85,
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 0,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "59b5cabd12671ad8a4df5e2f5c7070bd394ec2b5654ab74118302e392bcb9281",
+      "at": "2026-12-25T09:08:56.193Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "61c45d6a0bebb7d944cf76f063978a5155fd0790891ecc9a6a09c22f382cbb05",
+      "at": "2026-12-25T13:45:31.624Z",
+      "open": [
+        "src/orders/pages.ts\u0000Route does not pass today; the spec's Design says it does"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 0
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "c3db1b04691a9758a4ab65f8371191784999a744af5b7b7798187ffe99697918",
+      "at": "2026-12-25T13:51:59.041Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: placed order with delivery date before today shows Overdue. Code: src/orders/pages.ts:112 renders isOverdue(); isOverdue at pages.ts:21 (placed, non-null, deliveryDate &lt; today). Trusted test 'marks a placed order whose delivery date is in the past' passed (test-output.txt). Live signed-in check not run: review sign-in failed (app.log)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: placed order dated today or later has no Overdue. pages.ts:21 uses strict &lt;, so the delivery date itself is not overdue. Trusted tests 'is not overdue on the delivery date itself' and 'does not mark a placed order whose delivery date is in the future' passed. Live signed-in check not run."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: drafts never marked. pages.ts:21 requires status === 'placed'. Trusted tests 'is not overdue for a draft...' and 'does not mark a draft, even with a past delivery date' passed. Live check: GET /orders unauthenticated gives 303 to /sign-in, so no row was read."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: shipped orders never marked, even with a past date. pages.ts:21 status check. Trusted tests 'is not overdue for a shipped order...' and 'does not mark a shipped order, even with a past delivery date' passed (test-output.txt)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: cancelled orders never marked, even with a past date. pages.ts:21 status check. Trusted tests 'is not overdue for a cancelled order...' and 'does not mark a cancelled order, even with a past delivery date' passed (test-output.txt)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: staff and customer lists show the same mark. Both use one row template (pages.ts:107-118) and the same route (routes.ts:97-122); the customer flag only changes the New order link. Trusted test 'shows the mark to a customer on its own list, and the staff row for the same order matches' passed. Live check not run."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: order page, customer-detail table and CSV unchanged. changed-files.txt lists only pages.ts, routes.ts and the new test; the diff changes only ordersPage and its route. orderPage (pages.ts:309+) and src/customers/routes.ts are untouched. Trusted test 'keeps the mark out of the order page, the customer-detail table and the CSV' passed. Live check: GET /orders/1 and similar not run (sign-in failed)."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: existing tests and npm run build pass. test-output.txt: 'bash scripts/test.sh' typecheck clean, 98 files and 1409 tests passed, exit 0; 'npm run build' exit 0. test-result.json records exit 0 for the test and build command."
+    }
+  ]
+}

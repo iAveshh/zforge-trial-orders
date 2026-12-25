@@ -6,6 +6,8 @@ import { AppError, conflict, notFound } from '../http/errors.js';
 import { totalsOf, type WeighedLine } from '../pricing/totals.js';
 import { deliveryDate } from './delivery.js';
 import { placedEmail, shippedEmail } from './emails.js';
+import type { Source } from './input.js';
+import { escapeLike } from './search.js';
 import { canMove, type Status } from './status.js';
 
 export interface OrderSummary {
@@ -19,6 +21,8 @@ export interface OrderSummary {
   discountCode: string | null;
   createdAt: Date;
   placedAt: Date | null;
+  /** Where the order came from: phone, email or web. */
+  source: Source;
   /** The warehouse the order ships from; null until the order is placed. */
   warehouseId: number | null;
   warehouseName: string | null;
@@ -47,6 +51,8 @@ export interface Shipment {
 }
 
 export interface Order extends OrderSummary {
+  /** Hints for the driver; null when the order has none. Not in the list answers. */
+  deliveryNote: string | null;
   invoiceId: number | null;
   invoiceNumber: string | null;
   lines: OrderLine[];
@@ -57,15 +63,29 @@ type Queryable = pg.Pool | pg.PoolClient;
 
 const SUMMARY = `SELECT o.id, o.customer_id AS "customerId", c.name AS "customerName", o.status,
     o.delivery_date AS "deliveryDate", o.note, o.discount_code AS "discountCode", o.created_at AS "createdAt",
-    o.placed_at AS "placedAt",
+    o.placed_at AS "placedAt", o.source,
     o.warehouse_id AS "warehouseId", w.name AS "warehouseName"
   FROM orders o JOIN customers c ON c.id = o.customer_id LEFT JOIN warehouses w ON w.id = o.warehouse_id`;
 
-/** Every order, newest first; only the orders of one customer when a customer id is given. */
-export async function listOrders(pool: pg.Pool, customerId?: number): Promise<OrderSummary[]> {
-  if (customerId === undefined) return (await pool.query(`${SUMMARY} ORDER BY o.created_at DESC, o.id DESC`)).rows;
-  return (await pool.query(`${SUMMARY} WHERE o.customer_id = $1 ORDER BY o.created_at DESC, o.id DESC`, [customerId]))
-    .rows;
+/**
+ * Every order, newest first; only the orders of one customer when a customer id is given, and only those whose
+ * customer name contains the text when the text is not empty (letter case ignored, the text taken literally).
+ */
+export async function listOrders(pool: pg.Pool, customerId?: number, nameContains?: string): Promise<OrderSummary[]> {
+  // PostgreSQL refuses a NUL character in text, and no customer name can contain one: no order matches.
+  if (nameContains?.includes('\0')) return [];
+  const conditions: string[] = [];
+  const values: unknown[] = [];
+  if (customerId !== undefined) {
+    values.push(customerId);
+    conditions.push(`o.customer_id = $${values.length}`);
+  }
+  if (nameContains) {
+    values.push(`%${escapeLike(nameContains)}%`);
+    conditions.push(`c.name ILIKE $${values.length} ESCAPE '\\'`);
+  }
+  const where = conditions.length > 0 ? ` WHERE ${conditions.join(' AND ')}` : '';
+  return (await pool.query(`${SUMMARY}${where} ORDER BY o.created_at DESC, o.id DESC`, values)).rows;
 }
 
 export interface OrderExportRow extends OrderSummary {
@@ -140,8 +160,10 @@ export async function getOrder(db: Queryable, id: number): Promise<Order> {
     [id],
   );
   const invoice = (await db.query('SELECT id, number FROM invoices WHERE order_id = $1', [id])).rows[0];
+  const note = (await db.query(`SELECT delivery_note AS "deliveryNote" FROM orders WHERE id = $1`, [id])).rows[0];
   return {
     ...summary,
+    deliveryNote: note.deliveryNote,
     invoiceId: invoice?.id ?? null,
     invoiceNumber: invoice?.number ?? null,
     lines: await listLines(db, id),
@@ -153,11 +175,14 @@ export async function createOrder(
   pool: pg.Pool,
   customerId: number,
   note: string,
+  deliveryNote: string | null = null,
   discountCode: string | null = null,
+  source: Source = 'phone',
 ): Promise<Order> {
   const result = await pool.query(
-    'INSERT INTO orders (customer_id, note, discount_code) SELECT id, $2, $3 FROM customers WHERE id = $1 RETURNING id',
-    [customerId, note, discountCode || null],
+    `INSERT INTO orders (customer_id, note, delivery_note, discount_code, source)
+     SELECT id, $2, $3, $4, $5 FROM customers WHERE id = $1 RETURNING id`,
+    [customerId, note, deliveryNote, discountCode || null, source],
   );
   if (!result.rows[0]) throw notFound('Customer');
   return getOrder(pool, result.rows[0].id);

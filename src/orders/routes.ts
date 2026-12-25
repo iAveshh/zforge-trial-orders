@@ -11,7 +11,8 @@ import { filterByStatus, parseStatusFilter } from './filter.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
 import { lastPage, pageOf, parsePage } from './paging.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
-import { parseSort, sortOrders } from './sort.js';
+import { parseCustomerSearch } from './search.js';
+import { parseSort, sortOrders, type ListedOrderRow } from './sort.js';
 import { countByStatus } from './status.js';
 import {
   addLine,
@@ -27,9 +28,18 @@ import {
   type Order,
 } from './store.js';
 
+/** The status of the invoice of each order that has one, by order id. An order with no invoice is not in the map. */
+async function listInvoiceStates(pool: Context['pool'], orderIds: number[]): Promise<Map<number, 'open' | 'paid'>> {
+  const states = new Map<number, 'open' | 'paid'>();
+  if (orderIds.length === 0) return states;
+  const result = await pool.query('SELECT order_id, status FROM invoices WHERE order_id = ANY($1::int[])', [orderIds]);
+  for (const row of result.rows) states.set(row.order_id, row.status);
+  return states;
+}
+
 function create({ pool, fields }: Context, read: Fields = fields): Promise<Order> {
-  const { customerId, note, discountCode } = readNewOrder(read);
-  return createOrder(pool, customerId, note, discountCode);
+  const { customerId, note, deliveryNote, discountCode, source } = readNewOrder(read);
+  return createOrder(pool, customerId, note, deliveryNote, discountCode, source);
 }
 
 function add({ pool, id, fields }: Context, read: Fields = fields): Promise<Order> {
@@ -102,30 +112,38 @@ export const orderRoutes: Route[] = [
       const sort = parseSort(query);
       const page = parsePage(query);
       const status = parseStatusFilter(query);
+      const search = parseCustomerSearch(query);
       // The customer scope applies first, so a customer only ever sees its own orders. The counts cover all of them,
-      // before the status filter, the rows and the sort.
+      // before the search, the status filter, the rows and the sort.
       const scoped = await listOrders(pool, customerOf(account));
       const counts = countByStatus(scoped);
-      const orders = filterByStatus(scoped, status);
+      // The search narrows the orders the customer restriction already allows; it never widens them.
+      const found = search === '' ? scoped : await listOrders(pool, customerOf(account), search);
+      const orders = filterByStatus(found, status);
       const ids = orders.map((order) => order.id);
       const lines = await listLinesOf(pool, ids);
       const shipping = await invoiceShippingByOrder(pool, ids);
+      const states = await listInvoiceStates(pool, ids);
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       // An invoiced order shows its invoice's totals; any other order shows the totals of its lines.
-      const rows = orders.map((order) => {
+      const rows: ListedOrderRow[] = orders.map((order) => {
         const orderLines = lines.get(order.id) ?? [];
         return {
           ...order,
           totals: totalsOf(orderLines, shipping.get(order.id) ?? null),
           lineCount: orderLines.length,
           customerCity: cities.get(order.customerId) ?? '',
+          invoiceState: states.get(order.id) ?? 'none',
         };
       });
       const sorted = sortOrders(rows, sort);
       const pages = lastPage(sorted.length);
       // An invalid page shows no rows; a page past the last one slices to nothing.
       const shown = page === null ? [] : pageOf(sorted, page);
-      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status, counts) };
+      const today = new Date().toISOString().slice(0, 10);
+      return {
+        page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status, counts, search, today),
+      };
     },
   },
   {

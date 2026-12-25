@@ -1,0 +1,58 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:50:48.399Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed the spec: sort links URL-encoded; repeated customer value uses the first value; explicit ESCAPE clause for backslash; tests for HTML escaping, customer view and sort links with an ampersand; criterion added for repeated values.",
+    "at": "2026-12-25T08:51:13.427Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS: (1) Task 3 did not compile because ordersPage gained its search parameter only in Task 4; moved the signature and form into Task 3. (2) Test assertions were not scoped to the block's own order ids; they now are. (3) The sort-link helper must return a plain string so render escapes the ampersand; stated in Task 4. Spec wording says parsing works like parseSort; the plan takes the first repeated value per criterion 8, which the spec's acceptance criteria require. Plan revised; all nine criteria still mapped to tasks.",
+    "at": "2026-12-25T09:00:03.339Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:21:48.314Z",
+    "advisorError": "No advisor tool is available on this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP. Spec met on reading of the diff: search combined with the customer restriction by AND, parameterised ILIKE with escaped wildcards, API and CSV unchanged. Concern 1: test-result.json predates commit 1b6fce5; the suite and build were re-run on that head after the fix and the workflow reruns tests after this run. Concern 2: security.md text was redacted on write; reworded and rewritten, now clean. Not a blocker.",
+    "at": "2026-12-25T09:22:57.195Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all nine acceptance criteria met in the code; search is ANDed with the customer restriction; SQL is parameterised with an explicit ESCAPE; HTML and URL escaping hold. Open minor: the search form drops an active sort (spec silent, AC6 met). Test run 1328 passed, build exit 0.",
+    "at": "2026-12-25T13:11:28.640Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. All nine acceptance criteria met by code and tests. Customer restriction ANDed with the name filter; search text is a bound parameter with escaped wildcards. Clash check with issue-91 paging: paging links keep customer, sort links drop page, search form has no page field. Tests 1395 passed, build exit 0. Minor, not blocking: search form drops active sort; no test combines search with paging.",
+    "at": "2026-12-25T13:26:47.340Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Diff matches spec acceptance criteria 1 to 9; no SQL, HTML/URL escaping or customer-scope defect found. Test run: exit 0, 1428 tests passed, build exit 0. Open non-blocking nits recorded in review.md.",
+    "at": "2026-12-25T13:42:50.100Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Change is read-only: a parameterised ILIKE search on the order list, no migration, schema or dependency change; customer scope applied before the search; evidence verify reports complete. Rollback is a plain revert.",
+    "at": "2026-12-25T13:43:23.151Z"
+  }
+]

@@ -1,0 +1,208 @@
+{
+  "round": 7,
+  "codeSig": "f4e3b0b5fef58d0d1433115f6bbab6fff3c0130c42fc71ee3b21669c2f6907b6",
+  "at": "2026-12-25T14:58:45.270Z",
+  "depth": "balanced",
+  "restarts": 1,
+  "findings": [
+    {
+      "id": "f-2",
+      "severity": "low",
+      "file": "src/shared/text.ts",
+      "title": "Short code can hold a non-capital character for some letters",
+      "body": "shortCode uppercases the first character of each word with toUpperCase(). For some lowercase letters that gives more than one character, and the extra one is not a capital letter. For example U+0149 (n with apostrophe) uppercases to U+02BC followed by N (Unicode SpecialCasing). The spec (criterion 6) says the derived code contains only capital letters and digits. HTML escaping still protects the page, so this is not a markup hole; it only breaks the stated invariant for such names. This was reasoned from Unicode case mapping, not run here. Possible f​ix: accept the Unicode output and say so in the helper's comment, or restrict the initial to A-Z and 0-9 (a decision for the owner if non-Latin names should keep their letters).",
+      "status": "accepted",
+      "evidence": "src/shared/text.ts:19: .map((word) => [...word][0]!.toUpperCase()); spec.md criterion 6: \"the derived code itself contains only capital letters and digits\".",
+      "closedAt": "2026-12-25T11:52:24.732Z",
+      "line": 19,
+      "raisedRound": 4,
+      "closedRound": 4,
+      "closedBy": "reply"
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Show the short code on other pages and in the API now, or later?",
+      "body": "On zforge-evidence/issue-107/spec.md (not a file this change touches):\n\nThe spec's open question reads: 'None for this stage. If the requester wants the code on other pages or in the API, that is a separate change.' Its own non-goals also leave other pages and GET /api/customers out. Because the spec lists it as an open question, a person should confirm the scope. Options: (a) keep this change to the customers page (Short column only), with other pages and the API as a later change, which is what the spec and the code do now; (b) add the code to the customer detail, order, invoice or email pages, or to GET /api/customers, in this change, which needs a spec change first.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md 'Open questions': 'None for this stage. If the requester wants the code on other pages or in the API, that is a separate change.' src/customers/routes.ts:43 renders the Short cell only in customersPage. GET /api/customers (review http, 200) has no short key.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-2",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Merge order: issue-106 removes shortCode, which this change needs",
+      "body": "zforge-evidence/issue-106/spec.md and plan.md delete shortCode from src/shared/text.ts and its test block from test/text.test.ts. This change calls shortCode in src/customers/routes.ts:43 and adds its own tests to test/text.test.ts. The two changes clash by name and by rule. Options: (a) merge issue-107 first and drop or rework the issue-106 deletion, so the helper stays; (b) merge issue-106 first, then this change cannot build as it stands and its helper must be restored or moved; (c) decide that the customers page should not use shortCode and this change is reworked. pr.md already says a human must decide the merge order. The builder does not act on this decision.",
+      "status": "open",
+      "evidence": "src/customers/routes.ts:6 and :43 import and call shortCode; zforge-evidence/issue-106/spec.md Goals 1-2 and plan.md Task 2 delete it; zforge-evidence/issue-107/pr.md 'Merge risk' paragraph; issue-106 is not among the merged tickets named for this run (103, 104, 105, 89, 91, 95).",
+      "raisedRound": 6
+    },
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "PR description",
+      "title": "Spec says the helper already exists and text.test.ts is unchanged",
+      "body": "spec.md (Design) says the helper shortCode already exists in src/shared/text.ts and that test/text.test.ts 'is not changed'. On this branch the helper and its test were added: pr.md says main does not have shortCode, and the diff adds the function (src/shared/text.ts:14-21) and a new test in test/text.test.ts. The pull request description discloses this, so it is accurate. The spec's statement is what is out of date. Reply with a reason if the addition is intended, or correct the spec.",
+      "status": "accepted",
+      "evidence": "spec.md Design: \"test/text.test.ts already covers shortCode and is not changed.\"; pr.md: \"shortCode is added to src/shared/text.ts on this branch, since main does not have it\"; diff: test/text.test.ts +6 lines.",
+      "closedAt": "2026-12-25T11:50:02.908Z",
+      "raisedRound": 3,
+      "closedRound": 3,
+      "closedBy": "reply"
+    }
+  ],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "035ec7457cb15e66b9b2f2b1413369d8a36d9d7ac38787bf3343ac30a42403f9",
+      "at": "2026-12-25T08:36:16.970Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "035ec7457cb15e66b9b2f2b1413369d8a36d9d7ac38787bf3343ac30a42403f9",
+      "at": "2026-12-25T08:46:22.505Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "20a9634e4637b7640fa4565cc28cb2b658021d5568a5e82042a502e93fddbc63",
+      "at": "2026-12-25T11:49:07.957Z",
+      "open": [
+        "PR description\u0000Spec says the helper already exists and text.test.ts is unchanged"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
+    },
+    {
+      "round": 4,
+      "codeSig": "20a9634e4637b7640fa4565cc28cb2b658021d5568a5e82042a502e93fddbc63",
+      "at": "2026-12-25T11:51:24.363Z",
+      "open": [
+        "src/shared/text.ts\u0000Short code can hold a non-capital character for some letters"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
+    },
+    {
+      "round": 5,
+      "codeSig": "20a9634e4637b7640fa4565cc28cb2b658021d5568a5e82042a502e93fddbc63",
+      "at": "2026-12-25T11:58:22.378Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 6,
+      "codeSig": "f4e3b0b5fef58d0d1433115f6bbab6fff3c0130c42fc71ee3b21669c2f6907b6",
+      "at": "2026-12-25T14:50:15.518Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 7,
+      "codeSig": "f4e3b0b5fef58d0d1433115f6bbab6fff3c0130c42fc71ee3b21669c2f6907b6",
+      "at": "2026-12-25T14:58:45.270Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires header cells Name, Short, Email, Address in order. Code: routes.ts:33-36 thead is Name, Short, Email, Address. review http GET /customers (admin) 200 shows the same header order; test 'shows the header cells ... in that order' passed (27 tests in customer-page.test.ts, test-output.txt)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires Short cell = shortCode(name). routes.ts:43 renders ${shortCode(customer.name)} in td.short. Live GET /customers rows: 'Review customer'=RC, 'Harbour Hardware'=HH, 'Hot Hub'=HH, '&lt;i>Ann&lt;/i> & \"Co\"'=IAIC, '!!!'=empty; each matches shortCode of its name (text.ts:15-21). Test 'shows the code of shortCode(name) for each customer' passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires 'Harbour Hardware' to show HH. review http POST /api/customers 201 (id 2), then GET /customers shows &lt;td class=\"short\">HH&lt;/td> on the row of /customers/2. Test 'shows HH for Harbour Hardware' passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires two customers with the same code to both show it. Live: 'Harbour Hardware' (id 2) and 'Hot Hub' (id 3) both show HH on GET /customers. No uniqueness logic in routes.ts or text.ts. Test 'shows the same code for two customers...' passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires an empty Short cell and a rendering page for a name without letters or digits. Live: '!!!' (id 4, POST 201) gives &lt;td class=\"short\">&lt;/td>; GET /customers 200. Test 'shows an empty Short cell for a name with no letters or digits' passed, asserting status 200."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires &lt; & \" in a name to be escaped in the Short cell, and the code to hold only capitals and digits. Live name '&lt;i>Ann&lt;/i> & \"Co\"' (id 5) renders as &lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot;; Short cell IAIC. routes.ts:43 uses the html tag. Test 'escapes a name with markup in the Short cell' passed (regex ^[A-Z0-9]*$). Non-ASCII caveat is the c​losed f-2."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Requires Name, Email, Address cells, the add-customer form and the price-list form unchanged, and the existing assertions unchanged. Live GET /customers keeps name links, email, address and the 'Add a customer' form. GET /customers/1 (200) keeps the 'Save price list' form. diff.patch adds only the Short th and td in routes.ts; test/customer-page.test.ts only adds lines."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Requires GET /api/customers unchanged. review http GET /api/customers (admin) 200 returns the usual customer fields with no short key. The /api/customers handler (routes.ts:127-129) and listCustomers are not in the diff. Test 'keeps the API shape' passed."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Requires bash scripts/test.sh and npm run build to pass. zforge-evidence/issue-107/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: Test Files 99 passed (99), Tests 1431 passed (1431)."
+    }
+  ]
+}

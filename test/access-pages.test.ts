@@ -38,7 +38,16 @@ describe('the customer view of the pages (criteria 5 and 8)', () => {
     const answer = await send(app, 'GET', '/orders', a.token);
     expect(answer.status).toBe(200);
     expect(answer.text).not.toContain('New order');
-    expectNoActions(answer.text, 'list');
+    // The list's only form is the customer search (a GET form, one button); it has no action form.
+    expect(answer.text).not.toContain('method="post"');
+    expect(answer.text.match(/<form/g)).toHaveLength(1);
+    expect(answer.text).toContain('<form method="get" action="/orders">');
+    expect(answer.text.match(/<button/g)).toHaveLength(1);
+    expect(answer.text).not.toContain('Pay back');
+    expect(answer.text).not.toContain('Record a return');
+    expect(answer.text).not.toContain('<h2>E-mails</h2>');
+    expect(answer.text).not.toContain('Resend');
+    expect(answer.text).not.toContain('name="productId"');
     expect(answer.text).toContain(`href="/orders/${a.shipped}"`);
     expect(answer.text).not.toContain(`href="/orders/${b.shipped}"`);
     expect(answer.text).toContain('<th class="number">Lines</th>');

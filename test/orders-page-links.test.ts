@@ -11,6 +11,7 @@ function order(id: number): ListedOrderRow {
     deliveryDate: null,
     note: '',
     discountCode: null,
+    source: 'phone',
     createdAt: new Date('2026-12-01T10:00:00Z'),
     placedAt: null,
     warehouseId: null,
@@ -18,6 +19,7 @@ function order(id: number): ListedOrderRow {
     totals: { netCents: 100, taxCents: 0, totalCents: 100 },
     lineCount: 0,
     customerCity: '',
+    invoiceState: 'none',
   };
 }
 

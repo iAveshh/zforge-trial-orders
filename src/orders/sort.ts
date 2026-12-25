@@ -5,10 +5,11 @@ export type SortKey = 'date' | 'customer' | 'total';
 
 const KEYS: readonly SortKey[] = ['date', 'customer', 'total'];
 
-/** An order of the list, with the totals shown in the Total column and the line count shown in the Lines column. */
+/** An order of the list, with the values of the Total, Lines and Invoice columns. */
 export interface ListedOrder extends OrderSummary {
   totals: Totals;
   lineCount: number;
+  invoiceState: 'none' | 'open' | 'paid';
 }
 
 /** A listed order with the city of its customer, shown in the City column. */

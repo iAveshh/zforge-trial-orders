@@ -1,0 +1,59 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:44:48.497Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS): added today argument to ordersPage threaded from routes.ts:102; ruled out customer-detail table as out of scope; closed open question (customer order list gets the mark); documented that the string comparison relies on the DATE parser in pool.ts and that cancelled orders can keep delivery_date.",
+    "at": "2026-12-25T08:45:21.170Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:52:23.374Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)."
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS on first draft): red step, AC7 customer-detail check, AC mapping and draft with past date were fixed; tests and commits now green per task. Re-review: APPROVE.",
+    "at": "2026-12-25T08:53:04.999Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:05:07.426Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all eight acceptance criteria met by the code and tests; tests and build passed (1309 tests, build exit 0); no blocking risk for human review. Nit: a long line in routes.ts for the formatter.",
+    "at": "2026-12-25T09:05:25.290Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: each acceptance criterion has a test that asserts it; the Overdue mark is a fixed literal inside the escaping html template (false renders empty); the date comparison is sound because DATE maps to text and placed-only excludes cancelled; review.md and security.md match the diff. The routes.ts default-argument deviation does not change behaviour and is recorded as an open nit.",
+    "at": "2026-12-25T13:41:33.155Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change is complete and safe for human review. Overdue mark covers AC1-AC6 (placed only, deliveryDate before UTC today, staff and customer lists share ordersPage); order page, customer table and CSV untouched (AC7). Test output: 98 files, 1409 passed; build exit 0. review.md and security.md report no findings, consistent with the diff. Non-blocking: the DATE-to-text mapping in src/db/pool.ts is relied on and not guarded by a test.",
+    "at": "2026-12-25T13:48:48.045Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: deploy is low risk and reversible (one rendered cell plus an optional argument; no schema, migration, data write or route). Evidence verify reports complete. Concern: test-output.txt was recorded before the final routes.ts edit; the workflow reruns the tests after this run and before deploy, which covers it. ai-review.json still lists the round-2 finding as open while review.md records it resolved; the review.md narrative is the resolution.",
+    "at": "2026-12-25T13:49:23.020Z"
+  }
+]
