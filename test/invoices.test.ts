@@ -144,6 +144,14 @@ describe('invoice shipping', () => {
     expect(response.json.payment).toMatchObject({ status: 'succeeded', amountCents: 12000 });
   });
 
+  it('shows a Shipping row of 0.00 on a free-shipping invoice, and 7.50 on the others', async () => {
+    const product = await newProduct(app, { priceCents: 10000, taxRate: 2000, stock: 100 });
+    const free = (await invoiceFor((await placedOrder(app, product.id)).id)).json;
+    expect((await app.get(`/invoices/${free.id}`)).text).toMatch(/<dt>Shipping<\/dt>\s*<dd>0\.00<\/dd>/);
+    const charged = await newInvoice();
+    expect((await app.get(`/invoices/${charged.id}`)).text).toMatch(/<dt>Shipping<\/dt>\s*<dd>7\.50<\/dd>/);
+  });
+
   it('prints an invoice with stored shipping of 7.50 for goods of 100.00 or more, without a totals mismatch', async () => {
     const product = await newProduct(app, { priceCents: 10000, taxRate: 2000, stock: 100 });
     const invoice = (await invoiceFor((await placedOrder(app, product.id)).id)).json;

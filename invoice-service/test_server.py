@@ -147,6 +147,13 @@ def test_credit_note_tax_of_a_second_return_agrees_with_the_totals(port):
     assert '<td class="number">1.28</td><td class="number">6.43</td>' in result["html"]
 
 
+def test_free_shipping_invoice_prints_a_shipping_row_of_zero(port):
+    # A guard: the row is printed whenever show_shipping is true, including at 0.
+    status, result = call(port, "POST", "/invoices", json.dumps({**INVOICE, "shipping_cents": 0}))
+    assert status == 200
+    assert '<th>Shipping</th><td class="number">0.00</td>' in result["html"]
+
+
 def test_without_title_or_show_shipping_the_page_is_the_invoice(port):
     status, result = call(port, "POST", "/invoices", json.dumps(INVOICE))
     assert status == 200

@@ -49,6 +49,8 @@ export function invoicePage(
         </table>
       </div>
       <dl>
+        <dt>Shipping</dt>
+        <dd>${formatCents(invoice.shippingCents)}</dd>
         <dt>Net, with shipping</dt>
         <dd>${formatCents(invoice.netCents)}</dd>
         <dt>Tax</dt>
