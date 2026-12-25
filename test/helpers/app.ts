@@ -42,6 +42,19 @@ export function testRole(): Role {
 /** Hashing is slow on purpose, so each test file does it once for the account of the helper. */
 let helperHash: Promise<string> | undefined;
 
+let adminAccounts = 0;
+
+/**
+ * A session of an admin account of its own, whatever the run's role is. Staff may not cancel a placed order, so the
+ * tests that cancel one use this session.
+ */
+export async function adminSession(app: TestApp): Promise<string> {
+  adminAccounts += 1;
+  const hash = await (helperHash ??= hashPassword('helper-secret'));
+  const id = await createAccount(app.db.pool, `admin-${adminAccounts}@helper.example.com`, hash, 'admin', null);
+  return createSession(app.db.pool, id);
+}
+
 async function read(response: Response): Promise<Answer> {
   const type = response.headers.get('content-type') ?? '';
   const text = await response.text();

@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deliveryDate } from '../src/orders/delivery.js';
 import { listLinesOf } from '../src/orders/store.js';
 import { formatCents } from '../src/shared/text.js';
-import { startApp, type TestApp } from './helpers/app.js';
+import { send } from './helpers/access.js';
+import { adminSession, startApp, type TestApp } from './helpers/app.js';
 import { startInvoiceService, type Running } from './helpers/invoice-service.js';
 import { CUSTOMER } from './helpers/fixtures.js';
 import { mainStockOf, newOrder, newProduct, placedOrder, SHIPMENT, stockOf } from './helpers/orders.js';
@@ -138,7 +139,8 @@ describe('orders', () => {
   it('cancels a draft or a placed order, and nothing moves afterwards', async () => {
     const product = await newProduct(app);
     for (const order of [await newOrder(app), await placedOrder(app, product.id)]) {
-      expect((await app.post(`/api/orders/${order.id}/cancel`)).json.status).toBe('cancelled');
+      const cancelled = await send(app, 'POST', `/api/orders/${order.id}/cancel`, await adminSession(app));
+      expect(cancelled.json.status).toBe('cancelled');
       for (const move of ['cancel', 'place', 'ship']) {
         expect((await app.post(`/api/orders/${order.id}/${move}`, SHIPMENT)).status).toBe(409);
       }
@@ -250,7 +252,7 @@ describe('order page and invoice', () => {
     const placed = await invoiceApp.post(`/api/orders/${order.id}/place`);
     expect(placed.status).toBe(200);
     expect(placed.json).toMatchObject({ invoiceId: null, invoiceNumber: null });
-    const cancelled = await invoiceApp.post(`/api/orders/${order.id}/cancel`);
+    const cancelled = await send(invoiceApp, 'POST', `/api/orders/${order.id}/cancel`, await adminSession(invoiceApp));
     expect(cancelled.status).toBe(200);
     expect(cancelled.json).toMatchObject({ status: 'cancelled', invoiceId: null, invoiceNumber: null });
   });
