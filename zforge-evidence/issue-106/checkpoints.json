@@ -17,5 +17,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict APPROVE. All six acceptance criteria map to tasks, only allowed commands are used, and each task leaves the tree green. Applied its nits: exact blank-line deletion, one identifier (#106), a repeated re-export check before the function is deleted, and a renumbering check.",
     "at": "2026-12-25T08:10:41.686Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. All six acceptance criteria are met: shortCode and its test and import are gone from src and test, no public re-export exists, the tests (1294 passed) and build passed, and only the two expected files changed. review.md and security.md show no findings.",
+    "at": "2026-12-25T08:28:35.157Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence is complete and the change is a pure deletion of an unused internal helper, with no schema, config or dependency change. Rollback is a revert of two files. The package is private, so deep imports are not a concern.",
+    "at": "2026-12-25T08:29:01.064Z"
   }
 ]
