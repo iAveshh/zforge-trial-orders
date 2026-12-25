@@ -165,11 +165,11 @@ Failures, and nothing changes on any of them:
 
 `GET /api/orders.csv` answers with a CSV file named `orders.csv` (not JSON; the `filename` is set in the `content-disposition` header), one row per order, newest first, with the columns `order,customer,status,created,delivery,total`. Dates are `YYYY-MM-DD`, amounts are `NNN.NN`, and `total` is the order total with shipping, the same as its invoice total when the order is invoiced.
 
-The calls below return the order with its `lines`, its `shipment`, its `invoiceId` and `invoiceNumber` (`null` without an invoice), and its `warehouseId` and `warehouseName` (the warehouse the order ships from; `null` until the order is placed). The list answers carry the same two fields. Each line has `agreedPrice` (boolean: `true` when its unit price came from the customer's price list when the line was added) and `normalPriceCents` (the product's price at that time for an agreed line, `null` otherwise). Lines added before this was stored have `agreedPrice` `false` and `normalPriceCents` `null`.
+The calls below return the order with its `lines`, its `shipment`, its `source` (`phone`, `email` or `web`; `phone` unless the order was made with another source), its `invoiceId` and `invoiceNumber` (`null` without an invoice), and its `warehouseId` and `warehouseName` (the warehouse the order ships from; `null` until the order is placed). The list answers carry the same fields. Each line has `agreedPrice` (boolean: `true` when its unit price came from the customer's price list when the line was added) and `normalPriceCents` (the product's price at that time for an agreed line, `null` otherwise). Lines added before this was stored have `agreedPrice` `false` and `normalPriceCents` `null`.
 
 | Call | Body | What it does |
 |---|---|---|
-| `POST /api/orders` | `{ "customerId": 1, "note": "" }` | starts a draft; `note` is optional |
+| `POST /api/orders` | `{ "customerId": 1, "note": "", "source": "phone" }` | starts a draft; `note` is optional; `source` is optional and is `phone` when left out or `null`: `phone`, `email` or `web`, and any other value answers 400 `invalid_input` and creates no order |
 | `POST /api/orders/:id/lines` | `{ "productId": 1, "quantity": 5 }` | adds a line to a draft |
 | `POST /api/orders/:id/place` | none | places a draft, sets the delivery date and chooses the warehouse: the first warehouse by name, letter case ignored, that holds every product of the order in the quantity it needs, else the first warehouse by name |
 | `POST /api/orders/:id/cancel` | none | cancels a draft or placed order |
