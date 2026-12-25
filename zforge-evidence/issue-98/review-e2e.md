@@ -1,17 +1,35 @@
-# End to end: issue-98 (PR 115)
+# End to end, issue-98 (pull request 115)
 
-App: http://127.0.0.1:3000 (started by zforge; it answered at /health). Requests sent with `node .zforge/zforge.mjs review http`, using the review accounts from the app log. Browser screenshots are from a session with no sign-in, so they show the sign-in page; the page checks below use the HTML from `review http`.
+The app ran at http://127.0.0.1:3000 (health check ready). All requests were sent with `node .zforge/zforge.mjs review http`, using the Cookie headers in `zforge-work/e2e/app.log`. No screenshots were taken; the HTML answers were read directly.
 
-## Criterion by criterion
+## Criterion 1: API accepts phone, email, web
+- POST /api/orders, staff, `source` email: 201, `"source":"email"`. **pass**
 
-- **1. POST /api/orders with a source creates it.** PASS. `POST /api/orders` with `source: "email"` -> 201, `"source":"email"` (order 1). phone and web: covered by the passing test 'keeps the source %s'.
-- **2. Absent or null source means phone.** PASS. Without `source` -> 201, `phone` (order 2). With `source: null` -> 201, `phone` (order 3).
-- **3. Any other value is refused with 400 and no order.** PASS. `""`, `"Phone"`, `7`, `"fax"` -> 400 `invalid_input` each. The order list still held 3 orders afterwards.
-- **4. The new-order form.** PASS. `GET /orders/new` (staff) has the select `name="source"`: phone selected, email, web. Form post `source=web` -> 303 to `/orders/4`, listed with `source: web`. Form post `source=fax` -> 400 error page, `data-code="invalid_input"`, no order created. Screenshot `review-e2e-1.png` shows the sign-in page, because the browser was not signed in.
-- **5. The API carries source on GET /api/orders/:id, GET /api/orders and the create answer.** FAIL. `GET /api/orders` (staff and customer) and the create answers carry `source`. `GET /api/orders/4` -> 404 `not_found`: there is no such route. Finding f-1 (high) and decision f-3.
-- **6. The order page shows the source, for staff and for the customer.** PASS. `GET /orders/4` as staff and as the customer of order 4 both show `<dt>Source</dt><dd>web</dd>`.
-- **7. An order that existed before migration 017 reads phone.** Checked by test, not end to end. The migration adds `NOT NULL DEFAULT 'phone'`; `test/order-source-migration.test.ts` passed. The review database was created fresh, so no pre-existing order was available on the app.
+## Criterion 2: absent source means phone
+- POST /api/orders, staff, no `source`: 201, `"source":"phone"`. **pass**
+- `source` null: covered by test 'is phone when the API call leaves it out or sends null' (passed), not repeated live. Not counted.
 
-## Summary
+## Criterion 3: other values refused
+- POST /api/orders, `source` "Phone": 400 `invalid_input`, "Source must be one of phone, email, web". **pass**
+- POST /api/orders, `source` "fax": 400 `invalid_input`, same message. **pass**
+- Empty string, number and boolean: covered by test 'refuses %s as a source' (passed), not repeated live.
 
-Passed: criteria 1, 2, 3, 4 and 6 (end to end). Failed: criterion 5 (end to end). Criterion 7 is checked by its passing migration test only.
+## Criterion 4: form select and form post
+- GET /orders/new, staff: `<select name="source">` with phone selected, email, web. **pass**
+- POST /orders, urlencoded `customerId=1&note=review&source=web`: 303 to /orders/3; listed with `source` web. **pass**
+- POST /orders, same with `source=fax`: 400 error page, `data-code="invalid_input"`, no order created. **pass**
+
+## Criterion 5: source on the answers
+- GET /api/orders, staff: each order carries `source` (orders 1 email, 2 phone, 3 web). **pass**
+- GET /api/orders, customer: each own order carries `source`. **pass**
+- The create answers carry `source` (201 bodies above). **pass**
+- GET /api/orders/:id is not checked: it is not in the app by the owner's decision (f-1 dismissed, f-3 Option B).
+
+## Criterion 6: order page shows the source
+- GET /orders/1, staff: `<dt>Source</dt><dd>email</dd>`. **pass**
+- GET /orders/1, customer review-customer (owner of order 1): `<dt>Source</dt><dd>email</dd>`. **pass**
+
+## Criterion 7: existing orders read phone
+- Not exercised live (the review database is new). Covered by test 'gives an existing order the source phone' (passed in `test-output.txt`). **pass by test**
+
+Totals: 11 live checks passed, 0 failed.
