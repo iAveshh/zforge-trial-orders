@@ -37,5 +37,31 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer CONCERNS: Task 2 broke the type check before the route set invoiceState, the failing-test commit left the tree red, AC8 and AC9 needed explicit cases. Changed the plan to one implementation task with tests first inside it, a build task, cases 6 and 7 for AC8 and AC9, and the empty-list skip stated in the route step.",
     "at": "2026-12-25T08:58:39.279Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:12:18.013Z",
+    "advisorError": "advisor tool not available in this harness (advisor.enabled is false)"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: every acceptance criterion has a test or check; 1303 tests and the build pass; the invoice query is parameterised and customer-scoped; review.md and security.md found no defect. Follow-up only: one-invoice-per-order rests on the application check, not a database constraint.",
+    "at": "2026-12-25T09:12:32.787Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:12:46.459Z",
+    "advisorError": "advisor tool not available in this harness (advisor.enabled is false)"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: the change is low-risk and the sandbox deploy is reversible; the test, review and security evidence is sound. Points to confirm: the sandbox database address must be a sandbox server, not a shared one; the customer view depends on the unverified claim that customers already see invoice status on the invoice page (spec, recorded as unverified); the evidence files must be persisted by the workflow.",
+    "at": "2026-12-25T09:13:08.783Z"
   }
 ]
