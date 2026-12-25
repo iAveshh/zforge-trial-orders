@@ -87,3 +87,35 @@ describe('discount code in the API', () => {
     expect(await listed(order.id)).toMatchObject({ discountCode: null });
   });
 });
+
+describe('discount code in the new-order form', () => {
+  const customerOrderCount = async (customerId: number) =>
+    (await app.db.pool.query('SELECT count(*)::int AS n FROM orders WHERE customer_id = $1', [customerId])).rows[0]
+      .n as number;
+
+  it('has a discount code input of at most 20 characters', async () => {
+    await app.post('/api/customers', CUSTOMER);
+    const page = await app.get('/orders/new');
+    expect(page.text).toMatch(/<input[^>]*name="discountCode"[^>]*maxlength="20"/);
+  });
+
+  it('creates the order with the code from the form and redirects to it', async () => {
+    const customer = (await app.post('/api/customers', CUSTOMER)).json;
+    const response = await app.form('/orders', { customerId: String(customer.id), discountCode: 'FORM-2026' });
+    const created = (await app.get('/api/orders')).json.orders.find(
+      (order: { customerId: number }) => order.customerId === customer.id,
+    );
+    expect(created).toMatchObject({ discountCode: 'FORM-2026' });
+    expect(response.status).toBe(303);
+    expect(response.location).toBe(`/orders/${created.id}`);
+  });
+
+  it('refuses a code of 21 characters with the form message, creating no order', async () => {
+    const customer = (await app.post('/api/customers', CUSTOMER)).json;
+    const before = await customerOrderCount(customer.id);
+    const response = await app.form('/orders', { customerId: String(customer.id), discountCode: 'A'.repeat(21) });
+    expect(response.status).toBe(400);
+    expect(response.text).toContain('Discount code is too long (at most 20 characters)');
+    expect(await customerOrderCount(customer.id)).toBe(before);
+  });
+});

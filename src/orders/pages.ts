@@ -59,6 +59,7 @@ export function newOrderPage(customers: Customer[]): Html {
         </select>
       </label>
       <label>Note <textarea name="note" maxlength="500" rows="3"></textarea></label>
+      <label>Discount code <input name="discountCode" maxlength="20" /></label>
       <button>Create order</button>
     </form>`,
   );
