@@ -36,20 +36,25 @@ Files:
 - `src/orders/input.ts`: `readNewOrder` also returns `discountCode: readText(fields, 'discountCode', 'Discount code', { max: 20, optional: true })`.
 - `src/orders/store.ts`:
   - `OrderSummary` gains `discountCode: string | null`.
-  - `SUMMARY` selects `o.discount_code AS "discountCode"`.
+  - `SUMMARY` selects `o.discount_code AS "discountCode"`. `SUMMARY` also feeds the list (`listOrders`, `listOrdersOfCustomer`) and the export rows (`listOrderExport`), so the field reaches `GET /api/orders` and the rows of `GET /orders`, as the spec intends.
   - `createOrder(pool, customerId, note, discountCode: string | null = null)` inserts the code. The default keeps the existing callers unchanged (`src/seed.ts:55`, `test/order-line-prices.test.ts`, which pass three arguments). The mapping from the empty string to `null` is done here: the insert uses `discountCode || null`.
 - `src/orders/routes.ts`: `create` passes `discountCode` from `readNewOrder` to `createOrder`. The form `POST /orders` already sends its fields through `create`, so it gets the field too.
-- Create `test/discount-code.test.ts` (uses `startApp`, `newOrder`, `newProduct` and `placedOrder` from `test/helpers/`).
+- Existing tests that compare the exact set of keys of a returned order gain `discountCode`, because the field is new. The CSV file itself stays as it is:
+  - `test/orders.test.ts`, the test "keeps the API list as it was: the same fields, newest first": add `'discountCode'` to the `fields` list.
+  - `test/orders-csv.test.ts`, the test "has one row per order, newest first, with the totals": the key list is that of the export rows, which come from `SUMMARY`, so add `'discountCode'` to it. The CSV output and its assertions do not change.
+  - `test/emails.test.ts`: the complete `ORDER` object (typed `Order`) gains `discountCode: null`.
+  - `test/sort.test.ts`: the `order()` helper (typed `ListedOrder`) gains `discountCode: null` in the object it builds.
+- Create `test/discount-code.test.ts` (uses `startApp`, `newOrder`, `newProduct` and `placedOrder` from `test/helpers/`). Start the app with the invoice service, as `test/invoices.test.ts` does: `service = await startInvoiceService()` (from `test/helpers/invoice-service.ts`) and `app = await startApp({ invoiceServiceUrl: service.url })` in `beforeAll`, and stop both in `afterAll`.
 
 Steps:
 1. Write the tests first, in `test/discount-code.test.ts`:
    - `POST /api/orders` with `discountCode: 'FLYER-2026'` answers 201 with `discountCode: 'FLYER-2026'`. `GET /api/orders` lists the same value.
    - `POST /api/orders` with no code, and with `discountCode: '   '`, answers `discountCode: null` (both in the answer and in `GET /api/orders`).
    - A code of exactly 20 characters is accepted; a code of 21 characters answers 400 `invalid_input`, and no order is created.
-   - Two draft orders for the same customer with identical lines, one with a code and one without: after `place`, their `totalCents` and their `lines` are equal, and creating an invoice for each (`POST /api/orders/:id/invoice`) gives the same invoice total (criterion 5). Start the invoice service the way `test/invoices.test.ts` does: `startInvoiceService()` from `test/helpers/invoice-service.ts` in `beforeAll`, stopped in `afterAll`.
+   - Two draft orders for the same customer with identical lines, one with a code and one without. Add the same product lines to both, then place both (`POST /api/orders/:id/place`). Each answer of `place` has no `totalCents` (the `Order` type has none), so the comparison reads the order pages instead: `GET /orders/:id` of the two orders show the same totals text before they are invoiced. Then create an invoice for each (`POST /api/orders/:id/invoice`) and compare the invoices' `netCents`, `taxCents` and `totalCents` (the invoice answer carries these, as `test/invoices.test.ts` shows). The `lines` of the two orders have different ids, so compare only their quantity, unit price and tax rate (criterion 5). Start the invoice service the way `test/invoices.test.ts` does: `startInvoiceService()` from `test/helpers/invoice-service.ts` in `beforeAll`, stopped in `afterAll`.
    - An order created with no code shows `null` in `GET /api/orders`, which stands for an order made before the change (criterion 4).
 2. Run `bash scripts/test.sh`. Expected: the new tests fail.
-3. Make the changes listed above.
+3. Make the changes listed above, including the key lists of the four existing tests.
 4. Run `bash scripts/test.sh`. Expected: passes.
 5. Commit: `Store the discount code of an order and return it in the API`.
 
@@ -93,15 +98,22 @@ Files:
   - Do not mention `GET /api/orders/:id`.
 
 Steps:
-1. Edit the two places above. There is no test for the documentation text; check it by reading the file.
-2. Run `bash scripts/test.sh`. Expected: passes (no code changed in this task, so it confirms nothing else moved).
-3. Commit: `Document the discount code in the API`.
+Tests:
+- Add a case to the `describe('API documentation')` block of `test/orders-csv.test.ts`: read `docs/api.md`; the `## Orders` section (up to `## Invoices`) contains `discountCode` in the `POST /api/orders` row, and contains the words `at most 20 characters`. This is the failing test to write first.
+
+Steps:
+1. Write the docs case above first. Run `bash scripts/test.sh`. Expected: the new case fails.
+2. Edit the two places above in `docs/api.md`.
+3. Run `bash scripts/test.sh`. Expected: passes.
+4. Commit: `Document the discount code in the API`.
 
 ## Task 6: build and final check
 
+This task writes no new test: it is the verification of Tasks 1 to 5 together.
+
 Steps:
 1. Run `npm run build`. Expected: passes.
-2. Run `bash scripts/test.sh`. Expected: passes, including the migration, API, form and page tests of Tasks 1 to 4.
+2. Run `bash scripts/test.sh`. Expected: passes, including the migration, API, form, page and documentation tests of Tasks 1 to 5.
 3. No commit is needed if nothing changed; otherwise commit `Fix the build after the discount code change`.
 
 ## Scope

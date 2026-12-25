@@ -30,5 +30,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Changed: createOrder's new discountCode parameter now defaults to null, so seed.ts and order-line-prices.test.ts need no change; the invoice test names startInvoiceService as in test/invoices.test.ts; the form refusal names status 400 and the message text. Kept: no route for GET /api/orders/:id, because the route does not exist on main and the spec's five criteria do not ask for it; flagged on the PR for a human decision.",
     "at": "2026-12-25T08:16:20.271Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:22:42.240Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Applied: invoice service URL added to the test app setup (Task 2); a failing docs test added before the API documentation edit (Task 5, in test/orders-csv.test.ts); Task 6 marked as verification only. Not changed: the spec still names GET /api/orders/:id, which the plan already notes is absent; the spec is approved, so the author or a human decides whether to amend it.",
+    "at": "2026-12-25T08:23:46.100Z"
   }
 ]
