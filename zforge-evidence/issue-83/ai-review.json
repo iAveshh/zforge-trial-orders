@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "5ab7d82ff021e997b649e784cd17847a1f1a03560259726259cc49117a34aba2",
-  "at": "2026-12-25T06:55:47.874Z",
+  "at": "2026-12-25T07:14:14.938Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -16,6 +16,18 @@
       "outside": true,
       "evidence": "Spec 'Open questions': \"Should the count appear with zero lists ('0 price lists') or be hidden there?\" Live: GET /price-lists with no lists returned &lt;h1>Price lists&lt;/h1> then &lt;p>0 price lists&lt;/p> then &lt;p>There are no price lists yet.&lt;/p>.",
       "raisedRound": 1
+    },
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "test/price-list-pages.test.ts",
+      "title": "Row-count test depends on an earlier test creating lists",
+      "body": "The test 'counts one row in the table for each price list' reads the table with response.text.split('&lt;tbody>')[1]. With no lists the page has no table (src/price-lists/pages.ts:55 renders the empty message instead), so there is no &lt;tbody> and the split gives undefined: the test throws a TypeError rather than checking the count. It passes in the full run only because the test above it creates two lists in the shared app. Run alone (for example filtered by name) it fails for the wrong reason.",
+      "status": "open",
+      "criterion": 4,
+      "suggestion": "Create a list at the start of this test, for example: await createList('Rows'); before reading the total, so the test does not depend on the one above it.",
+      "evidence": "test/price-list-pages.test.ts:36: const rows = response.text.split('&lt;tbody>')[1].split('&lt;/tbody>')[0].split('&lt;tr>').length - 1; with zero lists the page has no &lt;tbody> (pages.ts:55-56).",
+      "raisedRound": 2
     }
   ],
   "e2e": {
@@ -36,38 +48,53 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "5ab7d82ff021e997b649e784cd17847a1f1a03560259726259cc49117a34aba2",
+      "at": "2026-12-25T07:14:14.938Z",
+      "open": [
+        "test/price-list-pages.test.ts\u0000Row-count test depends on an earlier test creating lists"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: one sentence with the count between the heading and the table. Live, with 2 probe lists: GET /price-lists gave &lt;h1>Price lists&lt;/h1>&lt;p>2 price lists&lt;/p>&lt;div class=\"table\"> (pages.ts:53-56). Test: price-list-pages.test.ts:43 'says how many price lists there are, between the heading and the table'."
+      "evidence": "Spec: one count sentence between the heading and the table. Live with 2 lists: GET /price-lists gave &lt;h1>Price lists&lt;/h1>&lt;p>2 price lists&lt;/p>&lt;div class=\"table\"> (pages.ts:53-56). Test: price-list-pages.test.ts 'says how many price lists there are, between the heading and the table'."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: exactly one list reads '1 price list'. Live, with one probe list: GET /price-lists gave &lt;p>1 price list&lt;/p> and a table with one row. Code: pages.ts:53 uses the 's' only when lists.length !== 1. Test: price-list-pages.test.ts:74."
+      "evidence": "Spec: exactly one list reads '1 price list'. Live with one list (id 1): GET /price-lists gave &lt;p>1 price list&lt;/p> and a table with one row. Code: pages.ts:53 adds 's' only when lists.length !== 1. Test: 'says 1 price list, not 1 price lists, when there is one'."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: zero lists read '0 price lists' and the page shows 'There are no price lists yet.' with no table. Live, zero lists (before the probes): &lt;p>0 price lists&lt;/p>&lt;p>There are no price lists yet.&lt;/p>, no &lt;table>. Test: price-list-pages.test.ts:61 with its own app."
+      "evidence": "Spec: zero lists read '0 price lists', with 'There are no price lists yet.' in place of the table. Live with zero lists: &lt;p>0 price lists&lt;/p>&lt;p>There are no price lists yet.&lt;/p>, no &lt;table>; GET /api/price-lists gave {\"priceLists\":[]}. Test: 'says there are 0 price lists and shows no table when there are none' (own app)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: count equals table rows and GET /api/price-lists. Live with 2 lists: sentence '2 price lists', 2 &lt;tr> rows in &lt;tbody>, API priceLists length 2. Tests: price-list-pages.test.ts:43 (compares with the API) and :52 (counts rows)."
+      "evidence": "Spec: count equals table rows and GET /api/price-lists, checked by a test. Live with 2 lists: sentence '2 price lists', 2 &lt;tr> rows in &lt;tbody>, API priceLists length 2 (ids 1 and 3). Tests: 'says how many price lists there are...' compares with the API; 'counts one row in the table for each price list' (see f-1)."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: sentence produced through the html template, escaped. pages.ts:53 interpolates lists.length inside html`...`; src/web/html.ts:12 escapes every non-Html value. The value is an integer, so no user text is in the sentence. Not tested directly; met by reading the code."
+      "evidence": "Spec: sentence produced through the html template and escaped. pages.ts:53 interpolates lists.length inside html`...`; src/web/html.ts:12 escapes every value that is not Html. The value is an integer, so no user text enters the sentence. Checked by reading the code; no test asserts escaping of this sentence."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: no other page, API route or doc changes. zforge-work/changed-files.txt lists only src/price-lists/pages.ts and test/price-list-pages.test.ts; docs/api.md and the routes are not in it."
+      "evidence": "Spec: no other page, API route or doc changes. zforge-work/changed-files.txt lists only src/price-lists/pages.ts and test/price-list-pages.test.ts; diff.patch shows no other file."
     }
   ]
 }

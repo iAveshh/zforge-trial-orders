@@ -1,18 +1,24 @@
-# End to end check: issue-83 (pull request 85)
+# End to end review, issue-83 (PR 85)
 
-App: http://127.0.0.1:3000 (ready). Used: api, browser.
+App checked at http://127.0.0.1:3000 with the api use (`review http`). Requests were sent as the admin try-out account (cookie header). The browser use was attempted but its screenshot is not counted (see below).
 
-Note: two probe price lists ("Review Probe One", id 1; "Review Probe Two", id 2) were created on the review app with POST /api/price-lists to exercise the one- and two-list cases. They remain there; no delete was used.
+## Criteria
 
-## Criterion by criterion
+- AC1, one count sentence between the heading and the table: PASS. Live with two lists, `GET /price-lists` returned `<h1>Price lists</h1><p>2 price lists</p><div class="table">`. Evidence: `review http GET /price-lists` (two lists).
+- AC2, exactly one list reads "1 price list": PASS. Live with one list (id 1), `GET /price-lists` returned `<p>1 price list</p>` and a table with one row. Evidence: `review http GET /price-lists` (one list).
+- AC3, zero lists read "0 price lists" and show "There are no price lists yet." with no table: PASS. Live with zero lists, `GET /price-lists` returned `<p>0 price lists</p><p>There are no price lists yet.</p>` and no `<table>`. `GET /api/price-lists` returned `{"priceLists":[]}`. Evidence: `review http GET /price-lists` (zero lists) and `GET /api/price-lists`.
+- AC4, the count equals the table rows and the API list length: PASS. With two lists: sentence `2 price lists`, two `<tr>` rows in `<tbody>`, `GET /api/price-lists` returned two entries (ids 1 and 3). Evidence: `review http GET /api/price-lists` and the page response.
+- AC5, escaping through the html template: checked by reading the code (`src/price-lists/pages.ts:53`, `src/web/html.ts:12`), not by a request. Not counted as an end to end check.
+- AC6, no other page, route or doc changes: checked against `zforge-work/changed-files.txt` and the diff. Not counted as an end to end check.
 
-1. Sentence between heading and table: PASS. With two lists, GET /price-lists returned `<h1>Price lists</h1>` then `<p>2 price lists</p>` then the table. Evidence: HTTP response (review http GET /price-lists, 200).
-2. Exactly one list reads "1 price list": PASS. With one list, GET /price-lists returned `<p>1 price list</p>` and a one-row table. Evidence: HTTP response (200).
-3. Zero lists read "0 price lists" and show the empty message: PASS. Before the probes, GET /price-lists returned `<p>0 price lists</p>` and `<p>There are no price lists yet.</p>`, with no table. Evidence: HTTP response (200).
-4. Count equals table rows and GET /api/price-lists: PASS. With two lists: sentence "2 price lists", two `<tr>` rows, API priceLists length 2. Evidence: HTTP responses (GET /price-lists, GET /api/price-lists).
-5. Escaped through the html template: not exercised end to end; checked by reading src/price-lists/pages.ts:53 and src/web/html.ts:12.
-6. No other page, route or docs change: not exercised end to end; checked from zforge-work/changed-files.txt.
+## Browser
 
-Browser: review-e2e-1.png (GET /price-lists) shows the sign-in page. The browser command has no session, so it did not show the rendered page. The layout was not checked in a browser; the criteria above were checked through the HTTP responses.
+`review screenshot /price-lists 1` saved `zforge-work/e2e/review-e2e-1.png`. It shows the sign-in page, because the browser is not signed in and the command sends no cookie. The screenshot does not show the price lists page, so it is not counted as a check. The page was checked over HTTP instead.
 
-Counts: 4 criteria passed end to end (1 to 4); 0 failed.
+## Test data
+
+Two lists were added to the review app during this run ("Review-One" and "Review-Two"). Their ids are 1 and 3.
+
+## Totals
+
+4 criteria checked end to end, 4 passed, 0 failed.
