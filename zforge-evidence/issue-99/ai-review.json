@@ -9,25 +9,28 @@
       "id": "d-1",
       "severity": "decision",
       "file": "docs/api.md",
+      "line": 231,
       "title": "Invoice API field: shippingCents or shipping_cents (criterion 10)",
       "body": "The spec (Design, and criterion 10) names the invoice field shipping_cents, and says the invoice example in docs/api.md shows shipping_cents. The change uses shippingCents in the API answer and in docs/api.md, which matches every other API field (netCents, taxCents, totalCents). test/docs.test.ts asserts the docs do not contain shipping_cents. Options: (a) keep shippingCents and amend criterion 10 to say so; (b) rename the API field to shipping_cents in the code and docs, which breaks the camelCase convention of the API. This is a naming choice for a person to make on the pull request. Criterion 10 is left unverified until it is decided.",
-      "status": "open",
       "suggestion": "Decide between shippingCents (amend the spec) and shipping_cents (rename in code and docs).",
+      "status": "open",
       "evidence": "docs/api.md:231 \"shippingCents\": 750, and docs/api.md:237 \"shippingCents is the shipping charged on the invoice\". Spec criterion 10: \"the invoice example in docs/api.md shows shipping_cents\". test/docs.test.ts asserts API does not contain shipping_cents.",
-      "line": 231,
       "raisedRound": 1
     },
     {
       "id": "f-1",
       "severity": "low",
       "file": "src/pricing/totals.ts",
+      "line": 34,
       "title": "Threshold rule sits in totals.ts; the spec places it in price.ts",
       "body": "The spec (Design) says the rule lives in one place, src/pricing/price.ts, with a function that takes priced lines and returns the shipping charge. The change keeps only the constants there (SHIPPING_CENTS, FREE_SHIPPING_FROM_CENTS). goodsNetCents, shippingChargeCents and totalsOf are in src/pricing/totals.ts. Behaviour is correct and pr.md discloses the location, so this is a layout difference, not a defect.",
-      "status": "open",
       "suggestion": "Either move goodsNetCents and shippingChargeCents into src/pricing/price.ts (totals.ts imports them from there, as it already imports the constants), or amend the spec's Design line to name src/pricing/totals.ts.",
+      "status": "accepted",
       "evidence": "src/pricing/totals.ts:34 'export function shippingChargeCents(lines: PricedLine[]): number {'; src/pricing/price.ts holds only SHIPPING_CENTS and FREE_SHIPPING_FROM_CENTS. Spec Design: 'The rule lives in one place, src/pricing/price.ts'.",
-      "line": 34,
-      "raisedRound": 8
+      "raisedRound": 8,
+      "closedRound": 8,
+      "closedBy": "reply",
+      "closedAt": "2026-12-25T15:05:43.238Z"
     }
   ],
   "bodyOnly": [
@@ -48,8 +51,8 @@
       "title": "Migration number: spec says 017, change uses 018",
       "body": "On zforge-evidence/issue-99/spec.md (not a file this change touches):\n\nThe spec names db/migrations/017_invoice_shipping.sql (Design, Tests, Risks, Rollback). Migration 017 is already taken by db/migrations/017_discount_code.sql, merged earlier, so the change adds db/migrations/018_invoice_shipping.sql instead. The PR description says so. The spec and the code conflict on the file name, and a person must decide. Options: (a) accept 018 and amend the spec's references from 017 to 018; (b) keep the spec as written and move the new migration to another free number, with the spec amended to match. The builder does not act on this decision.",
       "status": "open",
-      "outside": true,
       "evidence": "db/migrations/017_discount_code.sql exists; db/migrations/018_invoice_shipping.sql is added in the diff; spec Design says 'db/migrations/017_invoice_shipping.sql'; pr.md says the spec names 017 but 017 is taken.",
+      "outside": true,
       "raisedRound": 6
     },
     {
