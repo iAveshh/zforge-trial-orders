@@ -63,9 +63,15 @@
     "at": "2026-12-25T10:18:26.295Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: tests 1312 passed and build exit 0; AC1-AC5 met by the diff; review.md and security.md agree with the diff; no blocking concerns. Minor, not blocking: spec planned weight tests in test/price.test.ts and test/orders-csv.test.ts, which are not in the change; boundary tests are in test/totals.test.ts.",
+    "at": "2026-12-25T14:07:02.624Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not STOP: evidence is complete (evidence verify ok; tests 1306 passed plus a fresh run 1312 passed; build ok; each AC maps to a named test). Concerns for the human: evidence edits are uncommitted (workflow persists them), tests are not tied to HEAD (workflow reruns them after this run), and a revert after heavy invoices are made would fail totals_differ on reprint (documented in spec and pr.md).",
-    "at": "2026-12-25T10:18:54.856Z"
+    "summary": "CONCERNS, not blocking: evidence complete and verified; the deploy changes money (heavy orders pay 7.50 more, including unpaid orders placed before deploy) and a revert would leave heavy invoices made under the new rule that fail checkSameTotals on reprint (documented in spec.md Risks and rollback). Un-invoiced orders price from the live products.weight_grams. A human should accept these before the deploy gate.",
+    "at": "2026-12-25T14:07:32.284Z"
   }
 ]
