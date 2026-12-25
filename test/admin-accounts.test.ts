@@ -322,30 +322,29 @@ describe('admin switches accounts on and off', () => {
     }
   });
 
-  it('answers every switch of an admin who is off, queued behind a row lock, with a success or a 403, never a 500', async () => {
+  it('lets two switches on of an admin who is off both succeed, when the second queues behind the first', async () => {
+    // The off admin has the lowest id, so a switch that locks the admin rows in id order meets it first.
+    const off = await make('off@example.com', 'admin');
     const first = await make('first@example.com', 'admin');
     const second = await make('second@example.com', 'admin');
-    const off = await make('off@example.com', 'admin');
     await db.pool.query('UPDATE accounts SET active = false WHERE id = $1', [off]);
-    const callers = [await asCaller(first), await asCaller(second)];
+    const callerFirst = await asCaller(first);
+    const callerSecond = await asCaller(second);
     const holder = await db.pool.connect();
     try {
       await holder.query('BEGIN');
-      await holder.query('SELECT id FROM accounts WHERE id = $1 FOR UPDATE', [off]);
-      const attempts = [
-        track(setAccountActive(db.pool, callers[0], off, true)),
-        track(setAccountActive(db.pool, callers[1], off, false)),
-        track(setAccountActive(db.pool, callers[0], off, true)),
-        track(setAccountActive(db.pool, callers[1], off, true)),
-      ];
-      // Every switch is held up by the open row lock or by the switch that runs before it.
-      await waitForLockWait(db.pool, attempts.length);
+      await holder.query('SELECT id FROM accounts WHERE id = $1 FOR UPDATE', [first]);
+      const one = track(setAccountActive(db.pool, callerFirst, off, true));
+      await waitForLockWait(db.pool, 1);
+      expect(one.settled()).toBe(false);
+      // Another session switches the admin on while the first switch waits, so the second switch sees it as on.
+      await db.pool.query('UPDATE accounts SET active = true WHERE id = $1', [off]);
+      const two = track(setAccountActive(db.pool, callerSecond, off, true));
+      await waitForLockWait(db.pool, 2);
+      expect(two.settled()).toBe(false);
       await holder.query('COMMIT');
-      const results = await Promise.all(attempts.map((attempt) => attempt.outcome));
-      for (const result of results) {
-        if (result.status === 'rejected') expect(result.reason).toMatchObject({ status: 403, code: 'not_allowed' });
-      }
-      expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(attempts.length);
+      expect(await one.outcome).toEqual({ status: 'fulfilled', value: { id: off, active: true } });
+      expect(await two.outcome).toEqual({ status: 'fulfilled', value: { id: off, active: true } });
     } finally {
       holder.release();
     }
