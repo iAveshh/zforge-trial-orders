@@ -1,16 +1,29 @@
 {
-  "round": 2,
-  "codeSig": "04ec9b111dd1e85115c8c66288fe1b24b4583b59bca799c705353e16a1f97bfa",
-  "at": "2026-12-25T12:44:19.798Z",
+  "round": 3,
+  "codeSig": "bebe47b2bf87f4e90a2c87fd3e3417fc88ab3f3f99bb77f8e626c6acdad15f59",
+  "at": "2026-12-25T12:58:35.620Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [],
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "test/orders.test.ts",
+      "title": "pr.md does not name the changed order-list assertion",
+      "body": "The existing 'order list sorting' test used to require the whole list on /orders to equal the API list. It now requires the first 50 API orders, as criterion 1 requires. The change is right, but zforge-evidence/issue-91/pr.md does not mention that an existing assertion was narrowed, so a reviewer reading the description would not see it.",
+      "status": "open",
+      "suggestion": "Add one line to the 'How verified' section of pr.md: the 'order list sorting' test in test/orders.test.ts now expects the first 50 API orders on the page, as criterion 1 requires.",
+      "evidence": "test/orders.test.ts:488 `expect(page).toEqual(api.slice(0, 50));` (the diff shows it replacing `expect(page).toEqual(api);`). zforge-evidence/issue-91/pr.md 'What changed' and 'How verified' do not mention test/orders.test.ts.",
+      "line": 488,
+      "raisedRound": 3
+    }
+  ],
   "bodyOnly": [],
   "e2e": {
-    "passed": 7,
+    "passed": 10,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -37,58 +50,73 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "bebe47b2bf87f4e90a2c87fd3e3417fc88ab3f3f99bb77f8e626c6acdad15f59",
+      "at": "2026-12-25T12:58:35.620Z",
+      "open": [
+        "test/orders.test.ts\u0000pr.md does not name the changed order-list assertion"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: GET /orders shows the first 50 rows of the sorted list. routes.ts sorts all rows (sortOrders) then pageOf(sorted, 1) slices 0-50 (paging.ts:100-102). Live: GET /orders as admin returned 200, table present, no paging links (app holds 0 orders). Test 'shows 50 orders per page in the date order, the last page with 20' passed (test-output.txt)."
+      "evidence": "Spec: GET /orders with no page shows the first 50 rows, at most 50. Code: routes.ts:116-119 sorts then pageOf(sorted, 1) slices 0-50 (paging.ts). Live: GET /orders as admin returned 200 with an empty tbody (the app holds 0 orders). 50-row case: test/orders-paging.test.ts 'shows 50 orders per page in the date order, the last page with 20' passed (test-output.txt)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: /orders?page=2 shows orders 51-100; 120 orders give 50, 50, 20 rows. pageOf slices (page-1)*50..page*50 (paging.ts:100-102). Live: page=2 returned 200 with Previous/First page links (0 orders in app, so multi-page rows not seen live). Test 'shows 50 orders per page in the date order, the last page with 20' passed."
+      "evidence": "Spec: /orders?page=2 shows orders 51-100; 120 orders give 50, 50, 20 rows. Code: pageOf slices (page-1)*50..page*50 (paging.ts). Live: /orders?page=2 as admin returned 200, empty table (0 orders). The 120-order rows are covered by the same passed test as criterion 1."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: sort=total&page=2 is page 2 by total, Next/Previous keep sort=total. Sort runs before the slice (routes.ts:124-127); pageHref keeps all params but page (pages.ts:25-30). Test 'pages the total sort and keeps the sort in its page links' passed. Live: the two-parameter request cannot be sent with review http (& is refused), so this rests on the test."
+      "evidence": "Spec: /orders?sort=total&page=2 is page 2 by total; Next and Previous contain sort=total. Code: sortOrders runs before pageOf (routes.ts:116-119); pageHref keeps every parameter except page (pages.ts:26-32). Test 'pages the total sort and keeps the sort in its page links' passed (test-output.txt). Live: a two-parameter URL cannot be sent (the & character is refused), so this rests on the test."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: Next/Previous links below the table, only where the page exists. pagingLinks (pages.ts:34-44) rendered after &lt;/div> (pages.ts:86). Live: page=2 (customer) showed Previous; page=99 showed no Previous; page 1 shows Next only. Tests 'links Next and Previous from the middle page', 'links Previous from the last page with no Next link', 'shows the paging links after the table' passed."
+      "evidence": "Spec: Next below the table when a later page exists, Previous when the previous page exists; none on the last page or on page 1. Code: pagingLinks (pages.ts:35-45) renders after the table. Live: /orders?page=99 showed no Previous link; customer /orders?page=2 showed Previous to /orders. Multi-page Next and Previous are covered by the passed tests 'links Next and Previous from the middle page' and 'links Previous from the last page with no Next link'."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: past last page gives empty table, First page; page=99 gives no Previous. Live: GET /orders?page=99 (admin) 200, empty tbody, only 'First page' link to /orders. Page 4 with 120 orders giving Previous to page 3 is covered by test 'shows an empty table past the last page, with First page back to the start' (passed); the live app has 0 orders so the page=4 case was not sent."
+      "evidence": "Spec: past the last page: empty table, First page to /orders; page 99 has no Previous. Live: GET /orders?page=99 (admin) 200, empty tbody, only a First page link to /orders, no Previous. Page 4 with a Previous link to page 3 is covered by the passed test 'shows an empty table past the last page, with First page back to the start'."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: page=0, -1, abc, 2.0, repeated page: empty table and First page to /orders. parsePage returns null (paging.ts:85-92); route shows [] (routes.ts:131). Live: page=0 and page=abc (admin) both 200, empty tbody, only First page link, no Next. Test 'shows an empty table for a page value that is not valid' and the parsePage cases passed; repeated page is not sendable with review http, covered by test."
+      "evidence": "Spec: page=0, -1, abc, 2.0 or a repeated page: empty table and First page to /orders. Code: parsePage returns null (paging.ts:97-104); route shows no rows for null (routes.ts:119). Live: page=0 and page=abc (admin) and page=0 (customer) each 200, empty tbody, First page link, no Next. Repeated and 2.0 values are covered by the passed test 'shows an empty table for a page value that is not valid' and the parsePage cases."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: no orders gives empty table and no First page link. lastPage(0) = 1 (paging.ts:95-97). Live: GET /orders as admin with 0 orders returned 200, empty tbody, no paging links. Test 'shows no First page link on page 1 with no orders' passed."
+      "evidence": "Spec: no orders gives an empty table and no First page link. Code: lastPage(0) = 1 (paging.ts). Live: GET /orders (admin, 0 orders) 200, empty tbody, no paging link. Test 'shows no First page link on page 1 with no orders' passed (orders-page-links.test.ts)."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: customer's /orders?page=2 shows only that customer's orders, paged. customerOf is applied in listOrders before sorting and paging (routes.ts:120,124-127). Live: customer GET /orders?page=2 returned 200, customer nav only, no other customer's rows, Previous to /orders and no First page link (app has 0 orders). Test 'shows only the own orders of the customer, paged, with no First page link on page 2' passed (60 own, 5 other)."
+      "evidence": "Spec: a customer's /orders?page=2 shows only that customer's orders, paged. Code: customerOf is applied in listOrders before sort and paging (routes.ts:104, 116-119). Live: customer /orders?page=2 returned 200 with no rows; the app holds no orders, so page 2 does not exist and a First page link is correct. Test 'shows only the own orders of the customer, paged, with no First page link on page 2' passed (60 own orders, 5 of another customer)."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: /api/orders and /api/orders.csv return all orders. Diff does not touch the API or CSV handlers. Live: GET /api/orders as admin 200 {\"orders\":[]}; GET /api/orders.csv 200 text/csv with header row. Test 'lists all 120 orders in the API and in the CSV' passed (121 CSV lines)."
+      "evidence": "Spec: /api/orders and /api/orders.csv return all orders, not one page. The diff does not touch these handlers (routes.ts:66-81 unchanged). Live: GET /api/orders (admin) 200 {\"orders\":[]}; GET /api/orders.csv 200 text/csv with its header row. Test 'lists all 120 orders in the API and in the CSV' passed."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "Spec: header sort links carry no page. pages.ts:61,64,67 are f​ixed /orders?sort=customer|date|total. Live: GET /orders?page=0 and page=abc header links have no page parameter. Tests 'keeps the page out of the header sort links' in both test files passed."
+      "evidence": "Spec: the header sort links carry no page. Code: listHref builds /orders?sort=KEY with only the status (pages.ts:50-52). Live: /orders?page=99 and /orders?page=abc headers link to /orders?sort=customer, date and total with no page; /orders?status=placed links carry status=placed only. Test 'keeps the page out of the header sort links' passed in both test files."
     }
   ]
 }
