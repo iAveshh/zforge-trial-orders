@@ -11,11 +11,18 @@ import type { ListedOrder } from './sort.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
-/** The list of orders. A customer's list has no "New order" link: a customer creates nothing. */
-export function ordersPage(orders: ListedOrder[], customerView = false): Html {
+/**
+ * The list of orders, with the customer search field above it, holding the search text. A customer's list has no
+ * "New order" link: a customer creates nothing.
+ */
+export function ordersPage(orders: ListedOrder[], customerView = false, search = ''): Html {
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
+      <form method="get" action="/orders">
+        <label>Customer <input name="customer" maxlength="100" value="${search}"></label>
+        <button>Search</button>
+      </form>
       <div class="table">
         <table>
           <thead>

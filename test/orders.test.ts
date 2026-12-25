@@ -3,7 +3,10 @@ import { deliveryDate } from '../src/orders/delivery.js';
 import { listLinesOf, listOrders } from '../src/orders/store.js';
 import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
+import { send } from './helpers/access.js';
 import { startInvoiceService, type Running } from './helpers/invoice-service.js';
+import { hashPassword } from '../src/accounts/passwords.js';
+import { createAccount, createSession } from '../src/accounts/store.js';
 import { CUSTOMER } from './helpers/fixtures.js';
 import { mainStockOf, newOrder, newProduct, placedOrder, SHIPMENT, stockOf } from './helpers/orders.js';
 
@@ -544,5 +547,51 @@ describe('order list customer search', () => {
     const all = await found();
     expect(all.sort()).toEqual([...NAMES].sort());
     expect((await found('')).sort()).toEqual([...NAMES].sort());
+  });
+
+  /** The ids of the orders of this block that a list page shows, in the order listed. */
+  function pageIds(text: string): string[] {
+    const mine = new Map([...orderIds].map(([name, id]) => [id, name]));
+    const shown = [...text.matchAll(/<td><a href="\/orders\/(\d+)">#\d+<\/a><\/td>/g)].map((match) => Number(match[1]));
+    return shown.map((id) => mine.get(id)).filter((name): name is string => name !== undefined);
+  }
+
+  it('shows only the matching orders on the staff list', async () => {
+    const page = (await app.get('/orders?customer=mill')).text;
+    expect(pageIds(page).sort()).toEqual(['Ann Mill', 'Miller & Sons']);
+  });
+
+  it('shows the full list for an empty or spaces-only search', async () => {
+    for (const path of ['/orders?customer=', '/orders?customer=%20%20']) {
+      expect(pageIds((await app.get(path)).text).sort()).toEqual([...NAMES].sort());
+    }
+  });
+
+  it('uses the first customer value when the parameter is repeated', async () => {
+    const page = (await app.get('/orders?customer=mill&customer=smith')).text;
+    expect(pageIds(page).sort()).toEqual(['Ann Mill', 'Miller & Sons']);
+  });
+
+  it('shows the trimmed search text in the search field, escaped', async () => {
+    const page = (await app.get('/orders?customer=%20%20Mill%20')).text;
+    expect(page).toContain('<input name="customer" maxlength="100" value="Mill">');
+    const quoted = (await app.get('/orders?customer=%22%3C%26')).text;
+    expect(quoted).toContain('value="&quot;&lt;&amp;"');
+  });
+
+  it('keeps a customer account to its own orders under a search', async () => {
+    const ann = customerIds.get('Ann Mill')!;
+    const email = 'search-ann-mill@example.com';
+    const accountId = await createAccount(app.db.pool, email, await hashPassword('customer-secret'), 'customer', ann);
+    const token = await createSession(app.db.pool, accountId);
+
+    const other = await send(app, 'GET', '/orders?customer=Miller', token);
+    expect(other.status).toBe(200);
+    expect(pageIds(other.text)).toEqual([]);
+
+    const own = await send(app, 'GET', '/orders?customer=mill', token);
+    expect(own.status).toBe(200);
+    expect(pageIds(own.text)).toEqual(['Ann Mill']);
+    expect(own.text).toContain('<input name="customer" maxlength="100" value="mill">');
   });
 });
