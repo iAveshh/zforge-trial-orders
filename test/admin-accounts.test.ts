@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type pg from 'pg';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setAccountActive, signIn, type SessionAccount } from '../src/accounts/service.js';
@@ -591,5 +592,27 @@ describe('the switch form on the admin accounts page', () => {
     const me = await send(app, 'GET', '/api/me', targetToken);
     expect(me.status).toBe(401);
     expect(me.json.error.code).toBe('sign_in_required');
+  });
+});
+
+describe('documentation of the admin accounts page', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+  it('documents the page, its two posts, the switch-off answer and the refusals in docs/api.md', () => {
+    const api = read('../docs/api.md');
+    const accounts = api.slice(api.indexOf('## Accounts'), api.indexOf('## Products'));
+    expect(accounts).toContain('/admin/accounts');
+    expect(accounts).toContain('POST /admin/accounts/:id/active');
+    expect(accounts).toContain('not_allowed');
+    expect(accounts.split('\n').some((line) => line.includes('switched off') && line.includes('wrong_credentials'))).toBe(
+      true,
+    );
+    expect(accounts).toMatch(/staff[^\n]*customer[^\n]*403 `not_allowed`|403 `not_allowed`[^\n]*staff/);
+  });
+
+  it('says in README.md that admins manage accounts in the browser and can switch them off and on', () => {
+    const readme = read('../README.md');
+    expect(readme).toContain('/admin/accounts');
+    expect(readme).toContain('switch them off or on');
   });
 });

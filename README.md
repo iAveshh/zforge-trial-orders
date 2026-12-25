@@ -2,7 +2,7 @@
 
 Orders, invoices and shipping for a small wholesaler. A TypeScript application serves the web pages and a JSON API, keeps its data in Postgres and asks a small Python service to check invoice totals and to print invoices.
 
-Accounts and sign-in exist (`/sign-in`, `POST /api/sign-in`). The open routes are `GET /health`, `GET /sign-in`, `POST /sign-in`, `POST /api/sign-in` and `POST /api/sign-out`; every other route needs a session. A page without a session goes to `/sign-in`, and an API call answers 401 `sign_in_required`. `GET /api/me` tells the signed-in account its role, and an admin adds accounts through `POST /api/accounts`. A `customer` account sees only its own orders, invoices and returns, and changes nothing: its other calls answer 403 `not_allowed`. It runs on an internal network for now.
+Accounts and sign-in exist (`/sign-in`, `POST /api/sign-in`). The open routes are `GET /health`, `GET /sign-in`, `POST /sign-in`, `POST /api/sign-in` and `POST /api/sign-out`; every other route needs a session. A page without a session goes to `/sign-in`, and an API call answers 401 `sign_in_required`. `GET /api/me` tells the signed-in account its role, and an admin adds accounts through `POST /api/accounts`. Admins manage accounts in the browser at `/admin/accounts`: they add accounts and switch them off or on. A `customer` account sees only its own orders, invoices and returns, and changes nothing: its other calls answer 403 `not_allowed`. It runs on an internal network for now.
 
 ## What you need
 

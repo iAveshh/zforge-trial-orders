@@ -14,7 +14,7 @@ Requests and answers are JSON. Amounts are whole cents and tax rates are basis p
 { "email": "ann@example.com", "password": "secret" }
 ```
 
-Every wrong or malformed pair answers 401 `wrong_credentials` with the same message: an unknown email, a wrong password, a missing or empty field, an email with a zero byte, or a value that is too long.
+Every wrong or malformed pair answers 401 `wrong_credentials` with the same message: an unknown email, a wrong password, a missing or empty field, an email with a zero byte, a value that is too long, or an account that is switched off (its correct password included).
 
 `POST /api/sign-out` deletes the session named by the `session` cookie, when there is one, and answers 204 with the cookie cleared (`Max-Age=0`). It answers 204 without a cookie or with an unknown one too.
 
@@ -29,6 +29,17 @@ Access rule. The open routes need no session: `GET /health`, `GET /sign-in`, `PO
 ```json
 { "email": "ann@example.com", "password": "secret", "role": "customer", "customerId": 1 }
 ```
+
+### Admin accounts page
+
+`GET /admin/accounts` is the accounts page, for an admin only. It lists every account with its email, role, customer id and whether it is on or off, and it has a form to add an account and a switch for each account. A staff or customer session answers 403 `not_allowed` with the error page, and no account data. No session answers 303 to `/sign-in`. The link to the page is in the navigation for an admin only.
+
+Both forms post form-encoded data, and each answers 303 to `/admin/accounts` when it succeeds:
+
+- `POST /admin/accounts` adds an account with the fields of `POST /api/accounts`: `email`, `password`, `role` and `customerId`. A blank customer id is left out. It gives the same answers as `POST /api/accounts` for the same input (for example 409 `email_taken`, or 400 `invalid_input` for a bad role or a customer id that does not fit the role), and a refusal creates nothing.
+- `POST /admin/accounts/:id/active` switches the account on or off: the field `active` is `on` or `off`. Any other value, or no value, answers 400 `invalid_input` and changes nothing. An unknown id answers 404 `not_found`. An admin cannot switch off their own account; posting their own id answers 403 `not_allowed`.
+
+An account that is switched off cannot sign in: `POST /api/sign-in` and `POST /sign-in` answer 401 `wrong_credentials` with the same message as a wrong password, even with the correct password. Switching an account off deletes its sessions, so its next request is answered as signed out (303 to `/sign-in` for a page, 401 `sign_in_required` for an API call). Switching it on again does not bring those sessions back; the account signs in again.
 
 ## Products
 
@@ -246,7 +257,7 @@ Every failing `/api/` call answers with its HTTP status and this body:
 | `too_large` | 413 | The body is over 102,400 bytes (100 × 1024). | `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund`, `POST /api/sign-in`, `POST /api/sign-out`, `POST /api/accounts` |
 | `foreign_origin` | 403 | The `Origin` header names another site, or is not a valid URL. | `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund`, `POST /api/sign-in`, `POST /api/sign-out`, `POST /api/accounts` |
 | `not_found` | 404 | The customer, product, price list, order, invoice, return or e-mail named does not exist. A customer's order, invoice or return of another customer answers the same way as an unknown one, with the same text (`Order not found`, `Invoice not found` or `Return not found`). Also when the path does not exist, the method is wrong, or the `:id` is not a positive whole number without a leading zero, at most 10 digits, and at most 2147483647. For a `POST`, the origin and body checks run first, so the answer can be `foreign_origin`, `too_large` or `invalid_input` instead. | `POST /api/orders` (customer), `POST /api/orders/:id/lines` (order or product), `POST /api/orders/:id/place` (order), `POST /api/orders/:id/cancel` (order), `POST /api/orders/:id/ship` (order), `POST /api/orders/:id/invoice` (order), `POST /api/invoices/:id/pay` (invoice), `POST /api/price-lists/:id/prices` (price list or product), `POST /api/customers/:id/price-list` (customer or price list), `POST /api/emails/:id/resend` (e-mail), `POST /api/orders/:id/returns` (order), `GET /api/orders/:id/returns` (order), `POST /api/price-lists/:id/import` (price list), `GET /api/products/:id/stock` (product), `POST /api/products/:id/stock` (product, or the warehouse named by `warehouseId`), `POST /api/returns/:id/refund` (return), `POST /api/transfers` (product, or the warehouse named by `fromWarehouseId` or `toWarehouseId`), `GET /returns/:id/print` (return) |
-| `wrong_credentials` | 401 | The email or password is wrong on sign-in. The same answer for an unknown email, a wrong password and a malformed field. | `POST /api/sign-in` |
+| `wrong_credentials` | 401 | The email or password is wrong on sign-in. The same answer for an unknown email, a wrong password, a malformed field and an account that is switched off. | `POST /api/sign-in` |
 | `sign_in_required` | 401 | The request has no live session. Every route needs one except the open routes (`GET /health`, `GET /sign-in`, `POST /sign-in`, `POST /api/sign-in`, `POST /api/sign-out`). An API path answers 401; a page answers 303 to `/sign-in`. | every route, for example `GET /api/me`, `POST /api/accounts` |
 | `not_allowed` | 403 | The signed-in account may not make the call. A staff or customer account may not add an account, and a customer account may call only the routes of the access rule. | `POST /api/accounts`, and every route a customer may not call, for example `POST /api/orders` and `GET /api/products` |
 | `email_taken` | 409 | Another account already has the email, in any letter case. Nothing is created. | `POST /api/accounts` |
