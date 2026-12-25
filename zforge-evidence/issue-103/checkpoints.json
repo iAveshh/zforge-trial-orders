@@ -44,9 +44,15 @@
     "at": "2026-12-25T09:19:37.294Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not a blocker: the diff meets the acceptance criteria and tests pass (exit 0). Gaps: pr.md should state the unverified Node >=22 compatibility of pino 10.4.0 explicitly; review-e2e-1.png is deleted in the working tree and unexplained in evidence. Neither blocks human review.",
+    "at": "2026-12-25T09:38:02.752Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking: evidence is complete (evidence verify: complete) and the change is a log line per request with no schema or deploy-config change, so rollback is a code revert. Open: pino 10.4.0 Node >=22 range and lock integrity hashes are unverified because the registry was unreachable; CI npm ci is the first check. Evidence files are persisted by the workflow.",
-    "at": "2026-12-25T09:20:10.933Z"
+    "summary": "CONCERNS, not STOP: the deploy is low-risk and reversible (stdout-only logging, exact pin, no data, schema or deploy config changes; rollback is a redeploy of the previous build). Evidence verify reports complete. To settle before deploy: confirm the uncommitted evidence changes (checkpoints.json, pr.md, review.md, security.md modified; review-e2e-1.png deleted) against the committed state, and confirm the screenshot deletion is intended. Node >=22 and lock-hash registry checks remain open; they are supply-chain hygiene, not deploy risk.",
+    "at": "2026-12-25T09:38:22.415Z"
   }
 ]
