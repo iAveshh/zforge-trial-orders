@@ -24,5 +24,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS. Changed: added tests for the lost-admin 403 with the ORDER BY id lock, the earlier session staying dead after switch-on, and signed-out requests to the new routes; added criterion 16 for signed-out requests. The concurrent-switch test is now required to be a real concurrent run.",
     "at": "2026-12-25T03:11:02.016Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, all addressed in the plan: blank customer field under admin or staff now becomes undefined (was refused); self-switch through the form added to Task 4c; lock-order test made explicit (query spy and a real concurrent switch); Task 4 split into 4a to 4d; access-test files named as a possible change with a failing test first; 401 no-caller branch tied to criterion 16.",
+    "at": "2026-12-25T03:20:31.794Z"
   }
 ]
