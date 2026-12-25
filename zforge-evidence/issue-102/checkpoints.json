@@ -24,5 +24,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS: the tree was red after the pricing change, line 241 was left undecided, the order-page check for AC1 was missing, and the empty-order search result was unclear. Changed the plan: pricing change and its tests are one green commit; the CSV line 241 expectation is set to 0.00 (row 2 is the draft from the QUOTED fixture with no lines); a page-level test for an empty draft is added; the orders.test.ts search result is stated.",
     "at": "2026-12-25T08:00:42.101Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change does what the spec asks (orderTotals adds shipping only for orders with lines); AC1 to AC3 are covered; tests and build exit 0 (1299 passed); review.md and security.md have no open findings. Nit for the human: src/invoices/store.ts sends SHIPPING_CENTS to the invoice service unconditionally; unreachable today because an empty order cannot be placed or invoiced.",
+    "at": "2026-12-25T08:17:30.654Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete and the deploy is low risk. The change is one conditional in orderTotals; only zero-line drafts change (they now show 0.00); no migration, no data or stored invoice totals written; rollback is a clean revert of the listed files. Tests 1299 passed and build exit 0 at the last run.",
+    "at": "2026-12-25T08:18:02.769Z"
   }
 ]
