@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:59:27.102Z",
+    "advisorError": "advisor tool is not available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: criteria 2-3 lacked the null, empty-string and case rules; criterion 4 lacked the refusal path; criterion 6 did not cover customers; the docs and test files were vague. Applied all: the rules are now explicit criteria, the form refusal path is in criterion 4, customers see the source (decision recorded in Assumptions), the docs rows and the test file names are named. The design was confirmed to fit the code.",
+    "at": "2026-12-25T08:00:02.518Z"
+  }
+]
