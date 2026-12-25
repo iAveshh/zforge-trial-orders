@@ -9,6 +9,7 @@ import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
 import { filterByStatus, parseStatusFilter } from './filter.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
+import { lastPage, pageOf, parsePage } from './paging.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
 import { parseSort, sortOrders } from './sort.js';
 import {
@@ -97,6 +98,7 @@ export const orderRoutes: Route[] = [
     customerAllowed: true,
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
+      const page = parsePage(query);
       const status = parseStatusFilter(query);
       // The customer scope applies first, so a customer only ever sees its own orders.
       const orders = filterByStatus(await listOrders(pool, customerOf(account)), status);
@@ -111,7 +113,11 @@ export const orderRoutes: Route[] = [
           customerCity: cities.get(order.customerId) ?? '',
         };
       });
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account), status, sort) };
+      const sorted = sortOrders(rows, sort);
+      const pages = lastPage(sorted.length);
+      // An invalid page shows no rows; a page past the last one slices to nothing.
+      const shown = page === null ? [] : pageOf(sorted, page);
+      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status) };
     },
   },
   {
