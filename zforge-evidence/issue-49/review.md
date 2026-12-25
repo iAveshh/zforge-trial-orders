@@ -1,25 +1,21 @@
-# Review
+# Review: issue 49, sign-in and rights on orders
 
-Scope: the diff of the PR branch against `origin/main` (source, tests, docs and the zforge evidence folder). Read in full: `src/app.ts`, `src/http/router.ts`, `src/accounts/access.ts`, the route files for accounts, orders, invoices, returns and the overview, the page and layout files (`src/orders/pages.ts`, `src/invoices/pages.ts`, `src/web/layout.ts`), `test/helpers/app.ts`, `test/accounts.test.ts`, `vitest.config.ts`, `README.md` and `docs/api.md`.
+Reviewed: the diff against origin/main (44 files), the spec, the gate in `src/app.ts`, `src/accounts/access.ts`, the route files for orders, invoices and returns, the customer view in the pages and layout, `vitest.config.ts`, and the README and API docs.
 
 ## Spec compliance
 
-- Gate order in `src/app.ts` matches spec Design steps 1 to 5: foreign origin and body checks first, then the open-route check (no session lookup for an open route), then one session lookup into `context.account`, then the redirect or 401, then the route lookup, then the customer check.
-- The routes marked `customerAllowed` are exactly the ten in spec Design step 5: `GET /`, `GET /orders`, `GET /orders/:id`, `GET /invoices/:id`, `GET /invoices/:id/print`, `GET /returns/:id/print`, `GET /api/me`, `GET /api/orders`, `GET /api/orders.csv`, `GET /api/orders/:id/returns`. Every other route is denied to a customer by default.
-- Ownership checks (`assertOrderOf`, `assertInvoiceOf`, `assertReturnOf` in `src/accounts/access.ts`) run before any call to another service, and answer the same 404 text as an unknown id.
-- Customer page views: no add-line form, no action forms, no return or refund controls, no e-mail section, no product list, no "New order" link, navigation limited to "Orders", `/` redirects to `/orders`.
-- `vitest.config.ts`: the staff project runs a hand-typed list of files. I compared it with the 32 test files that start the app through the helper: all are in the list, so the staff run covers every existing route test. Nothing in `src/` reads `ZFORGE_TEST_ROLE`, and no test or helper turns the gate off.
-- Docs: `README.md` and `docs/api.md` state the open routes and the customer rule, and the README "Run it" steps set `ADMIN_EMAIL` and `ADMIN_PASSWORD` on the first start.
-
-No schema change and no migration, as the spec requires.
+- AC1 to AC3 (gate, open routes, admin and staff unchanged): the gate runs in one place (`src/app.ts`) before the route lookup, and the open routes are the five exact method and path pairs in `src/accounts/access.ts`.
+- AC4 and AC5 (customer ownership): every listed handler checks the owner before it calls another service. Print routes check the owner before the invoice service is asked. A foreign id gets the same 404 text as an unknown one.
+- AC6 and AC7 (deny by default for customers): a route answers 403 `not_allowed` to a customer unless it sets `customerAllowed: true`. Unknown paths answer 403 for a customer.
+- AC8 (customer view): no action forms, no "New order" link, no product list, no e-mail section, Orders-only navigation, and `/` redirects to `/orders`.
+- AC9 to AC12: `/api/me` reports the customer; an expired session is treated as no session; body and Origin checks run before the session check; the docs and README state the rule.
 
 ## Findings
 
-1. nit (open, not fixed): `layout()` shows the full staff navigation when there is no viewer, so an anonymous visitor who reaches an open page such as `/sign-in` sees the links to Products, Customers and the other staff pages. The gate redirects every one of those links, so no data is shown. The spec does not state the navigation for an anonymous visitor, and it does not change the answer for any route. Left as it is; a later change may show only the sign-in link.
-2. nit (open, not fixed): the staff run's file list in `vitest.config.ts` is typed by hand. A route test file added later runs only in the admin run until someone adds it to that list. The current list is complete. Left as it is.
+1. Fixed (commit e19673a, pushed to the PR branch). The error path of `createApp` looked the same session up a second time for any request that had already looked it up, for example an API call with an expired session that gets 401. The spec says no second lookup happens in one request. The catch now looks up only when the request has not looked up yet. The test command and the build pass after the fix.
 
-No finding needed a code change, so nothing was committed for this review.
+2. Open, nit. `vitest.config.ts` runs the staff project over a hand-typed list of route test files (`STAFF_FILES`). A route test file added later does not run with a staff session unless someone adds it to that list. Criterion 3 holds for the files in the list. Left open: a fix belongs in the test configuration, and the human reviewer may prefer a glob.
 
-## Verdict
+3. Open, nit. A request with a foreign Origin or a refused body, and a session cookie, still does one session lookup, so that its error page shows the right navigation. The answer itself does not depend on that lookup, and the spec only orders the answer before the session check. Left open for a human decision: either accept the lookup, or build the error page without a viewer.
 
-No blocking findings. The change matches the spec and its tests pass (`bash scripts/test.sh` and `npm run build`, see `test-result.json`).
+No finding blocks the change.

@@ -57,9 +57,15 @@
     "at": "2026-12-25T02:20:27.591Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Gate, ownership checks and customer view match spec criteria 1 to 12 on reading. Fix e19673a removes the repeated session lookup. Open nits: hand-typed staff file list in vitest.config.ts; extra session lookup on error paths with a cookie. The recorded test run predates e19673a; the post-fix test and build passed when run by hand.",
+    "at": "2026-12-25T02:32:05.645Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. The deploy is the sandbox check in scripts/deploy-sandbox.mjs: it builds, starts the app with a temporary database, checks GET /health and stops it, with no hosting call. Its only irreversible step drops its own temporary database. The health check does not exercise the sign-in gate, so the rollout note (ADMIN_EMAIL and ADMIN_PASSWORD on first start) still applies and is documented in pr.md. Evidence is internally consistent; the pre-done review covers the change.",
-    "at": "2026-12-25T02:21:19.409Z"
+    "summary": "CONCERNS, not blocking, and both points are handled. The redaction in security.md is fixed and the evidence verifies. The recorded test run predates fix e19673a; the workflow re-runs the tests after verify, and the post-fix test and build passed by hand. The deploy is the sandbox command with a temporary database and no real hosting, so it is reversible. Its /health check does not catch a missing first account, which the README covers. Open nits for the human reviewer: the hand-typed staff test list and the extra session lookup on error paths.",
+    "at": "2026-12-25T02:32:47.137Z"
   }
 ]

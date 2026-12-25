@@ -1,15 +1,14 @@
-# Security review
+# Security review: issue 49
 
-Scan performed: the diff of the PR branch against `origin/main`, read by hand (`/security-review` was not used). Each item below lists what was examined and the result.
+Scan performed: the diff against origin/main was read by hand, with the spec's threat list as the checklist.
 
-- Injection: the new SQL is `listOrders` with a customer filter (`WHERE o.customer_id = $1`), and the ownership queries in `src/accounts/access.ts` (`assertOrderOf`, `assertInvoiceOf`, `assertReturnOf`). All use bound parameters. The ids reach the queries only through the existing `:id` parsing, which accepts positive whole numbers. Result: no injection found.
-- Access control: the session check in `src/app.ts` covers every route, page and API alike. A customer is denied by default and allowed only the ten listed routes. Ownership is checked in the handler before any call to the invoice service. A foreign id answers the same 404 body and page text as an unknown id. Admin and staff accounts are not checked beyond the existing `POST /api/accounts` admin rule. Result: no gap found. The route list was enumerated by the tests, not typed by hand.
-- Authentication and sessions: one session lookup per request through `findSessionAccount`; an expired session counts as none. Session creation, sign-out and the cookie are unchanged. Open routes do no lookup. Result: no change in how a session is made or ended.
-- Secrets: no secret, token or environment value is in the diff. The test helper uses a test-only account and password, which are not printed. The README gains placeholder values only (`admin@example.com`, `choose-a-long-password`). Logs: no new log line; the sign-in tests check that no password, email or token is logged. Result: no secrets found.
-- Dependencies: no change to `package.json` or the lock file in the diff. `vitest.config.ts` changes only the test projects. Result: no dependency change.
-- Unsafe deserialization and command execution: none added. The body parser is the existing `readFields`, now also run for a request that carries a body with any method, before the session check. The size limit of 102,400 bytes still applies. Result: no new parsing risk; an unauthenticated caller can make the server read up to that limit before the 303 or 401, which was possible for `POST` before.
-- Origin and CSRF: a foreign `Origin` on any `POST` answers 403 `foreign_origin` before the session check, for every caller. Sign-out stays open, and it answers 204 with or without a session. Result: no gap found.
-- Redirects: the only redirect added is `/sign-in` with a fixed target. Result: no open redirect.
-- Information disclosure: a customer's error pages have no overview link. The customer view omits the product list, the e-mail section and the action forms, and the navigation shows only "Orders". One remaining point is the anonymous navigation noted in the review (a nit): it shows page names only, and the gate refuses each of those pages. Result: no data exposed.
+- Injection: the new customer filters in `listOrders` and `listOrderExport` use a bound parameter (`$1`). The ids in paths are parsed by `findRoute` as positive whole numbers before a handler runs. No request text is concatenated into SQL. Result: no issue found.
+- Access control: the gate in `src/app.ts` denies by default for customers, and each listed handler checks the owner (`assertOrderOf`, `assertInvoiceOf`, `assertReturnOf`) before it calls another service or changes data. Every data-changing route is unlisted for customers. Result: no issue found.
+- Authentication and sessions: one session lookup per request through `findSessionAccount`. An expired session counts as none. The open routes are exact method and path pairs. Result: no issue found.
+- Information disclosure: a foreign object gets the same 404 text as an unknown one. An unknown path gets 403 for a customer and 404 for staff or admin, so a customer cannot tell which paths exist, and the 403 says nothing about objects. Customer error pages carry no overview link. Result: no issue found.
+- Secrets in code or logs: no logging was added or changed. The test role variable `ZFORGE_TEST_ROLE` is read only by `test/helpers/app.ts`, never by `src/`, so no setting can switch the gate off in the application. The test passwords are fixed test values, not secrets. Result: no issue found.
+- Dependencies: `package.json`, the lock files and the Python service are not in the diff. No package was added. Result: no change.
+- Unsafe deserialization and command execution: none added. Request bodies still go through the existing `readFields`, with its size limit. Result: no issue found.
+- Cross-site requests: the foreign Origin check still runs first for every POST, before the body and session checks. Result: no issue found.
 
-Result: no finding of high or medium severity.
+Open items, not security defects: see `review.md`, findings 2 and 3.
