@@ -51,9 +51,15 @@
     "at": "2026-12-25T13:41:17.712Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all seven acceptance criteria met by the diff and tests; test-result exit 0; review.md and security.md show no blocking finding. Non-blocking: spec Design wording says the counts line is directly after the link paragraph, but the issue-89 status links sit between them (AC1 holds). Minor test gap: the AC1 regex does not pin the position after the link paragraph.",
+    "at": "2026-12-25T13:48:03.277Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not STOP: the change is low risk and reversible (no schema, route or dependency change; rollback is a revert). Evidence verify is complete. Open before deploy: spec AC1 says the line is directly after the link paragraph, but the status filter links sit between; the spec owner should confirm the placement or amend AC1. The test regex accepts any paragraph before the line.",
-    "at": "2026-12-25T13:41:33.769Z"
+    "summary": "CONCERNS, not blocking: deploy risk is low (sandbox deploy on a temporary database, no schema, migration or dependency change). Evidence is complete (evidence verify: complete). Test run on HEAD after the last test rename passed (98 files, 1405 tests). Open, for the spec owner: the spec Design says the counts line sits directly after the link paragraph, but the issue-89 status links sit between them; AC1 still holds.",
+    "at": "2026-12-25T13:49:32.312Z"
   }
 ]

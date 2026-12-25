@@ -15,13 +15,13 @@ No schema, route or dependency changed. The overview page, the CSV export and th
 
 ## How verified
 
-- `bash scripts/test.sh` (type check and all tests): passed on the current branch.
+- `bash scripts/test.sh` (type check and all tests): passed on the current branch (98 test files, 1405 tests).
 - `npm run build`: passed.
 - New tests in `test/orders-status-counts.test.ts` cover the function and the page: the line text and its place above the table, the same line for each sort, zero counts, the empty list, and the counts for staff and for two customers.
 - Manual checks: none. The page was not opened in a browser.
 - Not verified: how the line looks in a browser; the overview page is out of scope and was not checked.
 
-- AC1: `test/orders-status-counts.test.ts` "is a line directly after the link paragraph and directly before the table (AC1)" - passed
+- AC1: `test/orders-status-counts.test.ts` "is a line directly above the table, after the link paragraph (AC1)" - passed
 - AC2: `test/orders-status-counts.test.ts` "counts all orders for staff, and the four numbers sum to the orders listed (AC2, AC5)" and "counts only the orders of the customer, for the first customer (AC2, AC5, AC6)" and "counts only the orders of the customer, for the second customer (AC2, AC5, AC6)" - passed
 - AC3: `test/orders-status-counts.test.ts` "shows the same line for every sort (AC3)" - passed
 - AC4: `test/orders-status-counts.test.ts` "shows 0 for a status with no orders (AC4)" and "shows zero for every status (AC4)" - passed

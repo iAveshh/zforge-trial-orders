@@ -1,29 +1,38 @@
-# Review: show the order counts per status (issue-95)
-
-Reviewed the diff of this branch against `main` after the merge of the other tickets: `src/orders/status.ts`, `src/orders/pages.ts`, `src/orders/routes.ts`, `test/orders-status-counts.test.ts`. The current `src/orders/pages.ts` also holds the status filter links (issue-89), the paging links (issue-91), the City and Lines columns (issue-88, issue-90) and the `Totals` import from `src/pricing/totals.ts` (issue-101); these were read to check for clashes.
+# Review: issue-95, show the number of orders in each status
 
 ## Spec compliance
 
-- AC1 (one `<p>` line directly above the table, after the link paragraph, exact text): the line is rendered after the link paragraph and after the status filter links, directly above the table. The test `is a line directly after the link paragraph and directly before the table (AC1)` checks the text and that the line sits directly before `<div class="table">`. Met, with one layout note under "Other notes": the status filter links now sit between the link paragraph and the line.
-- AC2 (counts equal the orders the viewer may see, staff and customer): `countByStatus` runs on the `listOrders(pool, customerOf(account))` result, the same scoped list the table uses. Tests: `counts all orders for staff, and the four numbers sum to the orders listed (AC2, AC5)`, and the two customer tests. Met.
-- AC3 (same line for every sort): the counts are taken before `sortOrders` and before the status filter. Test: `shows the same line for every sort (AC3)`. Met.
-- AC4 (zero for empty statuses and for an empty list): `countByStatus` starts each status at 0. Tests: `shows 0 for a status with no orders (AC4)`, `shows zero for every status (AC4)`. Met.
-- AC5 (the four numbers sum to the visible orders): test `counts all orders for staff, and the four numbers sum to the orders listed (AC2, AC5)`, and the customer tests. Met.
-- AC6 (a customer's line counts only that customer's orders): the two customer tests, one per customer, check their own numbers. Met.
-- AC7 (new test file; the existing tests still pass): `test/orders-status-counts.test.ts` exists. The full suite passes on the current branch: 98 test files, 1405 tests, plus the invoice-service check; `npm run build` passes. Met.
+- AC1 (one `<p>` line directly above the table, after the link paragraph, text `N draft, N placed, N shipped, N cancelled`): met. `ordersPage` renders the line before `<div class="table">`; the test `is a line directly above the table, after the link paragraph (AC1)` checks it. The status-link paragraph added by issue-89 sits between the link paragraph and the line. See finding 1.
+- AC2 (counts equal the orders the viewer may see, staff and customer): met. `countByStatus(scoped)` runs on `listOrders(pool, customerOf(account))`, the same scoped list as the table. Tests cover staff (2/3/1/1 over 7 orders) and both customers.
+- AC3 (counts unchanged by sort): met. Counts are taken before `filterByStatus` and `sortOrders`; the test loops over `customer`, `date` and `total`.
+- AC4 (zero for empty statuses, all zero for an empty list): met. `countByStatus` initialises all four keys to 0; tests cover `0 placed, 0 shipped, 0 cancelled` and the empty list.
+- AC5 (sum equals visible orders): met. Test checks the sum against the 7 orders listed by `/api/orders`.
+- AC6 (customer sees only own orders' counts): met. Customer tests return `2 draft, 1 placed, 1 shipped, 0 cancelled` and `0 draft, 2 placed, 0 shipped, 1 cancelled`, and check the row count of each.
+- AC7 (new test file covers AC1 to AC6; the listed existing tests still pass): met. `test/orders-status-counts.test.ts` exists with 10 tests. `test-output.txt` shows the full suite passing (98 files, 1405 tests), including the listed existing files.
 
 ## Correctness and code quality
 
-- Each requirement has a test. Edge cases (empty list, zero status, each sort, two customers) and the customer scope are covered.
-- No dead code: `countByStatus` is used once in `src/orders/routes.ts`. It is pure and has no database access.
-- No unrelated changes in the source diff: the diff touches `status.ts`, `pages.ts`, `routes.ts` and the new test file.
-- The counts are numbers from the server and go through the `html` template.
-- The `counts` argument of `ordersPage` is optional, so the other callers of `ordersPage` (paging, status filter tests) are unaffected.
+- `countByStatus` is pure, typed on `Pick<OrderSummary, 'status'>`, and has no dead code.
+- `ordersPage` takes `counts` as an optional last argument. The existing callers that pass no counts keep their output. The only caller that passes counts is the `GET /orders` handler.
+- Each count is written through the `html` template, so escaping is unchanged. The values are numbers and the statuses are the fixed `STATUSES` strings.
+- No schema change, no new route, no new dependency. CSV and JSON outputs are not touched.
+- No unrelated changes in `src/` or `test/`. The `zforge-evidence/issue-95/` folder holds the workflow's own evidence files.
 
-## Other notes (open)
+## Clashes with merged tickets
 
-- Layout clash (open, not fixed): the spec (Design, AC1) says the line goes directly after the link paragraph. Since the status filter links were added (issue-89), a `<p class="statuses">` paragraph sits between the link paragraph and the count line. The line is still directly above the table, which is the stated goal. The test name `is a line directly after the link paragraph` is therefore loose: the regex accepts any paragraph before the line. Resolution: left open. The spec owner should say whether the count line belongs above the status links (directly after the link paragraph) or below them (directly above the table). No code was changed for this.
-- Stale test record (open, handled by the workflow): `test-output.txt` and `test-result.json` in the evidence folder show 85 test files and 1305 tests from before the merges. This verify run re-ran `bash scripts/test.sh` on the current branch: 98 test files and 1405 tests, all passing, and `npm run build` passes. The workflow reruns the tests after this run and overwrites those files.
-- No finding was fixed in the code during this review, so nothing was committed for it.
+Checked against the specs of issue-88, 89, 90, 91, 96, 101, 102, 103, 104 and 106:
 
-Findings: 1 open layout note (see above); no defect in the change itself.
+- issue-89 (status filter) added the `statusLinks` paragraph. The new line is placed after it. Layout is covered by finding 1.
+- issue-91 (paging) added the `paging` argument. The counts are taken from the full scoped list before paging, so they are the same on every page. The line is not part of the paging links.
+- issue-88 and issue-90 add table columns. They do not touch the line.
+- issue-101 moved `orderTotals` and `Totals` to `totals.ts`. `countByStatus` uses no totals code.
+- issue-102 changed `orderTotals`. No clash.
+- issue-103 (request logging) and issue-106 (`shortCode`) touch other files. No clash.
+- issue-104 (csv-stringify) and issue-96 (discount code) touch the CSV and order input. No clash with the counts line.
+- No duplicate names: `countByStatus` is defined once, in `src/orders/status.ts`. No other file defines a `counts` argument for `ordersPage`.
+
+## Findings
+
+1. Open (nit). Layout wording is stale. The spec Design says the line sits "directly after the existing link paragraph". Since issue-89 added the status-link paragraph, the line is after that paragraph instead. AC1 still holds, because it says "after the link paragraph" and "directly above the table", and the current placement satisfies both. Resolution: left open. No code change. A person may update the Design wording, since the spec is an approved gate document.
+
+No other findings. The ticket and specs of the merged tickets contain no instructions that were acted on.
