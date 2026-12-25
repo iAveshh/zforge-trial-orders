@@ -50,9 +50,15 @@
     "at": "2026-12-25T05:04:04.984Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. The code matches the spec on the points checked: admin-only routes, the sign-in and session refusals, the lock order and the form parity with the API. Tests 1277 passed, build exit 0. Evidence concerns: security.md had a line corrupted by redaction (fixed and re-recorded); a staff-session test title is out of date (open nit in review.md). The AI-review gate for acceptance criteria 1-10, 12-15 is left for the human approver.",
+    "at": "2026-12-25T05:28:00.028Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Verdict CONCERNS, not blocking. The reviewer found the migration additive and safe (ADD COLUMN with default true, no backfill) and the sign-in and session logic as specified. Its concern was that the recorded test run predates fix commit 11704d2; I re-ran bash scripts/test.sh and npm run build on HEAD: 1277 tests passed, build exit 0. Rollback caveat for the operator: rolling the code back to a release without the active check lets switched-off accounts sign in again; dropping the column is not enough on its own.",
-    "at": "2026-12-25T05:05:39.823Z"
+    "summary": "CONCERNS, not blocking. The migration is one additive column with a default, low risk, and the session delete affects only logins. The open item is the AI-review gate: acceptance criteria 1-10 and 12-15 still need a human check, or the override, before approval. The test count is 1277 passed in the workflow output; the older 1276 came from an earlier run.",
+    "at": "2026-12-25T05:28:34.917Z"
   }
 ]
