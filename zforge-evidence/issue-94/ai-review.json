@@ -9,12 +9,12 @@
       "id": "f-1",
       "severity": "medium",
       "file": "test/access-pages.test.ts",
+      "line": 41,
       "title": "Customer-list test relaxed and the change is not in the PR description",
       "body": "The customer-view test for GET /orders used to call expectNoActions, which forbids any '&lt;form' and any '&lt;button'. It now asserts exactly one form and one button (the new GET search form) and drops the '&lt;form' and '&lt;button' checks. The other action checks (method=\"post\", Pay back, Record a return, productId, E-mails, Resend) remain. The narrowing is needed for the search form, but pr.md does not mention that an existing test assertion was changed, so a reviewer will not see it.",
-      "status": "open",
       "suggestion": "Add one line to the pull request description, under 'What changed' or 'How verified', saying that the customer list test now allows only the single GET search form (one form, one button) and still refuses every POST action; or keep the helper's '<form' and '<button' checks for the other customer pages and assert only the search form here.",
+      "status": "open",
       "evidence": "test/access-pages.test.ts:41-48 now reads: expect(answer.text).not.toContain('method=\"post\"'); expect(answer.text.match(/&lt;form/g)).toHaveLength(1); ... expect(answer.text.match(/&lt;button/g)).toHaveLength(1); while the helper at lines 19-28 asserts not.toContain('&lt;form') and not.toContain('&lt;button'). zforge-evidence/issue-94/pr.md has no line about this test change.",
-      "line": 41,
       "raisedRound": 1
     }
   ],
@@ -89,5 +89,9 @@
       "verdict": "met",
       "evidence": "Spec: /api/orders and /api/orders.csv unchanged. GET /api/orders?customer=mill returned all seven orders; GET /api/orders.csv?customer=mill returned all seven CSV rows (orders 7 to 1), unfiltered. Routes unchanged (routes.ts:67-69, listOrders called without a name)."
     }
-  ]
+  ],
+  "fixNoop": {
+    "codeSig": "9704cb7a6bcdcdda6396c8b685ca7dfc9486b9497c6abaf907091ba1d90ce8d3",
+    "at": "2026-12-25T09:28:42.022Z"
+  }
 }
