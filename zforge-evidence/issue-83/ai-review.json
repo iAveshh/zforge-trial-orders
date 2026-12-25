@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "5ab7d82ff021e997b649e784cd17847a1f1a03560259726259cc49117a34aba2",
-  "at": "2026-12-25T07:14:14.938Z",
+  "round": 3,
+  "codeSig": "321b3c6cf1b64db5988551c8380e8261fc126da9af5a6941e5b9f5c1c5f73460",
+  "at": "2026-12-25T07:19:57.443Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -22,19 +22,19 @@
       "severity": "low",
       "file": "test/price-list-pages.test.ts",
       "title": "Row-count test depends on an earlier test creating lists",
-      "body": "The test 'counts one row in the table for each price list' reads the table with response.text.split('&lt;tbody>')[1]. With no lists the page has no table (src/price-lists/pages.ts:55 renders the empty message instead), so there is no &lt;tbody> and the split gives undefined: the test throws a TypeError rather than checking the count. It passes in the full run only because the test above it creates two lists in the shared app. Run alone (for example filtered by name) it fails for the wrong reason.",
-      "status": "open",
-      "criterion": 4,
-      "suggestion": "Create a list at the start of this test, for example: await createList('Rows'); before reading the total, so the test does not depend on the one above it.",
-      "evidence": "test/price-list-pages.test.ts:36: const rows = response.text.split('&lt;tbody>')[1].split('&lt;/tbody>')[0].split('&lt;tr>').length - 1; with zero lists the page has no &lt;tbody> (pages.ts:55-56).",
-      "raisedRound": 2
+      "body": "The row-count test now creates its own list before it reads the page, so it no longer depends on the test above it. Checked on the current file.",
+      "status": "fixed",
+      "evidence": "test/price-list-pages.test.ts:52-53: it('counts one row in the table for each price list', async () => { await createList('Rows');",
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
     }
   ],
   "e2e": {
-    "passed": 4,
+    "passed": 0,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -63,38 +63,51 @@
         "low": 1,
         "decision": 1
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "321b3c6cf1b64db5988551c8380e8261fc126da9af5a6941e5b9f5c1c5f73460",
+      "at": "2026-12-25T07:19:57.443Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: one count sentence between the heading and the table. Live with 2 lists: GET /price-lists gave &lt;h1>Price lists&lt;/h1>&lt;p>2 price lists&lt;/p>&lt;div class=\"table\"> (pages.ts:53-56). Test: price-list-pages.test.ts 'says how many price lists there are, between the heading and the table'."
+      "evidence": "Spec: one count sentence between the heading and the table. Code: pages.ts:53 renders &lt;p>N price lists&lt;/p> before the table branch (pages.ts:54-73). Test: price-list-pages.test.ts:43-50 'says how many price lists there are, between the heading and the table', passed in trusted run (test-output.txt). Live GET /price-lists blocked: 303 to /sign-in (review sign-in failed, app.log)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: exactly one list reads '1 price list'. Live with one list (id 1): GET /price-lists gave &lt;p>1 price list&lt;/p> and a table with one row. Code: pages.ts:53 adds 's' only when lists.length !== 1. Test: 'says 1 price list, not 1 price lists, when there is one'."
+      "evidence": "Spec: exactly one list reads '1 price list'. Code: pages.ts:53 adds 's' only when lists.length !== 1. Test: price-list-pages.test.ts:75-88 'says 1 price list, not 1 price lists, when there is one', passed in trusted run. Live check blocked (sign-in required)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: zero lists read '0 price lists', with 'There are no price lists yet.' in place of the table. Live with zero lists: &lt;p>0 price lists&lt;/p>&lt;p>There are no price lists yet.&lt;/p>, no &lt;table>; GET /api/price-lists gave {\"priceLists\":[]}. Test: 'says there are 0 price lists and shows no table when there are none' (own app)."
+      "evidence": "Spec: zero lists read '0 price lists' with 'There are no price lists yet.' in place of the table. Code: pages.ts:53 gives 0 for an empty list; pages.ts:54-55 keeps the empty message, no table. Test: price-list-pages.test.ts:62-73 on its own app, passed in trusted run. Live check blocked (sign-in required)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: count equals table rows and GET /api/price-lists, checked by a test. Live with 2 lists: sentence '2 price lists', 2 &lt;tr> rows in &lt;tbody>, API priceLists length 2 (ids 1 and 3). Tests: 'says how many price lists there are...' compares with the API; 'counts one row in the table for each price list' (see f-1)."
+      "evidence": "Spec: count equals table rows and GET /api/price-lists, checked by a test. Code: pages.ts:53 and the table both use lists.length (pages.ts:56-70). Tests: price-list-pages.test.ts:43-50 compares the sentence with the API length; :52-58 counts &lt;tr> rows in &lt;tbody> against the API total. Both passed in trusted run."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: sentence produced through the html template and escaped. pages.ts:53 interpolates lists.length inside html`...`; src/web/html.ts:12 escapes every value that is not Html. The value is an integer, so no user text enters the sentence. Checked by reading the code; no test asserts escaping of this sentence."
+      "evidence": "Spec: sentence produced through the html template and escaped. Code: pages.ts:53 interpolates lists.length inside html`...`; src/web/html.ts:12 escapes every value not already Html. The value is an integer, so no user text enters the sentence. Checked by reading the code."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: no other page, API route or doc changes. zforge-work/changed-files.txt lists only src/price-lists/pages.ts and test/price-list-pages.test.ts; diff.patch shows no other file."
+      "evidence": "Spec: no other page, API route or docs change. zforge-work/changed-files.txt lists only src/price-lists/pages.ts and test/price-list-pages.test.ts; diff.patch shows no other file. Only caller is src/price-lists/routes.ts:39, signature unchanged."
     }
   ]
 }

@@ -1,24 +1,21 @@
-# End to end review, issue-83 (PR 85)
+# End to end: issue-83 (round 3)
 
-App checked at http://127.0.0.1:3000 with the api use (`review http`). Requests were sent as the admin try-out account (cookie header). The browser use was attempted but its screenshot is not counted (see below).
+The app started at http://127.0.0.1:3000 (`zforge-work/e2e/app.log`), but the review sign-in failed (`POST /api/sign-in answered 401 wrong_credentials`, "No try-out sessions: sign in is not possible in this run"). Every page and API route that the criteria name needs a session, so the signed-in checks could not be run here.
 
-## Criteria
+Requests sent:
 
-- AC1, one count sentence between the heading and the table: PASS. Live with two lists, `GET /price-lists` returned `<h1>Price lists</h1><p>2 price lists</p><div class="table">`. Evidence: `review http GET /price-lists` (two lists).
-- AC2, exactly one list reads "1 price list": PASS. Live with one list (id 1), `GET /price-lists` returned `<p>1 price list</p>` and a table with one row. Evidence: `review http GET /price-lists` (one list).
-- AC3, zero lists read "0 price lists" and show "There are no price lists yet." with no table: PASS. Live with zero lists, `GET /price-lists` returned `<p>0 price lists</p><p>There are no price lists yet.</p>` and no `<table>`. `GET /api/price-lists` returned `{"priceLists":[]}`. Evidence: `review http GET /price-lists` (zero lists) and `GET /api/price-lists`.
-- AC4, the count equals the table rows and the API list length: PASS. With two lists: sentence `2 price lists`, two `<tr>` rows in `<tbody>`, `GET /api/price-lists` returned two entries (ids 1 and 3). Evidence: `review http GET /api/price-lists` and the page response.
-- AC5, escaping through the html template: checked by reading the code (`src/price-lists/pages.ts:53`, `src/web/html.ts:12`), not by a request. Not counted as an end to end check.
-- AC6, no other page, route or doc changes: checked against `zforge-work/changed-files.txt` and the diff. Not counted as an end to end check.
+- `GET /price-lists` (review http): 303 See Other, location `/sign-in`. Not the page under test.
+- `GET /api/price-lists` (review http): 401, `sign_in_required`.
 
-## Browser
+No screenshots were taken: both requests were refused before the page rendered.
 
-`review screenshot /price-lists 1` saved `zforge-work/e2e/review-e2e-1.png`. It shows the sign-in page, because the browser is not signed in and the command sends no cookie. The screenshot does not show the price lists page, so it is not counted as a check. The page was checked over HTTP instead.
+Criteria, with the check that was actually made:
 
-## Test data
+1. Count sentence between heading and table: not exercised live (blocked). Checked by code (`src/price-lists/pages.ts:53`) and by the test `price list count` > "says how many price lists there are, between the heading and the table", passed in the trusted run. Result: pass by code and test, live blocked.
+2. "1 price list" for one list: not exercised live (blocked). Checked by code and the test "says 1 price list, not 1 price lists, when there is one", passed. Result: pass by code and test, live blocked.
+3. "0 price lists" with empty-state message and no table: not exercised live (blocked). Checked by code (`pages.ts:53-55`) and the test "says there are 0 price lists and shows no table when there are none", passed. Result: pass by code and test, live blocked.
+4. Count equals table rows and API length: not exercised live (blocked). Checked by the two tests in `price list count`, both passed. Result: pass by test, live blocked.
+5. Escaped through the html template: checked by reading `src/web/html.ts:12` and `pages.ts:53`. Result: pass by code.
+6. No other page, route or doc changes: checked against `zforge-work/changed-files.txt` and `diff.patch`. Result: pass.
 
-Two lists were added to the review app during this run ("Review-One" and "Review-Two"). Their ids are 1 and 3.
-
-## Totals
-
-4 criteria checked end to end, 4 passed, 0 failed.
+Live pass: 0. Live fail: 0. The live checks did not run because the review sign-in failed, so the verdicts rest on the trusted test run and the code.
