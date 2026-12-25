@@ -1,7 +1,7 @@
 {
-  "round": 3,
-  "codeSig": "c6ddf9c70d3205feabbaaa7c6a12354fb317f878fd90b5ba785ac7fb50bfdd09",
-  "at": "2026-12-25T09:34:20.550Z",
+  "round": 4,
+  "codeSig": "66b2fccf0a0321075844fb11598b8807004ab742c628d1c61aaf513b72d5c944",
+  "at": "2026-12-25T12:01:20.789Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -12,10 +12,10 @@
       "file": "PR description",
       "title": "Open question: exact csv-stringify version and licence",
       "body": "On zforge-evidence/issue-104/spec.md (not a file this change touches):\n\nOpen question 1 of the spec: which exact version of csv-stringify to pin, and its licence. The plan pins 6.9.0 (MIT, no runtime dependencies), and pr.md records it. No answer is recorded in ai-review-decisions.json, so a person should confirm the pin. Options: (a) accept 6.9.0 as pinned; (b) pin a different version, which needs a spec update and a new lock entry.",
-      "status": "fixed",
-      "outside": true,
       "suggestion": "Person decides: accept the pinned 6.9.0 or name another version.",
+      "status": "fixed",
       "evidence": "spec.md, Open questions: \"Which exact version to pin, and its licence: the package facts above come from general knowledge, because web search was denied in this run.\" node_modules/csv-stringify/package.json: version 6.9.0, license MIT.",
+      "outside": true,
       "raisedRound": 1,
       "closedRound": 3,
       "closedBy": "fix"
@@ -26,10 +26,10 @@
       "file": "PR description",
       "title": "Open question: move the price-list import parser to a package too?",
       "body": "On zforge-evidence/issue-104/spec.md (not a file this change touches):\n\nOpen question 2 of the spec: should the price-list import parser (src/price-lists/import.ts) also move to a CSV package? The spec assumes not (Non-goals). No answer is recorded in ai-review-decisions.json. Options: (a) keep the import parser out of scope, as the spec assumes; (b) open a separate ticket for it.",
-      "status": "fixed",
-      "outside": true,
       "suggestion": "Person decides: confirm it stays out of scope, or open a separate ticket.",
+      "status": "fixed",
       "evidence": "spec.md, Open questions: \"Should the price-list import parser also move to a package? The ticket does not say; assumed out of scope (see Non-goals).\"",
+      "outside": true,
       "raisedRound": 1,
       "closedRound": 3,
       "closedBy": "fix"
@@ -138,38 +138,51 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "66b2fccf0a0321075844fb11598b8807004ab742c628d1c61aaf513b72d5c944",
+      "at": "2026-12-25T12:01:20.789Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: GET /api/orders.csv written by csv-stringify; csvField and csvLine gone from src/. src/orders/csv.ts:1 imports stringify from 'csv-stringify/sync' and ordersCsv (lines 8-25) calls it. A search of the repository, excluding node_modules, finds csvField or csvLine only in zforge-evidence and no file in src/ or test/."
+      "evidence": "Spec: export written by csv-stringify; csvField and csvLine gone from src/. src/orders/csv.ts:1 imports stringify from 'csv-stringify/sync'; ordersCsv (lines 8-25) calls it. A grep for csvField|csvLine outside node_modules, zforge-evidence and zforge-work finds no match. Checked in the source, not by request."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: endpoint body byte-identical to the golden strings for the vectors and the header-only export. src/orders/csv.ts:18-23 sets header, columns, record_delimiter 'windows' and quoted_match /[\\r\\n]/. test/orders-csv.test.ts 'golden bytes' passed in zforge-evidence/issue-104/test-output.txt (orders-csv 17 passed; suite 1295 passed). Live: GET /api/orders.csv returned 200 with the header row only for the admin, staff and customer accounts; the throwaway database has no order rows to compare the vectors with live."
+      "evidence": "Spec: body byte-identical to golden strings for the vectors and the header-only export. src/orders/csv.ts:18-23 sets header, six columns, record_delimiter 'windows' (CRLF), quoted_match /[\\r\\n]/. Golden expected bytes are in test/orders-csv.test.ts, describe 'golden bytes'. zforge-evidence/issue-104/test-output.txt: test/orders-csv.test.ts 18 tests passed for admin and staff; test-result.json exitCode 0. Live: GET /api/orders.csv returned 200 with the header row only (no orders in the throwaway database), so the vectors were checked by the test run, not live."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: content-type text/csv; charset=utf-8 and content-disposition attachment; filename=\"orders.csv\". Live GET /api/orders.csv as admin, customer and staff: HTTP 200, content-type: text/csv; charset=utf-8, content-disposition: attachment; filename=\"orders.csv\". Routes unchanged per diff; test 'is sent as an attachment named orders.csv' passed in test-output.txt."
+      "evidence": "Spec: content-type text/csv; charset=utf-8 and content-disposition attachment; filename=\"orders.csv\". Live GET /api/orders.csv as admin and as customer: HTTP 200, content-type: text/csv; charset=utf-8, content-disposition: attachment; filename=\"orders.csv\". The diff does not touch src/orders/routes.ts, so the headers are unchanged."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: each user sees only its own orders, existing ownership tests unchanged. test/access-ownership.test.ts is not in changed-files.txt and passed (7 tests, test-output.txt). The diff changes only the writer; rows still come from listOrderExport (src/orders/store.ts, unchanged). Live: the customer, staff and admin exports were header-only, so no other user's rows were visible; no order rows exist to test the split live."
+      "evidence": "Spec: each user sees only its own orders, as before. Live: GET /api/orders.csv as admin and customer returned the header only, and GET /api/orders as admin returned {\"orders\":[]}, so no rows exist to show the split live. The diff changes only the writer; rows still come from listOrderExport (src/orders/store.ts, not in changed-files.txt). test/access-ownership.test.ts is unchanged and passed (7 tests, test-output.txt)."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: csv-stringify in dependencies with one pinned version; pr.md records version, licence and Node 22 support. package.json:16 \"csv-stringify\": \"6.9.0\" (exact). pr.md lines 9-12 record 6.9.0, MIT, no dependencies and that the package declares no engines field. The Node 22 gap is the dismissed f-1, not counted here."
+      "evidence": "Spec: csv-stringify in dependencies, one pinned version; pr.md records version, licence and Node 22 support. package.json diff: \"csv-stringify\": \"6.9.0\" in dependencies, no range. package-lock.json: entry 6.9.0 with integrity and license MIT. pr.md lines 9-12 record 6.9.0, MIT, no runtime dependencies, and that the package declares no engines field. The Node 22 gap is the dismissed f-1 and is not counted here."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: npm run build and bash scripts/test.sh pass. zforge-evidence/issue-104/test-result.json: command 'bash scripts/test.sh && npm run build', exit code 0. test-output.txt: 84 test files, 1295 tests passed; build exit 0."
+      "evidence": "Spec: npm run build and bash scripts/test.sh pass. zforge-evidence/issue-104/test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0, at 2026-12-25T11:59:55Z. test-output.txt: Tests 1321 passed (1321)."
     }
   ],
   "dismissReadTo": 8061785647
