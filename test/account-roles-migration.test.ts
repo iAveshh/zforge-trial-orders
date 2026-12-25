@@ -37,6 +37,20 @@ describe('migration 015 account roles', () => {
     vi.restoreAllMocks();
   });
 
+  it('makes an account that existed before migration 016 active', async () => {
+    copyUpTo(folder, 15);
+    await migrate(db.pool, folder);
+    await db.pool.query(
+      `INSERT INTO accounts (email, password_hash, role) VALUES ('old@example.com', 'x', 'admin')`,
+    );
+
+    copyFileSync(join(MIGRATIONS, '016_account_active.sql'), join(folder, '016_account_active.sql'));
+    expect(await migrate(db.pool, folder)).toEqual(['016_account_active.sql']);
+
+    const { rows } = await db.pool.query("SELECT active FROM accounts WHERE email = 'old@example.com'");
+    expect(rows).toEqual([{ active: true }]);
+  });
+
   it('gives an account that existed before the migration the role admin, and it can still sign in', async () => {
     copyUpTo(folder, 14);
     await migrate(db.pool, folder);

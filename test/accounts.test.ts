@@ -41,7 +41,15 @@ async function columns(table: string) {
 describe('migration 014: accounts and sessions', () => {
   it('creates accounts with the expected columns', async () => {
     const cols = await columns('accounts');
-    expect(cols.map((c) => c.column_name)).toEqual(['id', 'email', 'password_hash', 'created_at', 'role', 'customer_id']);
+    expect(cols.map((c) => c.column_name)).toEqual([
+      'id',
+      'email',
+      'password_hash',
+      'created_at',
+      'role',
+      'customer_id',
+      'active',
+    ]);
     expect(cols.find((c) => c.column_name === 'id')?.data_type).toBe('bigint');
     expect(cols.find((c) => c.column_name === 'email')).toMatchObject({ data_type: 'text', is_nullable: 'NO' });
     expect(cols.find((c) => c.column_name === 'password_hash')).toMatchObject({ data_type: 'text', is_nullable: 'NO' });
