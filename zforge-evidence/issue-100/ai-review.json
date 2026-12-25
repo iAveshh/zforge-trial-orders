@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "c0191088e67ed3b4a15f410a984a55995afa7137bd58b54241388e65b7790ee7",
-  "at": "2026-12-25T08:55:40.736Z",
+  "round": 2,
+  "codeSig": "77844415f6dfd996eb5700f92ba5d8cc6dda11549a950810b762ecb85fde3289",
+  "at": "2026-12-25T09:03:45.618Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -11,19 +11,20 @@
       "file": "test/returns-rules.test.ts",
       "title": "AC5 test is named for a heavy order, but its input has no weight",
       "body": "The test is titled 'refunds only the price and tax of the pieces of a heavy order, not its 15.00 shipping (AC5)', but its input is a bare line { orderLineId, unitPriceCents, taxRate, before, requested } and returnRefundCents takes no weight. The test therefore says nothing about the 30 kg rule. The refund is still correct, because src/returns/refund.ts has no shipping term, and the running app confirmed it (a return of the heavy order's piece gave refundCents 1200). The name overstates what the test pins.",
-      "status": "open",
-      "suggestion": "Rename the test to say that a return refunds only the price and tax of its lines, and drop 'heavy order' and '15.00' from its title and comment. The heavy-order case is covered by the end-to-end check and by test/heavy-shipping.test.ts.",
-      "evidence": "test/returns-rules.test.ts:155-161: it('refunds only the price and tax of the pieces of a heavy order, not its 15.00 shipping (AC5)'), with const heavy = [{ orderLineId: 1, unitPriceCents: 1000, taxRate: 2000, before: 0, requested: 1 }]; no weight in the input. review http POST /api/orders/1/returns answered 201 with refundCents 1200.",
+      "status": "fixed",
+      "evidence": "test/returns-rules.test.ts:155: it('refunds only the price and tax of the returned lines, never shipping (AC5)'), comment at line 156 no longer mentions a heavy order or 15.00. The input at line 157 carries no weight, as before.",
       "line": 155,
-      "raisedRound": 1
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [],
   "e2e": {
-    "passed": 9,
+    "passed": 0,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -39,33 +40,46 @@
         "low": 1,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "77844415f6dfd996eb5700f92ba5d8cc6dda11549a950810b762ecb85fde3289",
+      "at": "2026-12-25T09:03:45.618Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: goods over 30,000 g get 1500 shipping, 30,000 g or less 750. Code: src/pricing/price.ts:37-39 (grams > HEAVY_WEIGHT_GRAMS). e2e: order 1 (one product of 30,001 g) GET /orders/1 shows Shipping 15.00, Total 27.00; order 2 (30,000 g) shows Shipping 7.50 and list total 19.50. Tests price.test.ts boundary cases passed."
+      "evidence": "Spec: goods over 30,000 g pay 1500 shipping, 30,000 g or less 750. Code: src/pricing/price.ts:37-39 shippingCents sums quantity*weightGrams and returns HEAVY_SHIPPING_CENTS only when grams > HEAVY_WEIGHT_GRAMS (30000). Test: test/price.test.ts 'heavy orders' boundary cases (30000 gives 750, 30001 gives 1500), passed in test-output.txt (price.test.ts 15 tests passed). Running app not signed in, see e2e.md."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: heavy uninvoiced order shows 15.00 on order page, list (total only), CSV, invoice screen and print. e2e on order 1 before invoicing: GET /orders/1 Shipping 15.00, Total 27.00; GET /orders 27.00; GET /api/orders.csv row 1 ends 27.00. After POST /api/orders/1/invoice: GET /invoices/1 Shipping 15.00, Total 27.00; GET /invoices/1/print shows Shipping 15.00, Total 27.00."
+      "evidence": "Spec: uninvoiced heavy order shows 15.00 shipping and its total on order page, list (total only), CSV, invoice screen and print. Code: src/orders/pages.ts:289-290 Shipping row; src/invoices/pages.ts:55-56 Shipping row; src/orders/routes.ts:107 list shows totals only; src/orders/store.ts listOrderExport uses weighted live totals. Test: test/heavy-shipping.test.ts 'heavy orders, not invoiced' (both tests) passed in test-output.txt. Running app not signed in, see e2e.md."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: heavy order invoiced before the change shows its invoice totals (net with 750, tax, total) on page, list, CSV and print; print sends 750. A pre-change invoice cannot be created through the app, so this is checked by test: test/heavy-shipping.test.ts 'shows the invoice totals everywhere, and prints it with 7.50 shipping' passed in test-output.txt (page 17.50/7.50/2.00/19.50, list 19.50, CSV 19.50, print request shipping_cents 750, no totals_differ)."
+      "evidence": "Spec: heavy order invoiced before the change shows its invoice totals on page, list, CSV and print; print sends 750. Code: src/orders/routes.ts:127-128 invoice totals and invoiceShippingCents; src/invoices/store.ts printableInvoice sends invoiceShippingCents (750 for old invoice). Test: test/heavy-shipping.test.ts 'heavy orders invoiced before the change' passed (page 17.50/7.50/2.00/19.50, list 19.50, CSV 19.50, print shipping_cents [750], no totals_differ)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: invoices keep stored totals; shipping derived from stored net, no column. Code: src/invoices/store.ts:65-67 invoiceShippingCents = netCents minus the sum of lineNetCents; no shipping column in the diff. e2e: invoice 2 (light order) stored net 1750 = goods 1000 + 750; GET /invoices/2/print shows Shipping 7.50, Net 17.50, Total 19.50. Tests 'is the stored net less the goods of a light invoice' passed."
+      "evidence": "Spec: invoices keep stored totals; shipping derived from stored net, no column. Code: src/invoices/store.ts:65-67 invoiceShippingCents = netCents minus sum of lineNetCents; the diff adds no column or migration. Test: test/heavy-shipping.test.ts 'invoice shipping' light case (1750 gives 750) passed, and the pre-change invoice print test (no totals_differ) passed in test-output.txt."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: returns refund only price and tax. Code: no SHIPPING_CENTS or shipping term in src/returns (grep); refund uses lineNetCents and lineTaxCents only. e2e: POST /api/orders/1/returns for one piece of the 30,001 g order answered 201 with refundCents 1200 (1000 price plus 200 tax, no shipping). Test returns-rules.test.ts passed (its name is covered by finding f-1)."
+      "evidence": "Spec: returns refund only price and tax of returned pieces, never shipping. Code: grep of src/ finds no shipping or SHIPPING_CENTS term in src/returns; lineNetCents and lineTaxCents take no weight. Test: test/returns-rules.test.ts:155-160 'refunds only the price and tax of the returned lines, never shipping (AC5)' passed in test-output.txt (returns-rules 16 tests passed)."
     }
   ]
 }
