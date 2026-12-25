@@ -56,5 +56,6 @@ Set them as environment variables.
 - A placed or shipped order can be invoiced. Invoice numbers run without gaps within a year, such as `INV-2026-00001`.
 - An invoice marks the lines priced from a customer's price list, with the product's normal price on each such line.
 - One payment pays one whole invoice. The payment provider is a stand-in: the card token `tok_ok` succeeds, `tok_declined` is declined and `tok_error` fails. A refund of a return always succeeds at the stand-in: it takes no card token.
+- Each answered request writes one JSON log line to standard output with pino 10.4.0, checked on Node 22.24.0 (the build and all tests passed there in a run by a reviewer).
 
 The API is described in [docs/api.md](docs/api.md).
