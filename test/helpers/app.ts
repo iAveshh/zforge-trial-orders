@@ -1,6 +1,5 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { it } from 'vitest';
 import { createApp, type AppOptions } from '../../src/app.js';
 import { hashPassword } from '../../src/accounts/passwords.js';
 import { createAccount, createSession, type Role } from '../../src/accounts/store.js';
@@ -37,12 +36,6 @@ export interface TestApp {
  */
 export function testRole(): Role {
   return process.env.ZFORGE_TEST_ROLE === 'staff' ? 'staff' : 'admin';
-}
-
-/** An `it` that is skipped in the staff run, for a test whose expectation is admin-only. */
-export function adminOnly(name: string, fn: () => unknown): void {
-  if (testRole() === 'staff') it.skip(name, fn);
-  else it(name, fn);
 }
 
 async function read(response: Response): Promise<Answer> {
