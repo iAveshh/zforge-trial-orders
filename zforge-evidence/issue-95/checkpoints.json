@@ -1,0 +1,65 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:51:11.433Z",
+    "advisorError": "No advisor tool is available in this run (advisor is disabled in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: pin exact line text and placement, make AC4 and AC5 testable, decide whether customers see the line, name the test file, signature in status.ts. Spec revised for all of these; customers see the line scoped to their own orders (open question kept for PR reply).",
+    "at": "2026-12-25T08:51:45.045Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:04:40.146Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict APPROVE. Nits: the Assumptions cite the requester's revision decision (kept, it is the requester's own decision); the tier sentence in Risks is a workflow fact (kept, it is short); the design now names the listOrders result (OrderSummary[]) as the input of countByStatus, which matches src/orders/store.ts.",
+    "at": "2026-12-25T09:04:58.673Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T09:13:00.397Z",
+    "advisorError": "advisor tool not available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (plan) raised CONCERNS: html template joins arrays with empty string, so the separator moved inside each item; explicit Record cast and Pick<OrderSummary,'status'> input; shipping stock via stockIn; per-customer orders via POST /api/orders; customer session via createAccount/createSession; env var note corrected; ship and cancel use JSON API routes. Re-check: no blocking issue remains.",
+    "at": "2026-12-25T09:14:17.185Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change matches the spec design and AC1-AC6; counts come from the same scoped list as the table, so customers see only their own counts; diff limited to status.ts, pages.ts, routes.ts and the new test file; full suite (1305) and build pass.",
+    "at": "2026-12-25T09:30:29.724Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not STOP: the change is complete and safe for human review. Counts come from the same scoped list as the table, before filter, sort and paging; no SQL, route or dependency change. Tests and build pass on the current branch (98 files, 1405 tests). Open: spec AC1 says the line is directly after the link paragraph, but the status filter links now sit between; the line is still directly above the table. The spec owner should confirm the placement.",
+    "at": "2026-12-25T13:41:17.712Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all seven acceptance criteria met by the diff and tests; test-result exit 0; review.md and security.md show no blocking finding. Non-blocking: spec Design wording says the counts line is directly after the link paragraph, but the issue-89 status links sit between them (AC1 holds). Minor test gap: the AC1 regex does not pin the position after the link paragraph.",
+    "at": "2026-12-25T13:48:03.277Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: deploy risk is low (sandbox deploy on a temporary database, no schema, migration or dependency change). Evidence is complete (evidence verify: complete). Test run on HEAD after the last test rename passed (98 files, 1405 tests). Open, for the spec owner: the spec Design says the counts line sits directly after the link paragraph, but the issue-89 status links sit between them; AC1 still holds.",
+    "at": "2026-12-25T13:49:32.312Z"
+  }
+]

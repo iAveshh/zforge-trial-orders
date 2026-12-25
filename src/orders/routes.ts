@@ -7,9 +7,12 @@ import { orderTotals } from '../pricing/totals.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
+import { filterByStatus, parseStatusFilter } from './filter.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
+import { lastPage, pageOf, parsePage } from './paging.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
 import { parseSort, sortOrders } from './sort.js';
+import { countByStatus } from './status.js';
 import {
   addLine,
   cancelOrder,
@@ -88,7 +91,7 @@ export const orderRoutes: Route[] = [
     handle: async (context) => ({ status: 201, json: await add(context) }),
   },
   ...action('place', ({ pool, id }) => placeOrder(pool, id)),
-  ...action('cancel', ({ pool, id }) => cancelOrder(pool, id)),
+  ...action('cancel', ({ pool, id, account }) => cancelOrder(pool, id, account?.role)),
   ...action('ship', ship),
   {
     method: 'GET',
@@ -96,7 +99,13 @@ export const orderRoutes: Route[] = [
     customerAllowed: true,
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
-      const orders = await listOrders(pool, customerOf(account));
+      const page = parsePage(query);
+      const status = parseStatusFilter(query);
+      // The customer scope applies first, so a customer only ever sees its own orders. The counts cover all of them,
+      // before the status filter, the rows and the sort.
+      const scoped = await listOrders(pool, customerOf(account));
+      const counts = countByStatus(scoped);
+      const orders = filterByStatus(scoped, status);
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       const rows = orders.map((order) => {
@@ -108,7 +117,11 @@ export const orderRoutes: Route[] = [
           customerCity: cities.get(order.customerId) ?? '',
         };
       });
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
+      const sorted = sortOrders(rows, sort);
+      const pages = lastPage(sorted.length);
+      // An invalid page shows no rows; a page past the last one slices to nothing.
+      const shown = page === null ? [] : pageOf(sorted, page);
+      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status, counts) };
     },
   },
   {
@@ -128,7 +141,7 @@ export const orderRoutes: Route[] = [
       const staff = isCustomer(account)
         ? undefined
         : { products: await listProducts(pool), emails: await listEmailsOfOrder(pool, id) };
-      return { page: orderPage(order, orderTotals(order.lines), returns, staff) };
+      return { page: orderPage(order, orderTotals(order.lines), returns, staff, account?.role === 'admin') };
     },
   },
   {
