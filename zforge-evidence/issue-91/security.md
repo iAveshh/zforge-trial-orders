@@ -1,12 +1,13 @@
 # Security review of issue-91 (order list in pages of 50)
 
-Scan performed: the diff against origin/main was read by hand (src/orders/pages.ts, src/orders/paging.ts, src/orders/routes.ts; tests only in test/).
+Scan performed: yes. The diff against main was read by hand (src/orders/paging.ts, src/orders/pages.ts, src/orders/routes.ts, the paging tests). The diff adds no dependency and changes no package.json or lock file.
 
-- Injection: the `page` query value is matched by the regex `^[1-9][0-9]*$` and a safe-integer check before use; any other value becomes null. The page links are built with URLSearchParams and rendered through the html template, which escapes interpolated values. Result: no injection found.
-- Authorization and authentication: the route keeps its existing access rules (customerAllowed: true) and the existing customerOf(account) filter, which runs before sorting and paging. No new route, no change to sign-in or sessions. Result: a customer sees only their own orders; covered by the customer test in test/orders-paging.test.ts.
-- Secrets in code or logs: no secret, token or environment value is added or logged. Result: none found.
-- Dependency changes: none. package.json and the lock file are not in the diff. Result: none.
-- Unsafe deserialization or command execution: none added; the change parses a query string only. Result: none found.
-- Data exposure: the JSON API and the CSV export return all orders as before (unchanged routes); the list page now sends at most 50 rows per request. Result: no new exposure.
+- Injection: the `page` value is parsed by a strict pattern (`/^[1-9][0-9]*$/`) and a safe-integer check, and it is never put into SQL. The page links re-serialise the request's query parameters with URLSearchParams and write them into `href` through the escaping `html` template, so a value cannot close the attribute. Result: no injection found.
+- Access control: the route is unchanged in its access rules (customerAllowed). The customer view of the list is filtered by the customer filter function before the rows are paged, and test/orders-paging.test.ts checks that the page for a customer account holds only that account's own orders. Result: no change in access; no leak found.
+- Authentication: sessions, sign-in and sign-out code is not touched. Result: not affected.
+- Secrets in code or logs: no secret, token or environment value is added, and no log line is added. Result: none found.
+- Dependencies: no dependency change in this diff. Result: not applicable.
+- Unsafe deserialization or command execution: none added; the query string is read only through URLSearchParams. Result: none found.
+- Denial of service: a large `page` value is a safe integer and the slice of an out-of-range page is empty, so no extra work is done. The database still reads every order on each request, as the spec accepts. Result: unchanged from before.
 
-No issues found.
+No finding. No open security item.

@@ -51,9 +51,15 @@
     "at": "2026-12-25T09:16:11.309Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, none blocking. Paging matches the spec and the sort happens before the slice. Concerns addressed: review.md wording and a garbled line in security.md fixed; test/orders.test.ts edit not in changed-files.txt is stated in pr.md. The stale test output file is the workflow's to rerun after this run (the run passed with 92 files and 1353 tests).",
+    "at": "2026-12-25T12:40:39.415Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence complete: test and build exit 0, review.md, security.md and pr.md present and verified. No schema or data change; rollback is a revert; the database read load is unchanged.",
-    "at": "2026-12-25T09:16:30.044Z"
+    "summary": "CONCERNS, none blocking, nothing irreversible: a revert rolls back, with no schema, configuration or dependency change. The tests and build were rerun on commit 629fab0 and passed (1353 tests). The recorded test-result.json and test-output.txt are the workflow's and are rewritten by its own rerun after this run. Refused network calls are reported, not enforced, and the run prompt says they are not a defect.",
+    "at": "2026-12-25T12:41:24.728Z"
   }
 ]
