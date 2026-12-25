@@ -1,15 +1,18 @@
-# Security review of issue-97 (delivery note on orders)
+## Security review of issue-97: delivery note on orders
 
-Scan performed: the diff against origin/main was read by hand (`git diff origin/main...HEAD`), with the files it touches: `db/migrations/017_delivery_note.sql`, `src/orders/input.ts`, `src/orders/store.ts`, `src/orders/routes.ts`, `src/orders/pages.ts`, `docs/api.md`, and the tests.
+Scan performed. I read `git diff origin/main` myself (no `/security-review`). Files examined: `src/orders/input.ts`, `src/orders/store.ts`, `src/orders/routes.ts`, `src/orders/pages.ts`, `db/migrations/019_delivery_note.sql`, `docs/api.md`, and the tests that cover them.
 
-- Injection (SQL): the new value is bound as a parameter (`$3`) in `createOrder`; `getOrder` runs a fixed query with a bound id. No string concatenation of user input. Result: no issue.
-- Injection (HTML/XSS): the order page renders `order.deliveryNote` through the `html` template, which escapes it. The test "shows the delivery note on the order page, escaped" checks that `<b>` is stored as `&lt;b&gt;`. The form input has `maxlength="200"`. Result: no issue.
-- Input validation: `readText` trims, enforces max 200 and refuses non-text (test "refuses a delivery note that is not text"). Result: no issue.
-- Authorization and authentication: the routes `POST /api/orders` and `POST /orders` keep their existing access rules. The diff does not change any route guard. The existing tests "answers 403 not_allowed to every route that changes data" (customer account) and the staff/admin session tests still cover these routes. Result: no change in access.
-- Secrets in code or logs: no secrets, tokens or environment values in the diff. No new logging added. Result: no issue.
-- Dependency changes: none. `package.json` and the lock file are not in the diff. Result: no change.
-- Unsafe deserialization or command execution: none added. Result: no issue.
-- Data exposure: the delivery note is returned on the single-order API and shown on the order page (intended by the spec). It is not added to the list API or the CSV export. Result: as specified.
-- Migration: additive nullable column with a CHECK on length; no data is rewritten. Result: no issue.
+## Items
 
-Findings: none that are security defects.
+- **Injection (SQL):** scan performed. The new value reaches SQL only as a bound parameter (`$3` in `createOrder`). The `getOrder` query for `delivery_note` has no user input in it. Result: no injection path.
+- **Injection (HTML / cross-site scripting):** scan performed. The order page prints `order.deliveryNote` through the same template escaping as the existing `note` field. A test checks that `<b>` is shown as `&lt;b&gt;`. Result: escaped; no unescaped output added.
+- **Authorization and authentication:** scan performed. The change adds a field to the existing create handler, behind the existing access gate. No route, role check or session rule is added or changed. Result: no change in who may create or read an order. The field is shown on the order page for any user who can already see that order, which the spec records as an assumption.
+- **Secrets in code or logs:** scan performed. No secret, token or environment value is added. The new code does not log the delivery note. Result: nothing to report.
+- **Dependency changes:** scan performed. No `package.json`, lock file or import of a new package is in the diff. Result: no new dependency.
+- **Unsafe deserialization or command execution:** scan performed. The input is read as text by the existing `readText` reader, which rejects a non-text value (a test covers this). No deserialization or shell call is added. Result: none.
+- **Input size and abuse:** scan performed. The app limits the value to 200 characters after trimming, and the database has a `CHECK` of at most 200 characters. The client `maxlength` is only a hint; the server enforces the limit. Result: bounded.
+- **Migration safety:** scan performed. The migration is one `ALTER TABLE` that adds a nullable column with a check and no data change. Result: safe to run on existing rows.
+
+## Result
+
+No security issue found. No change was made for security reasons.

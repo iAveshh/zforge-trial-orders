@@ -45,16 +45,15 @@
     "at": "2026-12-25T08:42:03.907Z"
   },
   {
-    "id": "pre-deploy",
-    "source": "advisor",
-    "summary": "",
-    "at": "2026-12-25T08:42:16.608Z",
-    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Feature meets AC1 to AC3; security and escaping sound; no defect found. Concerns: (1) migration is 019 but spec/plan say 017 (017 is taken); needs a spec note. (2) test-output.txt still shows the old 017 label, so the workflow's re-run must refresh it. (3) deliveryNote is inserted before discountCode in createOrder, not last as the spec says; the only caller with four arguments is routes.ts, so no silent misuse found.",
+    "at": "2026-12-25T11:30:18.615Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence complete for a staging deploy of PR 113. Migration 017 adds a nullable column with a CHECK, no backfill, brief lock, low risk. Tests and build passed. Open decision d-1 is answered in the decisions file and the code matches it. Nit only: misleading variable name in getOrder.",
-    "at": "2026-12-25T09:04:52.539Z"
+    "summary": "CONCERNS, not blocking. Evidence complete and the sandbox deploy is reversible, with no real hosting. The migration adds one nullable column and is safe on existing rows; it takes a short lock on orders. Concerns for a human before merge: the spec and plan say 017 but the change uses 019; the gap at 018 is accepted by the migration test (019 applies after 017); test-output.txt shows the old 017 label until the workflow re-runs the tests; the e2e check covers the form and label over HTTP only.",
+    "at": "2026-12-25T11:30:59.500Z"
   }
 ]
