@@ -50,9 +50,15 @@
     "at": "2026-12-25T09:38:02.752Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Diff matches spec AC1-AC6 (one line on response close, GET /health skipped, four fields only, findRoute moved earlier as a pure lookup). Tests pass (bash scripts/test.sh exit 0, 1316 passed) and npm run build exits 0. Open points disclosed in review.md and not blocking: pino 10.4.0 Node >=22 compatibility unverified (no engines field), lock integrity not checked against registry (network refused).",
+    "at": "2026-12-25T11:43:12.819Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not STOP: the deploy is low-risk and reversible (stdout-only logging, exact pin, no data, schema or deploy config changes; rollback is a redeploy of the previous build). Evidence verify reports complete. To settle before deploy: confirm the uncommitted evidence changes (checkpoints.json, pr.md, review.md, security.md modified; review-e2e-1.png deleted) against the committed state, and confirm the screenshot deletion is intended. Node >=22 and lock-hash registry checks remain open; they are supply-chain hygiene, not deploy risk.",
-    "at": "2026-12-25T09:38:22.415Z"
+    "summary": "APPROVE. Deploy is the sandbox command: build, temporary database, /health check, then stop; no real hosting, no migration or config change. Evidence complete (evidence verify passed); tests and build exit 0. Disclosed, non-blocking: pino 10.4.0 Node >=22 compatibility and lock integrity unverified, to be checked by npm ci in CI.",
+    "at": "2026-12-25T11:43:42.802Z"
   }
 ]
