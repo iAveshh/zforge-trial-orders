@@ -30,6 +30,7 @@ Then open http://127.0.0.1:3000 and sign in at `/sign-in` with `ADMIN_EMAIL` and
 |---|---|
 | `bash scripts/test.sh` | type check, TypeScript tests, Python tests |
 | `npm run build` | compiles `src/` to `dist/` |
+| `bash scripts/start-review.sh` | starts the application like `start.sh` for a try-out, with an admin, a staff and a customer account, and prints a signed-in session of each and their password. Only for an empty local database that is thrown away |
 | `node scripts/deploy-sandbox.mjs` | builds, starts both parts with a temporary database, checks their health and removes it all |
 
 ## Settings
@@ -43,7 +44,7 @@ Set them as environment variables.
 | `HOST` | `127.0.0.1` | address the application listens on |
 | `INVOICE_PORT` | `3100` | port of the invoice service, which listens on 127.0.0.1 only |
 | `ADMIN_EMAIL` | none | email of the first account; set it on the first start, because it creates that account when no account exists, and it is ignored after that |
-| `ADMIN_PASSWORD` | none | password of the first account; set it with `ADMIN_EMAIL` on the first start, and it is never logged |
+| `ADMIN_PASSWORD` | none | password of the first account; set it with `ADMIN_EMAIL` on the first start; the application never logs it |
 
 ## How it works
 
