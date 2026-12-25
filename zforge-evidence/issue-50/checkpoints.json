@@ -30,5 +30,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS, all addressed in the plan: blank customer field under admin or staff now becomes undefined (was refused); self-switch through the form added to Task 4c; lock-order test made explicit (query spy and a real concurrent switch); Task 4 split into 4a to 4d; access-test files named as a possible change with a failing test first; 401 no-caller branch tied to criterion 16.",
     "at": "2026-12-25T03:20:31.794Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS) on the draft: added the session-lookup active field and the log line on the race path, the lock-order spy test, dropped the optional add-path lock (not in spec), fixed the 4a wording, and set a stop rule for the access-route test files. The harness has no advisor tool, so the reviewer subagent was used.",
+    "at": "2026-12-25T03:29:45.595Z"
   }
 ]
