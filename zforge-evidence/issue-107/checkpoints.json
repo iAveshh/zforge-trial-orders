@@ -11,5 +11,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer (CONCERNS) asked for exact header order, testable criteria for escaping, duplicate codes and empty names, the test file names, and the tokenisation rule. All applied; html escaping and npm run build were checked in the repo. Advisor was not available in this harness.",
     "at": "2026-12-25T08:06:13.881Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS. Changed: rows are found by customer id link, not name; import order fixed; commit steps removed; API no-short-key assertion added. Name acceptance checked in readText (length and type only), so the empty-code and markup names are valid inputs.",
+    "at": "2026-12-25T08:20:22.673Z"
   }
 ]
