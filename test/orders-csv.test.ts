@@ -86,6 +86,16 @@ describe('API documentation', () => {
     expect(section).toContain('order,customer,status,created,delivery,total');
     expect(section).toContain('filename');
   });
+
+  it('documents the discount code in the Orders section', async () => {
+    const docs = await readFile(new URL('../docs/api.md', import.meta.url), 'utf8');
+    const start = docs.indexOf('## Orders');
+    const section = docs.slice(start, docs.indexOf('## Invoices'));
+    const row = section.split('\n').find((line) => line.startsWith('| `POST /api/orders` |'));
+    expect(row).toContain('discountCode');
+    expect(section).toContain('at most 20 characters');
+    expect(section).toContain('discountCode');
+  });
 });
 
 describe('order export rows', () => {
