@@ -4,9 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readSessionCookie } from '../src/accounts/cookie.js';
 import type { TestApp } from './helpers/app.js';
 import { startApp } from './helpers/app.js';
-import { ensureFirstAccount, signIn } from '../src/accounts/service.js';
+import { createAccountAs, ensureFirstAccount, signIn } from '../src/accounts/service.js';
 import { dummyHash, hashPassword, verifyPassword } from '../src/accounts/passwords.js';
 import { AppError } from '../src/http/errors.js';
+import { MAX_ID } from '../src/http/input.js';
 import {
   createAccount,
   createSession,
@@ -40,7 +41,7 @@ async function columns(table: string) {
 describe('migration 014: accounts and sessions', () => {
   it('creates accounts with the expected columns', async () => {
     const cols = await columns('accounts');
-    expect(cols.map((c) => c.column_name)).toEqual(['id', 'email', 'password_hash', 'created_at']);
+    expect(cols.map((c) => c.column_name)).toEqual(['id', 'email', 'password_hash', 'created_at', 'role', 'customer_id']);
     expect(cols.find((c) => c.column_name === 'id')?.data_type).toBe('bigint');
     expect(cols.find((c) => c.column_name === 'email')).toMatchObject({ data_type: 'text', is_nullable: 'NO' });
     expect(cols.find((c) => c.column_name === 'password_hash')).toMatchObject({ data_type: 'text', is_nullable: 'NO' });
@@ -91,7 +92,7 @@ describe('migration 014: accounts and sessions', () => {
 
   it('deletes the sessions of an account when the account is deleted', async () => {
     const { rows } = await db.pool.query(
-      `INSERT INTO accounts (email, password_hash) VALUES ('a@example.com', 'x') RETURNING id`,
+      `INSERT INTO accounts (email, password_hash, role) VALUES ('a@example.com', 'x', 'admin') RETURNING id`,
     );
     const id = rows[0].id;
     await db.pool.query(
@@ -142,7 +143,7 @@ describe('sign-in service', () => {
   });
 
   const account = async (email: string, password: string) =>
-    createAccount(db.pool, email, await hashPassword(password));
+    createAccount(db.pool, email, await hashPassword(password), 'admin', null);
 
   const wrongCredentials = (promise: Promise<unknown>) =>
     expect(promise).rejects.toMatchObject({ status: 401, code: 'wrong_credentials', message: WRONG });
@@ -227,13 +228,19 @@ describe('first account bootstrap', () => {
     expect(rows[0].password_hash).not.toContain('admin-pass');
   });
 
+  it('gives the first account the role admin and no customer', async () => {
+    await ensureFirstAccount(db.pool, both);
+    const { rows } = await db.pool.query('SELECT role, customer_id FROM accounts');
+    expect(rows).toEqual([{ role: 'admin', customer_id: null }]);
+  });
+
   it('creates exactly one account when two starts run at the same time', async () => {
     await Promise.all([ensureFirstAccount(db.pool, both), ensureFirstAccount(db.pool, both)]);
     expect(await count()).toBe(1);
   });
 
   it('changes nothing when an account already exists', async () => {
-    const before = await createAccount(db.pool, 'ann@example.com', await hashPassword('secret'));
+    const before = await createAccount(db.pool, 'ann@example.com', await hashPassword('secret'), 'admin', null);
     const hashBefore = (await db.pool.query('SELECT password_hash FROM accounts')).rows[0].password_hash;
     await ensureFirstAccount(db.pool, both);
     const { rows } = await db.pool.query('SELECT id, email, password_hash FROM accounts');
@@ -282,19 +289,37 @@ describe('first account bootstrap', () => {
 
 describe('account and session store', () => {
   it('stores the trimmed, lower-cased email', async () => {
-    await createAccount(db.pool, '  Ann@Example.COM ', 'hash-1');
+    await createAccount(db.pool, '  Ann@Example.COM ', 'hash-1', 'admin', null);
     const { rows } = await db.pool.query('SELECT email, password_hash FROM accounts');
     expect(rows).toEqual([{ email: 'ann@example.com', password_hash: 'hash-1' }]);
   });
 
+  it('stores the role and the customer id of a customer account', async () => {
+    const { rows: customer } = await db.pool.query(
+      `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country)
+       VALUES ('Test', 'test@example.com', '1 Street', '', 'Town', 'AB1', 'GB') RETURNING id`,
+    );
+    const id = await createAccount(db.pool, 'cust@example.com', 'hash-1', 'customer', customer[0].id);
+    const { rows } = await db.pool.query('SELECT role, customer_id FROM accounts WHERE id = $1', [id]);
+    expect(rows).toEqual([{ role: 'customer', customer_id: customer[0].id }]);
+  });
+
+  it('refuses a second account with the same email in any letter case, with email_taken, and creates no row', async () => {
+    await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
+    const second = createAccount(db.pool, '  ANN@Example.COM ', 'hash-2', 'staff', null);
+    await expect(second).rejects.toBeInstanceOf(AppError);
+    await expect(second).rejects.toMatchObject({ status: 409, code: 'email_taken' });
+    expect((await db.pool.query('SELECT count(*)::int AS n FROM accounts')).rows[0].n).toBe(1);
+  });
+
   it('finds an account ignoring letter case and surrounding spaces, and nothing for no match', async () => {
-    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
     expect(await findAccountByEmail(db.pool, '  ANN@example.com ')).toMatchObject({ id, email: 'ann@example.com' });
     expect(await findAccountByEmail(db.pool, 'bob@example.com')).toBeUndefined();
   });
 
   it('creates a session whose token is 43 base64url characters and stores only its SHA-256 hash', async () => {
-    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
     const token = await createSession(db.pool, id);
     expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
     const expected = createHash('sha256').update(token).digest('hex');
@@ -307,21 +332,21 @@ describe('account and session store', () => {
   });
 
   it('finds the account of a live session, and nothing for an unknown token', async () => {
-    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
     const token = await createSession(db.pool, id);
     expect(await findSessionAccount(db.pool, token)).toMatchObject({ id, email: 'ann@example.com' });
     expect(await findSessionAccount(db.pool, 'unknown-token')).toBeUndefined();
   });
 
   it('gives nothing for a session that has expired', async () => {
-    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
     const token = await createSession(db.pool, id);
     await db.pool.query("UPDATE sessions SET expires_at = now() - interval '1 second'");
     expect(await findSessionAccount(db.pool, token)).toBeUndefined();
   });
 
   it('sets a session to expire 30 days after it is created', async () => {
-    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
     await createSession(db.pool, id);
     const { rows } = await db.pool.query(
       "SELECT (expires_at - created_at) = interval '30 days' AS thirty FROM sessions",
@@ -330,7 +355,7 @@ describe('account and session store', () => {
   });
 
   it('deletes the session with the matching token and does nothing for an unknown one', async () => {
-    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1');
+    const id = await createAccount(db.pool, 'ann@example.com', 'hash-1', 'admin', null);
     const token = await createSession(db.pool, id);
     await deleteSession(db.pool, 'unknown-token');
     expect(await findSessionAccount(db.pool, token)).toMatchObject({ id });
@@ -345,7 +370,7 @@ describe('sign-in routes', () => {
 
   beforeEach(async () => {
     app = await startApp();
-    await createAccount(app.db.pool, 'ann@example.com', await hashPassword('secret'));
+    await createAccount(app.db.pool, 'ann@example.com', await hashPassword('secret'), 'admin', null);
   });
 
   afterEach(async () => {
@@ -452,6 +477,160 @@ describe('sign-in routes', () => {
   });
 });
 
+describe('account creation over HTTP', () => {
+  let app: TestApp;
+  let customer: number;
+
+  beforeEach(async () => {
+    app = await startApp();
+    const { rows } = await app.db.pool.query(
+      `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country)
+       VALUES ('Harbour', 'orders@harbour.example.com', '1 Quay', '', 'Town', 'AB1', 'GB') RETURNING id`,
+    );
+    customer = rows[0].id;
+  });
+
+  afterEach(async () => {
+    await app.stop();
+  });
+
+  // A signed-in account of the given role, with its session token.
+  const signedIn = async (role: 'admin' | 'staff' | 'customer') => {
+    const id = await createAccount(
+      app.db.pool,
+      `${role}@example.com`,
+      await hashPassword('secret'),
+      role,
+      role === 'customer' ? customer : null,
+    );
+    return createSession(app.db.pool, id);
+  };
+  const post = (body: string | unknown, token?: string) =>
+    fetch(app.base + '/api/accounts', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...(token === undefined ? {} : { cookie: `session=${token}` }) },
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    });
+  const count = async () => (await app.db.pool.query('SELECT count(*)::int AS n FROM accounts')).rows[0].n as number;
+  const good = (over: Record<string, unknown> = {}) => ({
+    email: 'new@example.com',
+    password: 'secret-pass-123',
+    role: 'customer',
+    customerId: customer,
+    ...over,
+  });
+
+  it('lets an admin add an account: 201 with its id, email, role and customerId', async () => {
+    const admin = await signedIn('admin');
+    const response = await post(good({ email: ' Ann@Example.COM ', role: 'staff', customerId: undefined }), admin);
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({
+      id: expect.anything(),
+      email: 'ann@example.com',
+      role: 'staff',
+      customerId: null,
+    });
+    expect(await count()).toBe(2);
+  });
+
+  it('creates an account that signs in and reads its own role from GET /api/me', async () => {
+    const admin = await signedIn('admin');
+    const response = await post(good({ email: ' Ann@Example.COM ' }), admin);
+    const { id } = await response.json();
+    const token = await createSession(app.db.pool, Number(id));
+    const me = await fetch(app.base + '/api/me', { headers: { cookie: `session=${token}` } });
+    expect(await me.json()).toEqual({ email: 'ann@example.com', role: 'customer', customerId: customer });
+  });
+
+  it('never logs or returns the password or its stored hash, on a 201 or a 409', async () => {
+    const logs = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const admin = await signedIn('admin');
+      const created = await post(good({ email: 'log@example.com' }), admin);
+      const createdText = await created.text();
+      const duplicate = await post(good({ email: 'LOG@example.com' }), admin);
+      const duplicateText = await duplicate.text();
+      expect(created.status).toBe(201);
+      expect(duplicate.status).toBe(409);
+      const { rows } = await app.db.pool.query("SELECT password_hash FROM accounts WHERE email = 'log@example.com'");
+      const printed = JSON.stringify([logs.mock.calls, errors.mock.calls]) + createdText + duplicateText;
+      expect(printed).not.toContain('secret-pass-123');
+      expect(printed).not.toContain(rows[0].password_hash);
+    } finally {
+      logs.mockRestore();
+      errors.mockRestore();
+    }
+  });
+
+  it('answers 403 not_allowed to a staff or customer session and creates nothing', async () => {
+    for (const role of ['staff', 'customer'] as const) {
+      const token = await signedIn(role);
+      const response = await post(good(), token);
+      expect(response.status).toBe(403);
+      expect((await response.json()).error.code).toBe('not_allowed');
+    }
+    expect(await count()).toBe(2);
+  });
+
+  it('answers 401 sign_in_required to a request with no cookie and creates nothing', async () => {
+    const response = await post(good());
+    expect(response.status).toBe(401);
+    expect((await response.json()).error.code).toBe('sign_in_required');
+    expect(await count()).toBe(0);
+  });
+
+  it('answers the body checks before the sign-in and admin checks', async () => {
+    const staff = await signedIn('staff');
+    const bodies = ['not json', '[1, 2]', JSON.stringify({ email: 'x'.repeat(110_000) })];
+    const expected = [400, 400, 413];
+    for (const [index, body] of bodies.entries()) {
+      for (const token of [undefined, staff]) {
+        const response = await post(body, token);
+        expect(response.status).toBe(expected[index]);
+      }
+    }
+    const invalid = await post({ email: '', password: 'x', role: 'owner' });
+    expect(invalid.status).toBe(401);
+    expect((await invalid.json()).error.code).toBe('sign_in_required');
+    expect(await count()).toBe(1);
+  });
+
+  it('lets exactly one of two requests with the same new email through, and makes one row', async () => {
+    const admin = await signedIn('admin');
+    const [first, second] = await Promise.all([
+      post(good({ email: 'race@example.com' }), admin),
+      post(good({ email: 'race@example.com' }), admin),
+    ]);
+    expect([first.status, second.status].sort()).toEqual([201, 409]);
+    const loser = first.status === 409 ? first : second;
+    expect((await loser.json()).error.code).toBe('email_taken');
+    expect(await count()).toBe(2);
+  });
+
+  it('answers 400 invalid_input for a customer id that is missing, unknown, or on an admin, and creates nothing', async () => {
+    const admin = await signedIn('admin');
+    const bad = [
+      good({ customerId: null }),
+      good({ customerId: 999_999 }),
+      good({ role: 'admin', customerId: customer }),
+    ];
+    for (const body of bad) {
+      const response = await post(body, admin);
+      expect(response.status).toBe(400);
+      expect((await response.json()).error.code).toBe('invalid_input');
+    }
+    expect(await count()).toBe(1);
+  });
+
+  it('refuses a customer removed between the check and the insert as 400 invalid_input, not a database error', async () => {
+    await expect(createAccount(app.db.pool, 'gone@example.com', 'hash', 'customer', 999_999)).rejects.toMatchObject({
+      status: 400,
+      code: 'invalid_input',
+    });
+  });
+});
+
 describe('startup and documentation', () => {
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -487,6 +666,164 @@ describe('startup and documentation', () => {
       expect(row, code).toContain('`POST /api/sign-in`');
       expect(row, code).toContain('`POST /api/sign-out`');
     }
+  });
+
+  it('drops the sentence that says no page or API route requires a session, in both files', () => {
+    for (const file of ['../README.md', '../docs/api.md']) {
+      expect(read(file).toLowerCase(), file).not.toContain('no page or api route requires a session');
+    }
+  });
+
+  it('names the two calls that require a session, in both files', () => {
+    for (const file of ['../README.md', '../docs/api.md']) {
+      expect(read(file), file).toContain('GET /api/me');
+      expect(read(file), file).toContain('POST /api/accounts');
+    }
+  });
+
+  it('gives the account calls their own entries and the Errors rows for the new codes', () => {
+    const api = read('../docs/api.md');
+    expect(api).toContain('`GET /api/me`');
+    expect(api).toContain('`POST /api/accounts`');
+    const lines = api.split('\n');
+    const row = (code: string) => lines.find((line) => line.startsWith(`| \`${code}\``)) ?? '';
+    expect(row('sign_in_required')).toMatch(/^\| `sign_in_required` \| 401 \|/);
+    expect(row('not_allowed')).toMatch(/^\| `not_allowed` \| 403 \|/);
+    expect(row('email_taken')).toMatch(/^\| `email_taken` \| 409 \|/);
+    for (const code of ['sign_in_required', 'internal_error']) {
+      expect(row(code), code).toContain('`GET /api/me`');
+      expect(row(code), code).toContain('`POST /api/accounts`');
+    }
+    for (const code of ['not_allowed', 'email_taken', 'invalid_input', 'too_large', 'foreign_origin']) {
+      expect(row(code), code).toContain('`POST /api/accounts`');
+    }
+  });
+});
+
+describe('admin account creation rules', () => {
+  let customer: number;
+
+  beforeEach(async () => {
+    const { rows } = await db.pool.query(
+      `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country)
+       VALUES ('Harbour', 'orders@harbour.example.com', '1 Quay', '', 'Town', 'AB1', 'GB') RETURNING id`,
+    );
+    customer = rows[0].id;
+  });
+
+  const count = async () => (await db.pool.query('SELECT count(*)::int AS n FROM accounts')).rows[0].n as number;
+  // The caller is the signed-in account of the route: its role decides who may create.
+  const caller = (role: 'admin' | 'staff' | 'customer') => ({
+    id: 1,
+    email: `${role}@example.com`,
+    role,
+    customerId: role === 'customer' ? customer : null,
+  });
+  const body = (over: Record<string, unknown>) => ({
+    email: 'new@example.com',
+    password: 'secret',
+    role: 'customer',
+    customerId: customer,
+    ...over,
+  });
+
+  it('refuses a request with no caller as 401 sign_in_required, and creates nothing', async () => {
+    await expect(createAccountAs(db.pool, undefined, body({}))).rejects.toMatchObject({
+      status: 401,
+      code: 'sign_in_required',
+    });
+    expect(await count()).toBe(0);
+  });
+
+  it('refuses a staff or customer caller as 403 not_allowed, and creates nothing', async () => {
+    for (const role of ['staff', 'customer'] as const) {
+      await expect(createAccountAs(db.pool, caller(role), body({}))).rejects.toMatchObject({
+        status: 403,
+        code: 'not_allowed',
+      });
+    }
+    expect(await count()).toBe(0);
+  });
+
+  it('refuses a missing role or one that is not admin, staff or customer, as 400 invalid_input', async () => {
+    for (const role of [undefined, '', 'owner', 'Admin']) {
+      await expect(createAccountAs(db.pool, caller('admin'), body({ role }))).rejects.toMatchObject({
+        status: 400,
+        code: 'invalid_input',
+      });
+    }
+    expect(await count()).toBe(0);
+  });
+
+  it('refuses a customer account without a real customer id, as 400 invalid_input', async () => {
+    const bad: unknown[] = [undefined, null, 0, -1, 1.5, '7', MAX_ID + 1, 999_999];
+    for (const customerId of bad) {
+      await expect(createAccountAs(db.pool, caller('admin'), body({ customerId }))).rejects.toMatchObject({
+        status: 400,
+        code: 'invalid_input',
+      });
+    }
+    expect(await count()).toBe(0);
+  });
+
+  it('refuses any customer id on an admin or staff account, as 400 invalid_input', async () => {
+    for (const role of ['admin', 'staff']) {
+      for (const customerId of [customer, 0, '7']) {
+        await expect(createAccountAs(db.pool, caller('admin'), body({ role, customerId }))).rejects.toMatchObject({
+          status: 400,
+          code: 'invalid_input',
+        });
+      }
+    }
+    expect(await count()).toBe(0);
+  });
+
+  it('refuses an email or password outside the limits, as 400 invalid_input, and creates nothing', async () => {
+    const bad = [
+      { email: '   ' },
+      { email: 'a'.repeat(250) + '@example.com' },
+      { email: 'a\u0000@example.com' },
+      { password: '' },
+      { password: 'p'.repeat(1025) },
+    ];
+    for (const over of bad) {
+      await expect(createAccountAs(db.pool, caller('admin'), body(over))).rejects.toMatchObject({
+        status: 400,
+        code: 'invalid_input',
+      });
+    }
+    expect(await count()).toBe(0);
+  });
+
+  it('creates an admin or staff account with no customer id, whether the field is left out or null', async () => {
+    for (const role of ['admin', 'staff']) {
+      const omitted = await createAccountAs(db.pool, caller('admin'), { email: `${role}-a@example.com`, password: 'secret', role });
+      const nulled = await createAccountAs(db.pool, caller('admin'), {
+        email: `${role}-b@example.com`,
+        password: 'secret',
+        role,
+        customerId: null,
+      });
+      expect(omitted).toMatchObject({ role, customerId: null });
+      expect(nulled).toMatchObject({ role, customerId: null });
+    }
+    const { rows } = await db.pool.query('SELECT customer_id FROM accounts');
+    expect(rows.map((row) => row.customer_id)).toEqual([null, null, null, null]);
+  });
+
+  it('creates a customer account with its customer id and returns it', async () => {
+    const made = await createAccountAs(db.pool, caller('admin'), body({}));
+    expect(made.id).toBeDefined();
+    expect(made).toMatchObject({ email: 'new@example.com', role: 'customer', customerId: customer });
+    const { rows } = await db.pool.query('SELECT role, customer_id FROM accounts WHERE id = $1', [made.id]);
+    expect(rows).toEqual([{ role: 'customer', customer_id: customer }]);
+  });
+
+  it('stores and returns the email trimmed and lower-cased', async () => {
+    const made = await createAccountAs(db.pool, caller('admin'), body({ email: ' Ann@Example.COM ' }));
+    expect(made.email).toBe('ann@example.com');
+    const { rows } = await db.pool.query('SELECT email FROM accounts');
+    expect(rows).toEqual([{ email: 'ann@example.com' }]);
   });
 });
 

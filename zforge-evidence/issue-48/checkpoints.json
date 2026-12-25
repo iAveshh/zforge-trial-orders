@@ -1,0 +1,59 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T00:06:27.228Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Applied: docs Errors table rows; POST check order (origin/size, session, admin, body, email_taken); missing or unknown role refused as invalid_input; input limits named; migration default-then-drop spelled out; integer type for customer_id matching orders; risk wording on open routes; admin-creates-admin recorded as intended; unknown customerId as invalid_input recorded in Assumptions.",
+    "at": "2026-12-25T00:07:04.102Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T00:13:58.325Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed: criteria 1, 2, 3, 8 and 12 now name the admin path with a well-formed body (order of checks); the requester's answers are labelled as requested and to be confirmed at the spec gate; wellFormed is exported and mapped to 400 on this route; the size is 102,400 bytes everywhere; the rollback says the old code cannot create any account.",
+    "at": "2026-12-25T00:15:07.152Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T00:20:16.487Z",
+    "advisorError": "advisor tool is not available in this harness (advisor.enabled is false)"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS. Changes: role and customer rules moved into the service layer; the migration, store and first-admin changes merged into one commit so each commit stays green; field check order follows the spec (role, customerId, email and password); task count 7; file paths checked against the repository.",
+    "at": "2026-12-25T00:20:59.337Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS: some negative criteria (AC1, AC2, AC3, AC12) had no named test, placeholders in the column list, route name and Calls column, and a concurrent customer delete was unaddressed. Changed: named negative cases for AC1-3 and AC12 at service and HTTP level; exact column list; createAccountAs named; customer FK race (23503) mapped to invalid_input; Calls column spelled out per row. Reviewer checked counts (6 tasks), coverage table, commands and spec check order: consistent.",
+    "at": "2026-12-25T00:30:08.125Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, not blocking. Code meets AC1-AC13 on inspection; check order, admin rule, 23505 mapping, migration constraint and docs confirmed against the code. The test-count concern is resolved: test-output.txt lines 140-141 show 50 files and 739 tests passed, typecheck and build exit 0. The redacted word in security.md is reworded and rewritten. No blocking concern remains.",
+    "at": "2026-12-25T00:45:05.156Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, not STOP. Evidence is complete and matches the code: test output shows 739 passed, security.md and pr.md are legible, evidence verify passes. Deploy risks, all recorded in the approved spec: migration 015 is forward-only and the roles are lost on rollback; the deploy runs before human merge, so a rejected PR leaves the new columns in the database; existing accounts become admins. A human approves the protected deploy and should confirm these risks there.",
+    "at": "2026-12-25T00:45:42.596Z"
+  }
+]

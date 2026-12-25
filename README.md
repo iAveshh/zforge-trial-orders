@@ -2,7 +2,7 @@
 
 Orders, invoices and shipping for a small wholesaler. A TypeScript application serves the web pages and a JSON API, keeps its data in Postgres and asks a small Python service to check invoice totals and to print invoices.
 
-Accounts and sign-in exist (`/sign-in`, `POST /api/sign-in`), but no page or API route requires a session yet: anyone who can reach the application can still use it. It runs on an internal network for now.
+Accounts and sign-in exist (`/sign-in`, `POST /api/sign-in`). Only `GET /api/me` and `POST /api/accounts` require a session, and an admin adds accounts through `POST /api/accounts`; anyone who can reach the application can still use the other routes. It runs on an internal network for now.
 
 ## What you need
 
