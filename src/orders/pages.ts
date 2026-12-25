@@ -249,6 +249,8 @@ export function orderPage(
         <dd>${order.customerName}</dd>
         <dt>Status</dt>
         <dd>${order.status}</dd>
+        <dt>Source</dt>
+        <dd>${order.source}</dd>
         <dt>Warehouse</dt>
         <dd>${order.warehouseName ??
           (order.status === 'cancelled'

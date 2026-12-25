@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { send, setupWorld, stopWorld, UNKNOWN_ID, type World } from './helpers/access.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { CUSTOMER } from './helpers/fixtures.js';
 
@@ -37,5 +38,32 @@ describe('order page: the source of the order', () => {
     expect(response.status).toBe(400);
     expect(response.text).toContain('Source must be one of phone, email, web');
     expect((await app.get('/api/orders')).json.orders.length).toBe(before);
+  });
+});
+
+describe('order page: the source shown to staff and to the customer', () => {
+  let world: World;
+  beforeAll(async () => {
+    world = await setupWorld();
+  });
+  afterAll(async () => {
+    await stopWorld(world);
+  });
+
+  it('shows the source to staff and to the customer of the order, and refuses another customer as before', async () => {
+    const { app, a, b } = world;
+    await app.db.pool.query(`UPDATE orders SET source = 'web' WHERE id = $1`, [a.placed]);
+
+    const staff = await app.get(`/orders/${a.placed}`);
+    expect(staff.text).toMatch(/<dt>Source<\/dt>\s*<dd>web<\/dd>/);
+
+    const own = await send(app, 'GET', `/orders/${a.placed}`, a.token);
+    expect(own.status).toBe(200);
+    expect(own.text).toMatch(/<dt>Source<\/dt>\s*<dd>web<\/dd>/);
+
+    const foreign = await send(app, 'GET', `/orders/${a.placed}`, b.token);
+    const unknown = await send(app, 'GET', `/orders/${UNKNOWN_ID}`, b.token);
+    expect(foreign.status).toBe(404);
+    expect(foreign.text).toBe(unknown.text);
   });
 });
