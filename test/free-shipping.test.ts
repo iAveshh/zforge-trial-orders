@@ -96,3 +96,24 @@ describe('free shipping on an invoice made before the change', () => {
     expect(print.text).toContain('127.50');
   });
 });
+
+describe('free shipping sort on an invoice made before the change', () => {
+  it('sorts the invoiced order by the 7.50 saved with its invoice, not by the rule', async () => {
+    // Both orders have goods of 100.00 net. Invoiced with 7.50, the first is 107.50; the second is 100.00 by the rule.
+    // With the same total, the newer order would come first, so the order of the two shows which total is sorted.
+    const product = await newProduct(app, { priceCents: 10000, taxRate: 0, stock: 10 });
+    const invoiced = await placedOrder(app, product.id);
+    await app.db.pool.query(
+      `INSERT INTO invoices (number, order_id, net_cents, tax_cents, total_cents, shipping_cents, issued_at)
+       VALUES ('INV-2025-00002', $1, 10750, 0, 10750, 750, now())`,
+      [invoiced.id],
+    );
+    const free = await placedOrder(app, product.id);
+
+    const text = (await app.get('/orders?sort=total')).text;
+    const ids = [...text.matchAll(/<td><a href="\/orders\/(\d+)">#\d+<\/a><\/td>/g)].map((row) => Number(row[1]));
+    expect(ids.indexOf(invoiced.id)).toBeLessThan(ids.indexOf(free.id));
+    expect((await listedTotals()).get(invoiced.id)).toBe('107.50');
+    expect((await listedTotals()).get(free.id)).toBe('100.00');
+  });
+});
