@@ -1,11 +1,10 @@
 import { randomBytes } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import pg from 'pg';
-import { migrate } from '../../src/db/migrate.js';
+import { inject } from 'vitest';
 import { createPool } from '../../src/db/pool.js';
 import { databaseUrl } from '../../src/db/url.js';
 
-export const MIGRATIONS = fileURLToPath(new URL('../../db/migrations', import.meta.url));
+export { MIGRATIONS } from './migrations.js';
 
 export interface TestDatabase {
   url: string;
@@ -24,9 +23,18 @@ async function admin(sql: string): Promise<void> {
 }
 
 /** A new, empty database of its own, so that test files can run side by side. */
-export async function createEmptyDatabase(): Promise<TestDatabase> {
+export function createEmptyDatabase(): Promise<TestDatabase> {
+  return create('');
+}
+
+/** A new database with every migration applied: a copy of the one that `require-database.ts` prepared. */
+export function createTestDatabase(): Promise<TestDatabase> {
+  return create(` TEMPLATE ${inject('templateDatabase')}`);
+}
+
+async function create(from: string): Promise<TestDatabase> {
   const name = `order_desk_test_${randomBytes(6).toString('hex')}`;
-  await admin(`CREATE DATABASE ${name}`);
+  await admin(`CREATE DATABASE ${name}${from}`);
   const url = new URL(databaseUrl());
   url.pathname = `/${name}`;
   const pool = createPool(url.href);
@@ -38,11 +46,4 @@ export async function createEmptyDatabase(): Promise<TestDatabase> {
       await admin(`DROP DATABASE ${name} WITH (FORCE)`);
     },
   };
-}
-
-/** A new database with every migration applied. */
-export async function createTestDatabase(): Promise<TestDatabase> {
-  const db = await createEmptyDatabase();
-  await migrate(db.pool, MIGRATIONS);
-  return db;
 }

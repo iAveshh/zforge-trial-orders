@@ -7,8 +7,8 @@ const shared = {
 };
 
 /**
- * The existing route tests that start the app through the helper. The staff run signs in a staff session
- * for each of them; only the tests wrapped in adminOnly are skipped there.
+ * The route tests that use the session of the helper. The staff run repeats them with a staff session.
+ * Tests that make their own accounts and sessions, or ask only open routes, would give the same result twice.
  */
 const STAFF_FILES = [
   'product-stock',
@@ -36,11 +36,9 @@ const STAFF_FILES = [
   'orders',
   'price-list-pages',
   'price-lists',
-  'accounts',
   'catalogue',
   'customer-page',
   'emails',
-  'health',
 ].map((name) => `test/${name}.test.ts`);
 
 // Each project states its role, so no value exported in a shell or in CI can change the admin run.
@@ -60,7 +58,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'staff',
-          include: [...STAFF_FILES, 'test/access-*.test.ts', 'test/staff-session.test.ts'],
+          include: STAFF_FILES,
           env: { ZFORGE_TEST_ROLE: 'staff' },
           ...shared,
         },
