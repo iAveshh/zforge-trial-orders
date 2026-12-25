@@ -2,13 +2,8 @@ import type pg from 'pg';
 import type { Role } from '../accounts/store.js';
 import { inTransaction } from '../db/pool.js';
 import { insertEmail } from '../emails/store.js';
-<<<<<<< 585e48ce8835222fce61e8847684f5b593acd45b
 import { AppError, conflict, notFound } from '../http/errors.js';
-import { orderTotals, type PricedLine } from '../pricing/price.js';
-=======
-import { conflict, notFound } from '../http/errors.js';
 import { orderTotals, type PricedLine } from '../pricing/totals.js';
->>>>>>> d1b7ec5511974a4cfb0829f1ced6bef0d3920ffc
 import { deliveryDate } from './delivery.js';
 import { placedEmail, shippedEmail } from './emails.js';
 import { canMove, type Status } from './status.js';
