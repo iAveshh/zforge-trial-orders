@@ -1,29 +1,28 @@
-# End to end review, issue-98
+# End to end review, issue-98 (round 5)
 
-The app ran at http://127.0.0.1:3000 (the `aiReview.e2e.ready` address). Requests were sent with `review http` (api) using the staff and customer Cookie headers from `zforge-work/e2e/app.log`. No screenshot was taken: the criteria were checked through the API and the HTML the app returned.
+App: http://127.0.0.1:3000 (ready at /health).
 
-Results, criterion by criterion (all pass unless marked):
+## What was exercised
 
-- AC1, AC2, AC3 (API create):
-  - POST /api/orders source "email" as staff: 201, source email (order 1). Pass.
-  - POST /api/orders without source: 201, source phone (order 2). Pass.
-  - POST /api/orders source null: 201, source phone (order 3). Pass.
-  - POST /api/orders source "Phone": 400 invalid_input. Pass.
-  - POST /api/orders source "": 400 invalid_input. Pass.
-  - POST /api/orders source 1: 400 invalid_input. Pass.
-  - GET /api/orders afterwards: orders 1 to 3 only. Pass.
-- AC4 (form):
-  - GET /orders/new as staff: select name="source", phone selected, email and web offered. Pass.
-  - POST /orders form source=web: 303 to /orders/4. Pass.
-  - POST /orders form source=fax: 400 with data-code invalid_input, "Source must be one of phone, email, web"; no order created. Pass.
-- AC5 (API answers):
-  - POST answer and GET /api/orders as staff and as the customer carry source. Pass.
-  - GET /api/orders/1 answers 404 not_found. The route is not built, per decision f-3 (owner answer Option B). Not counted as a failure.
-- AC6 (order page):
-  - GET /orders/1 as staff: Source email. Pass.
-  - GET /orders/1 as the owning customer: Source email. Pass.
-  - GET /orders/4 as staff and as the customer: Source web. Pass.
-- AC7 (existing orders): covered by the migration test on a fresh database; not checked on this app's database. Pass by test.
-- Non-goal (CSV unchanged): GET /api/orders.csv header is order,customer,status,created,delivery,total. Pass.
+- `GET /health` (review http): 200, `{"status":"ok","database":"ok","invoiceService":"ok"}`. The app is up.
+- `GET /api/orders` with no session (review http): 401 `sign_in_required`. Unauthenticated access is refused.
 
-Evidence files: none written (no screenshots). Request bodies are under zforge-work/review/data/.
+## Why the signed-in checks did not run
+
+`zforge-work/e2e/app.log` shows that the sign-in of the review sessions failed in this run: `POST /api/sign-in answered 401: wrong_credentials`, then "No try-out sessions: sign in is not possible in this run." No Cookie header was available, so no request could be sent as staff or as a customer. No screenshot was taken, since every page that shows the change needs a session.
+
+## Criteria: checked from the code and the trusted test run
+
+These are not live end to end passes. Each verdict rests on the code read in `zforge-work/changed-files.txt` and on the trusted run in `zforge-evidence/issue-98/test-output.txt` (1380 tests passed, exit 0). The named tests exist in `test/orders.test.ts`, `test/order-page-source.test.ts` and `test/order-source-migration.test.ts`.
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | POST /api/orders keeps phone, email or web | pass (tests and code) | `keeps the source %s that the API call names` |
+| 2 | Absent or null source gives phone | pass (tests and code) | `is phone when the API call leaves it out or sends null` |
+| 3 | Refused values give 400 invalid_input, no order | pass (tests and code) | `refuses %s as a source, with 400 and no order` |
+| 4 | Form select and form post | pass (tests and code) | three tests in `test/order-page-source.test.ts` |
+| 5 | Source on the create, add-line and list answers (GET /api/orders/:id not built, owner decision f-3) | pass (tests and code) | `carries the source on the answer of the add-line call and in the list` |
+| 6 | Order page shows the source to staff and the owning customer | pass (tests and code) | `shows the source to staff and to the customer of the order...` |
+| 7 | Existing order reads phone after migration 020 | pass (test) | `gives an existing order the source phone...` |
+
+The e2e counts are 0 passed and 0 failed, because no criterion was checked against the running app.
