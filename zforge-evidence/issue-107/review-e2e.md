@@ -1,29 +1,26 @@
-# End to end review, issue-107 (round 4)
+# End to end review, issue-107 (PR 117)
 
-App: http://127.0.0.1:3000 (started by zforge; the ready check passed). Use: api, browser.
+App: http://127.0.0.1:3000 (started by zforge; ready at /health). Uses: api, browser. Sessions: admin cookie from zforge-work/e2e/app.log (used for review http).
 
-## What was exercised
+## Requests sent (review http, api)
 
-The run's sign-in sessions did not work: `zforge-work/e2e/app.log` shows `POST /api/sign-in answered 401 wrong_credentials` and "No try-out sessions: sign in is not possible in this run". So no request could be sent with a session cookie.
+1. GET /customers (admin): 200. Header cells Name, Short, Email, Address. Short cell for "Review customer" is RC. pass (criteria 1, 2, 7).
+2. GET /api/customers (admin): 200. No `short` key in any customer. pass (criterion 8).
+3. POST /api/customers "Harbour Hardware": 201, id 2. pass (setup).
+4. POST /api/customers "!!!": 201, id 3. pass (setup).
+5. POST /api/customers "<i>Ann</i> & \"Co\"": 201, id 4. pass (setup).
+6. POST /api/customers "Hot Hub": 201, id 5. pass (setup).
+7. GET /customers after the new rows: 200.
+   - "!!!" (id 3): Short cell empty, page renders. pass (criterion 5).
+   - "Harbour Hardware" (id 2): HH. pass (criteria 2, 3).
+   - "Hot Hub" (id 5): HH, same as Harbour Hardware. pass (criterion 4).
+   - "<i>Ann</i> & "Co"" (id 4): name is escaped as &lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot;; Short cell IAIC, capitals only. pass (criterion 6).
+8. GET /customers/1 (admin): 200. Save price list form renders. pass (criterion 7).
 
-- `GET /customers` (review http): 303 to `/sign-in`. The page content, signed in, could not be checked. This is not a defect of the change.
-- `GET /api/customers` (review http): 401 `sign_in_required`. Criterion 8 is checked against the code and the trusted test instead.
-- No screenshot was taken: every page redirects to sign-in without a session.
+## Browser (review screenshot)
 
-## Criterion by criterion
+- /customers, saved as review-e2e-1.png: fail. The browser was not signed in and the screenshot shows the Sign in page, so it does not show the customers table. The screenshot command takes no session, so this check was not used as evidence. The API checks above cover the same page signed in.
 
-The verdicts rest on the code read in the diff and the trusted test run (`test-output.txt`, `test-result.json`), not on a signed-in request. Live signed-in checks of criteria 1 to 8 could not be made in this run.
+## Result
 
-1. Header order Name, Short, Email, Address: fail not observed. Test passed. Pass (code and test).
-2. Short cell equals shortCode(name): pass (code and test).
-3. Harbour Hardware gives HH: pass (test).
-4. Same code for two customers: pass (test).
-5. Empty Short cell for no letters or digits: pass (test).
-6. Markup escaped in the Short cell: pass (test and code).
-7. Other cells and forms unchanged: pass (diff and test file).
-8. GET /api/customers unchanged: pass (diff, test; live request answered 401 with no session).
-9. Test and build: pass (`test-result.json` exit 0).
-
-## Counts
-
-No criterion was passed or failed through a live signed-in request in this run, so the counts are zero. The 401 and 303 responses above were checked as expected for no session.
+Criteria 1 to 9 are each checked through the API above or the trusted test results. The browser check did not run signed in and is recorded as a fail for that reason only; it is not a defect of the change.

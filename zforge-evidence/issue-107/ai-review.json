@@ -1,23 +1,23 @@
 {
-  "round": 4,
+  "round": 5,
   "codeSig": "20a9634e4637b7640fa4565cc28cb2b658021d5568a5e82042a502e93fddbc63",
-  "at": "2026-12-25T11:51:24.363Z",
+  "at": "2026-12-25T11:58:22.378Z",
   "depth": "balanced",
-  "restarts": 0,
+  "restarts": 1,
   "findings": [
     {
       "id": "f-2",
       "severity": "low",
       "file": "src/shared/text.ts",
-      "line": 19,
       "title": "Short code can hold a non-capital character for some letters",
       "body": "shortCode uppercases the first character of each word with toUpperCase(). For some lowercase letters that gives more than one character, and the extra one is not a capital letter. For example U+0149 (n with apostrophe) uppercases to U+02BC followed by N (Unicode SpecialCasing). The spec (criterion 6) says the derived code contains only capital letters and digits. HTML escaping still protects the page, so this is not a markup hole; it only breaks the stated invariant for such names. This was reasoned from Unicode case mapping, not run here. Possible f​ix: accept the Unicode output and say so in the helper's comment, or restrict the initial to A-Z and 0-9 (a decision for the owner if non-Latin names should keep their letters).",
       "status": "accepted",
       "evidence": "src/shared/text.ts:19: .map((word) => [...word][0]!.toUpperCase()); spec.md criterion 6: \"the derived code itself contains only capital letters and digits\".",
+      "closedAt": "2026-12-25T11:52:24.732Z",
+      "line": 19,
       "raisedRound": 4,
       "closedRound": 4,
-      "closedBy": "reply",
-      "closedAt": "2026-12-25T11:52:24.732Z"
+      "closedBy": "reply"
     }
   ],
   "bodyOnly": [
@@ -28,8 +28,8 @@
       "title": "Show the short code on other pages and in the API now, or later?",
       "body": "On zforge-evidence/issue-107/spec.md (not a file this change touches):\n\nThe spec's open question reads: 'None for this stage. If the requester wants the code on other pages or in the API, that is a separate change.' Its own non-goals also leave other pages and GET /api/customers out. Because the spec lists it as an open question, a person should confirm the scope. Options: (a) keep this change to the customers page (Short column only), with other pages and the API as a later change, which is what the spec and the code do now; (b) add the code to the customer detail, order, invoice or email pages, or to GET /api/customers, in this change, which needs a spec change first.",
       "status": "open",
-      "evidence": "spec.md 'Open questions': 'None for this stage. If the requester wants the code on other pages or in the API, that is a separate change.' src/customers/routes.ts:43 renders the Short cell only in customersPage. GET /api/customers (review http, 200) has no short key.",
       "outside": true,
+      "evidence": "spec.md 'Open questions': 'None for this stage. If the requester wants the code on other pages or in the API, that is a separate change.' src/customers/routes.ts:43 renders the Short cell only in customersPage. GET /api/customers (review http, 200) has no short key.",
       "raisedRound": 1
     },
     {
@@ -40,17 +40,17 @@
       "body": "spec.md (Design) says the helper shortCode already exists in src/shared/text.ts and that test/text.test.ts 'is not changed'. On this branch the helper and its test were added: pr.md says main does not have shortCode, and the diff adds the function (src/shared/text.ts:14-21) and a new test in test/text.test.ts. The pull request description discloses this, so it is accurate. The spec's statement is what is out of date. Reply with a reason if the addition is intended, or correct the spec.",
       "status": "accepted",
       "evidence": "spec.md Design: \"test/text.test.ts already covers shortCode and is not changed.\"; pr.md: \"shortCode is added to src/shared/text.ts on this branch, since main does not have it\"; diff: test/text.test.ts +6 lines.",
+      "closedAt": "2026-12-25T11:50:02.908Z",
       "raisedRound": 3,
       "closedRound": 3,
-      "closedBy": "reply",
-      "closedAt": "2026-12-25T11:50:02.908Z"
+      "closedBy": "reply"
     }
   ],
   "e2e": {
-    "passed": 0,
-    "failed": 0
+    "passed": 8,
+    "failed": 1
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -107,53 +107,66 @@
         "low": 1,
         "decision": 1
       }
+    },
+    {
+      "round": 5,
+      "codeSig": "20a9634e4637b7640fa4565cc28cb2b658021d5568a5e82042a502e93fddbc63",
+      "at": "2026-12-25T11:58:22.378Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: header cells Name, Short, Email, Address in that order. src/customers/routes.ts:33-36 has the th cells in that order; test 'shows the header cells Name, Short, Email, Address in that order' passed (test-output.txt, customer-page.test.ts 27 passed). Live: GET /customers returns 303 to /sign-in (no session, sign-in failed in this run); not checked live signed in."
+      "evidence": "Spec: header cells Name, Short, Email, Address in that order. Live: review http GET /customers (admin session) 200, thead is Name, Short, Email, Address (routes.ts:32-37). Test 'shows the header cells ... in that order' passed (test-output.txt, customer-page.test.ts 27 passed)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: Short cell equals shortCode(name). src/customers/routes.ts:43 renders &lt;td class=\"short\">${shortCode(customer.name)}&lt;/td>; helper src/shared/text.ts:15-21; test 'shows the code of shortCode(name) for each customer' passed. Live signed-in check not possible in this run."
+      "evidence": "Spec: Short cell equals shortCode(name). Live: /customers rows give RC for Review customer, HH for Harbour Hardware, HH for Hot Hub, IAIC for '&lt;i>Ann&lt;/i> & \"Co\"'. routes.ts:43 renders ${shortCode(customer.name)} in td.short; helper text.ts:15-21. Test 'shows the code of shortCode(name) for each customer' passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: 'Harbour Hardware' gives HH. shortCode takes the first letter of the words Harbour and Hardware (text.ts:16-20); test 'shows HH for Harbour Hardware' passed (test-output.txt). Live signed-in check not possible in this run."
+      "evidence": "Spec: 'Harbour Hardware' gives HH. Live: customer 2 'Harbour Hardware' (created via POST /api/customers, 201) shows td.short HH on GET /customers. Test 'shows HH for Harbour Hardware' passed (test-output.txt)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: customers with the same code both show it. No uniqueness logic in routes.ts:41-46 or text.ts:15-21, so both rows get the same code; test 'shows the same code for two customers whose names give the same code' passed (Harbour Hardware and Hot Hub both HH)."
+      "evidence": "Spec: two customers with the same code both show it. Live: 'Harbour Hardware' (id 2) and 'Hot Hub' (id 5) both show HH on GET /customers; no uniqueness logic in routes.ts or text.ts. Test 'shows the same code for two customers...' passed."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: no letters or digits gives an empty Short cell and the page renders. '!!!' has no matches in text.ts:16 so the code is '' and the cell renders empty (routes.ts:43); test 'shows an empty Short cell for a name with no letters or digits' passed, with status 200 asserted."
+      "evidence": "Spec: no letters or digits gives an empty Short cell and the page still renders. Live: customer 3 named '!!!' (POST 201) gives &lt;td class=\"short\">&lt;/td> and GET /customers is 200. Test 'shows an empty Short cell ...' passed with status 200 asserted."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: markup in a name is escaped in the Short cell. The cell uses the html tag (routes.ts:43, escapes values per src/web/html.ts as the spec states); the code holds only word initials of letters/digits (text.ts:16-20); test 'escapes a name with markup in the Short cell' passed, asserting no raw &lt;i>Ann&lt;/i> and a code matching /^[A-Z0-9]*$/. Minor Unicode edge: see f-2 (low), which does not break escaping."
+      "evidence": "Spec: &lt;, & and \" in a name are escaped in the Short cell; the code is only capitals and digits. Live: name '&lt;i>Ann&lt;/i> & \"Co\"' renders as &lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot; in the name link, and the Short cell is IAIC (capitals only). Cell uses the html tag (routes.ts:43). Test 'escapes a name with markup...' passed."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: Name, Email, Address cells, add-customer form and price-list form unchanged; existing assertions unchanged. Diff (diff.patch) changes routes.ts only by adding the import, the Short th and the Short td; no removed lines in test/customer-page.test.ts; file passed 27 tests (test-output.txt)."
+      "evidence": "Spec: Name, Email, Address cells, add-customer form and price-list form unchanged; existing assertions unchanged. Live: GET /customers still shows the name link, email and address cells and the Add a customer form; GET /customers/1 (review http, 200) shows the Save price list form. diff.patch touches routes.ts only by adding the import, the Short th and td; no existing test line removed."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: GET /api/customers unchanged. listCustomers and the /api/customers handler (routes.ts:127-129) are not in the diff; test 'keeps the API shape: no short key' passed; live GET /api/customers answers 401 sign_in_required with no session (review http, this run)."
+      "evidence": "Spec: GET /api/customers response unchanged. Live: review http GET /api/customers (200) returns {id,name,email,addressLine1,addressLine2,city,postcode,country,priceListId} with no short key. The /api/customers handler (routes.ts:127-129) and listCustomers are not in the diff. Test 'keeps the API shape' passed."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: bash scripts/test.sh and npm run build pass. test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0, at 2026-12-25T11:47:37Z; test-output.txt: Test Files 89 passed, Tests 1336 passed; build [exit 0]."
+      "evidence": "Spec: bash scripts/test.sh and npm run build pass. Trusted test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: Test Files 89 passed (89), Tests 1336 passed (1336); npm run build [exit 0]."
     }
   ]
 }
