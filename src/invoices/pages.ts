@@ -1,6 +1,6 @@
 import type { Customer } from '../customers/store.js';
 import type { Order } from '../orders/store.js';
-import { lineNetCents } from '../pricing/price.js';
+import { lineNetCents } from '../pricing/totals.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';

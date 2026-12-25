@@ -27,7 +27,7 @@ async function summaryOf(orderId: number) {
 /** The total each order shows in the Total column of the orders list. */
 async function listedTotals(): Promise<Map<number, string>> {
   const text = (await app.get('/orders')).text;
-  const rows = text.matchAll(/<td><a href="\/orders\/(\d+)">#\d+<\/a><\/td>\s*<td class="name">([^<]*)<\/td>[\s\S]*?<td class="number">([^<]*)<\/td>/g);
+  const rows = text.matchAll(/<td><a href="\/orders\/(\d+)">#\d+<\/a><\/td>\s*<td class="name">([^<]*)<\/td>[\s\S]*?<td class="number">([^<]*)<\/td>\s*<\/tr>/g);
   return new Map([...rows].map((row) => [Number(row[1]), row[3]!]));
 }
 

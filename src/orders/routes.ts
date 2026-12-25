@@ -1,9 +1,9 @@
 import { assertOrderOf, isCustomer } from '../accounts/access.js';
-import { listCustomers } from '../customers/store.js';
+import { citiesOf, listCustomers } from '../customers/store.js';
 import { listEmailsOfOrder } from '../emails/store.js';
 import { formWhole, type Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
-import { totalsOf } from '../pricing/price.js';
+import { totalsOf } from '../pricing/totals.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
@@ -101,10 +101,16 @@ export const orderRoutes: Route[] = [
       const ids = orders.map((order) => order.id);
       const lines = await listLinesOf(pool, ids);
       const shipping = await invoiceShippingByOrder(pool, ids);
-      const rows = orders.map((order) => ({
-        ...order,
-        totals: totalsOf(lines.get(order.id) ?? [], shipping.get(order.id) ?? null),
-      }));
+      const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
+      const rows = orders.map((order) => {
+        const orderLines = lines.get(order.id) ?? [];
+        return {
+          ...order,
+          totals: totalsOf(orderLines, shipping.get(order.id) ?? null),
+          lineCount: orderLines.length,
+          customerCity: cities.get(order.customerId) ?? '',
+        };
+      });
       return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
     },
   },

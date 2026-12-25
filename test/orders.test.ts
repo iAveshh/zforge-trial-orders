@@ -386,10 +386,41 @@ describe('order pages', () => {
   });
 });
 
+describe('the Lines column', () => {
+  /** The Lines cell of one order's row: the number cell right before the Total cell. */
+  function linesOf(text: string, orderId: number): string | undefined {
+    const pattern = `<a href="/orders/${orderId}">#${orderId}</a></td>[\\s\\S]*?<td class="number">([^<]*)</td>\\s*<td class="number">`;
+    return new RegExp(pattern).exec(text)?.[1];
+  }
+
+  it('shows the Lines header between Delivery and Total', async () => {
+    const list = (await app.get('/orders')).text;
+    expect(list).toMatch(
+      /<th>Delivery<\/th>\s*<th class="number">Lines<\/th>\s*<th class="number"><a href="\/orders\?sort=total">Total<\/a><\/th>/,
+    );
+  });
+
+  it('shows the number of lines, not the sum of quantities', async () => {
+    const first = await newProduct(app, { priceCents: 100 });
+    const second = await newProduct(app, { priceCents: 200 });
+    const order = await newOrder(app);
+    await app.post(`/api/orders/${order.id}/lines`, { productId: first.id, quantity: 2 });
+    await app.post(`/api/orders/${order.id}/lines`, { productId: second.id, quantity: 5 });
+    expect(linesOf((await app.get('/orders')).text, order.id)).toBe('2');
+  });
+
+  it('shows 0 for an order with no lines', async () => {
+    const order = await newOrder(app);
+    expect(linesOf((await app.get('/orders')).text, order.id)).toBe('0');
+  });
+});
+
 describe('order list sorting', () => {
-  /** The rows of the order list: order id, customer name and the Total cell. */
+  /** The rows of the order list: order id, customer name and the Total cell (the last number cell of the row). */
   function listed(text: string) {
-    const rows = text.matchAll(/<td><a href="\/orders\/(\d+)">#\d+<\/a><\/td>\s*<td class="name">([^<]*)<\/td>[\s\S]*?<td class="number">([^<]*)<\/td>/g);
+    const rows = text.matchAll(
+      /<td><a href="\/orders\/(\d+)">#\d+<\/a><\/td>\s*<td class="name">([^<]*)<\/td>[\s\S]*?<td class="number">([^<]*)<\/td>\s*<\/tr>/g,
+    );
     return [...rows].map((row) => ({ id: Number(row[1]), customer: row[2]!, total: row[3]! }));
   }
 
