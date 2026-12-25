@@ -648,6 +648,15 @@ describe('order list customer search', () => {
     expect(quoted).toContain('value="&quot;&lt;&amp;"');
   });
 
+  it('answers a search with a NUL character with an empty list, not a server error', async () => {
+    const page = await app.get('/orders?customer=%00');
+    expect(page.status).toBe(200);
+    expect(pageIds(page.text)).toEqual([]);
+    const mixed = await app.get('/orders?customer=mill%00');
+    expect(mixed.status).toBe(200);
+    expect(pageIds(mixed.text)).toEqual([]);
+  });
+
   it('keeps a customer account to its own orders under a search', async () => {
     const ann = customerIds.get('Ann Mill')!;
     const email = 'search-ann-mill@example.com';

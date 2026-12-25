@@ -64,6 +64,8 @@ const SUMMARY = `SELECT o.id, o.customer_id AS "customerId", c.name AS "customer
  * customer name contains the text when the text is not empty (letter case ignored, the text taken literally).
  */
 export async function listOrders(pool: pg.Pool, customerId?: number, nameContains?: string): Promise<OrderSummary[]> {
+  // PostgreSQL refuses a NUL character in text, and no customer name can contain one: no order matches.
+  if (nameContains?.includes('\0')) return [];
   const conditions: string[] = [];
   const values: unknown[] = [];
   if (customerId !== undefined) {
