@@ -3,15 +3,13 @@
 Spec: `zforge-evidence/issue-104/spec.md` (approved for this plan stage).
 Tier: medium. Tasks: 4. Branch: `zforge/issue-104`.
 
-## Open verification (not done in this run)
-
-The package facts for `csv-stringify` (exact version, licence, Node 22 support) could not be checked here: the registry fetch was refused by the run's tool permissions. They are NOT assumed. Task 2 records them in the build evidence, and the reviewer on the plan must confirm them against the npm registry before approval. If the pinned version does not support Node 22 or is not under a permissive licence, the build stops and the spec is updated.
-
-Pinned version: the plan requires ONE exact version (no range, no caret). The build chooses the latest stable release that supports Node 22, pins it exactly in `package.json`, and records the version, licence and Node 22 support in the build summary for `pr.md`.
+Pinned version: `csv-stringify` 6.9.0, exact (no range, no caret). The requester's review reports licence MIT, no dependencies, and Node 22 support; the build records these in the build summary for `pr.md`.
 
 ## Behaviour to preserve (golden vectors)
 
 Test vectors, one value per cell, applied to a customer name (and text fields where possible): a plain value; a comma; a double quote; a line feed; a carriage return on its own; a leading `=`; a leading space; a trailing space; an empty value; and an empty export (zero orders, header only).
+
+The API trims customer names and refuses an empty one, so the leading-space, trailing-space and empty-name vectors are written into the database directly with `UPDATE customers SET name = ...` through `db.pool` in the test setup, after the order is placed through the fixtures.
 
 ## Task 1: Capture the golden output before any change
 
@@ -20,7 +18,7 @@ Files:
 
 Steps:
 1. Using the CURRENT code (no edit to `src/`), render `GET /api/orders.csv` for a fixed set of orders covering every test vector above, plus the empty export.
-2. Copy the exact returned strings (with `\r\n` and `\n` as they appear) into a new `describe('golden bytes', ...)` block as literal expected values. Use the fixture helpers already in the file (`newOrder`, `newProduct`, `placedOrder`, `CUSTOMER`); do not hard-code database ids — compare by building the expected string from the known ids and dates, or compare whole bodies after a fixed insert order, whichever the helpers allow.
+2. Copy the exact returned strings (with `\r\n` and `\n` as they appear) into a new `describe('golden bytes', ...)` block as literal expected values. Use the fixture helpers already in the file (`newOrder`, `newProduct`, `placedOrder`, `CUSTOMER`); do not hard-code database ids. Compare by building the expected string from the known ids and dates, or compare whole bodies after a fixed insert order, whichever the helpers allow. Set the leading-space, trailing-space and empty names with `UPDATE customers SET name = ...` through `db.pool`.
 3. Keep `csvField`/`csvLine` imports for now; they are removed in Task 3.
 - Run: `bash scripts/test.sh`
 - Expected: passes on the current code (the golden block matches the current output).
@@ -29,15 +27,26 @@ Steps:
 ## Task 2: Add csv-stringify as one pinned dependency
 
 Files:
-- Modify: `package.json` (add `"csv-stringify": "<exact version>"` to `dependencies`, no range)
-- Modify: lock file (updated by the install step only)
+- Modify: `package.json` (add `"csv-stringify": "6.9.0"` to `dependencies`, no range)
+- Modify: `package-lock.json` (by hand, as follows; `scripts/install.sh` runs `npm ci`, which never writes the lock file and stops when it does not match `package.json`, so the lock file must already match)
 
 Steps:
-1. Choose the exact version as described in "Open verification".
-2. Run `bash scripts/install.sh` to update the lock file. Do not edit the lock file by hand.
+1. In `package.json`, add `"csv-stringify": "6.9.0"` to `dependencies`.
+2. In `package-lock.json`, add `"csv-stringify": "6.9.0"` to `packages[""].dependencies`, and add this entry under `packages`:
+   ```json
+   "node_modules/csv-stringify": {
+     "version": "6.9.0",
+     "resolved": "https://registry.npmjs.org/csv-stringify/-/csv-stringify-6.9.0.tgz",
+     "integrity": "sha512-6b3e29CILFfSQ2nDRuZMRROzQOpPuJ+s8zPB5H7eK5ncXBbFOyVuRLU5Sx/zAUmVri3Ly49GyC8NEme4SVSAbA==",
+     "license": "MIT"
+   }
+   ```
+   The integrity value comes from the review comment. `npm ci` checks the downloaded tarball against it: a mismatch stops the install, and the build does not work around it. If the registry fetch is refused by the network limit, the install reports it; stop and report it.
+3. Run `bash scripts/install.sh`.
+4. Read `node_modules/csv-stringify/package.json` with the file tool and check its `version` (6.9.0), `license` (MIT), `dependencies` (none) and `engines.node` (must admit Node 22). If any of these differs, stop and report it; do not change the pin without a spec update.
 - Run: `bash scripts/install.sh`
-- Expected: passes. If a fetch is refused by the network limit, the install reports it; that is not a defect of the change and no workaround is used — stop and report it.
-- Record: version, licence, Node 22 support in the build summary. The verify stage writes these into `pr.md` (criterion 5). The plan approver must confirm them against the npm registry before approving: this run could not.
+- Expected: passes.
+- Record: version, licence, dependencies and Node 22 support, as read in step 4, in the build summary. The verify stage writes them into `pr.md` (criterion 5); this run does not write `pr.md`.
 - Commit message: `Add csv-stringify as a pinned dependency for the order export`
 
 ## Task 3: Write the export with csv-stringify and remove the hand-written code
@@ -47,8 +56,8 @@ Files:
 - Modify: `test/orders-csv.test.ts`
 
 Steps:
-1. In `src/orders/csv.ts`, import the synchronous API from the package subpath `csv-stringify/sync` (ESM, as the project is `"type": "module"`). Replace `ordersCsv` body with a call that maps each `OrderExportRow` to the six values in this order: `String(row.id)`, `row.customerName`, `row.status`, `row.createdAt.toISOString().slice(0, 10)`, `row.deliveryDate ?? ''`, `formatCents(row.totalCents)`.
-2. Options: header row on; `columns` = `order`, `customer`, `status`, `created`, `delivery`, `total`; record delimiter CRLF (`record_delimiter: 'windows'`, which is `\r\n`). Keep all other options at the package defaults, so quoting follows the package's rules and the golden vectors decide.
+1. In `src/orders/csv.ts`, import the synchronous API from the package subpath `csv-stringify/sync` (ESM, as the project is `"type": "module"`). Replace the `ordersCsv` body with a call that maps each `OrderExportRow` to the six values in this order: `String(row.id)`, `row.customerName`, `row.status`, `row.createdAt.toISOString().slice(0, 10)`, `row.deliveryDate ?? ''`, `formatCents(row.totalCents)`.
+2. Options (the golden test in Task 1 decides the bytes; any difference is a blocker, not a reason to add code around the package): header row on; `columns` = `order`, `customer`, `status`, `created`, `delivery`, `total`; record delimiter CRLF (`record_delimiter: 'windows'`, which is `\r\n`); `quoted_match: /[\r\n]/`. With the package defaults, a line feed or a carriage return on its own is not quoted, which differs from the current code; `quoted_match` is a documented option of the package that makes it quote those values, so the output matches the current bytes. Keep all other options at the package defaults.
 3. Delete `csvField` and `csvLine`.
 4. In `test/orders-csv.test.ts`: remove the `csvField`/`csvLine` import and the unit tests that call them (`leaves a plain value unchanged`, `does not change a leading =`, `quotes a comma, a quote, a carriage return and a line feed`, `ends each line with CRLF...`, `parses back the tricky values`). Replace them with checks on `ordersCsv(rows)` output for the same vectors (build `rows` as plain objects in the `OrderExportRow` shape). The `formats an order with no lines as 7.50` test and the API documentation test stay.
 5. Keep the endpoint tests (headers, rows, ownership) and `test/access-ownership.test.ts` unchanged.
@@ -70,11 +79,11 @@ Steps:
 
 ## Acceptance criteria mapping
 
-1. `GET /api/orders.csv` uses `csv-stringify` — Task 3 (steps 1, 3), Task 4 step 1–2.
+1. `GET /api/orders.csv` uses `csv-stringify` — Task 3 (steps 1, 3), Task 4 steps 1–2.
 2. Byte-identical endpoint body for the test vectors — Task 1 (golden capture), Task 3 (golden must match).
 3. Content type and content-disposition unchanged — Task 3 step 5 (existing endpoint test), Task 4 step 3.
 4. Ownership unchanged — Task 3 step 5 (`test/access-ownership.test.ts` untouched, must pass).
-5. Pinned `csv-stringify` in `dependencies`, version/licence/Node 22 recorded — Task 2.
+5. Pinned `csv-stringify` 6.9.0 in `dependencies`, licence and Node 22 support recorded — Task 2.
 6. `npm run build` and `bash scripts/test.sh` pass — Task 4.
 
 ## Notes
