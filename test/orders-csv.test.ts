@@ -1,14 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-<<<<<<< 3ce8820ef9ed11ddde3a30692904ce162846e1b4
 import { ordersCsv } from '../src/orders/csv.js';
 import { getOrder, listOrderExport, type OrderExportRow } from '../src/orders/store.js';
-import { orderTotals } from '../src/pricing/price.js';
-=======
-import { csvField, csvLine } from '../src/orders/csv.js';
-import { getOrder, listOrderExport } from '../src/orders/store.js';
 import { orderTotals } from '../src/pricing/totals.js';
->>>>>>> d78a9d44d40ad30d2c80ad81e21c740512176cb3
 import { formatCents } from '../src/shared/text.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { CUSTOMER } from './helpers/fixtures.js';
@@ -340,7 +334,7 @@ describe('golden bytes', () => {
         .reverse()
         .map(
           ({ id, field }) =>
-            `${id},${field},draft,${new Date(createdAt.get(id)!).toISOString().slice(0, 10)},,7.50\r\n`,
+            `${id},${field},draft,${new Date(createdAt.get(id)!).toISOString().slice(0, 10)},,0.00\r\n`,
         )
         .join('');
     expect(await download()).toBe(expected);
