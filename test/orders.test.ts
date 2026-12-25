@@ -448,7 +448,8 @@ describe('order list sorting', () => {
 
   it('shows in the Total column the total of the order page', async () => {
     const rows = await rowsOf('/orders');
-    expect(rows.map((row) => row.total)).toEqual([formatCents(4350), formatCents(11250), formatCents(1950)]);
+    // The middle order has goods of 105.00 net, so it ships free and its total is the goods.
+    expect(rows.map((row) => row.total)).toEqual([formatCents(4350), formatCents(10500), formatCents(1950)]);
     for (const row of rows) {
       const page = (await app.get(`/orders/${row.id}`)).text;
       expect(row.total).toBe(page.match(/<dt>Total<\/dt>\s*<dd>([^<]*)<\/dd>/)![1]);

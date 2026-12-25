@@ -1,7 +1,10 @@
 // The one place that computes prices. Money is whole cents, tax rates are basis points (2000 = 20%).
 
-/** Flat shipping for each order, without tax. */
+/** Shipping for each order below the free-shipping threshold, without tax. */
 export const SHIPPING_CENTS = 750;
+
+/** Goods of this net amount (100.00) or more ship free. */
+export const FREE_SHIPPING_FROM_CENTS = 10000;
 
 export interface PricedLine {
   quantity: number;
@@ -15,8 +18,23 @@ export interface Totals {
   totalCents: number;
 }
 
+/** Totals of an order, with the shipping charged on it (the shipping is part of the net). */
+export interface OrderTotals extends Totals {
+  shippingCents: number;
+}
+
 export function lineNetCents(line: PricedLine): number {
   return line.quantity * line.unitPriceCents;
+}
+
+/** Net of the goods on the lines, without shipping. */
+export function goodsNetCents(lines: PricedLine[]): number {
+  return lines.reduce((sum, line) => sum + lineNetCents(line), 0);
+}
+
+/** The shipping the rule charges for these lines: free from the threshold, flat below it. */
+export function shippingChargeCents(lines: PricedLine[]): number {
+  return goodsNetCents(lines) >= FREE_SHIPPING_FROM_CENTS ? 0 : SHIPPING_CENTS;
 }
 
 /** Tax of one line, rounded half up. BigInt, because net times rate can pass the largest exact number. */
@@ -26,9 +44,11 @@ export function lineTaxCents(line: PricedLine): number {
   return Math.sign(net) * tax || 0;
 }
 
-/** Each line's tax is rounded before the lines are added. */
-export function orderTotals(lines: PricedLine[]): Totals {
-  const netCents = lines.reduce((sum, line) => sum + lineNetCents(line), SHIPPING_CENTS);
+/** Each line's tax is rounded before the lines are added. Shipping is part of the net and has no tax. */
+export function orderTotals(lines: PricedLine[]): OrderTotals {
+  const goodsCents = goodsNetCents(lines);
+  const shippingCents = shippingChargeCents(lines);
+  const netCents = goodsCents + shippingCents;
   const taxCents = lines.reduce((sum, line) => sum + lineTaxCents(line), 0);
-  return { netCents, taxCents, totalCents: netCents + taxCents };
+  return { netCents, taxCents, totalCents: netCents + taxCents, shippingCents };
 }

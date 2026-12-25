@@ -51,7 +51,8 @@
     {
       "name": "largest quantity and price",
       "lines": [{ "quantity": 100000, "unit_price_cents": 10000000, "tax_rate": 9999 }],
-      "expected": { "net_cents": 1000000000750, "tax_cents": 999900000000, "total_cents": 1999900000750 }
+      "shipping_cents": 0,
+      "expected": { "net_cents": 1000000000000, "tax_cents": 999900000000, "total_cents": 1999900000000 }
     }
   ]
 }
