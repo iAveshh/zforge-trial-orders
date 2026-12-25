@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "6d8213f9334a8ad2cd8d1559d68c01ecf237c3d18f827d3c97f73b6f31ea2c8d",
-  "at": "2026-12-25T13:15:58.549Z",
+  "round": 3,
+  "codeSig": "9e97ca267ccde0e648c33ea36e1af5b7d63079f9e3eb80a860b17aec0dd5b028",
+  "at": "2026-12-25T13:31:10.351Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -29,7 +29,7 @@
   ],
   "bodyOnly": [],
   "e2e": {
-    "passed": 10,
+    "passed": 8,
     "failed": 0
   },
   "green": true,
@@ -63,53 +63,66 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "9e97ca267ccde0e648c33ea36e1af5b7d63079f9e3eb80a860b17aec0dd5b028",
+      "at": "2026-12-25T13:31:10.351Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: /orders?customer=mill shows only customers whose name contains mill. GET /orders?customer=mill as admin returned only #​2 Ann Mill and #​1 Miller & Sons; a_b Ltd, axb Ltd and 100% Pure were absent. routes.ts:101 passes the search to listOrders."
+      "evidence": "Spec: /orders?customer=mill shows only matching customers. GET /orders?customer=mill as admin returned only #​2 Ann Mill and #​1 Miller & Sons; a_b Ltd, axb Ltd, 100% Pure, Smith and Review customer absent. routes.ts:107 passes the search to listOrders."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: case does not matter. GET /orders?customer=MILL as admin returned the same two rows (#​2, #​1); the field echoed value=\"MILL\". store.ts:75 uses ILIKE."
+      "evidence": "Spec: case does not matter. GET /orders?customer=MILL as admin returned the same two rows (#​2, #​1). store.ts:168-169 uses ILIKE. Test 'finds the customers whose name contains the text, ignoring letter case' is in test/orders.test.ts."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: a GET form above the list that keeps the text. Every list response carried &lt;form method=\"get\" action=\"/orders\"> with &lt;input name=\"customer\" maxlength=\"100\" value=\"...\">; value=\"mill\" and value=\"MILL\" came back after reload. Quote, angle bracket and ampersand were escaped (value=\"&quot;&lt;&amp;&lt;script&gt;\"). Screenshot shows the sign-in page (no cookie), so this rests on the HTML responses."
+      "evidence": "Spec: a GET form above the list that keeps the text. Every list response carried &lt;form method=\"get\" action=\"/orders\"> with &lt;input name=\"customer\" maxlength=\"100\" value=\"...\">; value=\"mill\", \"MILL\", \"Smith\" and \"100%\" came back. Quote and angle brackets escaped (value=\"&quot;&lt;&lt;script&gt;\"). Screenshot review-e2e-1.png shows the sign-in page (no cookie sent by the screenshot command), so the form is checked from the HTML responses, not the screenshot."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: empty or spaces-only search shows the full list. GET /orders?customer=%20%20 as admin returned all five orders (#​5 to #​1) with value=\"\"; the customer account's full list showed the same pattern for its own orders."
+      "evidence": "Spec: empty or spaces-only search shows the full list. GET /orders?customer=%20%20 as admin returned all seven orders (#​7 to #​1) with value=\"\"; parseCustomerSearch in search.ts:2 trims, and store.ts:167 skips an empty filter."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: % and _ match literally. /orders?customer=a_b returned only #​3 a_b Ltd (axb Ltd #​4 excluded); /orders?customer=100%25 returned only #​5 100% Pure. store.ts:74 escapeLike and ESCAPE clause at store.ts:75; escapeLike in src/orders/search.ts."
+      "evidence": "Spec: % and _ match literally. /orders?customer=a_b returned only #​5 a_b Ltd (axb Ltd #​6 excluded); /orders?customer=100%25 returned only #​4 100% Pure. escapeLike in search.ts:6-7 and ESCAPE '\\' clause at store.ts:169."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: sorting keeps the search. Rendered links for customer=mill, MILL and %22%3C%26%3Cscript%3E are sort=customer/date/total with &amp;customer=... appended. A request with sort and customer together cannot be sent (the CLI refuses &). routes.ts:110 sorts the already filtered rows; test 'keeps the search when the list is sorted' is in the trusted run."
+      "evidence": "Spec: sorting keeps the search. Rendered links for customer=mill, MILL, Smith and %22%3C%3Cscript%3E are sort=customer, sort=date and sort=total with &amp;customer=... appended (pages.ts listHref). routes.ts:119 sorts the already filtered rows. A request with sort and customer together cannot be sent through review http (the & is refused); the links are checked, the combined request by test 'keeps the search when the list is sorted'."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: a customer sees only its own matching orders. Customer account (customer 1) with /orders?customer=mill returned no rows, although Miller & Sons and Ann Mill orders exist. With /orders?customer=Review it returned only #​6 Review customer, value=\"Review\". routes.ts applies customerOf(account) before the search (listOrders argument order)."
+      "evidence": "Spec: a customer sees only its own matching orders. Customer account (customer 1, Review customer) with /orders?customer=Miller returned no rows although Miller & Sons and Ann Mill orders exist; with /orders?customer=review it returned only #​7 Review customer, value=\"review\". routes.ts:107 applies customerOf(account) inside listOrders before the name filter."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Spec: a repeated customer value uses the first value. A repeated query cannot be sent through the CLI (it refuses &). search.ts:2 uses getAll('customer')[0]; the test 'uses the first value when the parameter is repeated' is in the trusted run (test-result.json exit 0; test-output.txt 95 files, 1395 tests passed)."
+      "evidence": "Spec: a repeated customer value uses the first value. A repeated parameter cannot be sent through review http (the & is refused). search.ts:2 reads query.getAll('customer')[0]; test 'uses the first customer value when the parameter is repeated' is in test/orders.test.ts, and the trusted run (test-result.json exitCode 0) covers the suite."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Spec: /api/orders and /api/orders.csv unchanged. GET /api/orders?customer=mill as admin returned all six orders; GET /api/orders.csv?customer=mill returned all six CSV rows with the header order,customer,status,created,delivery,total. Routes are unchanged (listOrders called without a name)."
+      "evidence": "Spec: /api/orders and /api/orders.csv unchanged. GET /api/orders?customer=mill as admin returned all seven orders; GET /api/orders.csv?customer=mill returned all seven CSV rows with the header order,customer,status,created,delivery,total. routes.ts:71 and :78 call listOrders / listOrderExport without a search."
     }
   ],
   "dismissReadTo": 8062350856
