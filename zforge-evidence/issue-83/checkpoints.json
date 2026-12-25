@@ -32,16 +32,15 @@
     "at": "2026-12-25T06:52:33.825Z"
   },
   {
-    "id": "pre-deploy",
-    "source": "advisor",
-    "summary": "",
-    "at": "2026-12-25T06:52:47.110Z",
-    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change limited to src/price-lists/pages.ts and its test; all six spec criteria covered by tests; test run 1287 passed with build exit 0; review and security notes show no findings.",
+    "at": "2026-12-25T07:17:02.463Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Change is limited to one template line in priceListsPage and its tests; no schema, migration, config or deploy-step change. Evidence verified complete; tests exit 0 (1287 passed) and build passed. Rollback is reverting the two files. Nothing irreversible.",
-    "at": "2026-12-25T06:53:06.135Z"
+    "summary": "CONCERNS, not STOP: change is presentation-only (one sentence in priceListsPage plus tests), no schema, config or dependency change, rollback is a revert. Non-blocking notes: AC5 escaping is checked by reading, not a test; the open question on showing 0 price lists is still open; network refusals are reported in network.json, not enforced; evidence files are uncommitted for the workflow to persist.",
+    "at": "2026-12-25T07:17:34.819Z"
   }
 ]

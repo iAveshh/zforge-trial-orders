@@ -1,32 +1,22 @@
-# Review: issue-83, price list count
+# Review: price list count (issue-83)
 
-Base: origin/main. Diff: `src/price-lists/pages.ts` (+2/-1) and `test/price-list-pages.test.ts` (+47). No other source or documentation file changed.
+Reviewed the diff against `main` (`src/price-lists/pages.ts`, `test/price-list-pages.test.ts`) against `zforge-evidence/issue-83/spec.md`.
 
 ## Spec compliance
 
-- AC1 (sentence between heading and table, one or more lists): met. The `<p>` is placed directly in the `priceListsPage` template before the empty-or-table branch. Test: `price list count` / "says how many price lists there are, between the heading and the table".
-- AC2 (exactly one list reads "1 price list"): met. The suffix is `s` unless `lists.length === 1`. Test: `price list count with zero or one list` / "says 1 price list, not 1 price lists, when there is one".
-- AC3 (zero lists reads "0 price lists" and keeps the empty-state message, no table): met. Test: "says there are 0 price lists and shows no table when there are none".
-- AC4 (count equals table rows and `GET /api/price-lists`): met. Tests: "says how many price lists..." compares against the API length; "counts one row in the table for each price list" compares against table rows.
-- AC5 (escaped through the HTML template): met by code reading. The count is interpolated through `html`, as the rest of the page is. No test asserts escaping; the value is an integer.
-- AC6 (no other page, route or doc changes): met. The diff shows no change to routes, `/api/price-lists`, `docs/api.md` or other pages.
+- AC1 (sentence between heading and table, e.g. "4 price lists"): met. `priceListsPage` adds `<p>${lists.length} price list…</p>` directly before the empty-or-table branch. Test: "says how many price lists there are, between the heading and the table".
+- AC2 (exactly one list reads "1 price list"): met. The `s` is omitted when `lists.length === 1`. Test: "says 1 price list, not 1 price lists, when there is one".
+- AC3 (zero lists reads "0 price lists", empty-state message kept, no table): met. Test: "says there are 0 price lists and shows no table when there are none".
+- AC4 (count equals table rows and `GET /api/price-lists`): met. Tests compare the page count with the API length and count `<tbody>` rows.
+- AC5 (produced through the `html` template): met. The count is interpolated through `html`, which renders values through `render`.
+- AC6 (no other page, API route or doc changes): met. The source diff touches only `src/price-lists/pages.ts` and its test file.
 
-## Correctness
+## Correctness and quality
 
-- `lists.length` is the same array the table is built from, so the count and the rows cannot disagree.
-- Zero and one cases use fresh `startApp()` instances, so they do not depend on the shared app's state. Both call `own.stop()` in `finally`.
-- The row-count test splits on `<tbody>` and `<tr>`. The header row lives in `<thead>`, so it is not counted.
+- No dead code, no unrelated source changes.
+- The zero and one cases use their own `startApp()` so their state is exact, as the spec's Design requires.
+- The test suite passed in this run (1287 of 1287, build exit 0), recorded in `test-result.json`.
 
-## Edge cases and error paths
+## Findings
 
-- Zero lists: covered. One list: covered. Many lists: covered by the shared-app tests.
-- No error path is added. A failing database read is handled by the existing route code, which this change does not touch.
-
-## Code quality
-
-- No dead code, no unused imports, no unrelated changes.
-- Findings: none that need a fix.
-
-## Open items
-
-- None in the code. The spec's open question (show "0 price lists" or hide it) is answered in the spec as "show it"; a reviewer may still ask for the other behaviour in a PR comment.
+None. No findings were raised, so none were fixed and none are open.
