@@ -13,8 +13,8 @@
       "title": "Should the CSV export follow the status filter?",
       "body": "On zforge-evidence/issue-89/spec.md:62 (not a file this change touches):\n\nOpen question from the spec: should the CSV export (/api/orders.csv, linked as 'Download CSV' on the list) follow the status filter when the list is filtered? The spec assumes no for this change, because the ticket puts the API out of scope and the export downloads all orders. The change keeps the CSV unfiltered: /api/orders.csv?status=placed returns every order, the same as with no parameter. Options: (a) keep the CSV unfiltered, as built, and leave filtered export to a follow-up; (b) make the list's CSV link carry the active status, so a filtered page exports only that status. Option (b) changes the API's behaviour for the link and needs a person's decision, so the builder does not act on it.",
       "status": "open",
-      "outside": true,
       "evidence": "Spec line 62: 'Assumed no for this change, since the ticket puts the API out of scope'. Review request GET /api/orders.csv?status=placed returned all five orders, identical to GET /api/orders.csv.",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -22,8 +22,8 @@
       "severity": "high",
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
-      "status": "open",
       "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 5:\n\n- Criterion 5: Requires /orders?status=placed&sort=total to show only placed orders in total order, with sort links keeping status=placed. The combined request needs '&', which the review command refuses, so it was",
+      "status": "open",
       "raisedRound": 1
     }
   ],
@@ -87,5 +87,6 @@
       "verdict": "met",
       "evidence": "Requires the API and CSV unchanged with or without status. GET /api/orders and GET /api/orders?status=placed returned the same five-order body; GET /api/orders.csv and /api/orders.csv?status=placed returned the same CSV. src/orders/routes.ts API handlers unchanged. Trusted test passed."
     }
-  ]
+  ],
+  "dismissReadTo": 8062067223
 }
