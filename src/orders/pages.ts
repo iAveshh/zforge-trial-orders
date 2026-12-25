@@ -12,7 +12,6 @@ import { STATUSES, type Status } from './status.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
-<<<<<<< 52275c5efcad986279929cbcb942f73e788b70db
 /**
  * The page of the order list: `page` is the page shown (null: a page value that is not valid), `lastPage` the number
  * of the last page, and `query` the parameters of the request, which the page links keep.
@@ -45,14 +44,6 @@ function pagingLinks({ page, lastPage: last, query }: Paging): Html | undefined 
   return html`<p>${first} ${previous} ${next}</p>`;
 }
 
-/**
- * The list of orders. A customer's list has no "New order" link: a customer creates nothing. With `paging` the rows
- * are shown only for a valid page up to the last one, and the page links follow the table; without it every row
- * of `orders` is shown.
- */
-export function ordersPage(orders: ListedOrderRow[], customerView = false, paging?: Paging): Html {
-  const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
-=======
 const capitalised = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 /** A sort link of the list; the active status stays in it. */
@@ -74,15 +65,16 @@ function statusLinks(status: Status | undefined): Html {
 
 /**
  * The list of orders, filtered by `status` when one is given (the rows are already filtered by the route).
- * A customer's list has no "New order" link: a customer creates nothing.
+ * A customer's list has no "New order" link: a customer creates nothing. With `paging` the rows are shown only for a
+ * valid page up to the last one, and the page links follow the table; without it every row of `orders` is shown.
  */
 export function ordersPage(
   orders: ListedOrderRow[],
-  customerView: boolean,
-  status: Status | undefined,
-  sort: SortKey,
+  customerView = false,
+  paging?: Paging,
+  status?: Status,
 ): Html {
->>>>>>> e0e8ebfcfeb40e8720187d8def2c8fae98477c50
+  const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
   return layout(
     'Orders',
     html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>

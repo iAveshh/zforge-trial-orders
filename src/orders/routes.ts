@@ -98,14 +98,10 @@ export const orderRoutes: Route[] = [
     customerAllowed: true,
     handle: async ({ pool, query, account }) => {
       const sort = parseSort(query);
-<<<<<<< 52275c5efcad986279929cbcb942f73e788b70db
       const page = parsePage(query);
-      const orders = await listOrders(pool, customerOf(account));
-=======
       const status = parseStatusFilter(query);
       // The customer scope applies first, so a customer only ever sees its own orders.
       const orders = filterByStatus(await listOrders(pool, customerOf(account)), status);
->>>>>>> e0e8ebfcfeb40e8720187d8def2c8fae98477c50
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       const rows = orders.map((order) => {
@@ -117,15 +113,11 @@ export const orderRoutes: Route[] = [
           customerCity: cities.get(order.customerId) ?? '',
         };
       });
-<<<<<<< 52275c5efcad986279929cbcb942f73e788b70db
       const sorted = sortOrders(rows, sort);
       const pages = lastPage(sorted.length);
       // An invalid page shows no rows; a page past the last one slices to nothing.
       const shown = page === null ? [] : pageOf(sorted, page);
-      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }) };
-=======
-      return { page: ordersPage(sortOrders(rows, sort), isCustomer(account), status, sort) };
->>>>>>> e0e8ebfcfeb40e8720187d8def2c8fae98477c50
+      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status) };
     },
   },
   {
