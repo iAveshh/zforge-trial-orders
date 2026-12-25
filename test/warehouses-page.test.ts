@@ -155,6 +155,21 @@ describe('warehouses overview', () => {
       expect((await app.get(path)).text).toMatch(NAV_LINK);
     }
   });
+
+  it('says in one sentence between the heading and the table that a click on a name shows the stock (AC1 to AC4)', async () => {
+    const sentence = 'Click a name to see the stock of a warehouse.';
+    const page = (await app.get('/warehouses')).text;
+    expect(page).toContain(sentence);
+    expect(page.indexOf('<h1>Warehouses</h1>')).toBeLessThan(page.indexOf(sentence));
+    expect(page.indexOf(sentence)).toBeLessThan(page.indexOf('<div class="table">'));
+    expect(headerCells(page)).toEqual(['Name', 'City']);
+    for (const warehouse of listedWarehouses(page)) {
+      expect(page).toContain(`<a href="/warehouses/${warehouse.id}">${warehouse.name}</a>`);
+    }
+    const main = await mainId(app);
+    expect((await app.get('/products')).text).not.toContain(sentence);
+    expect((await app.get(`/warehouses/${main}`)).text).not.toContain(sentence);
+  });
 });
 
 /** The cells of each row of the table body, as text. */
