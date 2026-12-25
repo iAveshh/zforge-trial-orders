@@ -111,6 +111,7 @@ export const orderRoutes: Route[] = [
       const lines = await listLinesOf(pool, ids);
       const shipping = await invoiceShippingByOrder(pool, ids);
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
+      // An invoiced order shows its invoice's totals; any other order shows the totals of its lines.
       const rows = orders.map((order) => {
         const orderLines = lines.get(order.id) ?? [];
         return {
@@ -144,6 +145,7 @@ export const orderRoutes: Route[] = [
       const staff = isCustomer(account)
         ? undefined
         : { products: await listProducts(pool), emails: await listEmailsOfOrder(pool, id) };
+      // An invoiced order shows the shipping of its invoice, so an invoice made under an older rule keeps it.
       const shipping = await invoiceShippingByOrder(pool, [id]);
       const mayCancelPlaced = account?.role === 'admin';
       return { page: orderPage(order, totalsOf(order.lines, shipping.get(id) ?? null), returns, staff, mayCancelPlaced) };

@@ -362,10 +362,10 @@ export function orderPage(
         </table>
       </div>
       <dl>
-        <dt>Shipping</dt>
-        <dd>${formatCents(totals.shippingCents)}</dd>
         <dt>Net, with shipping</dt>
         <dd>${formatCents(totals.netCents)}</dd>
+        <dt>Shipping</dt>
+        <dd>${formatCents(totals.shippingCents)}</dd>
         <dt>Tax</dt>
         <dd>${formatCents(totals.taxCents)}</dd>
         <dt>Total</dt>

@@ -165,7 +165,7 @@ Failures, and nothing changes on any of them:
 
 `GET /api/orders.csv` answers with a CSV file named `orders.csv` (not JSON; the `filename` is set in the `content-disposition` header), one row per order, newest first, with the columns `order,customer,status,created,delivery,total`. Dates are `YYYY-MM-DD`, amounts are `NNN.NN`, and `total` is the order total with shipping (shipping applies only to orders with at least one line, so an order without lines has a total of 0.00), the same as its invoice total when the order is invoiced.
 
-The calls below return the order with its `lines`, its `shipment`, its `invoiceId` and `invoiceNumber` (`null` without an invoice), and its `warehouseId` and `warehouseName` (the warehouse the order ships from; `null` until the order is placed). The list answers carry the same two fields. Each line has `agreedPrice` (boolean: `true` when its unit price came from the customer's price list when the line was added) and `normalPriceCents` (the product's price at that time for an agreed line, `null` otherwise). Lines added before this was stored have `agreedPrice` `false` and `normalPriceCents` `null`. Every order answer, including each item of `GET /api/orders`, has `discountCode`: the code the order was made with, or `null` when there is none (also for orders made before it was stored).
+The calls below return the order with its `lines`, its `shipment`, its `invoiceId` and `invoiceNumber` (`null` without an invoice), and its `warehouseId` and `warehouseName` (the warehouse the order ships from; `null` until the order is placed). The list answers carry the same two fields. Each line has `weightGrams` (the product's weight in grams now; the goods of an order weighing more than 30,000 g together pay 15.00 shipping, else nothing from 100.00 net and 7.50 below that; an order without lines pays no shipping). Each line has `agreedPrice` (boolean: `true` when its unit price came from the customer's price list when the line was added) and `normalPriceCents` (the product's price at that time for an agreed line, `null` otherwise). Lines added before this was stored have `agreedPrice` `false` and `normalPriceCents` `null`. Every order answer, including each item of `GET /api/orders`, has `discountCode`: the code the order was made with, or `null` when there is none (also for orders made before it was stored).
 
 | Call | Body | What it does |
 |---|---|---|
@@ -234,7 +234,7 @@ Printing changes no stock, refund or order status.
 }
 ```
 
-`shippingCents` is the shipping charged on the invoice: 750 for goods below 100.00 net, 0 from 100.00 net. It is saved with the invoice, so an invoice keeps the shipping it was made with when the rule changes. The order page, the orders list and its CSV use that saved shipping for an invoiced order, and the rule's shipping for an order without an invoice.
+`shippingCents` is the shipping charged on the invoice: 1500 for goods of more than 30,000 g together, else 750 for goods below 100.00 net and 0 from 100.00 net. It is saved with the invoice, so an invoice keeps the shipping it was made with when the rule changes. The order page, the orders list and its CSV use that saved shipping for an invoiced order, and the rule's shipping for an order without an invoice.
 
 A line with `agreedPrice` true shows a second line of text in the product cell of the invoice page and the printable invoice: `Agreed price, normal price {amount}`, for example `Agreed price, normal price 12.50`. Other lines look as they did before.
 

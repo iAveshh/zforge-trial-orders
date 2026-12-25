@@ -152,6 +152,13 @@ describe('return refund', () => {
     expect(returnRefundCents(everything)).toBe(909);
   });
 
+  it('refunds only the price and tax of the returned lines, never shipping (AC5)', () => {
+    // A return refunds its lines' price and tax; no shipping term is added.
+    const returned = [{ orderLineId: 1, unitPriceCents: 1000, taxRate: 2000, before: 0, requested: 1 }];
+    // 1000 for the piece, 200 tax; no shipping
+    expect(returnRefundCents(returned)).toBe(1200);
+  });
+
   it('refuses entries of one line that disagree on the line data', () => {
     expect(() =>
       returnRefundCents([
