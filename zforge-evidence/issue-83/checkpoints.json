@@ -17,5 +17,31 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer answered CONCERNS: zero and one cases shared one app and were order-dependent; assertions were not exact; commit steps were missing; build-failure path was open. Changed: each zero/one case now starts its own app (startApp creates its own database, checked in test/helpers/app.ts); exact assertions and row counting written out; explicit commit messages; build-failure path defined. Criterion 5 is covered by construction and the existing escape test.",
     "at": "2026-12-25T06:41:34.366Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T06:52:20.876Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Diff is limited to src/price-lists/pages.ts and test/price-list-pages.test.ts; count uses lists.length through the html template; AC1 to AC4 and AC6 covered by tests; test-result exit 0 with 1287 passing and build exit 0; review.md and security.md show no findings. Gaps not blocking: AC5 escaping has no test (value is an integer).",
+    "at": "2026-12-25T06:52:33.825Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T06:52:47.110Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Change is limited to one template line in priceListsPage and its tests; no schema, migration, config or deploy-step change. Evidence verified complete; tests exit 0 (1287 passed) and build passed. Rollback is reverting the two files. Nothing irreversible.",
+    "at": "2026-12-25T06:53:06.135Z"
   }
 ]
