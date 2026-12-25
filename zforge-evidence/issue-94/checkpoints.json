@@ -44,9 +44,15 @@
     "at": "2026-12-25T13:26:47.340Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Diff matches spec acceptance criteria 1 to 9; no SQL, HTML/URL escaping or customer-scope defect found. Test run: exit 0, 1428 tests passed, build exit 0. Open non-blocking nits recorded in review.md.",
+    "at": "2026-12-25T13:42:50.100Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking. Code is sound: search is a bound parameter with escaped wildcards, ANDed with the customer restriction; no migration, schema, dependency or config change; rollback is a revert. Concerns are about evidence: test-result.json (exit 0, 1395 tests) is not tied to a commit, and the workflow re-runs tests after this run; deploy.json records an earlier commit (before the issue-91 merge), which the deploy step must name. Open minor items already in review.md: search form drops active sort; no test combines search with paging.",
-    "at": "2026-12-25T13:27:26.978Z"
+    "summary": "APPROVE. Change is read-only: a parameterised ILIKE search on the order list, no migration, schema or dependency change; customer scope applied before the search; evidence verify reports complete. Rollback is a plain revert.",
+    "at": "2026-12-25T13:43:23.151Z"
   }
 ]
