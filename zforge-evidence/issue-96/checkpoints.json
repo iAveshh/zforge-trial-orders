@@ -24,5 +24,11 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer said CONCERNS: blank code must map to null explicitly; list API gains discountCode via SUMMARY (now stated); HTML form POST /orders added to criteria and tests; CSV export left as an open question. All applied in the spec. Customer visibility kept as an assumption and open question.",
     "at": "2026-12-25T08:01:13.439Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed: createOrder's new discountCode parameter now defaults to null, so seed.ts and order-line-prices.test.ts need no change; the invoice test names startInvoiceService as in test/invoices.test.ts; the form refusal names status 400 and the message text. Kept: no route for GET /api/orders/:id, because the route does not exist on main and the spec's five criteria do not ask for it; flagged on the PR for a human decision.",
+    "at": "2026-12-25T08:16:20.271Z"
   }
 ]
