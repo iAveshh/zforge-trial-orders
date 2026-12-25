@@ -1,0 +1,33 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:54:29.888Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS: the role check must sit inside cancelOrder after the row lock; orderPage needed a viewer flag and the /orders/:id handler had to pass it; acceptance criteria lacked shipped, invoiced-placed and customer-test coverage. Spec revised for all four: check moved into cancelOrder after lockOrder (before the invoice check), handler and orderPage parameter added, criteria 10-11 added for shipped and invoiced placed orders, criterion 12 covers customer and all tests.",
+    "at": "2026-12-25T08:54:59.820Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "No advisor tool in this harness; the reviewer subagent reviewed the plan with the spec. It raised CONCERNS: Task 2 broke the type check (routes call cancelOrder with two args), so the route change was merged into the store task; Task 1 red and the tree-green claim were made explicit; criterion 4 now tests the form route; the staff-run question in the final task now says to read scripts/test.sh first and act on it. All were applied.",
+    "at": "2026-12-25T09:04:00.294Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Tests and build exited 0; every acceptance criterion 1 to 11 has a named test; the staff check runs under the row lock before the invoice check. Concerns addressed: security.md rewritten to remove a redaction artefact, and the unsupported AI-review claim removed from pr.md. Open nit: the staff check fails open for an undefined role, not reachable today, recorded in review.md.",
+    "at": "2026-12-25T09:24:50.562Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. cancelOrder checks the staff rule after the row lock and before the invoice check; both the API and form routes get it; criteria 1 to 11 have tests in test/cancel-rights.test.ts; test output shows 1306 of 1306 passing and build exit 0. Open nit (review.md): an undefined or customer viewer passes the role check; the router refuses customers first, so no hole today.",
+    "at": "2026-12-25T14:10:00.892Z"
+  }
+]

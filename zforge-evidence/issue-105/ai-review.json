@@ -1,0 +1,129 @@
+{
+  "round": 3,
+  "codeSig": "6a38a73b8560bf8a1984f597f00b5b626b5799d519123eda5b2acabe10d1eb8d",
+  "at": "2026-12-25T14:16:22.834Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Open question: may staff cancel a placed order with an admin's approval?",
+      "body": "On zforge-evidence/issue-105/spec.md (not a file this change touches):\n\nThe spec's Open questions section says 'None for this draft', but the review facts count one open question, so it is raised here for a person to decide. The question: if the requester wants staff to cancel a placed order with an admin's approval instead of the admin cancelling it directly, is that a new feature to be specified separately? Options: (a) keep this change as written, admins only, and treat an approval flow as a later ticket (the spec's current reading); (b) add an approval step now, which the spec puts out of scope. The change as built implements option (a).",
+      "status": "open",
+      "outside": true,
+      "evidence": "zforge-evidence/issue-105/spec.md, 'Open questions': '- None for this draft. If the requester wants staff to cancel a placed order with an admin's approval instead, that would be a new feature and is out of this change.'",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 11,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "bdcb5c408aa307dab9de3d863d0a67a725b371848e50151bac6be5b4ad6ea106",
+      "at": "2026-12-25T09:29:03.308Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "bdcb5c408aa307dab9de3d863d0a67a725b371848e50151bac6be5b4ad6ea106",
+      "at": "2026-12-25T09:37:02.723Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "6a38a73b8560bf8a1984f597f00b5b626b5799d519123eda5b2acabe10d1eb8d",
+      "at": "2026-12-25T14:16:22.834Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Req: staff API cancel of a placed order gets 403 not_allowed, order stays placed. Review http POST /api/orders/4/cancel as staff (placed): 403 {\"error\":{\"code\":\"not_allowed\"}}. GET /api/orders as admin afterwards: order 4 status placed. Code: src/orders/store.ts:234-236."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Req: staff form cancel of a placed order refused with the same error, order stays placed. Review http POST /orders/4/cancel as staff: 403 HTML with data-code=\"not_allowed\" and message 'Only an admin can cancel a placed order'. Order 4 still placed in GET /api/orders. Form route shares action('cancel') in src/orders/routes.ts:45-57, 94."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Req: staff order page of a placed order has no Cancel order button. Review http GET /orders/4 as staff (placed): actions show only Ship order and Create invoice; no form with action=\"/orders/4/cancel\". Code: src/orders/pages.ts:172 gates on mayCancelPlaced. Browser check (review-e2e-1.png) shows the sign-in page: no session in the browser, so this rests on the HTTP response."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Req: staff sees Cancel order on a draft and cancelling through it works. Review http GET /orders/1 as staff (draft): form method=post action=\"/orders/1/cancel\" with button 'Cancel order'. POST /orders/1/cancel as staff: 303 location /orders/1. GET /api/orders: order 1 status cancelled."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Req: staff API cancel of a draft is 200, status cancelled. Review http POST /api/orders/2/cancel as staff (draft): 200, body status \"cancelled\"."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Req: admin cancel of a draft and of a placed order both 200, cancelled. Review http POST /api/orders/3/cancel as admin (draft): 200 cancelled. POST /api/orders/5/cancel as admin (placed): 200, status cancelled. GET /api/orders confirms both."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Req: admin sees Cancel order on a placed order. Review http GET /orders/5 as admin (placed, before its cancel): form method=post action=\"/orders/5/cancel\" with button 'Cancel order'. Code: src/orders/routes.ts:144 passes account?.role === 'admin'."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Req: customer cancel still refused 403 not_allowed. Review http POST /api/orders/4/cancel as customer: 403 {\"error\":{\"code\":\"not_allowed\",\"message\":\"Not allowed for a customer account\"}}. Order 4 stays placed."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Req: admin cancel of an invoiced order is 409 invoiced. Invoice INV-2026-00001 created on order 6 (review http POST /api/orders/6/invoice, 201). Review http POST /api/orders/6/cancel as admin: 409 {\"error\":{\"code\":\"invoiced\"}}. Order 6 stays placed. Code: src/orders/store.ts:240-242."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Req: staff cancel of a shipped order is 409 wrong_status. Order 7 shipped by admin (review http POST /api/orders/7/ship: 200). Review http POST /api/orders/7/cancel as staff: 409 {\"error\":{\"code\":\"wrong_status\",\"message\":\"An order that is shipped cannot become cancelled\"}}. The 403 branch only applies to status placed (src/orders/store.ts:235)."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Req: staff cancel of an invoiced placed order is 403 not_allowed, not 409, and stays placed. Review http POST /api/orders/6/cancel as staff (order 6 invoiced, placed): 403 {\"error\":{\"code\":\"not_allowed\"}}. GET /api/orders: order 6 still placed. The role check runs before the invoice check (src/orders/store.ts:235 before :240)."
+    },
+    {
+      "criterion": 12,
+      "verdict": "met",
+      "evidence": "Req: automated tests cover criteria 1 to 11; npm run build and bash scripts/test.sh pass. test/cancel-rights.test.ts has one case per criterion 1-11 (read in full). Trusted zforge-evidence/issue-105/test-result.json: 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 1416 tests passed, build exit 0."
+    }
+  ]
+}

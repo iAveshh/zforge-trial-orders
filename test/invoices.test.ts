@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startApp, type TestApp } from './helpers/app.js';
+import { send } from './helpers/access.js';
+import { adminSession, startApp, type TestApp } from './helpers/app.js';
 import { startInvoiceService, startRecordingService, type Running } from './helpers/invoice-service.js';
 import { newOrder, newProduct, placedOrder, SHIPMENT } from './helpers/orders.js';
 
@@ -61,7 +62,7 @@ describe('invoices', () => {
   it('cannot be made for a draft or a cancelled order', async () => {
     const draft = await newOrder(app);
     const cancelled = await placedOrder(app, productId);
-    await app.post(`/api/orders/${cancelled.id}/cancel`);
+    await send(app, 'POST', `/api/orders/${cancelled.id}/cancel`, await adminSession(app));
     for (const order of [draft, cancelled]) expect((await invoiceFor(order.id)).status).toBe(409);
     expect((await invoiceFor(999999)).status).toBe(404);
   });
@@ -69,7 +70,7 @@ describe('invoices', () => {
   it('keeps an invoiced order from being cancelled', async () => {
     const order = await placedOrder(app, productId);
     await invoiceFor(order.id);
-    const response = await app.post(`/api/orders/${order.id}/cancel`);
+    const response = await send(app, 'POST', `/api/orders/${order.id}/cancel`, await adminSession(app));
     expect(response.status).toBe(409);
     expect(response.json.error.code).toBe('invoiced');
   });
