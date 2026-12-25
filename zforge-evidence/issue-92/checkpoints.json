@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:44:48.497Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS): added today argument to ordersPage threaded from routes.ts:102; ruled out customer-detail table as out of scope; closed open question (customer order list gets the mark); documented that the string comparison relies on the DATE parser in pool.ts and that cancelled orders can keep delivery_date.",
+    "at": "2026-12-25T08:45:21.170Z"
+  }
+]
