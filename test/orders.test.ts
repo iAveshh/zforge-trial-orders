@@ -1,6 +1,8 @@
+import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deliveryDate } from '../src/orders/delivery.js';
-import { listLinesOf } from '../src/orders/store.js';
+import { readNewOrder } from '../src/orders/input.js';
+import { createOrder, getOrder, listLinesOf } from '../src/orders/store.js';
 import { formatCents } from '../src/shared/text.js';
 import { send } from './helpers/access.js';
 import { adminSession, startApp, type TestApp } from './helpers/app.js';
@@ -17,6 +19,30 @@ afterAll(() => app.stop());
 /** The order page must not show the probe product as a line: a refused quantity saves nothing. */
 const expectNoProbeLine = async (orderId: number) =>
   expect((await app.get(`/orders/${orderId}`)).text).not.toContain('<td class="name">Quantity probe</td>');
+
+describe('reading a new order', () => {
+  const fields = (deliveryNote: unknown) => ({ customerId: 1, note: '', deliveryNote });
+
+  it('accepts a delivery note of 200 characters and refuses one of 201', () => {
+    expect(readNewOrder(fields('x'.repeat(200))).deliveryNote).toBe('x'.repeat(200));
+    expect(() => readNewOrder(fields('x'.repeat(201)))).toThrow('Delivery note is too long (at most 200 characters)');
+  });
+
+  it('does not count padding spaces, and saves the trimmed text', () => {
+    expect(readNewOrder(fields(`  ${'x'.repeat(200)}  `)).deliveryNote).toBe('x'.repeat(200));
+    expect(readNewOrder(fields('  ring at the back door  ')).deliveryNote).toBe('ring at the back door');
+  });
+
+  it('reads an empty or missing delivery note as null', () => {
+    expect(readNewOrder(fields('')).deliveryNote).toBeNull();
+    expect(readNewOrder(fields('   ')).deliveryNote).toBeNull();
+    expect(readNewOrder({ customerId: 1 }).deliveryNote).toBeNull();
+  });
+
+  it('refuses a delivery note that is not text', () => {
+    expect(() => readNewOrder(fields(42))).toThrow('Delivery note must be text');
+  });
+});
 
 describe('orders', () => {
   it('starts as a draft and lists the newest first', async () => {
@@ -217,6 +243,110 @@ describe('orders', () => {
       { quantity: 3, unitPriceCents: 250, taxRate: 2000, weightGrams: 300 },
     ]);
     expect((await listLinesOf(app.db.pool, [])).size).toBe(0);
+  });
+});
+
+describe('order delivery note in the API and the form', () => {
+  const newCustomer = async () => (await app.post('/api/customers', CUSTOMER)).json;
+
+  it('takes deliveryNote on POST /api/orders and returns it in the order', async () => {
+    const customer = await newCustomer();
+    const response = await app.post('/api/orders', {
+      customerId: customer.id,
+      note: '',
+      deliveryNote: 'Ring at the back door',
+    });
+    expect(response.status).toBe(201);
+    expect(response.json.deliveryNote).toBe('Ring at the back door');
+  });
+
+  it('gives deliveryNote null on POST /api/orders without one', async () => {
+    const customer = await newCustomer();
+    const response = await app.post('/api/orders', { customerId: customer.id, note: '' });
+    expect(response.status).toBe(201);
+    expect(response.json.deliveryNote).toBeNull();
+  });
+
+  it('refuses a deliveryNote of 201 characters on POST /api/orders', async () => {
+    const customer = await newCustomer();
+    const response = await app.post('/api/orders', {
+      customerId: customer.id,
+      note: '',
+      deliveryNote: 'x'.repeat(201),
+    });
+    expect(response.status).toBe(400);
+    expect(response.json.error.code).toBe('invalid_input');
+  });
+
+  it('saves a padded deliveryNote trimmed', async () => {
+    const customer = await newCustomer();
+    const response = await app.post('/api/orders', {
+      customerId: customer.id,
+      note: '',
+      deliveryNote: '  Side gate  ',
+    });
+    expect(response.json.deliveryNote).toBe('Side gate');
+  });
+
+  it('saves the deliveryNote sent with the new-order form', async () => {
+    const customer = await newCustomer();
+    const created = await app.form('/orders', {
+      customerId: String(customer.id),
+      note: '',
+      deliveryNote: 'Ring twice',
+    });
+    expect(created.status).toBe(303);
+    const id = Number(created.location.split('/').pop());
+    expect((await getOrder(app.db.pool, id)).deliveryNote).toBe('Ring twice');
+  });
+
+  it('documents deliveryNote in the Orders section of docs/api.md', async () => {
+    const docs = await readFile(new URL('../docs/api.md', import.meta.url), 'utf8');
+    const start = docs.indexOf('## Orders');
+    const section = docs.slice(start, docs.indexOf('## Returns'));
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(section).toContain('deliveryNote');
+    const row = section.split('\n').find((line) => line.startsWith('| `POST /api/orders` |'));
+    expect(row).toContain('deliveryNote');
+    expect(row).toContain('at most 200 characters');
+  });
+});
+
+describe('order delivery note on the pages', () => {
+  it('has a delivery note input on the new-order form', async () => {
+    const page = (await app.get('/orders/new')).text;
+    expect(page).toContain('name="deliveryNote" maxlength="200"');
+  });
+
+  it('shows the delivery note on the order page, escaped', async () => {
+    const customer = await newOrder(app);
+    const order = await createOrder(app.db.pool, customer.customerId, '', 'Back <b>gate</b>');
+    const page = (await app.get(`/orders/${order.id}`)).text;
+    expect(page).toContain('<dt>Delivery note</dt>');
+    expect(page).toContain('Back &lt;b&gt;gate&lt;/b&gt;');
+    expect(page).not.toContain('<b>gate</b>');
+  });
+
+  it('shows no delivery note entry on the order page when there is none', async () => {
+    const order = await newOrder(app);
+    const page = (await app.get(`/orders/${order.id}`)).text;
+    expect(page).not.toContain('<dt>Delivery note</dt>');
+  });
+});
+
+describe('order delivery note in the store', () => {
+  it('stores the delivery note and returns it from getOrder', async () => {
+    const customer = await newOrder(app);
+    const order = await createOrder(app.db.pool, customer.customerId, '', 'Ring at the back door');
+    expect(order.deliveryNote).toBe('Ring at the back door');
+    expect((await getOrder(app.db.pool, order.id)).deliveryNote).toBe('Ring at the back door');
+  });
+
+  it('gives null when an order is created without a delivery note', async () => {
+    const customer = await newOrder(app);
+    const order = await createOrder(app.db.pool, customer.customerId, 'no note');
+    expect(order.deliveryNote).toBeNull();
+    expect((await getOrder(app.db.pool, order.id)).deliveryNote).toBeNull();
   });
 });
 

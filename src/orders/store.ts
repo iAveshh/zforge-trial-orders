@@ -47,6 +47,8 @@ export interface Shipment {
 }
 
 export interface Order extends OrderSummary {
+  /** Hints for the driver; null when the order has none. Not in the list answers. */
+  deliveryNote: string | null;
   invoiceId: number | null;
   invoiceNumber: string | null;
   lines: OrderLine[];
@@ -140,8 +142,10 @@ export async function getOrder(db: Queryable, id: number): Promise<Order> {
     [id],
   );
   const invoice = (await db.query('SELECT id, number FROM invoices WHERE order_id = $1', [id])).rows[0];
+  const note = (await db.query(`SELECT delivery_note AS "deliveryNote" FROM orders WHERE id = $1`, [id])).rows[0];
   return {
     ...summary,
+    deliveryNote: note.deliveryNote,
     invoiceId: invoice?.id ?? null,
     invoiceNumber: invoice?.number ?? null,
     lines: await listLines(db, id),
@@ -153,11 +157,13 @@ export async function createOrder(
   pool: pg.Pool,
   customerId: number,
   note: string,
+  deliveryNote: string | null = null,
   discountCode: string | null = null,
 ): Promise<Order> {
   const result = await pool.query(
-    'INSERT INTO orders (customer_id, note, discount_code) SELECT id, $2, $3 FROM customers WHERE id = $1 RETURNING id',
-    [customerId, note, discountCode || null],
+    `INSERT INTO orders (customer_id, note, delivery_note, discount_code)
+     SELECT id, $2, $3, $4 FROM customers WHERE id = $1 RETURNING id`,
+    [customerId, note, deliveryNote, discountCode || null],
   );
   if (!result.rows[0]) throw notFound('Customer');
   return getOrder(pool, result.rows[0].id);

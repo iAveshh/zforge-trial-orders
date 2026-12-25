@@ -21,6 +21,7 @@ const ORDER: Order = {
   placedAt: new Date('2026-12-24T09:05:00Z'),
   warehouseId: null,
   warehouseName: null,
+  deliveryNote: null,
   invoiceId: null,
   invoiceNumber: null,
   lines: [],

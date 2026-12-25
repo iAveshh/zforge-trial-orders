@@ -5,6 +5,7 @@ export const MAX_QUANTITY = 100_000;
 export const readNewOrder = (fields: Fields) => ({
   customerId: readWhole(fields, 'customerId', 'Customer', { min: 1, max: MAX_ID }),
   note: readText(fields, 'note', 'Note', { max: 500, optional: true }),
+  deliveryNote: readText(fields, 'deliveryNote', 'Delivery note', { max: 200, optional: true }) || null,
   discountCode: readText(fields, 'discountCode', 'Discount code', { max: 20, optional: true }),
 });
 

@@ -1,0 +1,59 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:57:41.473Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer answered CONCERNS on the spec: SUMMARY would change the list fields and break the list test; createOrder signature and callers; readText returns empty string not null; trimming; test coverage claim was wrong. Changed: getOrder alone returns deliveryNote, list unchanged; createOrder takes an optional deliveryNote defaulting to null; readNewOrder maps empty to null; trimming stated; migration test added; verification command corrected to scripts/test.sh typecheck and npm test.",
+    "at": "2026-12-25T07:58:24.476Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "No advisor tool in this harness, so the reviewer subagent checked the draft plan against the spec. Verdict CONCERNS, no blocking issues: all acceptance criteria map to tasks, commands limited to the configured ones. Changed: task 1 fixture now copied from the seedOrders helper; task 3 pre-migration check replaced by the task 1 check; task 4 form path named explicitly; task 5 tests placed in test/orders.test.ts, as the spec says.",
+    "at": "2026-12-25T08:10:39.173Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:18:20.913Z",
+    "advisorError": "advisor tool is not available in this harness (advisor.enabled is false)"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changes made: added a failing docs check before the docs/api.md edit (task 4); AC3 now also tested through getOrder on a pre-migration-017 order (task 3). Database provisioning is left to the workflow environment, as the plan already names the ZFORGE_DB_* variables.",
+    "at": "2026-12-25T08:19:05.843Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T08:41:47.418Z",
+    "advisorError": "No advisor tool is available in this harness; falling back to the reviewer subagent."
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: acceptance criteria 1-3 met; migration nullable with 200-char CHECK; input trimmed and capped; value bound as parameter and escaped on the page; list and CSV unchanged; tests exit 0 (1327 passed) and build exit 0. Minor non-blocking: a misleading variable name in getOrder (recorded as an open nit in review.md).",
+    "at": "2026-12-25T08:42:03.907Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Feature meets AC1 to AC3; security and escaping sound; no defect found. Concerns: (1) migration is 019 but spec/plan say 017 (017 is taken); needs a spec note. (2) test-output.txt still shows the old 017 label, so the workflow's re-run must refresh it. (3) deliveryNote is inserted before discountCode in createOrder, not last as the spec says; the only caller with four arguments is routes.ts, so no silent misuse found.",
+    "at": "2026-12-25T11:30:18.615Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. Evidence complete and the sandbox deploy is reversible, with no real hosting. The migration adds one nullable column and is safe on existing rows; it takes a short lock on orders. Concerns for a human before merge: the spec and plan say 017 but the change uses 019; the gap at 018 is accepted by the migration test (019 applies after 017); test-output.txt shows the old 017 label until the workflow re-runs the tests; the e2e check covers the form and label over HTTP only.",
+    "at": "2026-12-25T11:30:59.500Z"
+  }
+]
