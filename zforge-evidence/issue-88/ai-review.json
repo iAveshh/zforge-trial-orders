@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "250873060f8f4154e99402b17a82ba3846c91aa893a54a546a2f2e2ed2cb5897",
-  "at": "2026-12-25T08:28:12.395Z",
+  "round": 3,
+  "codeSig": "65f0befa62a8455ea52fbb469391f9f1815a8944c9f560e216b448ca6bc7a90c",
+  "at": "2026-12-25T10:24:06.649Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -49,43 +49,56 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "65f0befa62a8455ea52fbb469391f9f1815a8944c9f560e216b448ca6bc7a90c",
+      "at": "2026-12-25T10:24:06.649Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: City column after Customer. pages.ts:24-25 places &lt;th>City&lt;/th> after Customer. Running app GET /orders (admin) header: Order, Customer, City, Status, Created, Delivery, Total."
+      "evidence": "Spec: City column after Customer. pages.ts:24 Customer header, pages.ts:25 &lt;th>City&lt;/th>. Running app GET /orders (admin): header order Order, Customer, City, Status, Created, Delivery, Lines, Total."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: each City cell shows its customer's city. routes.ts:101-105 maps citiesOf(customerId). App GET /orders (admin) after adding review orders: #​1 (customer 2) 'Bergen &lt;Nord&gt; &amp; Co', #​2 (customer 3) 'Oslo', #​3 (customer 1) 'Portmouth'."
+      "evidence": "Spec: each City cell shows its customer's city. routes.ts:101-108 maps citiesOf(customerId) to each row; pages.ts:38 renders it. App GET /orders (admin): #​1 Bergen Buyer 'Bergen &lt;Nord&gt; &amp; Co', #​2 Oslo Buyer 'Oslo', #​3 Review customer 'Portmouth'."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Admin GET /orders shows City header and all rows. Staff GET /orders?sort=customer shows City header and all three rows with their cities. Customer GET /orders (customer 1) shows City header and only #​3 'Portmouth'; 'Bergen' and 'Oslo' rows absent."
+      "evidence": "Spec: City for admin, staff and customer; customer sees own city. Admin GET /orders 200: City header, 3 rows. Staff GET /orders?sort=customer 200: City header, 3 rows with cities. Customer account (customer 1) GET /orders 200: City header, only #​3 Portmouth; Bergen and Oslo rows absent."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: City cell escaped. Customer named with city 'Bergen &lt;Nord> & Co' (review-created) renders as 'Bergen &lt;Nord&gt; &amp; Co' in GET /orders; raw '&lt;Nord>' absent from the body. pages.ts:37 uses ${order.customerCity} in the html template; html.ts escapes & &lt; > \" '."
+      "evidence": "Spec: City cell HTML-escaped. Customer city 'Bergen &lt;Nord> & Co' renders as 'Bergen &lt;Nord&gt; &amp; Co' in GET /orders (admin); the raw '&lt;Nord>' is absent from the body. pages.ts:38 uses ${order.customerCity} in the html template, which escapes."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: JSON and CSV unchanged. GET /api/orders returns the same fields (id, customerId, customerName, status, deliveryDate, note, createdAt, placedAt, warehouseId, warehouseName), no city. GET /api/orders.csv header order,customer,status,created,delivery,total with 3 rows. GET /api/orders/1 returns 404 (no such route in src/orders/routes.ts; route untouched by the diff). listOrders, listOrderExport, SUMMARY untouched."
+      "evidence": "Spec: JSON and CSV unchanged. GET /api/orders 200: fields id, customerId, customerName, status, deliveryDate, note, createdAt, placedAt, warehouseId, warehouseName; no city. GET /api/orders.csv 200: header order,customer,status,created,delivery,total. GET /api/orders/1 404 not_found (no such route in routes.ts). diff.patch: listOrders, listOrderExport, SUMMARY and csv.ts untouched."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: sort links unchanged. Staff GET /orders?sort=customer orders rows Review Bergen Buyer, Review customer, Review Oslo Buyer (by customer name); GET /orders?sort=total returns 200 with rows. sort.ts compareBy/parseSort unchanged; test/sort.test.ts (6 tests) passed in test-output.txt."
+      "evidence": "Spec: sort links still sort as before. Staff GET /orders?sort=customer: Bergen Buyer, Oslo Buyer, Review customer (by name). GET /orders?sort=total and ?sort=date return 200 with rows (all totals equal 7.50, so the order is the newest-first tie-break). sort.ts compareBy and parseSort unchanged; only sortOrders is made generic."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: bash scripts/test.sh and npm run build pass. test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0. test-output.txt: 85 files, 1299 tests passed, including test/orders-list-city.test.ts (4 tests)."
+      "evidence": "Spec: bash scripts/test.sh and npm run build pass. test-result.json: command 'bash scripts/test.sh && npm run build', exitCode 0, at 2026-12-25T10:22:21Z. test-output.txt: 86 files, 1305 tests passed, including test/orders-list-city.test.ts (4 tests); npm run build exit 0."
     }
   ]
 }
