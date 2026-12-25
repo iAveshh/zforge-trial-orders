@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T07:52:34.242Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer returned CONCERNS. Changed the spec: threshold computed from line nets only (the orderTotals seed of SHIPPING_CENTS is not used for it); removed the wrong claim that goods net matches an existing order-page figure; added order list HTML and CSV totals, draft add/remove boundary, agreed-price lines and the invoice service zero-shipping test to the acceptance criteria; serviceRequest takes the shipping value as a parameter and the stored shipping_cents is used for printing old invoices; criterion 1 rewritten; the placed-but-not-invoiced case stays an open question for the requester.",
+    "at": "2026-12-25T07:53:21.702Z"
+  }
+]
