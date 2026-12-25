@@ -29,5 +29,17 @@
     "source": "reviewer-subagent",
     "summary": "CONCERNS, not blocking. Code meets spec acceptance criteria 1-9 on review: header order, shortCode cell, HH, shared codes, empty cell for symbol-only names, escaping via html tag, API unchanged. Security review found nothing. Recorded test-output.txt predates commit de2cce6 (shortCode restored) and shows TS2305 errors; on the current tree bash scripts/test.sh passes (89 files, 1336 tests) and npm run build succeeds, and the workflow reruns tests after this run. Open for the human: spec says shortCode is an existing helper and test/text.test.ts is unchanged, but main lacks the helper and this change adds a test there; confirm intent or correct the spec.",
     "at": "2026-12-25T11:46:05.050Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: code, tests (1336 passed) and build pass; spec says shortCode is an existing helper but this branch adds it (main has none), so the human should acknowledge the spec gap; issue-106 (unmerged) deletes shortCode, which clashes with this change if it lands first; no clash with issues 89, 91, 95, 103, 104, 105.",
+    "at": "2026-12-25T14:47:08.084Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: evidence complete (tests and build exit 0), nothing irreversible (presentation column and helper only, rollback by revert). Human should acknowledge that the spec called shortCode an existing helper while this branch adds it, and decide merge order against the pending change that deletes shortCode. Nit: letters beyond ASCII pass through shortCode; escaping holds, the ASCII-only test does not cover it.",
+    "at": "2026-12-25T14:47:41.957Z"
   }
 ]

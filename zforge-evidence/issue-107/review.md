@@ -1,28 +1,25 @@
-# Review
+# Review of issue-107 (verify stage)
+
+Reviewed: `git diff main...HEAD` (src/customers/routes.ts, src/shared/text.ts, test/customer-page.test.ts, test/text.test.ts) against zforge-evidence/issue-107/spec.md.
 
 ## Spec compliance
 
-- AC1 (header order Name, Short, Email, Address): met. `src/customers/routes.ts` adds `<th>Short</th>` directly after `Name`. Test: `test/customer-page.test.ts` "shows the header cells Name, Short, Email, Address in that order".
-- AC2 (cell equals `shortCode(name)`): met. The cell is `shortCode(customer.name)`. Test: "shows the code of shortCode(name) for each customer".
-- AC3 (Harbour Hardware gives HH): met. Test: "shows HH for Harbour Hardware".
-- AC4 (same code for two customers): met. Test: "shows the same code for two customers whose names give the same code".
-- AC5 (no letters or digits gives empty cell, page renders): met. Test: "shows an empty Short cell for a name with no letters or digits".
-- AC6 (markup escaped, code only capitals and digits): met. The cell uses the `html` tag, and the test "escapes a name with markup in the Short cell" checks both points.
-- AC7 (existing assertions and forms unchanged): met. The diff to `test/customer-page.test.ts` only adds an import and a new `describe` block.
-- AC8 (`GET /api/customers` unchanged): met. Test: "keeps the API shape: no short key in the customers of GET /api/customers". `listCustomers` and the API route are untouched.
-- AC9 (`bash scripts/test.sh` and `npm run build` pass): met on the current tree. `bash scripts/test.sh` gives 89 files and 1336 tests passing, with typecheck clean. `npm run build` completes without errors. The recorded `test-output.txt` from the workflow shows two TS2305 errors (`shortCode` not exported). That run predates commit de2cce6 ("Restore shortCode helper with its tests"), and the current `src/shared/text.ts` exports `shortCode`. The workflow reruns the tests after this run.
+- AC1 (header order Name, Short, Email, Address): met. Header added after Name; test "shows the header cells Name, Short, Email, Address in that order".
+- AC2 (cell equals shortCode(name)): met. Cell is `shortCode(customer.name)` in the customers page row; test "shows the code of shortCode(name) for each customer".
+- AC3 (Harbour Hardware gives HH): met. Test "shows HH for Harbour Hardware".
+- AC4 (same code for two customers): met. Test "shows the same code for two customers whose names give the same code".
+- AC5 (empty cell for name without letters or digits, page renders): met. Test with name "!!!" checks status 200 and empty cell.
+- AC6 (markup escaped, code only capitals and digits): met. The cell goes through the `html` tag; test "escapes a name with markup in the Short cell" checks the code matches `^[A-Z0-9]*$`.
+- AC7 (existing assertions unchanged): met. The diff to test/customer-page.test.ts only adds lines.
+- AC8 (GET /api/customers unchanged): met. No change to the API handler; test "keeps the API shape".
+- AC9 (test script and build pass): met. Workflow test-result.json: exit 0; test-output.txt shows 89 files and 1336 tests passed, then `npm run build` exit 0.
 
-## Correctness
+## Findings
 
-- `shortCode` uses `/[\p{L}\p{N}]+/gu`, takes the first code point of up to four words, and uppercases it. Empty input returns `''`. No defect found.
-- The `[...word][0]!` non-null assertion is safe because `match` only returns non-empty runs.
-- No dead code, no unrelated changes in `src/` or `test/`.
+1. Spec premise is wrong (open, not fixed). The spec says `shortCode` is an "existing helper" and that `test/text.test.ts` "already covers shortCode and is not changed". On main, `shortCode` does not exist. This branch adds it, and it adds tests to `test/text.test.ts`. The code does what the ticket asks; only the spec's description is inaccurate. The approved spec cannot be edited in verify, so a human should note it or correct the spec before merge.
 
-## Open findings (not fixed, not committed)
+2. Clash with issue-106 (open, not fixed). The issue-106 spec (zforge-evidence/issue-106/spec.md) deletes `shortCode` and its tests, on the basis that nothing calls it. This change now calls it from `src/customers/routes.ts`. If issue-106 merges after this change, the build breaks and the Short column is lost. Issue-106 is not in this turn's merged list, but the two changes cannot both land as written. The merge order or the scope of one of them needs a human decision.
 
-1. Spec Design says `test/text.test.ts` "already covers `shortCode` and is not changed". On this branch it is changed: the restore commit added a `shortCode` test there. The added tests are correct, and the change is kept. Open: the spec text is out of date and is not edited here.
-2. Spec Non-goals and Design say `shortCode` is an existing helper that must not change. On `main` the helper does not exist; this branch adds it in `src/shared/text.ts` (commit de2cce6). The behaviour matches the ticket's description. Open: the spec wording is out of date and is not edited here. The reviewer should confirm that adding the helper, rather than reusing an existing one, is intended.
+3. No clash with the merged tickets issue-89, issue-91, issue-95, issue-103, issue-104, issue-105. Their specs cover the orders list, CSV export, sign-in and logging; none names the customers table or the Short column.
 
-## Result
-
-No code defect found. Two spec-wording mismatches are recorded as open above.
+No code defect found in the diff. No fix commits were needed.
