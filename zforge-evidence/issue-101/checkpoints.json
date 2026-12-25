@@ -24,5 +24,17 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict CONCERNS, no blocking issues: importer list matches the repository search; line ranges match src/pricing/price.ts; Task 1 red step is not committed alone. Changed: price.test.ts now spelled out exactly (SHIPPING_CENTS and the shipping test only, Case interface removed); title kept as PR 110 per run prompt.",
     "at": "2026-12-25T08:03:44.552Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: moved bodies match origin/main, price.ts exports only SHIPPING_CENTS, no importer uses a moved name from price.ts, tests moved not weakened, test-result exit 0 (1295 passed), review.md and security.md with no findings.",
+    "at": "2026-12-25T08:12:42.547Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete and verified; change is a pure move with no data, schema, config or dependency change, rollback is a revert; deploy risk low and reversible.",
+    "at": "2026-12-25T08:13:21.159Z"
   }
 ]
