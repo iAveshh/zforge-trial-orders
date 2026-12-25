@@ -228,10 +228,13 @@ Printing changes no stock, refund or order status.
   "netCents": 3250,
   "taxCents": 500,
   "totalCents": 3750,
+  "shippingCents": 750,
   "status": "open",
   "issuedAt": "2026-03-02T10:00:00.000Z"
 }
 ```
+
+`shippingCents` is the shipping charged on the invoice: 750 for goods below 100.00 net, 0 from 100.00 net. It is saved with the invoice, so an invoice keeps the shipping it was made with when the rule changes. The order page, the orders list and its CSV use that saved shipping for an invoiced order, and the rule's shipping for an order without an invoice.
 
 A line with `agreedPrice` true shows a second line of text in the product cell of the invoice page and the printable invoice: `Agreed price, normal price {amount}`, for example `Agreed price, normal price 12.50`. Other lines look as they did before.
 
