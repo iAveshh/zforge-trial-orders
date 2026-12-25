@@ -117,7 +117,8 @@ export const orderRoutes: Route[] = [
       const pages = lastPage(sorted.length);
       // An invalid page shows no rows; a page past the last one slices to nothing.
       const shown = page === null ? [] : pageOf(sorted, page);
-      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status) };
+      const today = new Date().toISOString().slice(0, 10);
+      return { page: ordersPage(shown, isCustomer(account), { page, lastPage: pages, query }, status, today) };
     },
   },
   {
