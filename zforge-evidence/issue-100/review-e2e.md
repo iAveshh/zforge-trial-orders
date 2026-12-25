@@ -1,20 +1,26 @@
-# End to end review, issue-100 (PR 116)
+# End to end checks, issue-100 (PR 116)
 
-The app ran at http://127.0.0.1:3000 (log: zforge-work/e2e/app.log). I signed in with the review admin Cookie from the log and used only `review http`. The database is a throwaway review database. I created test data through the API: products LT-EDGE (30000 g) and HV-EDGE (30001 g), customer 1, orders 1 (light) and 2 (heavy), then invoices, a shipment and a return. No screenshots were taken; the checks are HTTP responses.
+The app at http://127.0.0.1:3000 was running. Data was created through the API (two products, two orders, two invoices, one shipment, one return) on the disposable review database.
 
-## Criterion by criterion
+## Criterion 1: shipping 15.00 above 30,000 g, 7.50 at or below
+- Light order 1 (30000 g): GET /orders/1 shows Shipping 7.50, Total 19.50. **Pass**
+- Heavy order 2 (30001 g): GET /orders/2 shows Shipping 15.00, Total 27.00. **Pass**
 
-- AC1, rule and boundary: **pass**.
-  - Order 1, 30000 g: printed invoice INV-2026-00002 shows Shipping 7.50, Total 19.50 (`GET /invoices/2/print`).
-  - Order 2, 30001 g: order page shows Shipping 15.00, Total 27.00 (`GET /orders/2`).
-- AC2, heavy order not invoiced: **pass**.
-  - `GET /orders/2`: Shipping 15.00, Total 27.00.
-  - `GET /orders`: lists 27.00, with no Shipping column.
-  - `GET /api/orders.csv`: order 2 at 27.00.
-  - `GET /invoices/1`: Shipping 15.00, Total 27.00.
-  - `GET /invoices/1/print`: Shipping 15.00, Total 27.00.
-- AC3, heavy order invoiced before the change: **pass by test, not live**. The API cannot create a pre-change invoice row, so the passing test `heavy orders invoiced before the change` covers it. Live, the invoiced order's page reads its invoice totals (27.00).
-- AC4, old invoices keep their stored totals: **pass**. INV-2026-00002 has stored net 1750 and prints Shipping 7.50 with Total 19.50, with no new column.
-- AC5, returns refund lines only: **pass**. Return 1 on order 2 (one piece) gave `refundCents` 1200 (1000 price plus 200 tax), with no shipping.
+## Criterion 2: uninvoiced heavy order shows 15.00 on the order page, list, CSV and invoice (screen and print)
+- GET /orders/2 (uninvoiced): Shipping 15.00, Total 27.00. **Pass**
+- GET /orders: total 27.00, no Shipping column. **Pass**
+- GET /api/orders.csv: row for order 2 ends 27.00. **Pass**
+- After invoicing, GET /invoices/1 shows Shipping 15.00, Total 27.00. **Pass**
+- GET /invoices/1/print shows Shipping 15.00, Total 27.00. **Pass**
 
-Totals: 9 checks passed, 0 failed. Checks: AC1 (2), AC2 (5), AC4 (1), AC5 (1). AC3 was checked by the test only.
+## Criterion 3: heavy order invoiced before the change keeps its invoice totals
+- Not exercised live: the API cannot create an invoice from before the change. Covered by test/heavy-shipping.test.ts ('heavy orders invoiced before the change') and by code reading. Not counted as pass or fail.
+
+## Criterion 4: old invoices keep their stored totals; shipping derived from the stored net
+- Invoice 2 (order 1, stored net 1750) prints Shipping 7.50, Total 19.50, using the same derivation. **Pass**
+
+## Criterion 5: returns refund only the lines
+- POST /api/orders/2/returns (line 2, quantity 1, unopened) answered 201 with refundCents 1200 (1000 price + 200 tax, no shipping). **Pass**
+
+## Browser
+- screenshot review-e2e-1.png (GET /orders/2) shows the sign-in page: the browser had no session. Not counted as a check.
