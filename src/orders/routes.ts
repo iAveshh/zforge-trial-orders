@@ -3,7 +3,7 @@ import { listCustomers } from '../customers/store.js';
 import { listEmailsOfOrder } from '../emails/store.js';
 import { formWhole, type Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
-import { orderTotals } from '../pricing/price.js';
+import { orderTotals } from '../pricing/totals.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';

@@ -1,7 +1,7 @@
 import type { Customer } from '../customers/store.js';
 import type { EmailRow } from '../emails/store.js';
 import type { Product } from '../products/store.js';
-import type { Totals } from '../pricing/price.js';
+import type { Totals } from '../pricing/totals.js';
 import type { ReturnRecord } from '../returns/store.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
