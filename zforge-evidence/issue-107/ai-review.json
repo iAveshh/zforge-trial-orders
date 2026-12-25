@@ -1,0 +1,88 @@
+{
+  "round": 1,
+  "codeSig": "035ec7457cb15e66b9b2f2b1413369d8a36d9d7ac38787bf3343ac30a42403f9",
+  "at": "2026-12-25T08:36:16.970Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Show the short code on other pages and in the API now, or later?",
+      "body": "On zforge-evidence/issue-107/spec.md (not a file this change touches):\n\nThe spec's open question reads: 'None for this stage. If the requester wants the code on other pages or in the API, that is a separate change.' Its own non-goals also leave other pages and GET /api/customers out. Because the spec lists it as an open question, a person should confirm the scope. Options: (a) keep this change to the customers page (Short column only), with other pages and the API as a later change, which is what the spec and the code do now; (b) add the code to the customer detail, order, invoice or email pages, or to GET /api/customers, in this change, which needs a spec change first.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md 'Open questions': 'None for this stage. If the requester wants the code on other pages or in the API, that is a separate change.' src/customers/routes.ts:43 renders the Short cell only in customersPage. GET /api/customers (review http, 200) has no short key.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "035ec7457cb15e66b9b2f2b1413369d8a36d9d7ac38787bf3343ac30a42403f9",
+      "at": "2026-12-25T08:36:16.970Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: header cells Name, Short, Email, Address in order. GET /customers (review http, 200) shows &lt;th> Name, Short, Email, Address; src/customers/routes.ts:33-36; test customer-page.test.ts 'shows the header cells...' passes."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: Short cell equals shortCode(name). Live page: Harbour Hardware HH, Hot Hub HH, '&lt;i>Ann&lt;/i> & \"Co\"' IAIC, Review customer RC, '!!!' empty; routes.ts:43 calls shortCode(customer.name); test 'shows the code of shortCode(name)' passes."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: 'Harbour Hardware' gives HH. Created via POST /api/customers (201, id 2); GET /customers row /customers/2 shows &lt;td class=\"short\">HH&lt;/td>; test 'shows HH for Harbour Hardware' passes."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: two customers with the same code both show it. Harbour Hardware (id 2) and Hot Hub (id 5) both show HH on GET /customers; test 'shows the same code for two customers...' passes."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: name with no letters or digits gives an empty Short cell, page renders. Customer '!!!' (id 3) via API; GET /customers 200 with &lt;td class=\"short\">&lt;/td> for /customers/3; test 'shows an empty Short cell...' passes."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: markup in name is escaped; Short holds only capitals and digits. Name '&lt;i>Ann&lt;/i> & \"Co\"' (id 4): Name cell shows &lt;i&gt;Ann&lt;/i&gt; &amp; &quot;Co&quot;; Short cell IAIC; raw markup absent. html.ts:12 escapes; test 'escapes a name with markup...' passes."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: other cells and forms render as before; existing assertions unchanged. Diff (zforge-work/review/diff.patch) only adds lines to customer-page.test.ts and the Short cell to routes.ts; Name/Email/Address cells and the add-customer form render as shown on the live page; customer-page.test.ts 27 tests pass (test-output.txt)."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Spec: GET /api/customers unchanged. review http GET /api/customers (200) returns the same fields with no short key; diff does not touch the API route; test 'keeps the API shape...' passes."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Spec: bash scripts/test.sh and npm run build pass. Trusted test-result.json exitCode 0 for 'bash scripts/test.sh && npm run build'; test-output.txt: 84 files, 1309 tests passed; build [exit 0]."
+    }
+  ]
+}
