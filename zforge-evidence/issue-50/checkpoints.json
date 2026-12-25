@@ -1,0 +1,90 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T03:00:38.713Z",
+    "advisorError": "advisor tool is not available in this run (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: form strings vs numeric customer id; non-atomic last-admin check; sign-in/switch-off race; placement; test gaps; sign-in check wording. Spec revised: formWhole mapping for customer id, FOR UPDATE lock on active admins with caller re-check, insert guard FOR SHARE in session create, single location in existing accounts modules, tests extended, check written as !account || !matches || !account.active.",
+    "at": "2026-12-25T03:01:25.967Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T03:10:35.245Z",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS. Changed: added tests for the lost-admin 403 with the ORDER BY id lock, the earlier session staying dead after switch-on, and signed-out requests to the new routes; added criterion 16 for signed-out requests. The concurrent-switch test is now required to be a real concurrent run.",
+    "at": "2026-12-25T03:11:02.016Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS, all addressed in the plan: blank customer field under admin or staff now becomes undefined (was refused); self-switch through the form added to Task 4c; lock-order test made explicit (query spy and a real concurrent switch); Task 4 split into 4a to 4d; access-test files named as a possible change with a failing test first; 401 no-caller branch tied to criterion 16.",
+    "at": "2026-12-25T03:20:31.794Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer (CONCERNS) on the draft: added the session-lookup active field and the log line on the race path, the lock-order spy test, dropped the optional add-path lock (not in spec), fixed the 4a wording, and set a stop rule for the access-route test files. The harness has no advisor tool, so the reviewer subagent was used.",
+    "at": "2026-12-25T03:29:45.595Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change matches the spec; sign-in and session refusal for a switched-off account, admin-only checks on the new routes, the lock order, form parity with the API and the narrowed staff-session exemption were checked against the diff. Tests passed (84 files, 1276 tests) and the build exited 0. No blocking concern.",
+    "at": "2026-12-25T04:56:08.991Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Verdict CONCERNS, not blocking. Reviewer found the code matches spec and the sign-in, session, lock and route checks are sound. Its concerns were evidence accuracy: security.md had a redacted line (fixed and re-recorded); review.md did not mention that f-1 was fixed in 11704d2 (now stated). The AI-review gate for unverified acceptance criteria 1-10, 12-15 needs a human decision and is left open for the approver. Tests: 1276 passed, typecheck and build exit 0.",
+    "at": "2026-12-25T05:04:04.984Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. The code matches the spec on the points checked: admin-only routes, the sign-in and session refusals, the lock order and the form parity with the API. Tests 1277 passed, build exit 0. Evidence concerns: security.md had a line corrupted by redaction (fixed and re-recorded); a staff-session test title is out of date (open nit in review.md). The AI-review gate for acceptance criteria 1-10, 12-15 is left for the human approver.",
+    "at": "2026-12-25T05:28:00.028Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Lock order in setAccountActive, the FOR SHARE insert guard in createSession, the admin role checks on all three new routes, the session filter and delete, and migration 016 were checked in the code. Test run exit 0 (1279 passed, build exit 0). Open nit only: stale test title in test/staff-session.test.ts (not a blocker). The human reviewer must still clear the AI-review gate (green false).",
+    "at": "2026-12-25T05:49:48.315Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T06:00:42.860Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. The source matches spec criteria 1-17 on the points checked; tests (1279) and build passed; the evidence files are complete. Non-blocking nits only.",
+    "at": "2026-12-25T06:01:31.568Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T06:01:44.574Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking. The sandbox deploy is low risk: migration 016 is additive with a default and rewrites no rows, and the deploy uses a temporary database. Open items for the approver: the AI-review gate for criteria 1-10 and 12-15 is for a person to clear, and no person has checked the page by hand in a browser. Tests (1279) and build passed.",
+    "at": "2026-12-25T06:01:59.194Z"
+  }
+]

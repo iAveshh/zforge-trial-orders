@@ -41,7 +41,15 @@ async function columns(table: string) {
 describe('migration 014: accounts and sessions', () => {
   it('creates accounts with the expected columns', async () => {
     const cols = await columns('accounts');
-    expect(cols.map((c) => c.column_name)).toEqual(['id', 'email', 'password_hash', 'created_at', 'role', 'customer_id']);
+    expect(cols.map((c) => c.column_name)).toEqual([
+      'id',
+      'email',
+      'password_hash',
+      'created_at',
+      'role',
+      'customer_id',
+      'active',
+    ]);
     expect(cols.find((c) => c.column_name === 'id')?.data_type).toBe('bigint');
     expect(cols.find((c) => c.column_name === 'email')).toMatchObject({ data_type: 'text', is_nullable: 'NO' });
     expect(cols.find((c) => c.column_name === 'password_hash')).toMatchObject({ data_type: 'text', is_nullable: 'NO' });
@@ -718,6 +726,7 @@ describe('startup and documentation', () => {
 
 describe('admin account creation rules', () => {
   let customer: number;
+  let adminId: number;
 
   beforeEach(async () => {
     const { rows } = await db.pool.query(
@@ -725,15 +734,20 @@ describe('admin account creation rules', () => {
        VALUES ('Harbour', 'orders@harbour.example.com', '1 Quay', '', 'Town', 'AB1', 'GB') RETURNING id`,
     );
     customer = rows[0].id;
+    // An admin caller must be a stored, active admin: the add checks that inside its transaction.
+    adminId = await createAccount(db.pool, 'boss@example.com', 'hash-1', 'admin', null);
   });
 
-  const count = async () => (await db.pool.query('SELECT count(*)::int AS n FROM accounts')).rows[0].n as number;
+  // The accounts created by the tests: the fixture admin that the caller is does not count.
+  const count = async () =>
+    (await db.pool.query("SELECT count(*)::int AS n FROM accounts WHERE email <> 'boss@example.com'")).rows[0].n as number;
   // The caller is the signed-in account of the route: its role decides who may create.
   const caller = (role: 'admin' | 'staff' | 'customer') => ({
-    id: 1,
+    id: role === 'admin' ? adminId : 0,
     email: `${role}@example.com`,
     role,
     customerId: role === 'customer' ? customer : null,
+    active: true,
   });
   const body = (over: Record<string, unknown>) => ({
     email: 'new@example.com',
@@ -823,7 +837,7 @@ describe('admin account creation rules', () => {
       expect(omitted).toMatchObject({ role, customerId: null });
       expect(nulled).toMatchObject({ role, customerId: null });
     }
-    const { rows } = await db.pool.query('SELECT customer_id FROM accounts');
+    const { rows } = await db.pool.query("SELECT customer_id FROM accounts WHERE email <> 'boss@example.com'");
     expect(rows.map((row) => row.customer_id)).toEqual([null, null, null, null]);
   });
 
@@ -838,7 +852,7 @@ describe('admin account creation rules', () => {
   it('stores and returns the email trimmed and lower-cased', async () => {
     const made = await createAccountAs(db.pool, caller('admin'), body({ email: ' Ann@Example.COM ' }));
     expect(made.email).toBe('ann@example.com');
-    const { rows } = await db.pool.query('SELECT email FROM accounts');
+    const { rows } = await db.pool.query("SELECT email FROM accounts WHERE email <> 'boss@example.com'");
     expect(rows).toEqual([{ email: 'ann@example.com' }]);
   });
 });

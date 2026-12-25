@@ -3,12 +3,13 @@ import type pg from 'pg';
 import { notFound } from '../http/errors.js';
 import type { Role } from './store.js';
 
-/** The account of a live session, without its password hash. */
+/** The account of a live session, without its password hash. A live session is always of an active account. */
 export interface ViewerAccount {
   id: number;
   email: string;
   role: Role;
   customerId: number | null;
+  active: boolean;
 }
 
 /** The only method and path pairs reachable without a session. Their spellings are not open. */
