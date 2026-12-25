@@ -38,9 +38,15 @@
     "at": "2026-12-25T13:11:28.640Z"
   },
   {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. All nine acceptance criteria met by code and tests. Customer restriction ANDed with the name filter; search text is a bound parameter with escaped wildcards. Clash check with issue-91 paging: paging links keep customer, sort links drop page, search form has no page field. Tests 1395 passed, build exit 0. Minor, not blocking: search form drops active sort; no test combines search with paging.",
+    "at": "2026-12-25T13:26:47.340Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, not blocking: evidence complete (evidence verify passes; test output shows 1328 passed and build exit 0 from the workflow run). Deploy is a sandbox with a generated database name; the change adds no migration, schema change or dependency. Residual, not from this change: scripts/deploy-sandbox.mjs does not check that DATABASE_URL points to a non-production server, so the sandbox claim depends on that environment setting; the invoice service is Python and this change adds no Python package.",
-    "at": "2026-12-25T13:11:56.847Z"
+    "summary": "CONCERNS, not blocking. Code is sound: search is a bound parameter with escaped wildcards, ANDed with the customer restriction; no migration, schema, dependency or config change; rollback is a revert. Concerns are about evidence: test-result.json (exit 0, 1395 tests) is not tied to a commit, and the workflow re-runs tests after this run; deploy.json records an earlier commit (before the issue-91 merge), which the deploy step must name. Open minor items already in review.md: search form drops active sort; no test combines search with paging.",
+    "at": "2026-12-25T13:27:26.978Z"
   }
 ]

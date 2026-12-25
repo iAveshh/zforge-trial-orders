@@ -4,15 +4,16 @@
 Staff look for a customer's order by eye in the full order list. A text search by customer name on the list removes that step.
 
 ## What changed
-`GET /orders` takes an optional `customer` query value and shows only the orders of customers whose name contains it, ignoring letter case. The value is trimmed, an empty value means no filter, and when the parameter is repeated the first value is used. A text field above the list does the same search when submitted and keeps the searched text after the page reloads. The column sort links and the status links keep the search, with the search text URL-encoded.
+`GET /orders` takes an optional `customer` query value and shows only the orders of customers whose name contains it, ignoring letter case. The value is trimmed, an empty value means no filter, and when the parameter is repeated the first value is used. A text field above the list does the same search when submitted and keeps the searched text after the page reloads. The column sort links and the status links keep the search, with the search text URL-encoded. The search form starts again at the first page of the searched list.
 
 The search is applied in the same query as the existing customer restriction, so a customer account sees only its own matching orders and never another customer's. The name match uses a parameterised `ILIKE` with an explicit escape clause, and the LIKE wildcards in the search text are escaped, so `%`, `_` and `\` match literally. The API list and the CSV export are unchanged.
 
 ## How verified
 - `bash scripts/test.sh` (type check and the full test suite) passed on the branch, and `npm run build` exited 0. The output is in the evidence folder.
-- Independent review: the reviewer subagent answered APPROVE at the pre-done checkpoint. Its one open minor point is listed under "Not verified" below.
+- Independent review: a reviewer subagent answered APPROVE at the pre-done checkpoint. Its open minor points are listed under "Not verified" below.
+- Clash check with the paging change for this list (issue-91): paging links keep the search, sort links carry no page, and the search starts at page 1. No clash found.
 - Manual checks: none in a browser. The search form is a plain HTML GET form and was verified by its markup in the tests, not by clicking it.
-- Not verified: how the search field and the sort links look on screen; the behaviour of search text longer than the 100-character browser hint (the server accepts any length and matches fewer rows); and the search form does not carry an active sort, so submitting the search from a sorted list returns to date order (the spec does not ask for it).
+- Not verified: how the search field and the sort links look on screen; the behaviour of search text longer than the 100-character browser hint (the server accepts any length and matches fewer rows); the search form does not carry an active sort, so submitting the search from a sorted list returns to date order (the spec does not ask for it); and a search combined with paging (`customer` with `page`, and the Next and Previous links) has no test of its own. The paging links keep the search by construction, but this was checked by reading the code.
 
 - AC1: test/orders.test.ts "order list customer search" > "shows only the matching orders on the staff list" - passed
 - AC2: test/orders.test.ts "order list customer search" > "finds the customers whose name contains the text, ignoring letter case" - passed
