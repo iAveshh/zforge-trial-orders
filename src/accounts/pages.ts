@@ -1,5 +1,6 @@
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
+import type { AccountRow } from './store.js';
 
 /** The sign-in form. Plain HTML, no script. A failed sign-in is answered by the error page. */
 export function signInPage(): Html {
@@ -10,5 +11,34 @@ export function signInPage(): Html {
       <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
       <button type="submit">Sign in</button>
     </form>`,
+  );
+}
+
+/** The accounts of the admin page: every account with its role, customer and on or off state. No password hash. */
+export function adminAccountsPage(accounts: AccountRow[]): Html {
+  return layout(
+    'Accounts',
+    html`<div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Role</th>
+              <th class="number">Customer</th>
+              <th>State</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${accounts.map(
+              (account) => html`<tr>
+                <td class="name">${account.email}</td>
+                <td>${account.role}</td>
+                <td class="number">${account.customerId ?? ''}</td>
+                <td>${account.active ? 'On' : 'Off'}</td>
+              </tr>`,
+            )}
+          </tbody>
+        </table>
+      </div>`,
   );
 }

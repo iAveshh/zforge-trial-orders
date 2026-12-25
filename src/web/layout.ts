@@ -29,7 +29,12 @@ const STYLE = html`
 
 /** The navigation: the full one for admin and staff, and for a request with no viewer; "Orders" only for a customer. */
 function navigation(): Html {
-  if (isCustomer(currentViewer())) return html`<nav><a href="/orders">Orders</a></nav>`;
+  const viewer = currentViewer();
+  if (isCustomer(viewer)) return html`<nav><a href="/orders">Orders</a></nav>`;
+  // The accounts page is for an admin only, so its link is shown to an admin only. The link sits on the Customers
+  // line, so that a staff navigation has no extra whitespace where the link would be.
+  const accounts = viewer?.role === 'admin' ? html`
+            <a href="/admin/accounts">Accounts</a>` : '';
   return html`<nav>
             <a href="/">Overview</a>
             <a href="/orders">Orders</a>
@@ -38,7 +43,7 @@ function navigation(): Html {
             <a href="/reports/stock">Stock report</a>
             <a href="/reports/returns">Returns report</a>
             <a href="/price-lists">Price lists</a>
-            <a href="/customers">Customers</a>
+            <a href="/customers">Customers</a>${accounts}
           </nav>`;
 }
 

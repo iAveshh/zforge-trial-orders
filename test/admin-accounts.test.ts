@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setAccountActive, signIn, type SessionAccount } from '../src/accounts/service.js';
 import { hashPassword } from '../src/accounts/passwords.js';
 import { createAccount, createSession, findSessionAccount, listAccounts } from '../src/accounts/store.js';
+import { send } from './helpers/access.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { createTestDatabase, type TestDatabase } from './helpers/database.js';
 
@@ -318,5 +319,75 @@ describe('admin switches accounts on and off', () => {
     } finally {
       holder.release();
     }
+  });
+});
+
+describe('the admin accounts page', () => {
+  let app: TestApp;
+  let admin: string;
+  let staff: string;
+  let customer: string;
+  let customerId: number;
+
+  beforeEach(async () => {
+    app = await startApp({ session: false });
+    const { rows } = await app.db.pool.query(
+      `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country)
+       VALUES ('Harbour', 'orders@harbour.example.com', '1 Quay', '', 'Town', 'AB1', 'GB') RETURNING id`,
+    );
+    customerId = rows[0].id;
+    const signedIn = async (email: string, role: 'admin' | 'staff' | 'customer', customer: number | null = null) =>
+      createSession(app.db.pool, await createAccount(app.db.pool, email, 'hash-1', role, customer));
+    admin = await signedIn('admin@example.com', 'admin');
+    staff = await signedIn('staff@example.com', 'staff');
+    customer = await signedIn('cust@example.com', 'customer', customerId);
+    await createAccount(app.db.pool, 'off@example.com', 'hash-1', 'staff', null);
+    await app.db.pool.query("UPDATE accounts SET active = false WHERE email = 'off@example.com'");
+  });
+
+  afterEach(async () => {
+    await app.stop();
+  });
+
+  it('shows admin every account with its email, role, customer id and on or off state, and no password hash', async () => {
+    const answer = await send(app, 'GET', '/admin/accounts', admin);
+    expect(answer.status).toBe(200);
+    for (const email of ['admin@example.com', 'staff@example.com', 'cust@example.com', 'off@example.com']) {
+      expect(answer.text).toContain(email);
+    }
+    expect(answer.text).toContain(String(customerId));
+    expect(answer.text).toContain('>On<');
+    expect(answer.text).toContain('>Off<');
+    expect(answer.text).not.toContain('hash-1');
+    expect(answer.text).not.toContain('scrypt');
+  });
+
+  it('shows an email with < and & escaped', async () => {
+    await createAccount(app.db.pool, 'a<b&c@example.test', 'hash-1', 'staff', null);
+    const answer = await send(app, 'GET', '/admin/accounts', admin);
+    expect(answer.text).toContain('a&lt;b&amp;c@example.test');
+    expect(answer.text).not.toContain('a<b&c');
+  });
+
+  it('answers a staff or customer session 403 not_allowed, with no account data', async () => {
+    for (const token of [staff, customer]) {
+      const answer = await send(app, 'GET', '/admin/accounts', token);
+      expect(answer.status).toBe(403);
+      expect(answer.text).toContain('data-code="not_allowed"');
+      expect(answer.text).not.toContain('admin@example.com');
+      expect(answer.text).not.toContain('off@example.com');
+    }
+  });
+
+  it('sends a request with no session to sign-in', async () => {
+    const answer = await send(app, 'GET', '/admin/accounts');
+    expect(answer.status).toBe(303);
+    expect(answer.location).toBe('/sign-in');
+  });
+
+  it('shows the Accounts link to an admin only', async () => {
+    expect((await send(app, 'GET', '/orders', admin)).text).toContain('href="/admin/accounts"');
+    expect((await send(app, 'GET', '/orders', staff)).text).not.toContain('href="/admin/accounts"');
+    expect((await send(app, 'GET', '/orders', customer)).text).not.toContain('href="/admin/accounts"');
   });
 });

@@ -1,9 +1,9 @@
 import { AppError } from '../http/errors.js';
 import type { Route } from '../http/router.js';
 import { clearedSessionCookie, sessionCookie } from './cookie.js';
-import { signInPage } from './pages.js';
+import { adminAccountsPage, signInPage } from './pages.js';
 import { createAccountAs, signIn } from './service.js';
-import { deleteSession } from './store.js';
+import { deleteSession, listAccounts } from './store.js';
 
 /** A failed sign-in throws an AppError, which the app answers as a page or as JSON, as for every route. */
 export const accountRoutes: Route[] = [
@@ -11,6 +11,15 @@ export const accountRoutes: Route[] = [
     method: 'GET',
     path: '/sign-in',
     handle: async () => ({ page: signInPage() }),
+  },
+  {
+    method: 'GET',
+    path: '/admin/accounts',
+    handle: async ({ pool, account }) => {
+      // Only an admin sees the accounts. Any other live session, a customer's included, is refused.
+      if (account?.role !== 'admin') throw new AppError(403, 'not_allowed', 'Only an admin can see the accounts');
+      return { page: adminAccountsPage(await listAccounts(pool)) };
+    },
   },
   {
     method: 'GET',
