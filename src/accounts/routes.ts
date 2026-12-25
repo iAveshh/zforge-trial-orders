@@ -1,9 +1,9 @@
-import { AppError } from '../http/errors.js';
+import { AppError, invalid } from '../http/errors.js';
 import { formWhole } from '../http/input.js';
 import type { Route } from '../http/router.js';
 import { clearedSessionCookie, sessionCookie } from './cookie.js';
 import { adminAccountsPage, signInPage } from './pages.js';
-import { createAccountAs, signIn } from './service.js';
+import { createAccountAs, setAccountActive, signIn } from './service.js';
 import { deleteSession, listAccounts } from './store.js';
 
 /**
@@ -69,6 +69,16 @@ export const accountRoutes: Route[] = [
         role: fields.role,
         customerId: formCustomerId(fields.customerId),
       });
+      return { redirect: '/admin/accounts' };
+    },
+  },
+  {
+    method: 'POST',
+    path: '/admin/accounts/:id/active',
+    handle: async ({ pool, id, fields, account }) => {
+      if (account?.role !== 'admin') throw new AppError(403, 'not_allowed', 'Only an admin can switch an account');
+      if (fields.active !== 'on' && fields.active !== 'off') throw invalid('Active must be on or off');
+      await setAccountActive(pool, account, id, fields.active === 'on');
       return { redirect: '/admin/accounts' };
     },
   },

@@ -8,6 +8,8 @@ import { startApp, type TestApp } from './helpers/app.js';
 // Accounts link is in the admin navigation only. Nothing else is exempt from the comparisons below.
 const ADMIN_PAGE = '/admin/accounts';
 const ACCOUNTS_LINK = /\s*<a href="\/admin\/accounts">Accounts<\/a>/;
+// The switch form, with the id spelled as a number (the spellings use id 1).
+const SWITCH = /^\/admin\/accounts\/\d+\/active$/;
 
 // This file makes its own admin and staff sessions, so it checks the same thing in the admin run and the staff run.
 describe('a staff session answers every route as an admin does (criterion 3)', () => {
@@ -53,7 +55,7 @@ describe('a staff session answers every route as an admin does (criterion 3)', (
         const answer = await send(app, attempt.method, attempt.path, staff, {});
         const plain = attempt.path.split('?')[0];
         const adminOnly =
-          (attempt.method === 'POST' && (plain === '/api/accounts' || plain === ADMIN_PAGE)) ||
+          (attempt.method === 'POST' && (plain === '/api/accounts' || plain === ADMIN_PAGE || SWITCH.test(plain))) ||
           (attempt.method === 'GET' && plain === ADMIN_PAGE);
         if (answer.status === 401) failures.push(`${attempt.method} ${attempt.path}: 401`);
         if (answer.status === 403 && !adminOnly) failures.push(`${attempt.method} ${attempt.path}: 403`);

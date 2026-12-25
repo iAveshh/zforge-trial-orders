@@ -494,3 +494,102 @@ describe('the add-account form on the admin accounts page', () => {
     expect(answer.location).toBe('/sign-in');
   });
 });
+
+describe('the switch form on the admin accounts page', () => {
+  let app: TestApp;
+  let admin: string;
+  let adminId: number;
+  let staff: string;
+  let customer: string;
+  let target: number;
+  let targetToken: string;
+
+  beforeEach(async () => {
+    app = await startApp({ session: false });
+    const { rows } = await app.db.pool.query(
+      `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country)
+       VALUES ('Harbour', 'orders@harbour.example.com', '1 Quay', '', 'Town', 'AB1', 'GB') RETURNING id`,
+    );
+    const customerId = rows[0].id as number;
+    adminId = await createAccount(app.db.pool, 'admin@example.com', 'hash-1', 'admin', null);
+    admin = await createSession(app.db.pool, adminId);
+    staff = await createSession(app.db.pool, await createAccount(app.db.pool, 'staff@example.com', 'hash-1', 'staff', null));
+    customer = await createSession(app.db.pool, await createAccount(app.db.pool, 'cust@example.com', 'hash-1', 'customer', customerId));
+    target = await createAccount(app.db.pool, 'target@example.com', 'hash-1', 'staff', null);
+    targetToken = await createSession(app.db.pool, target);
+  });
+
+  afterEach(async () => {
+    await app.stop();
+  });
+
+  const count = async () => (await app.db.pool.query('SELECT count(*)::int AS n FROM accounts')).rows[0].n as number;
+  const activeOf = async (id: number) =>
+    (await app.db.pool.query('SELECT active FROM accounts WHERE id = $1', [id])).rows[0]?.active as boolean | undefined;
+  const dataCode = (text: string) => /data-code="([^"]+)"/.exec(text)?.[1];
+  const switchForm = (id: number, fields: Record<string, string>, token?: string) =>
+    app.form(`/admin/accounts/${id}/active`, fields, token === undefined ? {} : { cookie: `session=${token}` });
+
+  it('switches an account off and on from the form: 303 to the page, and the state changes', async () => {
+    const off = await switchForm(target, { active: 'off' }, admin);
+    expect(off.status).toBe(303);
+    expect(off.location).toBe('/admin/accounts');
+    expect(await activeOf(target)).toBe(false);
+
+    const on = await switchForm(target, { active: 'on' }, admin);
+    expect(on.status).toBe(303);
+    expect(await activeOf(target)).toBe(true);
+  });
+
+  it('answers a missing or unknown active value 400 invalid_input, and changes nothing', async () => {
+    const bodies: Record<string, string>[] = [{}, { active: 'maybe' }, { active: 'ON' }];
+    for (const fields of bodies) {
+      const answer = await switchForm(target, fields, admin);
+      expect(answer.status).toBe(400);
+      expect(dataCode(answer.text)).toBe('invalid_input');
+    }
+    expect(await activeOf(target)).toBe(true);
+    expect(await count()).toBe(4);
+  });
+
+  it('answers an unknown account id 404', async () => {
+    const answer = await switchForm(999_999, { active: 'off' }, admin);
+    expect(answer.status).toBe(404);
+    expect(dataCode(answer.text)).toBe('not_found');
+  });
+
+  it('answers a staff or customer session 403 before the active value is checked, and changes nothing', async () => {
+    for (const token of [staff, customer]) {
+      const answer = await switchForm(target, { active: 'maybe' }, token);
+      expect(answer.status).toBe(403);
+      expect(dataCode(answer.text)).toBe('not_allowed');
+    }
+    expect(await activeOf(target)).toBe(true);
+  });
+
+  it('sends a request with no session to sign-in', async () => {
+    const answer = await switchForm(target, { active: 'off' });
+    expect(answer.status).toBe(303);
+    expect(answer.location).toBe('/sign-in');
+    expect(await activeOf(target)).toBe(true);
+  });
+
+  it('refuses an admin who posts their own id, and the account stays on', async () => {
+    const answer = await switchForm(adminId, { active: 'off' }, admin);
+    expect(answer.status).toBe(403);
+    expect(dataCode(answer.text)).toBe('not_allowed');
+    expect(await activeOf(adminId)).toBe(true);
+  });
+
+  it('signs a switched-off account out: its page redirects to sign-in and GET /api/me answers 401 on the next request', async () => {
+    expect((await switchForm(target, { active: 'off' }, admin)).status).toBe(303);
+
+    const page = await send(app, 'GET', '/orders', targetToken);
+    expect(page.status).toBe(303);
+    expect(page.location).toBe('/sign-in');
+
+    const me = await send(app, 'GET', '/api/me', targetToken);
+    expect(me.status).toBe(401);
+    expect(me.json.error.code).toBe('sign_in_required');
+  });
+});

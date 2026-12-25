@@ -26,6 +26,7 @@ export function adminAccountsPage(accounts: AccountRow[]): Html {
               <th>Role</th>
               <th class="number">Customer</th>
               <th>State</th>
+              <th>Switch</th>
             </tr>
           </thead>
           <tbody>
@@ -35,6 +36,13 @@ export function adminAccountsPage(accounts: AccountRow[]): Html {
                 <td>${account.role}</td>
                 <td class="number">${account.customerId ?? ''}</td>
                 <td>${account.active ? 'On' : 'Off'}</td>
+                <td>
+                  <form method="post" action="/admin/accounts/${account.id}/active">
+                    <button name="active" value="${account.active ? 'off' : 'on'}" type="submit">
+                      ${account.active ? 'Switch off' : 'Switch on'}
+                    </button>
+                  </form>
+                </td>
               </tr>`,
             )}
           </tbody>
