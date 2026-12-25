@@ -366,6 +366,16 @@ describe('order pages', () => {
     }
   });
 
+  it('shows 0.00 net, tax and total for a draft with no lines, with no shipping', async () => {
+    const order = await newOrder(app);
+    const page = (await app.get(`/orders/${order.id}`)).text;
+    // an order without lines has no shipping: net, tax and total are all 0
+    expect(page).toMatch(
+      /Net, with shipping<\/dt>\s*<dd>0\.00<\/dd>\s*<dt>Tax<\/dt>\s*<dd>0\.00<\/dd>\s*<dt>Total<\/dt>\s*<dd>0\.00<\/dd>/,
+    );
+    expect(page).not.toContain('7.50');
+  });
+
   it('rounds the tax half up, to the cent', async () => {
     const product = await newProduct(app, { priceCents: 25, taxRate: 1000, stock: 10 });
     const order = await newOrder(app);
