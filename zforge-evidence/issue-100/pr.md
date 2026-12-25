@@ -2,20 +2,20 @@
 
 ## Why
 
-The carrier charges 15.00 for a parcel over 30 kg, and every order is charged the flat 7.50 shipping today, so each heavy order loses money.
+The carrier charges the client 15.00 for a parcel over 30 kg, but every order pays the flat shipping of 7.50. The client loses money on each heavy order.
 
 ## What changed
 
-Planned: an order whose goods weigh more than 30,000 g pays 15.00 shipping; lighter orders keep 7.50. The weight comes from the product weights of the order lines. Shipping is shown on the order page, the order list and the invoice. Existing invoices keep their stored shipping. The README and API docs describe the rule, and the tests cover the boundary.
+Planned: orders whose goods weigh more than 30,000 g pay 15.00 shipping; 30 kg or less keeps 7.50. Invoiced orders show their invoice's own totals on the order page, in the list, in the CSV export and on the printed invoice. Invoices made before the change keep their stored totals, and their shipping is derived from the stored net. The order page and the invoice get a Shipping row. The README and `docs/api.md` describe the 30 kg rule.
 
 ## How verified
 
-Not built yet. The plan is to run the project tests (`bash scripts/test.sh`), the build (`npm run build`) and the pricing, order, invoice and return tests that cover acceptance criteria AC1 to AC4.
+Not built yet. The plan is to test the boundary (30,000 g and 30,001 g) in `test/price.test.ts`, a heavy order that is not invoiced in the order page, list, CSV and invoice, and a heavy order invoiced before the change in the same four places plus the printed invoice.
 
 ## Risk and rollback
 
-Heavy orders cost 7.50 more each. Rollback is a revert of the change; existing invoice rows are not touched and no migration is needed.
+Heavy orders cost 7.50 more each. Rollback: revert the commit; the stored invoice rows are unaffected.
 
 ## Out of scope
 
-More than one weight step, packaging weight, changes to tax, product prices, returns or the invoice service.
+More than one weight step; changes to tax, product prices, returns refunds or the invoice service; a per-order shipping column or migration.
