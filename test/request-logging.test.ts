@@ -188,7 +188,7 @@ describe('the request log', () => {
     expect(lines.filter((line) => line.path === '/api/sign-out')).toHaveLength(1);
   });
 
-  it('writes no request line to standard output when the test helper gives no logger', async () => {
+  it('keeps the request log of the test helper off standard output', async () => {
     // pino writes to file descriptor 1 through fs (sonic-boom), not process.stdout, so spy on fs.
     const written: string[] = [];
     const record = (fd: unknown, chunk: unknown) => {
