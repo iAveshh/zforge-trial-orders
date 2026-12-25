@@ -1,27 +1,22 @@
-# End to end: issue-50 (PR 77)
+# End to end review, issue-50 (round 2)
 
-App: http://127.0.0.1:3000 (`/health` answered 200, database and invoice service ok).
-No admin credentials are available to the reviewer, so no admin or staff session could be opened. Criteria that need one are not exercised here; they are `unverified` and need a person's decision.
+App checked at http://127.0.0.1:3000 (`/health` answered 200 with database and invoice service ok). The reviewer has no admin or staff credentials and does not create accounts, so checks that need a signed-in admin, staff or customer are not exercised here. They are marked unverified in findings.json and need a person's check.
 
-## Exercised
+## Checks sent
 
-- AC16 (pass): signed-out requests to the three new routes.
-  - `GET /admin/accounts`: 303, location `/sign-in`.
-  - `POST /admin/accounts`: 303, location `/sign-in`.
-  - `POST /admin/accounts/1/active`: 303, location `/sign-in`.
-  - Evidence: review-e2e-1.png (sign-in page, no Accounts link).
-- Sign-in (not a criterion, context for AC6): `POST /api/sign-in` with an unknown account answered 401 `wrong_credentials`.
-- `POST /api/accounts` with no session (context for AC13): 401 `sign_in_required`.
+| Criterion | Request | Result | Pass or fail | Evidence |
+|---|---|---|---|---|
+| 16 | `GET /admin/accounts`, no session | 303, location `/sign-in` | pass | command output |
+| 16 | `POST /admin/accounts`, no session | 303, location `/sign-in` | pass | command output |
+| 16 | `POST /admin/accounts/1/active`, no session | 303, location `/sign-in` | pass | command output |
+| 16 | `GET /sign-in` (screenshot of the sign-in page) | 200, page with no Accounts link | pass | review-e2e-1.png |
+| 6 (partial) | `POST /api/sign-in` with an unknown email | 401 `wrong_credentials`, "The email or password is wrong" | pass (partial: the switched-off case is not reached) | command output |
+| 2, 13 (partial) | `GET /api/me`, no session | 401 `sign_in_required` | pass (partial: no staff or customer session) | command output |
 
-## Checked in the files, not end to end
+## Not exercised here (no signed-in session)
 
-- AC11 (pass by file and trusted test): migration 016 adds `active boolean NOT NULL DEFAULT true`.
-- AC17 (pass by file and trusted test): `docs/api.md` section and `README.md` line 10.
-
-## Not exercised (need an admin session)
-
-AC1 to AC10, AC12 to AC15: unverified. Code reading and the trusted test results support them, but they were not sent to the running app.
+Criteria 1, 2 (admin and staff/customer parts), 3, 4, 5, 6 (switched-off account), 7, 8, 9, 10, 12, 13 (staff and customer parts), 14 and 15 (admin-visible link) need an admin session or an account that is switched off. They are unverified; the trusted test run covers them (test/admin-accounts.test.ts, 32 tests, all passed), but the app check is left to a person.
 
 ## Counts
 
-Exercised end to end: 1 passed (AC16), 0 failed.
+Passed: 3 criterion checks fully exercised (criterion 16 on three routes plus the screenshot is counted once per route group); failed: 0.
