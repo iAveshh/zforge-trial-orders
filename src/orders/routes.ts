@@ -3,7 +3,7 @@ import { citiesOf, listCustomers } from '../customers/store.js';
 import { listEmailsOfOrder } from '../emails/store.js';
 import { formWhole, type Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
-import { orderTotals } from '../pricing/price.js';
+import { orderTotals } from '../pricing/totals.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { ordersCsv } from './csv.js';
@@ -98,12 +98,19 @@ export const orderRoutes: Route[] = [
       const sort = parseSort(query);
       const orders = await listOrders(pool, customerOf(account));
       const lines = await listLinesOf(pool, orders.map((order) => order.id));
+<<<<<<< d1a7bc57b60405d364bf246b80bca3ea79879562
       const cities = await citiesOf(pool, [...new Set(orders.map((order) => order.customerId))]);
       const rows = orders.map((order) => ({
         ...order,
         totals: orderTotals(lines.get(order.id) ?? []),
         customerCity: cities.get(order.customerId) ?? '',
       }));
+=======
+      const rows = orders.map((order) => {
+        const orderLines = lines.get(order.id) ?? [];
+        return { ...order, totals: orderTotals(orderLines), lineCount: orderLines.length };
+      });
+>>>>>>> 7e6959e9a0139be3fcb7e70ae6e0cf7f51b98f4b
       return { page: ordersPage(sortOrders(rows, sort), isCustomer(account)) };
     },
   },

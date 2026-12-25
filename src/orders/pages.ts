@@ -1,7 +1,7 @@
 import type { Customer } from '../customers/store.js';
 import type { EmailRow } from '../emails/store.js';
 import type { Product } from '../products/store.js';
-import type { Totals } from '../pricing/price.js';
+import type { Totals } from '../pricing/totals.js';
 import type { ReturnRecord } from '../returns/store.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
@@ -26,6 +26,7 @@ export function ordersPage(orders: ListedOrderRow[], customerView = false): Html
               <th>Status</th>
               <th><a href="/orders?sort=date">Created</a></th>
               <th>Delivery</th>
+              <th class="number">Lines</th>
               <th class="number"><a href="/orders?sort=total">Total</a></th>
             </tr>
           </thead>
@@ -38,6 +39,7 @@ export function ordersPage(orders: ListedOrderRow[], customerView = false): Html
                 <td>${order.status}</td>
                 <td>${day(order.createdAt)}</td>
                 <td>${order.deliveryDate}</td>
+                <td class="number">${order.lineCount}</td>
                 <td class="number">${formatCents(order.totals.totalCents)}</td>
               </tr>`,
             )}
