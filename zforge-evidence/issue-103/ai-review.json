@@ -1,7 +1,7 @@
 {
-  "round": 4,
-  "codeSig": "d8921fb52a846e418d1e5336201867a7a977dd08edf1323e7efb930b9b2bc237",
-  "at": "2026-12-25T09:34:08.712Z",
+  "round": 5,
+  "codeSig": "2658d91f967697028b39302d90a88dfd89ead46f954ec214fdcf522606bc23eb",
+  "at": "2026-12-25T09:41:41.660Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -10,12 +10,13 @@
       "severity": "low",
       "file": "src/http/request-log.ts",
       "title": "Log lines carry pino's pid and hostname, not only the four fields",
-      "body": "The spec's Design says 'The logged fields are exactly: method, path, status, ms.' The logger is built with pino's defaults, so every line also carries pid and hostname (and time, level and msg from pino's envelope). The test at test/request-log.test.ts asserts that key list, so it encodes the extra fields. Either remove the base fields, or name pino's envelope fields in the pull request description as an accepted difference from the spec.",
-      "status": "open",
-      "suggestion": "Create the logger with base: null (pino({ level: 'info', base: null })) so pid and hostname are not written, then update the key list in test/request-log.test.ts. Or state the envelope fields in the pull request description as an accepted difference.",
-      "evidence": "src/http/request-log.ts:34 pino({ level: 'info' }); zforge-work/e2e/app.log line 22: {\"level\":30,\"time\":1798191171492,\"pid\":10845,\"hostname\":\"runnervmee2he\",\"method\":\"GET\",\"path\":\"/api/me\",\"status\":200,\"ms\":7,\"msg\":\"request\"}; spec.md Design 'The logged fields are exactly'.",
+      "body": "F​ixed in the current code: the logger is built with base: null, so pid and hostname are no longer written. The key list in test/request-log.test.ts now expects only level, method, ms, msg, path, status and time.",
+      "status": "fixed",
+      "evidence": "src/http/request-log.ts:37 `{ level: 'info', base: null }`; test/request-log.test.ts:31 key list has no pid or hostname; zforge-work/e2e/app.log lines 23-28 hold no pid or hostname.",
       "line": 34,
-      "raisedRound": 4
+      "raisedRound": 4,
+      "closedRound": 5,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [
@@ -50,7 +51,7 @@
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
       "status": "open",
-      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: package.json:17 pins pino 10.4.0 with no range; package-lock.json records 10.4.0; test-result.json exitCode 0. pr.md names 10.4.0 but says its Node >=22 compatibility is not verified. node_modules/pin",
+      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: package.json:17 pins pino 10.4.0 with no range (met); package-lock.json records 10.4.0 (met); test-result.json exitCode 0. pr.md names 10.4.0 but says its Node >=22 compatibility is not verified. Inst",
       "raisedRound": 3
     },
     {
@@ -67,7 +68,7 @@
     }
   ],
   "e2e": {
-    "passed": 10,
+    "passed": 7,
     "failed": 0
   },
   "green": false,
@@ -136,43 +137,60 @@
         "low": 1,
         "decision": 2
       }
+    },
+    {
+      "round": 5,
+      "codeSig": "2658d91f967697028b39302d90a88dfd89ead46f954ec214fdcf522606bc23eb",
+      "at": "2026-12-25T09:41:41.660Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: one pino line per answered request with method, path before ?, status and whole ms. app.log lines 22-30: one JSON line per request with those four fields, no query string (line 23 GET /api/me for the probe /api/me?token=review-probe). src/app.ts:177-186 logs once on response c​lose; src/http/request-log.ts:23-30 formats the fields."
+      "evidence": "Spec: one pino line per answered request with method, path before ?, status and whole ms. Live: app.log lines 23-28 each hold method, path, status and an integer ms; GET /api/me?token=review-probe is logged as /api/me, status 401 (line 23). src/app.ts:177-186 logs on response c​lose; src/http/request-log.ts:23-30 builds the fields. Test 'writes one line per request with the four fields and no query string' passed."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: GET /health writes no line. review http GET /health answered 200; app.log has no /health line (lines 1-30). src/app.ts:178 returns early for GET /health. test/request-logging.test.ts 'writes no line for GET /health' passed (test-output.txt)."
+      "evidence": "Spec: GET /health writes no line. review http GET /health answered 200; app.log lines 23-28 hold no /health line. src/app.ts:178 returns early for GET /health. Test 'writes no line for GET /health' passed (test-output.txt)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: no query string, body, header value, cookie, session value or unmatched text. GET /api/me?token=review-probe: line 23 path /api/me only. GET /typed-probe-review/abc: line 24 (unmatched), typed text absent. POST /api/sign-out with body review-body-probe: line 27 has no body text. GET /api/me with X-Probe header and admin cookie: line 22 has neither value."
+      "evidence": "Spec: no query string, body, header, cookie, session or unmatched text in the line. Live: the query string of /api/me?token=review-probe is absent (line 23); the X-Probe header value, the typed path text and the body text are absent from lines 23-28. Only the four fields are written (src/http/request-log.ts:23-30). Test 'leaves the cookie, a header and the body out of the line' passed; no session cookie was sent live."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: error responses log exactly one line with their status. app.log: 404 unmatched (line 24, sent 404) and 404 /api/nothing-here-review (line 30, sent 404); 403 foreign_origin (line 25, sent 403); 400 invalid_input (line 26, sent 400). One line each."
+      "evidence": "Spec: an error response still writes exactly one line with its status. Live: foreign-origin POST /api/sign-out answered 403, line 25 status 403; malformed-body POST /api/sign-in answered 400, line 26 status 400; one line each. Test 'logs an error response once with its status' (404) passed."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: a request the client abandons still writes exactly one line. The review tool cannot abort a request, so not sent live. src/app.ts:177 logs on the response 'c​lose' event. test/request-logging.test.ts 'logs a client that aborts mid-request exactly once' passed (test-output.txt, file test/request-logging.test.ts 14 tests passed)."
+      "evidence": "Spec: a request the client abandons still writes exactly one line. review http cannot abort a request, so not sent live. src/app.ts:177-186 logs once on the response c​lose event. Test 'logs a client that aborts mid-request exactly once' passed (test-output.txt: 14 request-logging tests passed)."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: refused requests write one line with the matched path, or (unmatched). Foreign-origin POST /api/sign-out: 403, line 25 path /api/sign-out. Refused body POST /api/sign-in: 400, line 26 path /api/sign-in. No session GET /orders: 303, line 28 path /orders. HEAD /health: 303, line 29 method HEAD path (unmatched)."
+      "evidence": "Spec: refusals before the handler log once with the matched path or (unmatched). Live: foreign-origin POST /api/sign-out 403, line 25 path /api/sign-out; refused body POST /api/sign-in 400, line 26 path /api/sign-in; unmatched GET 303, line 24 (unmatched); HEAD /health 303, line 27 HEAD (unmatched). Session-less matched route: test 'logs a request without a session once with its matched path' passed."
     },
     {
       "criterion": 7,
       "verdict": "unverified",
-      "evidence": "package.json:17 pins pino 10.4.0 with no range; package-lock.json records 10.4.0; test-result.json exitCode 0. pr.md names 10.4.0 but says its Node >=22 compatibility is not verified. node_modules/pino/package.json has no engines field and thread-stream declares node >=20; the registry is not reachable. A person must decide (d-pino-version)."
+      "evidence": "package.json:17 pins pino 10.4.0 with no range (met); package-lock.json records 10.4.0 (met); test-result.json exitCode 0. pr.md names 10.4.0 but says its Node >=22 compatibility is not verified. Installed pino docs/lts.md lists 9.x for Node 18, 20, 22 and has no 10.x row; pino declares no engines field; the registry is unreachable here. A person must decide."
     }
   ],
   "dismissReadTo": 8062205332
