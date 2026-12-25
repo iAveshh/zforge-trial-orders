@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-25T06:33:46.904Z",
+    "advisorError": "No advisor tool is available in this run (advisor is disabled in zforge.yaml)"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer said CONCERNS: make criterion 1 exact markup, check the placement, confirm the count covers the full list, flag zero as added. Changed: exact paragraph markup in the spec and criteria; confirmed the route passes the full listWarehouses result; zero is marked as an added requirement; tests will assert placement between the h1 and the table.",
+    "at": "2026-12-25T06:34:04.447Z"
+  }
+]
