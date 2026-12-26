@@ -147,7 +147,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           ZFORGE_COMMANDS: c62befae53d659bbd591d1e7d41bf5b0aa9c0ad707e4c9772bb8da97dfa2bc75
-          ZFORGE_PRELUDE: 5a167daf01f4f52e22300116ae5f6a764ff0d4a926688217388fa1df72fdaf28
+          ZFORGE_PRELUDE: a4c84b39543b2535c88138bc970a7fda6eee410d1381315ef1609c76efd24f2e
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -478,9 +478,10 @@ jobs:
             exit 1
           fi
           BR="zforge/$ID"
-          if [ "$EVENT_NAME" = issue_comment ]; then
-            K="$(node $RUNNER_TEMP/zforge-trusted.mjs command classify --repo "$GITHUB_REPOSITORY" --pr "$PR" --comment "${COMMENT_ID:-0}")" || K=failed
-            case "$K" in resume | revise | fix | update | merge | merge-off | other | failed) ;; *) skip "the comment starts no zforge run ($K)" ;; esac
+          if [ -n "$PR" ]; then
+            K="$(node $RUNNER_TEMP/zforge-trusted.mjs command classify --repo "$GITHUB_REPOSITORY" --pr "$PR" --comment "${COMMENT_ID:-0}" --event "$EVENT_NAME")" || K=failed
+            case "$K" in resume | revise | fix | update | merge | merge-off | other | failed) ;; undeployed) COMMENTED=1; exit 1 ;; *) skip "no zforge run ($K)" ;; esac
+            if [ "$K" = resume ]; then echo "ZFORGE_ASKED=1" >> "$GITHUB_ENV"; fi
             if [ "$K" = failed ] && [ "${MERGE_COMMENT:-}" = true ]; then K=merge; fi
             case "$K" in merge | merge-off) echo "ZFORGE_MERGE_RUN=1" >> "$GITHUB_ENV" ;; esac
           fi
@@ -747,7 +748,7 @@ jobs:
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
       - id: net
         name: Set up the network limit (trusted, before any repository code)
-        if: env.ZFORGE_SKIP != '1'
+        if: env.ZFORGE_SKIP != '1' && env.ZFORGE_MERGE_RUN != '1'
         env:
           GH_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
@@ -808,7 +809,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "5a167daf01f4f52e22300116ae5f6a764ff0d4a926688217388fa1df72fdaf28" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "a4c84b39543b2535c88138bc970a7fda6eee410d1381315ef1609c76efd24f2e" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -819,7 +820,7 @@ jobs:
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
       - id: deps
         name: Install dependencies (as zforge-code; this step holds the job token, the install never gets it; isolated from later steps)
-        if: env.ZFORGE_SKIP != '1'
+        if: env.ZFORGE_SKIP != '1' && env.ZFORGE_MERGE_RUN != '1'
         env:
           GH_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
@@ -876,7 +877,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "5a167daf01f4f52e22300116ae5f6a764ff0d4a926688217388fa1df72fdaf28" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "a4c84b39543b2535c88138bc970a7fda6eee410d1381315ef1609c76efd24f2e" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -984,7 +985,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "5a167daf01f4f52e22300116ae5f6a764ff0d4a926688217388fa1df72fdaf28" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "a4c84b39543b2535c88138bc970a7fda6eee410d1381315ef1609c76efd24f2e" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -1016,25 +1017,6 @@ jobs:
               return 1
             fi
           }
-          say_take() {
-            local f=zforge-work/say.md copy="$RUNS/say-$ITER.md"
-            SAY=""
-            if [ ! -e "$f" ] && [ ! -L "$f" ]; then return 0; fi
-            rm -f -- "$copy"
-            if [ -L zforge-work ] || [ -L "$f" ] || [ ! -f "$f" ] || [ "$(stat -c %h -- "$f" 2> /dev/null)" != 1 ] \
-              || ! dd if="$f" of="$copy" iflag=nofollow,nonblock bs=512 count=40 status=none 2> /dev/null || [ "$(wc -c < "$copy")" -gt 20000 ]; then
-              echo "::warning::zforge-work/say.md was not posted: it must be a regular file of at most 20,000 bytes"
-              return 0
-            fi
-            SAY="$copy"
-          }
-          answers_take() {
-            local f=zforge-work/review/answers.json
-            rm -f -- "$RUNS/answers-$ITER.json"
-            [ -n "${HUMAN_FIX:-}" ] && [ -z "${CI_FIX_RUN:-}" ] || return 0
-            if [ -L zforge-work ] || [ -L zforge-work/review ] || [ -L "$f" ] || [ ! -f "$f" ] || [ "$(stat -c %h -- "$f" 2> /dev/null)" != 1 ]; then return 0; fi
-            dd if="$f" of="$RUNS/answers-$ITER.json" iflag=nofollow,nonblock bs=512 count=200 status=none 2> /dev/null || rm -f -- "$RUNS/answers-$ITER.json"
-          }
           say_post() {
             [ -n "$SAY" ] || return 0
             local out="$SAY.post"
@@ -1052,16 +1034,6 @@ jobs:
           }
           side_comment() {
             if [ -z "$LIMIT_TEXT" ]; then comment "$1"; else echo "zforge: not posted, the run stopped at a usage limit: ${1//::/ }"; fi
-          }
-          give_back() {
-            local tip commit
-            fresh_repo
-            tip="$(own_sha)" || return 1
-            fgit fetch -q --no-tags "$ORIGIN_URL" "+refs/heads/zforge/$ID:refs/remotes/tip" || return 1
-            [ "$(fgit rev-parse refs/remotes/tip)" = "$tip" ] || return 1
-            commit="$(printf 'zforge: %s for %s\n\n%s\n' "$1" "$ID" "$2" | GIT_AUTHOR_NAME=zforge-bot GIT_AUTHOR_EMAIL=zforge-bot@zforge.invalid \
-              GIT_COMMITTER_NAME=zforge-bot GIT_COMMITTER_EMAIL=zforge-bot@zforge.invalid fgit commit-tree "$tip^{tree}" -p "$tip")" || return 1
-            fgit push -q --force-with-lease="refs/heads/zforge/$ID:$tip" "$ORIGIN_URL" "$commit:refs/heads/zforge/$ID" || return 1
           }
           limit_free() {
             local line
@@ -1321,6 +1293,15 @@ jobs:
             if [ -n "${CMD_IN:-}" ]; then
               { [ ! -f "$CMD_IN/feedback.md" ] || cp -- "$CMD_IN/feedback.md" zforge-work/; } && { [ ! -f "$CMD_IN/human-findings.json" ] || { mkdir -p zforge-work/review && cp -- "$CMD_IN/human-findings.json" zforge-work/review/; }; } || return 1
             fi
+            case "$stage" in
+              build | verify | ai-review | ai-fix)
+                if [ -n "$PR" ]; then
+                  rm -f -- "$RUNS/people-$ITER.md"
+                  tcli command people --repo "$GITHUB_REPOSITORY" --pr "$PR" --stage "$stage" --facts "$FACTS" --out "$RUNS/people-$ITER.md" || echo "::warning::what people wrote on the pull request could not be read; the agent runs without it"
+                  [ ! -f "$RUNS/people-$ITER.md" ] || cp -- "$RUNS/people-$ITER.md" zforge-work/people.md || return 1
+                fi
+                ;;
+            esac
             export ZFORGE_STAGE="$stage"
             RUN_NOTE=""
             case "$stage" in build | ai-fix | resolve) RUN_NOTE=" Time limit: zforge stops this run after $((HARNESS_TIMEOUT / 60)) minutes. A full run of the tests costs part of that time: during a task run the tests of that task, and when the full suite is slow run it once, before the last commit." ;; esac
@@ -1383,7 +1364,6 @@ jobs:
               resolve_check "$bad" || viol=1
               [ "$viol" -eq 0 ] || LIMIT_TEXT=""
             fi
-            if [ "$stage" != ai-review ] && [ "$viol" -eq 0 ] && [ -n "$TDIR" ]; then ckpt_confirm || bad=1; fi
             local agent=""
             if [ "$stage" = ai-fix ] && [ -n "${CI_FIX_RUN:-}" ]; then agent=ci-fix; elif [ "$stage" = ai-fix ] && [ -n "${HUMAN_FIX:-}" ]; then agent=human-fix; fi
             if [ -n "$TDIR" ] && ! tcli cost record --change "$ID" --from "$result" --config "$ZFORGE_CONFIG" --stage "$stage" ${agent:+--agent "$agent"}; then
@@ -1408,6 +1388,7 @@ jobs:
             if [ -n "$stopped" ] && { [ "$stage" = build ] || [ "$stage" = ai-fix ]; }; then keep_unfinished "$stage"
               SAVED_NOTE="$SAVED_NOTE$LEFT_OUT"
             elif [ "$stage" = ai-fix ]; then keep_unpushed "$bad"; fi
+            if [ "$stage" != ai-review ] && [ "$viol" -eq 0 ] && [ -n "$TDIR" ]; then ckpt_confirm || bad=1; fi
             if [ "$stage" = ai-review ] && [ "$bad" -eq 0 ] && [ -z "$REVIEW_TAMPER" ]; then review_evidence || bad=1; fi
             REVIEW_SUM=""
             if [ "$stage" = ai-review ] && [ "$bad" -eq 0 ]; then review_record || bad=1; fi
@@ -1856,6 +1837,7 @@ jobs:
               gate "$1" --code "$TIP_CODE" --stage "$STAGE" --facts "$FACTS" ${old:+--deployed "$old"} ${TURN_ON:+--in-turn}
             fi
           }
+          pr_gone() { [ -n "$PR" ] && [ "$(tcli command classify --repo "$GITHUB_REPOSITORY" --pr "$PR" --event run)" = closed ]; }
           notify() {
             if [ -n "$REQUESTERS" ]; then comment "$1
 
@@ -1982,11 +1964,13 @@ jobs:
           }
           cmd_claim() {
             local commit
+            local also=""
+            if [ -n "${CMD_IN:-}" ] && [ -f "$CMD_IN/also" ]; then also="$(sed -En 's/^with-[1-9][0-9]{0,18} [1-9][0-9]{0,18}$/Zforge-Command-Handled: &/p' "$CMD_IN/also")"; fi
             fresh_repo
             [ "$(own_sha)" = "$CMD_TIP" ] || return 1
             fgit fetch -q --no-tags "$ORIGIN_URL" "+refs/heads/zforge/$ID:refs/remotes/tip" || return 1
             [ "$(fgit rev-parse refs/remotes/tip)" = "$CMD_TIP" ] || return 1
-            commit="$(printf 'zforge: command for %s\n\nZforge-Command-Handled: %s\n' "$ID" "$CMD" | GIT_AUTHOR_NAME=zforge-bot GIT_AUTHOR_EMAIL=zforge-bot@zforge.invalid \
+            commit="$(printf 'zforge: command for %s\n\nZforge-Command-Handled: %s\n%s' "$ID" "$CMD" "${also:+$also$'\n'}" | GIT_AUTHOR_NAME=zforge-bot GIT_AUTHOR_EMAIL=zforge-bot@zforge.invalid \
               GIT_COMMITTER_NAME=zforge-bot GIT_COMMITTER_EMAIL=zforge-bot@zforge.invalid fgit commit-tree "$CMD_TIP^{tree}" -p "$CMD_TIP")" || return 1
             fgit push -q --force-with-lease="refs/heads/zforge/$ID:$CMD_TIP" "$ORIGIN_URL" "$commit:refs/heads/zforge/$ID" || return 1
             tgit fetch -q --no-tags "$FR" "$commit" || return 1
@@ -2006,7 +1990,7 @@ jobs:
             local v="" f="$RUNS/findings-$ITER.json" posted=yes rec nl=$'\n'
             if [[ "$PERSISTED" =~ ^[0-9a-f]{40}$ ]]; then
               printf '%s\n' "$CMD_FINDINGS" > "$f"
-              v="$(tcli command done --repo "$GITHUB_REPOSITORY" --pr "$PR" --kind fix --comment "${CMD#* }" --commit "$1" --changed "$2" --threads "$CMD_IN/threads.json" --findings "$f" --answers "$RUNS/answers-$ITER.json" --given-back "$CMD_GIVEN")" || posted=""
+              v="$(tcli command done --repo "$GITHUB_REPOSITORY" --pr "$PR" --kind fix --comment "${CMD#* }" --commit "$1" --changed "$2" --threads "$CMD_IN/threads.json" --findings "$f" --answers "$RUNS/answers-$ITER.json" --given-back "$CMD_GIVEN" --credited "$3")" || posted=""
               [ -n "$posted" ] || echo "::warning::the answer to the /zforge command could not be posted"
             fi
             case "${v%%$'\n'*}" in
@@ -2022,38 +2006,42 @@ jobs:
             return 1
           }
           earlier_fix() {
-            local c b d from="" first="" hit="" was now
-            for c in $(fgit log --topo-order --reverse --format=%H -E --grep="^Zforge-(Command-Handled: fix|Usage-Limit: command|Fix-Unanswered: command) $1$" "$2" --not "$BASE_SHA"); do
+            local c b d from="" first="" hit="" was now tip="$1" ids cur="" got=""
+            shift
+            ids="$(IFS='|'; printf '%s' "$*")"
+            for c in $(fgit log --topo-order --reverse --format=%H -E --grep="^Zforge-(Command-Handled: fix|Usage-Limit: command|Fix-Unanswered: command) ($ids)$" "$tip" --not "$BASE_SHA"); do
               b="$(fgit log -1 --format=%B "$c")" || return 0
-              if grep -qxF "Zforge-Command-Handled: fix $1" <<< "$b"; then
+              if grep -qxE "Zforge-Command-Handled: fix ($ids)" <<< "$b"; then
                 from="$c"
                 first="${first:-$c}"
+                cur="$(sed -En 's/^Zforge-Command-Handled: (fix|with-[1-9][0-9]{0,18}) ([1-9][0-9]{0,18})$/\2/p' <<< "$b" | tr '\n' ' ')"
               elif [ -n "$from" ]; then
                 d="$(fgit log -1 --format=%H "$from..$c" --not "$BASE_SHA" -- . ':(exclude)zforge-evidence')" || return 0
                 hit="${d:-$hit}"
+                [ -z "$d" ] || got="$got $cur"
                 from=""
               fi
             done
             [ -n "$hit" ] || return 0
-            was="$(code_sig "$first^")" && now="$(code_sig "$2")" || return 0
-            [ "$was" = "$now" ] || printf '%s' "$hit"
+            was="$(code_sig "$first^")" && now="$(code_sig "$tip")" || return 0
+            [ "$was" = "$now" ] || printf '%s%s' "$hit" "$got"
           }
           cmd_done() {
-            local changed=yes at="$PERSISTED" c ok=0
+            local changed=yes at="$PERSISTED" c ok=0 credited=""
             if [ "$HUMAN_FIX" = 1 ]; then
               [ "${PERSIST_CODE:-}" != "$TIP_CODE" ] || changed=no
               [ -z "${FIX_LOST:-}" ] || changed=lost
               if [ "$changed" != lost ]; then
-                c="$(FR=""; trap - EXIT; { fresh_repo && fgit fetch -q --no-tags "$ORIGIN_URL" "$PERSISTED" && base_full; } > /dev/null 2>&1 && { if [ "$changed" = yes ]; then fgit log -1 --format=%H "$PERSISTED" --not "$BASE_SHA" -- . ':(exclude)zforge-evidence'; else earlier_fix "${CMD#* }" "$PERSISTED"; fi; } 2> /dev/null || true; rm -rf -- "${FR:-/nonexistent}")"
-                if [[ "$c" =~ ^[0-9a-f]{40}$ ]]; then
-                  at="$c"
-                  [ "$changed" = yes ] || changed=earlier
+                c="$(FR=""; trap - EXIT; { fresh_repo && fgit fetch -q --no-tags "$ORIGIN_URL" "$PERSISTED" && base_full; } > /dev/null 2>&1 && { if [ "$changed" = yes ]; then fgit log -1 --format=%H "$PERSISTED" --not "$BASE_SHA" -- . ':(exclude)zforge-evidence'; else earlier_fix "$PERSISTED" "${CMD#* }" $(sed -En 's/^with-[1-9][0-9]{0,18} ([1-9][0-9]{0,18})$/\1/p' "$CMD_IN/also"); fi; } 2> /dev/null || true; rm -rf -- "${FR:-/nonexistent}")"
+                if [[ "$c" =~ ^[0-9a-f]{40}( |$) ]]; then
+                  at="${c%% *}"
+                  [ "$changed" = yes ] || { changed=earlier; credited="${c#* }"; }
                 fi
               fi
             elif [ "$(sha256sum < "$EV/${STAGE#draft-}.md" 2> /dev/null || true)" = "$CMD_SUM" ]; then changed=no; fi
             LAST=""
             if [ "$HUMAN_FIX" = 1 ]; then
-              fix_done "$at" "$changed" || ok=1
+              fix_done "$at" "$changed" "$credited" || ok=1
             elif [[ "$PERSISTED" =~ ^[0-9a-f]{40}$ ]]; then
               tcli command done --repo "$GITHUB_REPOSITORY" --pr "$PR" --kind "${CMD%% *}" --comment "${CMD#* }" --commit "$at" --changed "$changed" --threads "$CMD_IN/threads.json" || echo "::warning::the answer to the /zforge command could not be posted"
             fi
@@ -2088,8 +2076,8 @@ jobs:
               fi
               if [ "$now" != "$BASE_SHA" ]; then
                 if [ "$(prot_sig "$now")" != "$BASE_LS" ]; then
-                  comment "<!-- zforge:update-later $cmd -->
-          Zforge: $DEFAULT_BRANCH changed zforge's protected files while this run was working, so zforge/$ID was not updated. The \`/zforge update\` is not used up: the next run answers it (comment \`/zforge\` to start one)."
+                  post_why "<!-- zforge:update-later $cmd -->
+          Zforge: $DEFAULT_BRANCH changed zforge's protected files while this run was working, so zforge/$ID was not updated. The \`/zforge update\` is not used up: the next run answers it (comment \`/zforge\` to start one)." || echo "::warning::could not post the comment"
                   return 0
                 fi
                 BASE_SHA="$now"
@@ -2260,6 +2248,7 @@ jobs:
           ai_post() {
             local head before rc=0
             [ -n "$PR" ] || { echo "::error::no pull request to post the AI review on"; return 1; }
+            ! pr_gone || return 0
             head="$(remote_tip)" || return 1
             [[ "$head" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::cannot read the remote tip of zforge/$ID"; return 1; }
             before="$(ai_post_sig)"
@@ -2281,6 +2270,15 @@ jobs:
             persist_evidence await-decision "$tip" || return 1
             evidence_times
             if [ "$rec" != "$( { sha256sum < "$EV/ai-review.json"; } 2> /dev/null || true)" ]; then ai_post || return 1; fi
+          }
+          ai_record_sig() {
+            cat -- "$EV/ai-review.json" "$EV/ai-review-decisions.json" 2> /dev/null || true
+          }
+          ai_fact() {
+            node -e 'const a = JSON.parse(process.argv[1]).aiReview || {}; process.exit((process.argv[2] === "green" ? a.green : a.reviewedCode && (a.repliesNewer || a.onlyAnsweredDecisions)) === true ? 0 : 1)' "$FACTS" "$1"
+          }
+          ai_stuck() {
+            comment "Zforge: recorded, but this run does not go on with the change (stage $STAGE). If no other run starts, comment \`/zforge\` to go on."
           }
           ai_wait() {
             local before after posts rc=0
@@ -2379,22 +2377,43 @@ jobs:
             fi
             if [ -n "$LOCAL_MODE" ]; then local_replies; fi
             if [ "$i" = 1 ] && [ -n "$DISMISS_RUN" ] && [ -z "$LOCAL_MODE" ]; then
-              if [ -n "$PR" ]; then ai_answers || { FAILED=1; break; }; fi
-              echo "::notice::a /dismiss run reads and records dismissals only"
-              DONE=1
-              break
+              GOES_ON=""
+              if [ -n "$PR" ]; then
+                before="$(ai_record_sig)"
+                ai_answers || { FAILED=1; break; }
+                compute_facts
+                compute_stage
+                if [ "$STAGE" = ai-review ] && ai_fact unreviewed; then GOES_ON=1
+                elif [ "$before" != "$(ai_record_sig)" ]; then
+                  case "$STAGE" in
+                    await-decision | await-ai-review-help) GOES_ON=1 ;;
+                    ai-review | ai-fix | verify) ai_stuck ;;
+                    *) if ai_fact green; then GOES_ON=1; fi ;;
+                  esac
+                fi
+              fi
+              if [ -z "$GOES_ON" ]; then
+                echo "::notice::this /dismiss run recorded the dismissals; nothing else for it to do"
+                DONE=1
+                break
+              fi
             fi
             if [ "$i" = 1 ] && [ -n "$ANSWER_RUN" ]; then
               compute_facts
               compute_stage
+              GOES_ON=""
               case "$STAGE" in
-                await-decision | await-ai-review-help) ;;
-                *)
-                  echo "::notice::stage $STAGE is not a wait for answers: this answer run ends; the change's next iteration reads the answers"
-                  DONE=1
-                  break
-                  ;;
+                await-decision | await-ai-review-help) GOES_ON=1 ;;
+                ai-review) if ai_fact unreviewed; then GOES_ON=1; fi ;;
               esac
+              if [ -z "$GOES_ON" ]; then
+                echo "::notice::stage $STAGE is not a wait for answers: this answer run ends; the change's next iteration reads the answers"
+                case "$STAGE" in
+                  ai-review | ai-fix | verify) if [ "${GITHUB_EVENT_NAME:-}" = issue_comment ]; then ai_stuck; fi ;;
+                esac
+                DONE=1
+                break
+              fi
             fi
             if [ -n "$PR" ]; then ai_answers || { FAILED=1; break; }; fi
             compute_facts
@@ -2452,6 +2471,7 @@ jobs:
               case "$UPD" in
                 merged) continue ;;
                 resolve)
+                  pr_gone && DONE=1 && break
                   resolve_turn || { FAILED=1; break; }
                   [ -z "$RESOLVE_FAILED" ] || { STAGE=await-conflict-help; DONE=1; break; }
                   continue
@@ -2473,13 +2493,14 @@ jobs:
               ai-fix) SKILL=zforge-build ;;
               ai-review) SKILL=zforge-review ;;
               await-decision | await-ai-review-help)
+                pr_gone && DONE=1 && break
                 ai_wait || { FAILED=1; break; }
                 if [ -n "$AI_AGAIN" ]; then continue; fi
                 DONE=1
                 break
                 ;;
               await-review)
-                gate await-review --code "${TIP_CODE:-unknown}"
+                gate await-review --code "${TIP_CODE:-unknown}" --facts "$FACTS" ${ZFORGE_ASKED:+--asked}
                 DONE=1
                 break
                 ;;
@@ -2510,6 +2531,7 @@ jobs:
                   break
                 fi
                 review_gate review-ready
+                gate deploy-wait --code "$TIP_CODE" --run "$GITHUB_RUN_ID"
                 echo "code=$TIP_CODE" >> "$GITHUB_OUTPUT"
                 echo "stage=deploy" >> "$GITHUB_OUTPUT"
                 DONE=1
@@ -2559,6 +2581,7 @@ jobs:
               FAILED=1
               break
             fi
+            pr_gone && DONE=1 && break
             if [ -n "$CMD" ]; then CMD_SEEN="$CMD_SEEN ${CMD#* }"; fi
             if [ -n "$CMD" ] && ! cmd_claim; then
               echo "::notice::the /zforge command was answered by another run (or could not be claimed); this run reads the branch again"
@@ -2891,7 +2914,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           ZFORGE_COMMANDS: c62befae53d659bbd591d1e7d41bf5b0aa9c0ad707e4c9772bb8da97dfa2bc75
-          ZFORGE_PRELUDE: 5a167daf01f4f52e22300116ae5f6a764ff0d4a926688217388fa1df72fdaf28
+          ZFORGE_PRELUDE: a4c84b39543b2535c88138bc970a7fda6eee410d1381315ef1609c76efd24f2e
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -3201,9 +3224,10 @@ jobs:
             exit 1
           fi
           BR="zforge/$ID"
-          if [ "$EVENT_NAME" = issue_comment ]; then
-            K="$(node $RUNNER_TEMP/zforge-trusted.mjs command classify --repo "$GITHUB_REPOSITORY" --pr "$PR" --comment "${COMMENT_ID:-0}")" || K=failed
-            case "$K" in resume | revise | fix | update | merge | merge-off | other | failed) ;; *) skip "the comment starts no zforge run ($K)" ;; esac
+          if [ -n "$PR" ]; then
+            K="$(node $RUNNER_TEMP/zforge-trusted.mjs command classify --repo "$GITHUB_REPOSITORY" --pr "$PR" --comment "${COMMENT_ID:-0}" --event "$EVENT_NAME")" || K=failed
+            case "$K" in resume | revise | fix | update | merge | merge-off | other | failed) ;; undeployed) COMMENTED=1; exit 1 ;; *) skip "no zforge run ($K)" ;; esac
+            if [ "$K" = resume ]; then echo "ZFORGE_ASKED=1" >> "$GITHUB_ENV"; fi
             if [ "$K" = failed ] && [ "${MERGE_COMMENT:-}" = true ]; then K=merge; fi
             case "$K" in merge | merge-off) echo "ZFORGE_MERGE_RUN=1" >> "$GITHUB_ENV" ;; esac
           fi
@@ -3425,7 +3449,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "5a167daf01f4f52e22300116ae5f6a764ff0d4a926688217388fa1df72fdaf28" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "a4c84b39543b2535c88138bc970a7fda6eee410d1381315ef1609c76efd24f2e" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -3455,6 +3479,7 @@ jobs:
           fi
           if [ "$STAGE" != deploy ]; then
             echo "::error::next-stage is $STAGE, not deploy; refusing"
+            case "$STAGE" in await-review) tcli gate --repo "$GITHUB_REPOSITORY" --pr "$PR" --requesters "" --id "$ID" --tier "$TIER" --config "$ZFORGE_CONFIG" --kind await-review --code "${TIP_CODE:-unknown}" --facts "$FACTS" || echo "::warning::the await-review comment could not be posted" ;; esac
             exit 1
           fi
           if ckpt_blocked done; then exit 1; fi
@@ -3552,7 +3577,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "5a167daf01f4f52e22300116ae5f6a764ff0d4a926688217388fa1df72fdaf28" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "a4c84b39543b2535c88138bc970a7fda6eee410d1381315ef1609c76efd24f2e" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -3584,25 +3609,6 @@ jobs:
               return 1
             fi
           }
-          say_take() {
-            local f=zforge-work/say.md copy="$RUNS/say-$ITER.md"
-            SAY=""
-            if [ ! -e "$f" ] && [ ! -L "$f" ]; then return 0; fi
-            rm -f -- "$copy"
-            if [ -L zforge-work ] || [ -L "$f" ] || [ ! -f "$f" ] || [ "$(stat -c %h -- "$f" 2> /dev/null)" != 1 ] \
-              || ! dd if="$f" of="$copy" iflag=nofollow,nonblock bs=512 count=40 status=none 2> /dev/null || [ "$(wc -c < "$copy")" -gt 20000 ]; then
-              echo "::warning::zforge-work/say.md was not posted: it must be a regular file of at most 20,000 bytes"
-              return 0
-            fi
-            SAY="$copy"
-          }
-          answers_take() {
-            local f=zforge-work/review/answers.json
-            rm -f -- "$RUNS/answers-$ITER.json"
-            [ -n "${HUMAN_FIX:-}" ] && [ -z "${CI_FIX_RUN:-}" ] || return 0
-            if [ -L zforge-work ] || [ -L zforge-work/review ] || [ -L "$f" ] || [ ! -f "$f" ] || [ "$(stat -c %h -- "$f" 2> /dev/null)" != 1 ]; then return 0; fi
-            dd if="$f" of="$RUNS/answers-$ITER.json" iflag=nofollow,nonblock bs=512 count=200 status=none 2> /dev/null || rm -f -- "$RUNS/answers-$ITER.json"
-          }
           say_post() {
             [ -n "$SAY" ] || return 0
             local out="$SAY.post"
@@ -3620,16 +3626,6 @@ jobs:
           }
           side_comment() {
             if [ -z "$LIMIT_TEXT" ]; then comment "$1"; else echo "zforge: not posted, the run stopped at a usage limit: ${1//::/ }"; fi
-          }
-          give_back() {
-            local tip commit
-            fresh_repo
-            tip="$(own_sha)" || return 1
-            fgit fetch -q --no-tags "$ORIGIN_URL" "+refs/heads/zforge/$ID:refs/remotes/tip" || return 1
-            [ "$(fgit rev-parse refs/remotes/tip)" = "$tip" ] || return 1
-            commit="$(printf 'zforge: %s for %s\n\n%s\n' "$1" "$ID" "$2" | GIT_AUTHOR_NAME=zforge-bot GIT_AUTHOR_EMAIL=zforge-bot@zforge.invalid \
-              GIT_COMMITTER_NAME=zforge-bot GIT_COMMITTER_EMAIL=zforge-bot@zforge.invalid fgit commit-tree "$tip^{tree}" -p "$tip")" || return 1
-            fgit push -q --force-with-lease="refs/heads/zforge/$ID:$tip" "$ORIGIN_URL" "$commit:refs/heads/zforge/$ID" || return 1
           }
           limit_free() {
             local line
@@ -3732,6 +3728,15 @@ jobs:
             if [ -n "${CMD_IN:-}" ]; then
               { [ ! -f "$CMD_IN/feedback.md" ] || cp -- "$CMD_IN/feedback.md" zforge-work/; } && { [ ! -f "$CMD_IN/human-findings.json" ] || { mkdir -p zforge-work/review && cp -- "$CMD_IN/human-findings.json" zforge-work/review/; }; } || return 1
             fi
+            case "$stage" in
+              build | verify | ai-review | ai-fix)
+                if [ -n "$PR" ]; then
+                  rm -f -- "$RUNS/people-$ITER.md"
+                  tcli command people --repo "$GITHUB_REPOSITORY" --pr "$PR" --stage "$stage" --facts "$FACTS" --out "$RUNS/people-$ITER.md" || echo "::warning::what people wrote on the pull request could not be read; the agent runs without it"
+                  [ ! -f "$RUNS/people-$ITER.md" ] || cp -- "$RUNS/people-$ITER.md" zforge-work/people.md || return 1
+                fi
+                ;;
+            esac
             export ZFORGE_STAGE="$stage"
             RUN_NOTE=""
             case "$stage" in build | ai-fix | resolve) RUN_NOTE=" Time limit: zforge stops this run after $((HARNESS_TIMEOUT / 60)) minutes. A full run of the tests costs part of that time: during a task run the tests of that task, and when the full suite is slow run it once, before the last commit." ;; esac
@@ -3768,7 +3773,6 @@ jobs:
               echo "::error::the $stage agent run failed (exit status $rc); what it reported follows"
               node -e 'const E=process.env;const S=Object.entries(E).filter(([k,v])=>v&&v.length>=4&&(/TOKEN|KEY|SECRET|PASSWORD/.test(k)||k===E.ZFORGE_CREDENTIAL_ENV)).flatMap((e)=>[e[1],JSON.stringify(e[1]).slice(1,-1)]);const red=(t)=>{const m=[];for(const v of S)for(let i=t.indexOf(v);i>=0;i=t.indexOf(v,i+1))m.push([i,i+v.length]);m.sort((a,b)=>a[0]-b[0]);let o="",at=0;for(const [a,b] of m){if(b<=at)continue;if(a>=at)o+=t.slice(at,a)+"[REDACTED]";at=b}return o+t.slice(at)};const say=(s)=>console.log("agent: "+red(String(s)).replace(/##\[|::|[\u0000-\u001f]/g," ").slice(0,600));const t=require("fs").readFileSync(process.argv[1],"utf8");let o;try{o=[JSON.parse(t)]}catch{o=t.split("\n").map((l)=>{try{return JSON.parse(l)}catch{return null}})}o=o.filter((x)=>x&&typeof x==="object"&&!Array.isArray(x));if(!t.trim())say("no output");else if(!o.length)say("output was not JSON: "+t);else{const b=o.filter((x)=>x.is_error===true||x.type==="error"||x.level==="error"||x.status==="error"||x.error);if(!b.length)say("no error event; the last event was "+JSON.stringify(o[o.length-1].type));for(const x of b.slice(-5))say(JSON.stringify({type:x.type,subtype:x.subtype,status:x.status,error:x.error,errors:x.errors,result:x.is_error?x.result:undefined}))}' "$result" 2> /dev/null || echo "agent: no readable output"
             fi
-            if [ "$stage" != ai-review ] && [ "$viol" -eq 0 ] && [ -n "$TDIR" ]; then ckpt_confirm || bad=1; fi
             local agent=""
             if [ "$stage" = ai-fix ] && [ -n "${CI_FIX_RUN:-}" ]; then agent=ci-fix; elif [ "$stage" = ai-fix ] && [ -n "${HUMAN_FIX:-}" ]; then agent=human-fix; fi
             if [ -n "$TDIR" ] && ! tcli cost record --change "$ID" --from "$result" --config "$ZFORGE_CONFIG" --stage "$stage" ${agent:+--agent "$agent"}; then
@@ -3793,6 +3797,7 @@ jobs:
             if [ -n "$stopped" ] && { [ "$stage" = build ] || [ "$stage" = ai-fix ]; }; then keep_unfinished "$stage"
               SAVED_NOTE="$SAVED_NOTE$LEFT_OUT"
             elif [ "$stage" = ai-fix ]; then keep_unpushed "$bad"; fi
+            if [ "$stage" != ai-review ] && [ "$viol" -eq 0 ] && [ -n "$TDIR" ]; then ckpt_confirm || bad=1; fi
             TESTS_RAN=""
             TESTED_SIG=""
             TESTS_FAILED=""
@@ -3982,7 +3987,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "5a167daf01f4f52e22300116ae5f6a764ff0d4a926688217388fa1df72fdaf28" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "a4c84b39543b2535c88138bc970a7fda6eee410d1381315ef1609c76efd24f2e" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4054,7 +4059,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "5a167daf01f4f52e22300116ae5f6a764ff0d4a926688217388fa1df72fdaf28" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "a4c84b39543b2535c88138bc970a7fda6eee410d1381315ef1609c76efd24f2e" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4151,7 +4156,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "5a167daf01f4f52e22300116ae5f6a764ff0d4a926688217388fa1df72fdaf28" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "a4c84b39543b2535c88138bc970a7fda6eee410d1381315ef1609c76efd24f2e" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4175,6 +4180,7 @@ jobs:
           fi
           if [ "$STAGE" != deploy ]; then
             echo "::error::next-stage is $STAGE, not deploy; refusing"
+            case "$STAGE" in await-review) tcli gate --repo "$GITHUB_REPOSITORY" --pr "$PR" --requesters "" --id "$ID" --tier "$TIER" --config "$ZFORGE_CONFIG" --kind await-review --code "${TIP_CODE:-unknown}" --facts "$FACTS" || echo "::warning::the await-review comment could not be posted" ;; esac
             exit 1
           fi
           if ckpt_blocked done; then exit 1; fi

@@ -1,17 +1,17 @@
 {
-  "cliSha256": "1dd3bc6e3bb6d644001934f3b3fdeb0962817ed616ef34756ba51218d486724e",
+  "cliSha256": "49aa60c6573d02a6009d8f7f16e3515b85a4d9373672e416b43f9e5e49b69718",
   "files": {
     ".claude/agents/reviewer.md": "8f3f92980a04f847a4d4b922edc00470bbcf9b031b7f95814209b36d596990b1",
-    ".claude/skills/zforge-build/SKILL.md": "afa1d06dd747e64229ce871757dbb6656cb2d5700ba7b34f6dc5a8cca322b275",
+    ".claude/skills/zforge-build/SKILL.md": "ebf04377fcfcbec7077253b75c32d8308c29bb83c08c56b3fd2e43b9732df116",
     ".claude/skills/zforge-checkpoint/SKILL.md": "b3663b899d4aa2f494895e350e8a2042834babea7f936c35c42f82308eb452c7",
     ".claude/skills/zforge-deploy/SKILL.md": "248fcdf572b40939a87ecd895e39164bab39bf441e64172038a5a77834c72c35",
-    ".claude/skills/zforge-intake/SKILL.md": "9480485468bf1fe2d9020d0c998785c156d0a69a50df6dbf4d088bf6f41f3313",
+    ".claude/skills/zforge-intake/SKILL.md": "8101d4b205461145f7f16c2e36b8f606d2f9906690cc95187baf8125fd6c0e48",
     ".claude/skills/zforge-plan/SKILL.md": "00540148e64843a122d43b7300979345ba473870492cba0ff4cfd4a5bbf7764b",
-    ".claude/skills/zforge-review/SKILL.md": "a716b5f66bd0d0ffddbd0a27a665f397da08d2ecf5ce320e812c23ccb1d769ea",
+    ".claude/skills/zforge-review/SKILL.md": "7b46e32a362c8c594f8a4b8b83c1dcf9d696ef8e7cc6111b6a44dbd950ac8dca",
     ".claude/skills/zforge-second-look/SKILL.md": "ee732d3fea9dd7d4319285ed635a795bb4b5c946c61150fd4167c5a94b4de6cd",
-    ".claude/skills/zforge-verify/SKILL.md": "485d0e5f69d559417eca166238bec665946f2113da9ffcc1f66431e9d944aa9a",
+    ".claude/skills/zforge-verify/SKILL.md": "97cb9620f0a43761e3257e060f247b5bba682f0abe418d98f133f8fba7028b39",
     ".github/ISSUE_TEMPLATE/zforge-change.yml": "d87e1e9f7dbdf80ef577121c8d3c7469e5ee3142dfe0c2f28d435f032eb0ad71",
-    ".github/workflows/zforge.yml": "8ec07bf62f0fcf07b88f2c68e501c4d4a1f064dad743f19a2b2bb84bdef1d092",
+    ".github/workflows/zforge.yml": "e95442fce01710a22a196914f2b2472327fd6d082f9903744548fa717d8b8a47",
     ".zforge/packs/azurite/README.md": "dc587b966b2d5c515ed96219a4c1489c75b951963b8ea75fdea5c8d1c02128ad",
     ".zforge/packs/azurite/pack.yaml": "c3bf18fbf489dc2098bb393ed39075eb25fdd7646f0b33c92e3951817e2be917",
     ".zforge/packs/container/README.md": "9fc15ea9d8f27e555507eb265d7e2ee5215a72b10732252e74dacaca360c4dbd",
@@ -20,7 +20,7 @@
     ".zforge/packs/gcp-emulators/pack.yaml": "9501cf3079c6aeed0237269fe8d3954e9c8848316dcd159db9bd90d88ea60cb5",
     ".zforge/packs/localstack/README.md": "b11bfc95eab327f7520e13f5fc9c0e986720213b88c19c9d79f56d1b32ca267a",
     ".zforge/packs/localstack/pack.yaml": "fb9c78519b1e2322e1b693e95e498e93d90404a8e72c94d258fc4c4c6e6c116b",
-    ".zforge/prelude.sh": "a92e4ace83d84b58b3af9c9536db2ff7263478eeef86a581923c03ee0f8144ca"
+    ".zforge/prelude.sh": "d0e2ebcc370980a6fc63fc1b8ebec9567c0ac9e8b960945a6ad4a2aed24ec703"
   },
   "harness": "claude-code",
   "owner": "@iAveshh",
