@@ -1,7 +1,7 @@
 import { invalid, notFound } from '../http/errors.js';
 import { formWhole, MAX_ID, readWhole } from '../http/input.js';
 import type { Route } from '../http/router.js';
-import { listOrdersOfCustomer, type OrderSummary } from '../orders/store.js';
+import { listOrdersOfCustomer, newestOrderByCustomer, type OrderSummary } from '../orders/store.js';
 import { listPriceListNames } from '../price-lists/store.js';
 import { shortCode } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
@@ -23,7 +23,7 @@ const addressOf = (customer: Customer) =>
     .filter(Boolean)
     .join(', ');
 
-function customersPage(customers: Customer[]): Html {
+function customersPage(customers: Customer[], lastOrders: Awaited<ReturnType<typeof newestOrderByCustomer>>): Html {
   return layout(
     'Customers',
     html`<div class="table">
@@ -34,17 +34,20 @@ function customersPage(customers: Customer[]): Html {
               <th>Short</th>
               <th>Email</th>
               <th>Address</th>
+              <th>Last order</th>
             </tr>
           </thead>
           <tbody>
-            ${customers.map(
-              (customer) => html`<tr>
+            ${customers.map((customer) => {
+              const last = lastOrders.get(customer.id);
+              return html`<tr>
                 <td class="name"><a href="/customers/${customer.id}">${customer.name}</a></td>
                 <td class="short">${shortCode(customer.name)}</td>
                 <td>${customer.email}</td>
                 <td class="name">${addressOf(customer)}</td>
-              </tr>`,
-            )}
+                <td class="last-order">${last ? html`<a href="/orders/${last.id}">${day(last.createdAt)}</a>` : 'none'}</td>
+              </tr>`;
+            })}
           </tbody>
         </table>
       </div>
@@ -149,7 +152,10 @@ export const customerRoutes: Route[] = [
   {
     method: 'GET',
     path: '/customers',
-    handle: async ({ pool }) => ({ page: customersPage(await listCustomers(pool)) }),
+    handle: async ({ pool }) => {
+      const [customers, lastOrders] = await Promise.all([listCustomers(pool), newestOrderByCustomer(pool)]);
+      return { page: customersPage(customers, lastOrders) };
+    },
   },
   {
     method: 'GET',
