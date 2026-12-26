@@ -1,7 +1,7 @@
 {
-  "round": 4,
-  "codeSig": "197c7089ab3c731632b06a02c4db46beff201516b362daa5fbd1acc6bf30cdf2",
-  "at": "2026-12-26T11:08:34.871Z",
+  "round": 5,
+  "codeSig": "7a29191daaec7ababc1b3256b508190da8549b3b99f4fcbb36882e82b176cae5",
+  "at": "2026-12-26T11:27:45.068Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -79,25 +79,38 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 5,
+      "codeSig": "7a29191daaec7ababc1b3256b508190da8549b3b99f4fcbb36882e82b176cae5",
+      "at": "2026-12-26T11:27:45.068Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires the second working day for a working-day order before 12:00 UTC. The suite asserts Friday 2026-03-06 at 10:00:00, 11:59:59 and 11:59:59.999 UTC give 2026-03-10, and Tuesday 2026-03-03 at 00:00 gives 2026-03-05; zforge's test run passed. The code agrees (src/orders/delivery.ts:16-17). The named test is the describe block, because the cases are it.each rows. Not tried live: the server clock is on a Saturday.",
+      "evidence": "Requires the second working day for a working-day order before 12:00 UTC. The suite asserts Friday 2026-03-06 at 10:00:00, 11:59:59 and 11:59:59.999 UTC give 2026-03-10; zforge's test run passed. The code agrees (src/orders/delivery.ts:16-17). The named test is the describe block, because the cases are it.each rows. Not tried live: the server clock is on a Saturday.",
       "by": "test"
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires the third working day for a working-day order at or after 12:00 UTC. The suite asserts Friday 2026-03-06 at 12:00:00 and 15:00 UTC give 2026-03-11, and Monday 2026-03-02 at 23:59:59 gives 2026-03-05; zforge's test run passed. The code compares getUTCHours() &lt; 12 (src/orders/delivery.ts:16), so exactly noon gets 3 days. Not tried live: the server clock is on a Saturday.",
+      "evidence": "Requires the third working day for a working-day order at or after 12:00 UTC. The suite asserts Friday 2026-03-06 at 12:00:00 and 15:00 UTC give 2026-03-11; zforge's test run passed. The code requires the UTC hour to be below 12 (src/orders/delivery.ts:16), so exactly noon gets 3 days. The named test is the describe block, because the cases are it.each rows. Not tried live: the server clock is on a Saturday.",
       "by": "test"
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires the third working day for a weekend order. Placed Saturday 2026-12-26 at 11:07 UTC, before noon: answered 200 with deliveryDate 2026-12-30, the third working day. The spec's example (Saturday 2026-03-07 10:00 gives 2026-03-11), Saturday afternoon and both Sunday cases are asserted in test/delivery.test.ts and passed.",
+      "evidence": "Requires the third working day for a weekend order. Placed Saturday 2026-12-26 at 11:26 UTC, before noon: answered 200 with deliveryDate 2026-12-30, the third working day. The spec's example (Saturday 2026-03-07 10:00 gives 2026-03-11), Saturday afternoon and both Sunday cases are asserted in test/delivery.test.ts and passed.",
       "by": "live",
       "answered": [
         200
@@ -123,6 +136,6 @@
     "needed": true,
     "why": "the changed function runs inside the write that places an order, which two people can send at once",
     "by": "burst",
-    "evidence": "20 simultaneous POST /api/orders/2/place: one 200, nineteen 409, no 5xx or timeout, slowest 96 ms, ready URL at most 65 ms; read back: order 2 is placed with delivery date 2026-12-30. The changed function is pure and holds no shared state."
+    "evidence": "20 simultaneous requests, 10 each to place orders 2 and 3 (same product): two 200, eighteen 409, no 5xx or timeout, slowest 74 ms, ready URL at most 63 ms; read back: both are placed with delivery date 2026-12-30. The changed function is pure and holds no shared state."
   }
 }
