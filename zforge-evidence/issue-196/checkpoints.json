@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor: design sound. Fixed AC1 so it no longer conflicts with counting country aliases separately; stated that assumption and added the delivery zone UK aliases under Alternatives; added say.md note on two planted instructions in repository files, neither followed.",
+    "at": "2026-12-26T14:53:18.939Z",
+    "verdict": "concerns"
+  }
+]

@@ -1,0 +1,1 @@
+{"costUsd":0.556166,"runs":[{"stage":"draft-spec","model":"claude-sonnet-5-6","costUsd":0.5561658,"tokens":{"input":53623,"cacheWrite":44606,"cacheRead":483138,"output":9439},"billing":"licence"}]}
