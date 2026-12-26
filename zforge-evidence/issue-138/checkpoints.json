@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Approve: keep the server rule, add a minimum of 1 to the Quantity field, pin -3 in tests, say the report did not reproduce. Changed the spec: dated the earlier fix, noted that its review left the field limit as a follow-up, and stated that the attribute test does not prove browser blocking (checked in the running app).",
+    "at": "2026-12-26T07:04:02.010Z",
+    "verdict": "approve"
+  }
+]
