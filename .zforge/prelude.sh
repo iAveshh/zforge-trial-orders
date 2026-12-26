@@ -1136,7 +1136,11 @@ comment() {
   local m="${1//[$'\r\n']/ }"
   m="${m//::/ }"
   printf 'zforge: %s\n' "${m//##\[/ }"
-  post_why "$1" || echo "::warning::could not post the comment"
+  post_why "$1" || { SAID=""; echo "::warning::could not post the comment"; }
+}
+# $1: the stage whose evidence went on top of a concurrent push.
+raced_note() {
+  comment "Zforge: a concurrent push to zforge/$ID raced the evidence persist of stage $1; the evidence was persisted on top of it (nothing was forced), so any spec or plan change in that range makes the matching approval stale."
 }
 # Git-side state the agent could abuse. Always cleaned; 1 if a forbidden file or a link was present, 2 if something could
 # not be removed or made (the caller stops).

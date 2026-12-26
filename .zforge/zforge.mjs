@@ -314,26 +314,26 @@ var require_directives = __commonJS({
           this.tags = Object.assign({}, _Directives.defaultTags);
           this.atNextDocument = false;
         }
-        const parts = line.trim().split(/[ \t]+/);
-        const name = parts.shift();
+        const parts2 = line.trim().split(/[ \t]+/);
+        const name = parts2.shift();
         switch (name) {
           case "%TAG": {
-            if (parts.length !== 2) {
+            if (parts2.length !== 2) {
               onError(0, "%TAG directive should contain exactly two parts");
-              if (parts.length < 2)
+              if (parts2.length < 2)
                 return false;
             }
-            const [handle, prefix] = parts;
+            const [handle, prefix] = parts2;
             this.tags[handle] = prefix;
             return true;
           }
           case "%YAML": {
             this.yaml.explicit = true;
-            if (parts.length !== 1) {
+            if (parts2.length !== 1) {
               onError(0, "%YAML directive should contain exactly one part");
               return false;
             }
-            const [version2] = parts;
+            const [version2] = parts2;
             if (version2 === "1.1" || version2 === "1.2") {
               this.yaml.version = version2;
               return true;
@@ -2694,8 +2694,8 @@ ${cn.comment}` : item.comment;
     }
     function createPairs(schema, iterable, ctx) {
       const { replacer } = ctx;
-      const pairs2 = new YAMLSeq.YAMLSeq(schema);
-      pairs2.tag = "tag:yaml.org,2002:pairs";
+      const pairs3 = new YAMLSeq.YAMLSeq(schema);
+      pairs3.tag = "tag:yaml.org,2002:pairs";
       let i = 0;
       if (iterable && Symbol.iterator in Object(iterable))
         for (let it of iterable) {
@@ -2719,11 +2719,11 @@ ${cn.comment}` : item.comment;
           } else {
             key = it;
           }
-          pairs2.items.push(Pair.createPair(key, value, ctx));
+          pairs3.items.push(Pair.createPair(key, value, ctx));
         }
-      return pairs2;
+      return pairs3;
     }
-    var pairs = {
+    var pairs2 = {
       collection: "seq",
       default: false,
       tag: "tag:yaml.org,2002:pairs",
@@ -2731,7 +2731,7 @@ ${cn.comment}` : item.comment;
       createNode: createPairs
     };
     exports.createPairs = createPairs;
-    exports.pairs = pairs;
+    exports.pairs = pairs2;
     exports.resolvePairs = resolvePairs;
   }
 });
@@ -2744,7 +2744,7 @@ var require_omap = __commonJS({
     var toJS = require_toJS();
     var YAMLMap = require_YAMLMap();
     var YAMLSeq = require_YAMLSeq();
-    var pairs = require_pairs();
+    var pairs2 = require_pairs();
     var YAMLOMap = class _YAMLOMap extends YAMLSeq.YAMLSeq {
       constructor() {
         super();
@@ -2780,7 +2780,7 @@ var require_omap = __commonJS({
         return map2;
       }
       static from(schema, iterable, ctx) {
-        const pairs$1 = pairs.createPairs(schema, iterable, ctx);
+        const pairs$1 = pairs2.createPairs(schema, iterable, ctx);
         const omap2 = new this();
         omap2.items = pairs$1.items;
         return omap2;
@@ -2794,7 +2794,7 @@ var require_omap = __commonJS({
       default: false,
       tag: "tag:yaml.org,2002:omap",
       resolve(seq, onError) {
-        const pairs$1 = pairs.resolvePairs(seq, onError);
+        const pairs$1 = pairs2.resolvePairs(seq, onError);
         const seenKeys = [];
         for (const { key } of pairs$1.items) {
           if (identity.isScalar(key)) {
@@ -3070,9 +3070,9 @@ var require_timestamp = __commonJS({
     var stringifyNumber = require_stringifyNumber();
     function parseSexagesimal(str2, asBigInt) {
       const sign = str2[0];
-      const parts = sign === "-" || sign === "+" ? str2.substring(1) : str2;
+      const parts2 = sign === "-" || sign === "+" ? str2.substring(1) : str2;
       const num = (n) => asBigInt ? BigInt(n) : Number(n);
-      const res = parts.replace(/_/g, "").split(":").reduce((res2, p) => res2 * num(60) + num(p), num(0));
+      const res = parts2.replace(/_/g, "").split(":").reduce((res2, p) => res2 * num(60) + num(p), num(0));
       return sign === "-" ? num(-1) * res : res;
     }
     function stringifySexagesimal(node2) {
@@ -3088,18 +3088,18 @@ var require_timestamp = __commonJS({
         value *= num(-1);
       }
       const _60 = num(60);
-      const parts = [value % _60];
+      const parts2 = [value % _60];
       if (value < 60) {
-        parts.unshift(0);
+        parts2.unshift(0);
       } else {
-        value = (value - parts[0]) / _60;
-        parts.unshift(value % _60);
+        value = (value - parts2[0]) / _60;
+        parts2.unshift(value % _60);
         if (value >= 60) {
-          value = (value - parts[0]) / _60;
-          parts.unshift(value);
+          value = (value - parts2[0]) / _60;
+          parts2.unshift(value);
         }
       }
-      return sign + parts.map((n) => String(n).padStart(2, "0")).join(":").replace(/000000\d*$/, "");
+      return sign + parts2.map((n) => String(n).padStart(2, "0")).join(":").replace(/000000\d*$/, "");
     }
     var intTime = {
       identify: (value) => typeof value === "bigint" || Number.isInteger(value),
@@ -3165,7 +3165,7 @@ var require_schema3 = __commonJS({
     var int2 = require_int2();
     var merge2 = require_merge();
     var omap = require_omap();
-    var pairs = require_pairs();
+    var pairs2 = require_pairs();
     var set2 = require_set();
     var timestamp = require_timestamp();
     var schema = [
@@ -3185,7 +3185,7 @@ var require_schema3 = __commonJS({
       binary.binary,
       merge2.merge,
       omap.omap,
-      pairs.pairs,
+      pairs2.pairs,
       set2.set,
       timestamp.intTime,
       timestamp.floatTime,
@@ -3211,7 +3211,7 @@ var require_tags = __commonJS({
     var binary = require_binary();
     var merge2 = require_merge();
     var omap = require_omap();
-    var pairs = require_pairs();
+    var pairs2 = require_pairs();
     var schema$2 = require_schema3();
     var set2 = require_set();
     var timestamp = require_timestamp();
@@ -3237,7 +3237,7 @@ var require_tags = __commonJS({
       merge: merge2.merge,
       null: _null4.nullTag,
       omap: omap.omap,
-      pairs: pairs.pairs,
+      pairs: pairs2.pairs,
       seq: seq.seq,
       set: set2.set,
       timestamp: timestamp.timestamp
@@ -3246,7 +3246,7 @@ var require_tags = __commonJS({
       "tag:yaml.org,2002:binary": binary.binary,
       "tag:yaml.org,2002:merge": merge2.merge,
       "tag:yaml.org,2002:omap": omap.omap,
-      "tag:yaml.org,2002:pairs": pairs.pairs,
+      "tag:yaml.org,2002:pairs": pairs2.pairs,
       "tag:yaml.org,2002:set": set2.set,
       "tag:yaml.org,2002:timestamp": timestamp.timestamp
     };
@@ -6046,9 +6046,9 @@ var require_lexer = __commonJS({
         }
       }
       *parseQuotedScalar() {
-        const quote2 = this.charAt(0);
-        let end = this.buffer.indexOf(quote2, this.pos + 1);
-        if (quote2 === "'") {
+        const quote3 = this.charAt(0);
+        let end = this.buffer.indexOf(quote3, this.pos + 1);
+        if (quote3 === "'") {
           while (end !== -1 && this.buffer[end + 1] === "'")
             end = this.buffer.indexOf("'", end + 2);
         } else {
@@ -7688,7 +7688,7 @@ var require_scan = __commonJS({
       const scanToEnd = opts.parts === true || opts.tokens === true || opts.scanToEnd === true;
       const slashes = [];
       const tokens = [];
-      const parts = [];
+      const parts2 = [];
       let str2 = input2;
       let index = -1;
       let start = 0;
@@ -7954,20 +7954,20 @@ var require_scan = __commonJS({
             state2.maxDepth += tokens[idx].depth;
           }
           if (i >= start) {
-            parts.push(value2);
+            parts2.push(value2);
             prevIndex = i;
           }
         }
         const n = prevIndex !== void 0 ? prevIndex + 1 : start;
         const value = input2.slice(n);
-        parts.push(value);
+        parts2.push(value);
         if (opts.tokens && prevIndex && prevIndex + 1 < input2.length) {
           tokens[tokens.length - 1].value = value;
           depth(tokens[tokens.length - 1]);
           state2.maxDepth += tokens[tokens.length - 1].depth;
         }
         state2.slashes = slashes;
-        state2.parts = parts;
+        state2.parts = parts2;
       }
       return state2;
     };
@@ -8005,10 +8005,10 @@ var require_parse = __commonJS({
       return `Missing ${type}: "${char}" - use "\\\\${char}" to match literal characters`;
     };
     var splitTopLevel = (input2) => {
-      const parts = [];
+      const parts2 = [];
       let bracket = 0;
       let paren = 0;
-      let quote2 = 0;
+      let quote3 = 0;
       let value = "";
       let escaped2 = false;
       for (const ch of input2) {
@@ -8023,11 +8023,11 @@ var require_parse = __commonJS({
           continue;
         }
         if (ch === '"') {
-          quote2 = quote2 === 1 ? 0 : 1;
+          quote3 = quote3 === 1 ? 0 : 1;
           value += ch;
           continue;
         }
-        if (quote2 === 0) {
+        if (quote3 === 0) {
           if (ch === "[") {
             bracket++;
           } else if (ch === "]" && bracket > 0) {
@@ -8038,7 +8038,7 @@ var require_parse = __commonJS({
             } else if (ch === ")" && paren > 0) {
               paren--;
             } else if (ch === "|" && paren === 0) {
-              parts.push(value);
+              parts2.push(value);
               value = "";
               continue;
             }
@@ -8046,8 +8046,8 @@ var require_parse = __commonJS({
         }
         value += ch;
       }
-      parts.push(value);
-      return parts;
+      parts2.push(value);
+      return parts2;
     };
     var isPlainBranch = (branch) => {
       let escaped2 = false;
@@ -8104,7 +8104,7 @@ var require_parse = __commonJS({
       }
       let bracket = 0;
       let paren = 0;
-      let quote2 = 0;
+      let quote3 = 0;
       let escaped2 = false;
       for (let i = 1; i < pattern.length; i++) {
         const ch = pattern[i];
@@ -8117,10 +8117,10 @@ var require_parse = __commonJS({
           continue;
         }
         if (ch === '"') {
-          quote2 = quote2 === 1 ? 0 : 1;
+          quote3 = quote3 === 1 ? 0 : 1;
           continue;
         }
-        if (quote2 === 1) {
+        if (quote3 === 1) {
           continue;
         }
         if (ch === "[") {
@@ -8800,8 +8800,8 @@ var require_parse = __commonJS({
             continue;
           }
           while (rest.slice(0, 3) === "/**") {
-            const after = input2[state2.index + 4];
-            if (after && after !== "/") {
+            const after2 = input2[state2.index + 4];
+            if (after2 && after2 !== "/") {
               break;
             }
             rest = rest.slice(3);
@@ -12127,10 +12127,10 @@ var $ZodCIDRv4 = /* @__PURE__ */ $constructor("$ZodCIDRv4", (inst, def) => {
   $ZodStringFormat.init(inst, def);
 });
 function isValidCIDRv6(value) {
-  const parts = value.split("/");
-  if (parts.length !== 2)
+  const parts2 = value.split("/");
+  if (parts2.length !== 2)
     return false;
-  const [address, prefix] = parts;
+  const [address, prefix] = parts2;
   if (!prefix)
     return false;
   const prefixNum = Number(prefix);
@@ -14007,9 +14007,9 @@ function partPattern(schema) {
   const inner = def.innerType ?? schema._zod.innerType;
   if (inner) {
     const before = inner._zod.pattern?.source;
-    const after = partPattern(inner);
-    if (own2 && before && after && after !== before) {
-      return own2.replace(cleanRegex(before), () => cleanRegex(after));
+    const after2 = partPattern(inner);
+    if (own2 && before && after2 && after2 !== before) {
+      return own2.replace(cleanRegex(before), () => cleanRegex(after2));
     }
     return own2;
   }
@@ -14429,16 +14429,16 @@ var memo = {
           lastCtx = ctx;
           lastBucket = bucket;
         }
-        const hit = bucket.get(input2);
-        if (hit) {
-          payload.value = hit.value;
-          if (hit.issues) {
-            if (hit.issues.length)
-              payload.issues.push(...cloneIssues(hit.issues));
+        const hit2 = bucket.get(input2);
+        if (hit2) {
+          payload.value = hit2.value;
+          if (hit2.issues) {
+            if (hit2.issues.length)
+              payload.issues.push(...cloneIssues(hit2.issues));
           } else {
             payload.memo = true;
             state2.backEdges ?? (state2.backEdges = /* @__PURE__ */ new WeakSet());
-            state2.backEdges.add(hit.value);
+            state2.backEdges.add(hit2.value);
           }
           return payload;
         }
@@ -24587,10 +24587,10 @@ function _readonly(Class2, innerType) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _templateLiteral(Class2, parts, params) {
+function _templateLiteral(Class2, parts2, params) {
   return new Class2({
     type: "template_literal",
-    parts,
+    parts: parts2,
     ...normalizeParams(params)
   });
 }
@@ -24998,28 +24998,28 @@ function foldObjects(members2) {
     objects.push(member);
   }
   const properties = {};
-  const required4 = /* @__PURE__ */ new Set();
+  const required5 = /* @__PURE__ */ new Set();
   for (const object2 of objects) {
     for (const key in object2.properties) {
       if (Object.prototype.hasOwnProperty.call(properties, key))
         continue;
-      const parts = [];
+      const parts2 = [];
       for (const other of objects) {
         const part = other.properties?.[key] ?? undeclaredConstraint(other);
         if (part === null || part === void 0)
           continue;
-        if (!parts.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
-          parts.push(part);
+        if (!parts2.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
+          parts2.push(part);
       }
-      const merged = parts.length === 1 ? parts[0] : foldObjects(parts) ?? { allOf: parts };
+      const merged = parts2.length === 1 ? parts2[0] : foldObjects(parts2) ?? { allOf: parts2 };
       assignProp(properties, key, merged);
     }
     for (const key of object2.required ?? [])
-      required4.add(key);
+      required5.add(key);
   }
   const folded = { type: "object", properties };
-  if (required4.size)
-    folded.required = [...required4];
+  if (required5.size)
+    folded.required = [...required5];
   if (objects.every((object2) => object2.additionalProperties === false)) {
     folded.additionalProperties = false;
   } else {
@@ -27743,10 +27743,10 @@ var ZodTemplateLiteral = /* @__PURE__ */ $constructor("ZodTemplateLiteral", (ins
   ZodType.init(inst, def);
   inst._zod.processJSONSchema = (ctx, json3, params) => templateLiteralProcessor(inst, ctx, json3, params);
 });
-function templateLiteral(parts, params) {
+function templateLiteral(parts2, params) {
   return new ZodTemplateLiteral({
     type: "template_literal",
-    parts,
+    parts: parts2,
     ...util_exports.normalizeParams(params)
   });
 }
@@ -28086,24 +28086,24 @@ function canonicalKey(value, seen) {
   seen.add(value);
   try {
     if (Array.isArray(value)) {
-      const parts2 = [];
+      const parts3 = [];
       for (const item of value) {
         const key = canonicalKey(item, seen);
         if (key === null)
           return null;
-        parts2.push(key);
+        parts3.push(key);
       }
-      return `a${parts2.length}:[${parts2.join(",")}]`;
+      return `a${parts3.length}:[${parts3.join(",")}]`;
     }
     const keys = Object.keys(value).sort();
-    const parts = [];
+    const parts2 = [];
     for (const k of keys) {
       const key = canonicalKey(value[k], seen);
       if (key === null)
         return null;
-      parts.push(`${k.length}:${k}=${key}`);
+      parts2.push(`${k.length}:${k}=${key}`);
     }
-    return `o${parts.length}:{${parts.join(",")}}`;
+    return `o${parts2.length}:{${parts2.join(",")}}`;
   } finally {
     seen.delete(value);
   }
@@ -29762,19 +29762,19 @@ function stopsInForce(folder, records3 = loadCheckpoints(folder)) {
     return r.ended !== true;
   });
 }
-function blockingStops(folder, required4, records3) {
-  return stopsInForce(folder, records3).filter((r) => required4.includes(r.id) || STOP_DOCS[r.id] === void 0 && required4.includes("pre-done"));
+function blockingStops(folder, required5, records3) {
+  return stopsInForce(folder, records3).filter((r) => required5.includes(r.id) || STOP_DOCS[r.id] === void 0 && required5.includes("pre-done"));
 }
-function missingCheckpoints(folder, required4) {
+function missingCheckpoints(folder, required5) {
   const records3 = loadCheckpoints(folder);
   const done = new Set(records3.filter(satisfies).map((r) => r.id));
-  const missing = required4.filter((id) => !done.has(id));
-  return [.../* @__PURE__ */ new Set([...missing, ...blockingStops(folder, required4, records3).map((r) => r.id)])];
+  const missing = required5.filter((id) => !done.has(id));
+  return [.../* @__PURE__ */ new Set([...missing, ...blockingStops(folder, required5, records3).map((r) => r.id)])];
 }
-function unaskedCheckpoints(folder, required4) {
+function unaskedCheckpoints(folder, required5) {
   const records3 = loadCheckpoints(folder);
   const answered = new Set([...records3.filter(satisfies), ...stopsInForce(folder, records3)].map((r) => r.id));
-  return required4.filter((id) => !answered.has(id));
+  return required5.filter((id) => !answered.has(id));
 }
 
 // src/review/records.ts
@@ -29924,7 +29924,7 @@ function docOpts(jiraKey, changeId4, tickets = false) {
   return tickets && isJiraChange(changeId4, jiraKey) ? { jiraKey, jiraId: changeId4 } : { jiraKey };
 }
 function checkDocument(kind, text2, opts = {}) {
-  const required4 = kind === "spec" ? SPEC_HEADINGS : PR_HEADINGS;
+  const required5 = kind === "spec" ? SPEC_HEADINGS : PR_HEADINGS;
   const { title, sections: sections2 } = parse5(text2);
   const problems = [];
   if (title === null) problems.push("missing title line");
@@ -29937,12 +29937,12 @@ function checkDocument(kind, text2, opts = {}) {
   }
   const seen = /* @__PURE__ */ new Set();
   for (const s2 of sections2) {
-    if (!required4.includes(s2.name) && !(kind === "pr" && s2.name === PR_TEMPLATE)) problems.push(`unknown section: ${s2.name}`);
+    if (!required5.includes(s2.name) && !(kind === "pr" && s2.name === PR_TEMPLATE)) problems.push(`unknown section: ${s2.name}`);
     else if (seen.has(s2.name)) problems.push(`section out of order: ${s2.name}`);
     seen.add(s2.name);
   }
   let last = -1;
-  for (const name of required4) {
+  for (const name of required5) {
     const at = sections2.findIndex((s2) => s2.name === name);
     if (at < 0) {
       problems.push(`missing section: ${name}`);
@@ -30008,10 +30008,10 @@ function worstOnCommit(reports, app, now) {
   const cands = [...runs, ...latestStatus !== void 0 ? [latestStatus] : []];
   return cands.reduce((w, r) => worse(r, w), void 0);
 }
-function ciReport(required4, commits, now = /* @__PURE__ */ new Date()) {
-  if (required4 === null || required4.length === 0) return { state: "unknown", checks: [] };
+function ciReport(required5, commits, now = /* @__PURE__ */ new Date()) {
+  if (required5 === null || required5.length === 0) return { state: "unknown", checks: [] };
   const read2 = commits.map((c) => ({ ...c, reports: judgeSkips(c.reports) }));
-  const checks = required4.map((req) => {
+  const checks = required5.map((req) => {
     const name = typeof req === "string" ? req : req.name;
     const app = typeof req === "string" ? void 0 : req.app;
     const make = (c, w) => ({ name, result: w.result, conclusion: w.conclusion, commit: c.sha, ...w.checkRunId !== void 0 ? { checkRunId: w.checkRunId } : {} });
@@ -30167,12 +30167,18 @@ var recordHasParent = (record2) => {
   const t = lines.findIndex((l) => l.startsWith("Title: "));
   return t > 0 && /^Parent sha256: [0-9a-f]{64}$/.test(lines[t - 2] ?? "");
 };
-function changedComment(live, summary, planned, approvers) {
+function changedComment(live, summary, planned, approvers, at) {
+  const again = `${capital(approverWords(approvers))} reads the change and approves the spec again: remove the label zforge:spec-approved and add it again (or edit the spec first).`;
   return [
     `<!-- zforge:ticket-changed ${live.sig} -->`,
-    `The ticket ${ticketName(live)} changed after the spec was drafted: ${summary} (${live.key === void 0 ? "issue" : "ticket"} updated ${live.updatedAt}). zforge recorded the new ticket in ticket.md.`,
-    `Any spec approval given before this comment no longer counts. ${capital(approverWords(approvers))} reads the change and approves the spec again: remove the label zforge:spec-approved and add it again (or edit the spec first).`,
-    ...planned ? ["Re-approving means the spec, the plan and the code built so far still fit the edited ticket; zforge does not redo them."] : []
+    `The ticket ${ticketName(live)} changed after the spec was drafted: ${summary} (${live.key === void 0 ? "issue" : "ticket"} updated ${live.updatedAt}). zforge recorded the new ticket in ticket.md.${at === void 0 ? "" : ` [What changed](${at})`}`,
+    "Any spec approval given before this comment no longer counts. Choose:",
+    // Each command only where it runs: revise needs a change without a plan, fix a verified change.
+    ...planned ? [
+      `- The spec, the plan and the code built so far still fit the edited ticket: ${again} zforge does not redo them.`,
+      "- Something is new and the change was verified before: approve again, then comment `/zforge fix <what is new>`.",
+      "- Something is new and the change was not verified yet: no command takes it in; edit spec.md and plan.md on this branch (under zforge-evidence/), then approve both again."
+    ] : [`- The spec still fits: ${again}`, "- Something is new: comment `/zforge revise <what is new>`, and zforge redrafts the spec."]
   ].join("\n");
 }
 async function personComments(comments, permission) {
@@ -30769,13 +30775,13 @@ async function byPeople(items, isPerson) {
   return { kept, left };
 }
 async function feedbackFile(o) {
-  const after = (at) => o.since === void 0 || Number.isNaN(Date.parse(o.since)) || Date.parse(at) > Date.parse(o.since);
+  const after2 = (at) => o.since === void 0 || Number.isNaN(Date.parse(o.since)) || Date.parse(at) > Date.parse(o.since);
   const items = [
     ...o.prComments.filter((c) => c.id !== o.cmd.id && !c.bot).map((c) => ({ login: c.login, at: c.at, where: "pull request comment", body: c.body })),
     ...o.issueComments.filter((c) => !c.bot).map((c) => ({ login: c.login, at: c.at, where: "ticket comment", body: c.body })),
     ...o.reviewComments.map((c) => ({ login: c.login, at: c.at, where: `review comment on ${oneLine3(c.path, 200)}${c.line === void 0 ? "" : ` line ${c.line}`}`, body: c.body })),
     ...o.reviews.filter((r) => typeof r.at === "string").map((r) => ({ login: r.login, at: r.at, where: `review (${oneLine3(r.state ?? "unknown", 30).toLowerCase()})`, body: r.body }))
-  ].filter((x) => x.body.trim() !== "" && !zforgeText(x.body) && after(x.at));
+  ].filter((x) => x.body.trim() !== "" && !zforgeText(x.body) && after2(x.at));
   const { kept, left } = await byPeople(items, o.isPerson);
   const top = kept.slice(0, FEEDBACK_MAX);
   const asked = [...o.earlier ?? [], o.cmd].filter((c) => c.text !== "");
@@ -30933,7 +30939,7 @@ async function humanFindings(o) {
     return true;
   };
   const asked = [...o.earlier ?? [], o.cmd].filter((c) => c.text !== "");
-  const after = (ats) => {
+  const after2 = (ats) => {
     const newest = Math.max(...ats.map((a) => Date.parse(a ?? "")));
     return [...o.earlier ?? [], o.cmd].filter((c) => newest <= Date.parse(c.at)).map((c) => c.id);
   };
@@ -30962,26 +30968,26 @@ async function humanFindings(o) {
       left++;
       continue;
     }
-    const parts = [];
+    const parts2 = [];
     const ats = [];
     for (const c of cs) {
       if (c.body.trim() === "" || zforgeText(c.body) || isBotLogin(c.login) || !await o.isPerson(c.login)) continue;
-      parts.push(`${c.login} (${c.at}): ${lf2(c.body)}`);
+      parts2.push(`${c.login} (${c.at}): ${lf2(c.body)}`);
       ats.push(c.updatedAt ?? c.at);
     }
     const f = {
       file: root.path === "" ? "pull request" : root.path,
       title: `Review thread of ${root.login}: ${oneLine3(root.body, 100)}`,
-      body: trim(parts.join("\n\n"))
+      body: trim(parts2.join("\n\n"))
     };
     if (root.line !== void 0) f.line = root.line;
-    if (add2(`thread ${root.id}`, f, after(ats), root.id)) taken++;
+    if (add2(`thread ${root.id}`, f, after2(ats), root.id)) taken++;
     else left++;
   }
   const latest = latestDecisive([...o.reviews].sort((a, b) => a.id - b.id), (r) => r.at);
   for (const r of latest.values()) {
     if ((r.state ?? "").toUpperCase() !== "CHANGES_REQUESTED" || r.body.trim() === "" || zforgeText(r.body) || isBotLogin(r.login) || !await o.isPerson(r.login)) continue;
-    if (!add2(`review ${r.id}`, { file: "pull request review", title: `Changes requested by ${r.login}`, body: trim(lf2(r.body)) }, after([r.at]))) left++;
+    if (!add2(`review ${r.id}`, { file: "pull request review", title: `Changes requested by ${r.login}`, body: trim(lf2(r.body)) }, after2([r.at]))) left++;
   }
   const answered = new Map([...o.earlier ?? [], o.cmd].flatMap((c) => [...answersFromLog(o.log ?? "", c.id)]));
   const open2 = findings.filter((f) => !answered.has(f.key));
@@ -31627,6 +31633,12 @@ ${scrubSecrets(stdout).slice(0, 500)}`, httpStatus(stdout));
       if (typeof e?.before !== "string" || typeof e.after !== "string" || typeof e.timestamp !== "string") throw new Error("unexpected activity answer");
       return { actor: typeof e.actor?.login === "string" ? e.actor.login : null, at: e.timestamp, before: e.before, after: e.after };
     });
+  }
+  /** The newest commit of `branch` that changed `path`; null when it has none. */
+  async newestCommit(branch, path2) {
+    const out = await this.gh(["api", `repos/${this.repo}/commits?sha=${encodeURIComponent(branch)}&path=${encodeURIComponent(path2)}&per_page=1`]);
+    const sha4 = JSON.parse(out)[0]?.sha;
+    return typeof sha4 === "string" && /^[0-9a-f]{40}$/.test(sha4) ? sha4 : null;
   }
   /** Null when this repository's branch has no pull request. */
   async branchPull(branch) {
@@ -32371,14 +32383,14 @@ async function readRelations(gh, n, parent, repo, project) {
     const r = await gh.issueRelations(n);
     const lookup2 = (b) => project === void 0 ? gh.pullsByHead(b) : gh.pullsByHead(b).catch(() => []);
     const pr = async (i) => ({ ...i, pr: i.sameRepo ? zforgePr(await lookup2(`zforge/${idOf(project, i.number)}`), repo) : null });
-    const parts = [];
+    const parts2 = [];
     if (parent !== null && parent.sameRepo && r.parentParts !== null) {
-      for (const p of r.parentParts.filter((x) => x.sameRepo).slice(0, PARTS_MAX)) parts.push(p.number === n ? { ...p, pr: null } : await pr(p));
-      for (const p of r.parentParts.filter((x) => x.sameRepo).slice(PARTS_MAX)) parts.push({ ...p, pr: null });
+      for (const p of r.parentParts.filter((x) => x.sameRepo).slice(0, PARTS_MAX)) parts2.push(p.number === n ? { ...p, pr: null } : await pr(p));
+      for (const p of r.parentParts.filter((x) => x.sameRepo).slice(PARTS_MAX)) parts2.push({ ...p, pr: null });
     }
     const blockers = [];
     for (const b of r.blockers) blockers.push(await pr(b));
-    return { self: n, read: true, parent, parts, blockers, openOwnParts: r.ownParts.filter((p) => p.sameRepo && p.state === "open").length, ...tag };
+    return { self: n, read: true, parent, parts: parts2, blockers, openOwnParts: r.ownParts.filter((p) => p.sameRepo && p.state === "open").length, ...tag };
   } catch {
     return none;
   }
@@ -32477,7 +32489,7 @@ function featureFile(r, evidence, defaultBranch) {
     j === void 0 ? `This ticket (issue ${r.self}) is ${at < 0 ? "a part" : `part ${at + 1} of ${r.parts.length}`} of a feature: the sub-issues of issue ${r.parent.number} in this repository. Each part is its own change and pull request; merged parts are on ${defaultBranch} already. Build only this ticket's part.` : `This ticket (${j}-${r.self}) is ${at < 0 ? "a part" : `part ${at + 1} of ${r.parts.length}`} of a feature: the child tickets of ${j}-${r.parent.number} in Jira. Each part is its own change and pull request; merged parts are on ${defaultBranch} already. Build only this ticket's part.`,
     ""
   ];
-  const parts = r.read ? [j === void 0 ? "## The parts (live, in the parent's order)" : "## The parts (live, in key order)", ...r.parts.map((p) => `- ${name(p.number)} (${standing(p, r.self, j !== void 0)}): ${oneLine4(p.title, 200)}`), "", ""] : ["## The parts", j === void 0 ? "(not read: the sub-issues could not be read from GitHub)" : "(not read: the child tickets could not be read from Jira)", "", ""];
+  const parts2 = r.read ? [j === void 0 ? "## The parts (live, in the parent's order)" : "## The parts (live, in key order)", ...r.parts.map((p) => `- ${name(p.number)} (${standing(p, r.self, j !== void 0)}): ${oneLine4(p.title, 200)}`), "", ""] : ["## The parts", j === void 0 ? "(not read: the sub-issues could not be read from GitHub)" : "(not read: the child tickets could not be read from Jira)", "", ""];
   const merged = [];
   for (const p of r.parts) {
     if (p.number === r.self || !p.pr?.merged) continue;
@@ -32506,7 +32518,7 @@ Title: ${oneLine4(r.parent.title, 300)}
 
 ${cut2(lf3(r.parent.body), PARENT_BODY_CAP, `[the parent's description was cut at ${PARENT_BODY_CAP} characters]`)}
 `;
-  const top = `${[...head, ...parts].join("\n")}`;
+  const top = `${[...head, ...parts2].join("\n")}`;
   let budget = FEATURE_CAP - bytes(top) - bytes(parent) - 200;
   const kept = [];
   let left = 0;
@@ -32532,12 +32544,12 @@ async function featureContext(gh, o) {
     const read2 = (name) => o.blob(p.number, name).catch(() => null);
     evidence.set(p.number, { spec: await read2("spec.md"), pr: await read2("pr.md") });
   }
-  const parts = o.project === void 0 ? partsStop(relations) : o.prOpen === true ? null : jiraPartsStop(relations);
+  const parts2 = o.project === void 0 ? partsStop(relations) : o.prOpen === true ? null : jiraPartsStop(relations);
   const blocked = o.project === void 0 ? blockedStop(relations, o.labelKey) : jiraBlockedStop(relations, o.run, o.prOpen === true);
   return {
     relations,
     feature: featureFile(relations, evidence, o.defaultBranch),
-    stop: parts !== null ? { kind: "parts", text: parts } : blocked !== null ? { kind: "blocked", text: blocked } : null
+    stop: parts2 !== null ? { kind: "parts", text: parts2 } : blocked !== null ? { kind: "blocked", text: blocked } : null
   };
 }
 async function postOnce(gh, n, text2) {
@@ -32969,11 +32981,11 @@ async function postJiraOnce(jira, key, text2) {
 function jiraEnvProblem(cfg, env) {
   const j = cfg.jira;
   if (j === void 0 || j.tickets !== true) return "jira.tickets is not on";
-  const parts = [];
-  if ((env["JIRA_API_TOKEN"] ?? "") === "") parts.push("the JIRA_API_TOKEN secret is empty or missing");
+  const parts2 = [];
+  if ((env["JIRA_API_TOKEN"] ?? "") === "") parts2.push("the JIRA_API_TOKEN secret is empty or missing");
   if (j.email === void 0) {
     const e = (env["JIRA_EMAIL"] ?? "").trim();
-    if (e === "") parts.push("jira.email is not in zforge.yaml and the JIRA_EMAIL secret is empty or missing");
+    if (e === "") parts2.push("jira.email is not in zforge.yaml and the JIRA_EMAIL secret is empty or missing");
     else if (!JIRA_EMAIL_RE.test(e)) {
       const why = [];
       if (/\s/.test(e)) why.push("it has spaces");
@@ -32982,10 +32994,10 @@ function jiraEnvProblem(cfg, env) {
       if (at !== 1) why.push(at === 0 ? "it has no @" : "it has more than one @");
       else if (!/\.[^\s@]+$/.test(e.slice(e.indexOf("@")))) why.push("it has no dot after the @");
       if (e.length > 320) why.push("it is too long");
-      parts.push(`the JIRA_EMAIL secret is not a plain e-mail address${why.length > 0 ? ` (${why.join(", ")})` : ""}; set it to the address alone, such as name@example.com`);
+      parts2.push(`the JIRA_EMAIL secret is not a plain e-mail address${why.length > 0 ? ` (${why.join(", ")})` : ""}; set it to the address alone, such as name@example.com`);
     }
   }
-  return parts.length > 0 ? parts.join("; ") : "the Jira sign-in settings are incomplete";
+  return parts2.length > 0 ? parts2.join("; ") : "the Jira sign-in settings are incomplete";
 }
 var JIRA_EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{1,63}$/;
 function jiraFromEnv(cfg, env, make) {
@@ -33182,9 +33194,9 @@ async function mergeProblem(git, f, tip, base, protectedPaths) {
     const names3 = (await git(["diff", "--name-only", "-z", base, f.tree, "--", ...protectedPaths])).stdout.split("\0").filter(Boolean);
     return `its protected files differ from the default branch even after the merge: the branch changed ${fileList(names3, 10)}`;
   }
-  const moved = (await ok(git, ["diff", "--name-only", "-z", "--no-renames", tip, f.tree])).split("\0").filter(Boolean);
+  const moved2 = (await ok(git, ["diff", "--name-only", "-z", "--no-renames", tip, f.tree])).split("\0").filter(Boolean);
   const theirs = new Set((await ok(git, ["diff", "--name-only", "-z", "--no-renames", f.mergeBase, base])).split("\0").filter(Boolean));
-  const extra = moved.filter((n) => !theirs.has(n));
+  const extra = moved2.filter((n) => !theirs.has(n));
   if (extra.length > 0) return `the merge would change files the default branch did not change (${fileList(extra, 10)})`;
   return null;
 }
@@ -33484,51 +33496,51 @@ var TRUSTED_FINDING_IDS = [
   "load-unchecked"
 ];
 function reviewFactsText(o) {
-  const parts = [];
-  if (o.level === "max") parts.push("Review level: max. Run the two passes of the Thorough section and merge them.");
+  const parts2 = [];
+  if (o.level === "max") parts2.push("Review level: max. Run the two passes of the Thorough section and merge them.");
   if (o.e2e?.ready !== void 0 && o.e2e.start !== void 0) {
     if (o.appStarted) {
-      parts.push(`The app is running at ${new URL(o.e2e.ready).origin}; e2e use: ${o.e2e.use.length === 0 ? "none" : o.e2e.use.join(", ")}. Exercise every acceptance criterion against it with node .zforge/zforge.mjs review http/screenshot before writing findings; a review that sends no request is not green.`);
+      parts2.push(`The app is running at ${new URL(o.e2e.ready).origin}; e2e use: ${o.e2e.use.length === 0 ? "none" : o.e2e.use.join(", ")}. Exercise every acceptance criterion against it with node .zforge/zforge.mjs review http/screenshot before writing findings; a review that sends no request is not green.`);
     } else {
-      parts.push("The app did not start this round; do not exercise it.");
+      parts2.push("The app did not start this round; do not exercise it.");
     }
   }
   if (o.previous !== null) {
     const open2 = [...o.previous.findings, ...o.previous.bodyOnly].filter((f) => f.status === "open" && !TRUSTED_FINDING_IDS.includes(f.id) && /^[A-Za-z0-9_.-]{1,64}$/.test(f.id));
     if (open2.length > 0) {
-      parts.push(`Previous round ${o.previous.round} left these findings open: ${open2.map((f) => `${f.id} (${f.severity})`).join(", ")}; give each a status (fixed/open/accepted) in findings.json.`);
+      parts2.push(`Previous round ${o.previous.round} left these findings open: ${open2.map((f) => `${f.id} (${f.severity})`).join(", ")}; give each a status (fixed/open/accepted) in findings.json.`);
     }
     const gone = [...o.previous.findings, ...o.previous.bodyOnly].filter((f) => f.closedBy === "dismissed" && /^[A-Za-z0-9_.-]{1,64}$/.test(f.id)).map((f) => f.id);
     if (gone.length > 0) {
       const shown2 = gone.slice(0, 20).join(", ") + (gone.length > 20 ? ` and ${gone.length - 20} more` : "");
-      parts.push(`A person with write access dismissed these findings: ${shown2}. They are closed for good: do not list them, and do not report the same problem again under another id. The reason each was dismissed is in its dismissed field in ai-review.json; treat it as settled and do not count it against an acceptance criterion.`);
+      parts2.push(`A person with write access dismissed these findings: ${shown2}. They are closed for good: do not list them, and do not report the same problem again under another id. The reason each was dismissed is in its dismissed field in ai-review.json; treat it as settled and do not count it against an acceptance criterion.`);
     }
     const unconfirmed = [...o.previous.findings, ...o.previous.bodyOnly].filter((f) => f.closedBy === "not-confirmed" && /^[A-Za-z0-9_.-]{1,64}$/.test(f.id)).map((f) => f.id);
     if (unconfirmed.length > 0) {
       const shown2 = unconfirmed.slice(0, 20).join(", ") + (unconfirmed.length > 20 ? ` and ${unconfirmed.length - 20} more` : "");
-      parts.push(`The second look did not confirm these findings, so they are closed: ${shown2}. The reason for each is in its secondLook field in ai-review.json. List one again, with the same id and status open, only when you have checked that reason against the code and it does not hold, and say why in the body. Otherwise do not list it and do not report the same problem under another id.`);
+      parts2.push(`The second look did not confirm these findings, so they are closed: ${shown2}. The reason for each is in its secondLook field in ai-review.json. List one again, with the same id and status open, only when you have checked that reason against the code and it does not hold, and say why in the body. Otherwise do not list it and do not report the same problem under another id.`);
     }
     const answered = [...o.previous.findings, ...o.previous.bodyOnly].filter((f) => f.severity === "low" && f.closedBy === "reply" && f.closedRound === o.previous.round && /^[A-Za-z0-9_.-]{1,64}$/.test(f.id)).map((f) => f.id);
     if (answered.length > 0) {
       const shown2 = answered.slice(0, 20).join(", ") + (answered.length > 20 ? ` and ${answered.length - 20} more` : "");
-      parts.push(`The builder answered these low findings with a reason, which closes them: ${shown2}. Do not list them and do not report the same problem again as a low. If one is a real defect that must be fixed before merge, raise a new finding of severity medium or high with a new id and say why the reason does not hold.`);
+      parts2.push(`The builder answered these low findings with a reason, which closes them: ${shown2}. Do not list them and do not report the same problem again as a low. If one is a real defect that must be fixed before merge, raise a new finding of severity medium or high with a new id and say why the reason does not hold.`);
     }
   }
   const n = o.spec === void 0 ? 0 : openQuestionCount(o.spec);
   const t = o.integrity;
   if (t === null) {
-    parts.push("Trusted check: the test-integrity check could not be made for this change; check the test files yourself for removed or skipped tests.");
+    parts2.push("Trusted check: the test-integrity check could not be made for this change; check the test files yourself for removed or skipped tests.");
   } else if (t !== void 0 && t.deleted + t.renamed + t.skips + t.binary > 0) {
-    parts.push(`Trusted check: this change deletes ${t.deleted} test files, renames ${t.renamed}, adds ${t.skips} skip or focus markers and changes ${t.binary} test files as binary; find them in changed-files.txt and diff.patch and judge each: a test removed or skipped without a reason given in pr.md is a finding.`);
+    parts2.push(`Trusted check: this change deletes ${t.deleted} test files, renames ${t.renamed}, adds ${t.skips} skip or focus markers and changes ${t.binary} test files as binary; find them in changed-files.txt and diff.patch and judge each: a test removed or skipped without a reason given in pr.md is a finding.`);
   }
   const ac = o.spec === void 0 ? 0 : criteriaCount(o.spec);
   if (ac > 0) {
-    parts.push(`The spec lists ${ac} acceptance ${ac === 1 ? "criterion" : "criteria"}; findings.json needs a criteria list with one entry for ${ac === 1 ? "number 1" : `each number 1 to ${ac}`}, with a verdict (met, not-met or unverified) and its evidence, or the round is not green. An unverified criterion keeps the round from green until a person decides, so use unverified only for a criterion you truly cannot check.`);
-    parts.push("Each met needs by (live, test or code) with proof zforge checks; a criterion a passing test really exercises is met by test, also when you could not try it live.");
-    parts.push("findings.json also needs a load object saying whether the change can fail under many requests at once and how that was checked (review burst, or reading the code with why).");
+    parts2.push(`The spec lists ${ac} acceptance ${ac === 1 ? "criterion" : "criteria"}; findings.json needs a criteria list with one entry for ${ac === 1 ? "number 1" : `each number 1 to ${ac}`}, with a verdict (met, not-met or unverified) and its evidence, or the round is not green. An unverified criterion keeps the round from green until a person decides, so use unverified only for a criterion you truly cannot check.`);
+    parts2.push("Each met needs by (live, test or code) with proof zforge checks; a criterion a passing test really exercises is met by test, also when you could not try it live.");
+    parts2.push("findings.json also needs a load object saying whether the change can fail under many requests at once and how that was checked (review burst, or reading the code with why).");
   }
-  if (n > 0) parts.push(`The spec lists ${n} open question${n === 1 ? "" : "s"}; each is a decision unless answered in ai-review-decisions.json.`);
-  return parts.length === 0 ? "" : `Review facts: ${parts.join(" ")}`;
+  if (n > 0) parts2.push(`The spec lists ${n} open question${n === 1 ? "" : "s"}; each is a decision unless answered in ai-review-decisions.json.`);
+  return parts2.length === 0 ? "" : `Review facts: ${parts2.join(" ")}`;
 }
 function readSpecText(root) {
   try {
@@ -34875,17 +34887,12 @@ var STALE_SCRIPT = `set -euo pipefail
 ${TRUSTED_TOOLS}PR="$ZFORGE_PR"
 export GH_REPO="$GITHUB_REPOSITORY"
 ${TRAP}${GIT_ROOTS}${TGIT}ID="$ZFORGE_CHANGE_ID"
-remove() {
-  gh pr edit "$ZFORGE_PR" --remove-label "$1" || echo "::notice::label $1 not removed (absent?)"
-}
-if tgit cat-file -e "$BEFORE_SHA^{commit}" 2> /dev/null && tgit cat-file -e "$AFTER_SHA^{commit}" 2> /dev/null; then
-  CHANGED="$(tgit diff --name-only "$BEFORE_SHA" "$AFTER_SHA")"
-  if grep -qxF "zforge-evidence/$ID/spec.md" <<< "$CHANGED"; then remove zforge:spec-approved; fi
-  if grep -qxF "zforge-evidence/$ID/plan.md" <<< "$CHANGED"; then remove zforge:plan-approved; fi
-else
-  remove zforge:spec-approved
-  remove zforge:plan-approved
-fi
+C="$(tgit diff --name-only "$BEFORE_SHA" "$AFTER_SHA")" || C="zforge-evidence/$ID/spec.md zforge-evidence/$ID/plan.md"
+D=""
+for d in spec plan; do [[ "$C" != *"zforge-evidence/$ID/$d.md"* ]] || D="$D $d"; done
+[ -n "$D" ] || exit 0
+R="$(${CLI} stale-labels $D)" || R="$D"
+for d in $R; do gh pr edit "$PR" --remove-label "zforge:$d-approved" || echo "::notice::label zforge:$d-approved not removed (absent?)"; done
 `;
 var restartScript = (line) => `set -euo pipefail
 ${TRUSTED_TOOLS}export GH_REPO="$GITHUB_REPOSITORY"
@@ -35132,13 +35139,13 @@ var trustedFormat = (net3) => {
   if (!net3) return TRUSTED_FORMAT;
   const snap = "  rf_snap\n  # As trusted_tests: the values removed from its environment reach run-format on fd 3, to be masked in its output.\n";
   const call = 'tcli run-format --config "$ZFORGE_CONFIG" --tree-file "$d/tree"';
-  const tail2 = " --redact-fd 3 3<&0 < /dev/null ) || rc=1\n  tools_dirty\n";
+  const tail3 = " --redact-fd 3 3<&0 < /dev/null ) || rc=1\n  tools_dirty\n";
   const back = '  rf_restore || true\n  unhide_evidence || { echo "::error::could not put the evidence folder back"; exit 1; }\n';
-  for (const x of [snap, call, tail2, back]) if (TRUSTED_FORMAT.split(x).length !== 2) throw new Error(`trusted_format changed: ${JSON.stringify(x)} is not there exactly once`);
+  for (const x of [snap, call, tail3, back]) if (TRUSTED_FORMAT.split(x).length !== 2) throw new Error(`trusted_format changed: ${JSON.stringify(x)} is not there exactly once`);
   return TRUSTED_FORMAT.replace(snap, () => `  rf_snap
   net_begin format
   # As trusted_tests: the values removed from its environment reach run-format on fd 3, to be masked in its output.
-`).replace(call, () => 'tcli run-format --config "$ZFORGE_CONFIG" "${NET_ARGS[@]}" --tree-file "$d/tree"').replace(tail2, () => " --redact-fd 3 3<&0 < /dev/null ) || rc=1\n  net_end\n  tools_dirty\n").replace(back, () => `${back}  net_report "\${STAGE:-run}" format proxy
+`).replace(call, () => 'tcli run-format --config "$ZFORGE_CONFIG" "${NET_ARGS[@]}" --tree-file "$d/tree"').replace(tail3, () => " --redact-fd 3 3<&0 < /dev/null ) || rc=1\n  net_end\n  tools_dirty\n").replace(back, () => `${back}  net_report "\${STAGE:-run}" format proxy
 `);
 };
 var KEEP_UNPUSHED = `FIX_LOST=""
@@ -36446,7 +36453,11 @@ comment() {
   local m="\${1//[$'\\r\\n']/ }"
   m="\${m//::/ }"
   printf 'zforge: %s\\n' "\${m//##\\[/ }"
-  post_why "$1" || echo "::warning::could not post the comment"
+  post_why "$1" || { SAID=""; echo "::warning::could not post the comment"; }
+}
+# $1: the stage whose evidence went on top of a concurrent push.
+raced_note() {
+  comment "Zforge: a concurrent push to zforge/$ID raced the evidence persist of stage $1; the evidence was persisted on top of it (nothing was forced), so any spec or plan change in that range makes the matching approval stale."
 }
 # Git-side state the agent could abuse. Always cleaned; 1 if a forbidden file or a link was present, 2 if something could
 # not be removed or made (the caller stops).
@@ -36981,7 +36992,7 @@ ${RECORD_FUNCTIONS}${rv === null ? "" : reviewFunctions(rv, appNet, net3)}${KEEP
   local stage="$1" skill="$2" result rc=0 bad=0 viol=0 pid pok attempt why built raced tell again began ran
   FIX_LOST=""
   FIX_TOLD=""
-  SAY=""
+  SAY="" SAID=""
   # Set when this run stopped at a usage limit of the account: the comment to post, and whether its claim was taken back.
   LIMIT_TEXT=""
   LIMIT_FREED=""
@@ -37000,7 +37011,7 @@ ${command.includes(MODEL_ARGS) ? READ_MODEL : ""}  # Verify runs for code that i
   if grep -q '"stop"' "$EV/checkpoints.json" 2> /dev/null; then
     tcli checkpoint stops --change "$ID" --code "\${TIP_CODE:-unknown}" --config "$ZFORGE_CONFIG" > /dev/null || echo "::warning::the STOP records could not be refreshed"
   fi
-  CKPT=ok
+  CKPT=ok PNOTE=""
   CKPT_NOTE="$RUNS/ckpt-$ITER-note"
   rm -f -- "$CKPT_NOTE" "$RUNS/ckpt-$ITER-before.json"
   if [ -f "$EV/checkpoints.json" ] && [ ! -L "$EV/checkpoints.json" ]; then cp -- "$EV/checkpoints.json" "$RUNS/ckpt-$ITER-before.json" || return 1; fi
@@ -37012,12 +37023,13 @@ ${line ? '  if [ "$stage" = resolve ]; then cp -- "$CONFLICTS" zforge-work/confl
   if [ -n "\${CMD_IN:-}" ]; then
     { [ ! -f "$CMD_IN/feedback.md" ] || cp -- "$CMD_IN/feedback.md" zforge-work/; } && { [ ! -f "$CMD_IN/human-findings.json" ] || { mkdir -p zforge-work/review && cp -- "$CMD_IN/human-findings.json" zforge-work/review/; }; }${ci ? ' && { [ ! -f "$CMD_IN/ci-results.md" ] || cp -- "$CMD_IN/ci-results.md" zforge-work/; }' : ""} || return 1
   fi
-  # What people with write access said (W24, W36), for the agents that would otherwise ask it again or undo it.
+  # What people with write access said (W24, W36), for the agents that would otherwise ask it again or undo it. At build
+  # and verify the command also prints PNOTE, the sentence about files changed since the plan was drafted (W70).
   case "$stage" in
     build | verify | ai-review | ai-fix)
       if [ -n "$PR" ]; then
         rm -f -- "$RUNS/people-$ITER.md"
-        tcli command people --repo "$GITHUB_REPOSITORY" --pr "$PR" --stage "$stage" --facts "$FACTS" --out "$RUNS/people-$ITER.md" || echo "::warning::what people wrote on the pull request could not be read; the agent runs without it"
+        PNOTE="$(tcli command people --repo "$GITHUB_REPOSITORY" --pr "$PR" --stage "$stage" --facts "$FACTS" --out "$RUNS/people-$ITER.md")" || echo "::warning::what people wrote could not be read"
         [ ! -f "$RUNS/people-$ITER.md" ] || cp -- "$RUNS/people-$ITER.md" zforge-work/people.md || return 1
       fi
       ;;
@@ -37026,7 +37038,7 @@ ${line ? '  if [ "$stage" = resolve ]; then cp -- "$CONFLICTS" zforge-work/confl
   RUN_NOTE=""
   case "$stage" in build | ai-fix | resolve) RUN_NOTE="${timeNote("$((HARNESS_TIMEOUT / 60))")}" ;; esac
   if [ "$stage" = build ] && fetch_tip && branch_has_code; then RUN_NOTE="$RUN_NOTE${EARLIER_NOTE}"; fi
-  ZFORGE_PROMPT="${SHELL_PROMPT}"
+  ZFORGE_PROMPT="${SHELL_PROMPT}$PNOTE"
   if [ "$stage" = verify ]; then ZFORGE_PROMPT="$ZFORGE_PROMPT${TEST_RESULTS_NOTE}"; fi
 ${line ? `  # A turn of the merge line: verify and the AI review hear which changes were merged in.
   if [ -n "\${TURN_ON:-}" ] && { [ "$stage" = verify ] || [ "$stage" = ai-review ]; }; then ZFORGE_PROMPT="$ZFORGE_PROMPT\${TURN_NOTE:-}"; fi
@@ -37205,7 +37217,7 @@ ${line ? `  # A failed turn that left the branch as it was keeps the record of i
   done
   PERSIST_SENT=""
   if [ "$pok" -eq 1 ] && [ -n "$raced" ]; then
-    comment "Zforge: a concurrent push to zforge/$ID raced the evidence persist of stage $stage; the evidence was persisted on top of it (nothing was forced), so any spec or plan change in that range makes the matching approval stale."
+    raced_note "$stage"
   fi
   if [ "$pok" -eq 0 ]; then
     echo "::error::could not persist the evidence"
@@ -37241,7 +37253,9 @@ ${line ? '  [ "$stage" != verify ] || own_verified\n' : ""}  # A verify run whos
     elif [ -z "$SYNC_FAILED" ] && [ "$bad" -ne 0 ]; then why="the verify agent run did not finish"; tell=side_comment
     elif [ -n "$SYNC_FAILED" ] || [ -z "$TESTED_SIG" ]; then why="the work tree could not be brought to, or compared with, the code pushed to zforge/$ID"
     else why="code was pushed during the verify run, so the tested code is no longer the code on zforge/$ID; comment /zforge to verify the new code"; fi
-    "$tell" "Zforge: the verification of stage verify was not recorded: $why."
+    # The run loop stops after this one: one comment with the reason and the next step, and none that only says it stopped.
+    [ "$bad" -ne 0 ] || SAID="$(tcli verify-note --change "$ID" --why "$why" --base "$BASE_SHA" --config "$ZFORGE_CONFIG")" || :
+    "$tell" "\${SAID:-Zforge: the verification of stage verify was not recorded: $why.}"
   fi
   if [ "$bad" -ne 0 ]; then
     if [ -z "$LIMIT_TEXT" ]; then
@@ -37429,7 +37443,7 @@ local_persist() {
   done
   PERSIST_SENT=""
   if [ "$pok" -eq 1 ] && [ -n "$raced" ]; then
-    comment "Zforge: a concurrent push to zforge/$ID raced the evidence persist of stage $stage; the evidence was persisted on top of it (nothing was forced), so any spec or plan change in that range makes the matching approval stale."
+    raced_note "$stage"
   fi
   if [ "$pok" -eq 0 ]; then
     echo "::error::could not persist the evidence"
@@ -37527,16 +37541,17 @@ ${line ? '  # This job ran the trusted tests of this code itself.\n  [ "$stage" 
 ` : ""}  if [ "$stage" != verify ] && [ -n "\${PERSIST_FORGED:-}" ]; then
     comment "Zforge: the verification record of stage $stage was cleared: a commit pushed while CI checked the local run carries a Zforge-Verified-Code line (or that range could not be read)."
   fi
+  local failing="\${TESTS_FAILED:+$(tcli verify-note --change "$ID" --only-tests --config "$ZFORGE_CONFIG")}"
   if [ "$stage" = verify ] && [ "\${PERSIST_VCODE:-none}" = none ]; then
     if [ -n "\${PERSIST_FORGED:-}" ]; then why="a commit pushed while CI checked it carries a Zforge-Verified-Code line, which only zforge's own evidence commits may carry (or that range could not be read)"
     elif [ -n "\${LINKS_BAD:-}" ]; then why="the tree has a symlink that resolves into zforge-evidence/, or a symlink inside it ($LINKS_BAD); remove it (code must not reach the evidence folder)"
     elif [ -n "$TESTS_FAILED" ]; then why="the trusted tests failed (see zforge-evidence/$ID/test-output.txt)"
     else why="the code on zforge/$ID changed while CI checked it, or the work tree could not be compared with it"; fi
-    comment "Zforge stopped: the verification of the local verify run was not recorded: $why. Run the stage locally again: node .zforge/zforge.mjs run $ID"
+    comment "Zforge stopped: the verification of the local verify run was not recorded: $why. Run the stage locally again: node .zforge/zforge.mjs run $ID$failing"
     return 1
   fi
   if [ -n "$TESTS_FAILED" ]; then
-    comment "Zforge stopped: the trusted tests failed on the code of the local $stage run (see zforge-evidence/$ID/test-output.txt). Fix it and run the stage locally again: node .zforge/zforge.mjs run $ID"
+    comment "Zforge stopped: the trusted tests failed on the code of the local $stage run (see zforge-evidence/$ID/test-output.txt). Fix it and run the stage locally again: node .zforge/zforge.mjs run $ID$failing"
     return 1
   fi
 }
@@ -38108,26 +38123,26 @@ branch_update() {
   own="$(own_sha)" || return 1
   [ -n "$own" ] || return 0
   fetch_tip && base_full && d="$(mktemp -d "$RUNNER_TEMP/upd.XXXXXX")" || return 1
-  # W39: a /zforge update is compared with the default branch as it is now, not as it was when this job started. A newer
-  # one is taken as BASE_SHA only with the same protected files (the guard's baseline, the CLI and the config are theirs).
-  if [ -n "$cmd" ]; then
-    local now=""
-    if ! { fgit fetch -q --no-tags "$ORIGIN_URL" "+refs/heads/$DEFAULT_BRANCH:refs/remotes/now" && now="$(fgit rev-parse refs/remotes/now)"; }; then
-      echo "::warning::$DEFAULT_BRANCH could not be read; /zforge update (comment $cmd) is left for a later run"
-      return 0
-    fi
-    if [ "$now" != "$BASE_SHA" ]; then
-      if [ "$(prot_sig "$now")" != "$BASE_LS" ]; then
-        # post_why, not comment (F11): no reason for a stop, so a later failure still gets its own comment.
-        post_why "<!-- zforge:update-later $cmd -->
+  # W39, W81: the default branch as it is now, not as it was when this job started. A newer one is taken as BASE_SHA only
+  # with the same protected files (the guard's baseline, the CLI and the config are theirs). Else, or when it cannot be
+  # read, an automatic update goes on with BASE_SHA, and a /zforge update is not used up. BASE_SHA takes the newer one
+  # only with a merge: the workspace clone holds it only then.
+  local now="" b="$BASE_SHA"
+  if fgit fetch -q --no-tags "$ORIGIN_URL" "+refs/heads/$DEFAULT_BRANCH:refs/remotes/now" && now="$(fgit rev-parse refs/remotes/now)" && [ "$(prot_sig "$now")" = "$BASE_LS" ]; then
+    b="$now"
+  elif [ -z "$cmd" ]; then
+    echo "not read afresh"
+  elif [ -z "$now" ]; then
+    echo "::warning::$DEFAULT_BRANCH could not be read; /zforge update (comment $cmd) is left for a later run"
+    return 0
+  else
+    # post_why, not comment (F11): no reason for a stop, so a later failure still gets its own comment.
+    post_why "<!-- zforge:update-later $cmd -->
 Zforge: $DEFAULT_BRANCH changed zforge's protected files while this run was working, so zforge/$ID was not updated. The \\\`/zforge update\\\` is not used up: the next run answers it (comment \\\`/zforge\\\` to start one)." || echo "::warning::could not post the comment"
-        return 0
-      fi
-      BASE_SHA="$now"
-    fi
+    return 0
   fi
   printf '%s\\0' "\${PROTECTED[@]}" > "$d/p"
-  r="$(tcli update plan --git-dir "$FR" --tip "$RTIP" --base "$BASE_SHA" --change "$ID" --stage "$STAGE" --default-branch "$DEFAULT_BRANCH" --protected-file "$d/p" --repo "$GITHUB_REPOSITORY" --pr "$PR" --config "$ZFORGE_CONFIG" \${cmd:+--command "$cmd"}${line ? ' ${TURN_ON:+--turn --conflicts-out "$d/conflicts.md"}' : ""})" || return 1
+  r="$(tcli update plan --git-dir "$FR" --tip "$RTIP" --base "$b" --change "$ID" --stage "$STAGE" --default-branch "$DEFAULT_BRANCH" --protected-file "$d/p" --repo "$GITHUB_REPOSITORY" --pr "$PR" --config "$ZFORGE_CONFIG" \${cmd:+--command "$cmd"}${line ? ' ${TURN_ON:+--turn --conflicts-out "$d/conflicts.md"}' : ""})" || return 1
   case "$r" in
     "merged "*)
       read -r _ c why n <<< "$r"
@@ -38140,6 +38155,7 @@ Zforge: $DEFAULT_BRANCH changed zforge's protected files while this run was work
         UPD=stop
         return 0
       fi
+      BASE_SHA=$b
       tgit fetch -q --no-tags "$FR" "$c" && tgit update-ref "refs/remotes/origin/zforge/$ID" "$c" && tgit reset -q --mixed "$c" && sync_to_pushed && upd_evidence "$c" || return 1
       [ "$why" = command ] || UPDATED=1
       # C3: the dependencies the job installed are the pre-merge tree's: they are installed again before the next build or
@@ -38150,7 +38166,7 @@ Zforge: $DEFAULT_BRANCH changed zforge's protected files while this run was work
 ${line ? `    "resolve "*)
       read -r _ c _ n <<< "$r"
       [[ "$c" =~ ^[0-9a-f]{40}$ ]] || return 1
-      UPD=resolve RESOLVE_AT="$c" RESOLVE_BEHIND="$n" CONFLICTS="$d/conflicts.md"
+      UPD=resolve BASE_SHA=$b RESOLVE_AT="$c" RESOLVE_BEHIND="$n" CONFLICTS="$d/conflicts.md"
       ;;
 ` : ""}    conflicts) UPD=wait ;;
     # posted: the CLI said why in this run, so the generic failure comment of on_exit is not added.
@@ -38401,7 +38417,7 @@ ${ai === null ? "" : `  # An ai-fix run changes the code: the verify after it ma
 `}  if [ "$STAGE" = "$LAST" ]${format ? " && ! fmt_reverify" : ""}; then
     echo "::error::stage $STAGE repeated without progress"
     node -e '${reportSay(300)}${REPORT_ACTIONS}' "$LAST_RESULT" 2> /dev/null || echo "agent: no readable output"
-    comment "Zforge stopped: stage $STAGE did not advance after a run."
+    [ -n "\${SAID:-}" ] || comment "Zforge stopped: stage $STAGE did not advance after a run."
     FAILED=1
     break
   fi
@@ -38956,7 +38972,8 @@ fi
 # comment: a failure here changes nothing about the deploy.
 SPEND="$(tcli cost show --change "$ID" --config "$ZFORGE_CONFIG" 2> /dev/null || true)"
 [ -z "$SPEND" ] || SPEND=$'\\n\\n'"$SPEND"
-if [ "$DRC" -eq 0 ]; then comment "Zforge: deployed (see zforge-evidence/$ID/deploy.json).$SPEND"; else comment "Zforge: the deploy failed (exit $DRC); see zforge-evidence/$ID/deploy.json.$SPEND"; fi
+MSG="$(tcli deploy-note --change "$ID" --commit "$DEPLOY_TIP" --config "$ZFORGE_CONFIG")" || if [ "$DRC" -eq 0 ]; then MSG="Zforge: deployed (see zforge-evidence/$ID/deploy.json)."; else MSG="Zforge: the deploy failed (exit $DRC); see zforge-evidence/$ID/deploy.json."; fi
+comment "$MSG$SPEND"
 exit "$DRC"
 `;
 }
@@ -39102,7 +39119,7 @@ function requiredGates(config3, tier2) {
 function humanReviewerRequired(tier2) {
   return tier2 === "high";
 }
-function nextStage(required4, approvals, botActors, facts, tier2, deployApproval = "environment") {
+function nextStage(required5, approvals, botActors, facts, tier2, deployApproval = "environment") {
   const bots = new Set(botActors.map((b) => b.toLowerCase()));
   const ai = facts.aiReview?.enabled === true ? facts.aiReview : void 0;
   const approved = (gate2) => {
@@ -39114,9 +39131,9 @@ function nextStage(required4, approvals, botActors, facts, tier2, deployApproval
     });
   };
   if (!facts.specDrafted) return "draft-spec";
-  if (required4.includes("spec") && !approved("spec")) return "await-spec-approval";
+  if (required5.includes("spec") && !approved("spec")) return "await-spec-approval";
   if (!facts.planDrafted) return "draft-plan";
-  if (required4.includes("plan") && !approved("plan")) return "await-plan-approval";
+  if (required5.includes("plan") && !approved("plan")) return "await-plan-approval";
   if (!facts.built) return "build";
   if (!facts.verified) return "verify";
   if (ai !== void 0 && !ai.overridden && !ai.green) {
@@ -39133,7 +39150,7 @@ function nextStage(required4, approvals, botActors, facts, tier2, deployApproval
     return ci.waited ? "await-ci" : "ci";
   }
   if (tier2 !== void 0 && humanReviewerRequired(tier2) && facts.reviewApproved !== true) return "await-review";
-  if (required4.includes("deploy") && !facts.deployed) {
+  if (required5.includes("deploy") && !facts.deployed) {
     if ((facts.changesRequested?.length ?? 0) > 0) return "await-review";
     return deployApproval === "label" && !approved("deploy") ? "await-deploy-approval" : "deploy";
   }
@@ -39452,8 +39469,8 @@ var claudeCodeAdapter = {
     }
     if (typeof json3 !== "object" || json3 === null) return null;
     const o = json3;
-    const parts = [o["subtype"], o["result"]].filter((x) => typeof x === "string" && x.trim() !== "");
-    return parts.length > 0 ? parts.join(": ") : null;
+    const parts2 = [o["subtype"], o["result"]].filter((x) => typeof x === "string" && x.trim() !== "");
+    return parts2.length > 0 ? parts2.join(": ") : null;
   },
   usageLimit(stdout) {
     let json3;
@@ -39729,8 +39746,8 @@ var copilotAdapter = {
     const textOf = (x) => {
       if (typeof x === "string") return x !== "" ? x : null;
       if (!Array.isArray(x)) return null;
-      const parts = x.flatMap((c) => typeof rec(c)["text"] === "string" && rec(c)["text"] !== "" ? [rec(c)["text"]] : []);
-      return parts.length > 0 ? parts.join("\n") : null;
+      const parts2 = x.flatMap((c) => typeof rec(c)["text"] === "string" && rec(c)["text"] !== "" ? [rec(c)["text"]] : []);
+      return parts2.length > 0 ? parts2.join("\n") : null;
     };
     const msg = rec(o["message"]);
     for (const c of [o["content"], o["text"], o["message"], msg["content"], rec(o["data"])["content"]]) {
@@ -39827,8 +39844,8 @@ var list = (v) => Array.isArray(v) ? v.slice(0, ITEMS_MAX) : [];
 var some = (names3, max = NAMES_MAX) => `${names3.slice(0, max).join(", ")}${names3.length > max ? ` and ${names3.length - max} more` : ""}`;
 function plain(root, rel) {
   try {
-    const parts = rel.split("/");
-    return parts.every((_p, i) => !lstatSync2(join5(root, ...parts.slice(0, i + 1))).isSymbolicLink());
+    const parts2 = rel.split("/");
+    return parts2.every((_p, i) => !lstatSync2(join5(root, ...parts2.slice(0, i + 1))).isSymbolicLink());
   } catch {
     return false;
   }
@@ -40009,18 +40026,18 @@ function branchMatches(pattern, branch) {
   return pattern.includes("**/") && globMatches(pattern.replaceAll("**/", ""), branch) ? null : false;
 }
 function lastMatch(patterns, branch) {
-  let hit = false;
+  let hit2 = false;
   for (const p of patterns) {
     if (p === null) {
-      hit = null;
+      hit2 = null;
       continue;
     }
     const not = p.startsWith("!");
     const m = branchMatches(not ? p.slice(1) : p, branch);
-    if (m === true) hit = !not;
-    else if (m === null && hit !== !not) hit = null;
+    if (m === true) hit2 = !not;
+    else if (m === null && hit2 !== !not) hit2 = null;
   }
-  return hit;
+  return hit2;
 }
 function mayNotReport(w, branch) {
   if (w.pathFiltered) return { reason: "path filter" };
@@ -40028,9 +40045,9 @@ function mayNotReport(w, branch) {
   if (types !== void 0 && !types.includes("synchronize")) return { reason: "types without synchronize" };
   for (const [key, patterns, wanted] of [["branches", branches, true], ["branches-ignore", branchesIgnore, false]]) {
     if (patterns === void 0) continue;
-    const hit = lastMatch(patterns, branch);
-    if (hit === null) return { reason: `${key} has a pattern zforge cannot judge`, undecided: true };
-    if (hit !== wanted) return { reason: `${key} leaves out ${clean2(branch)}` };
+    const hit2 = lastMatch(patterns, branch);
+    if (hit2 === null) return { reason: `${key} has a pattern zforge cannot judge`, undecided: true };
+    if (hit2 !== wanted) return { reason: `${key} leaves out ${clean2(branch)}` };
   }
   return null;
 }
@@ -40137,17 +40154,17 @@ function riskyGlobs(files) {
     { dirs: dirsOf("Chart.yaml"), folder: "templates", kind: "Helm templates" }
   ];
   for (const f of files) {
-    const parts = f.split("/");
-    const base = parts.pop();
-    if (parts.includes("migrations")) add2("**/migrations/**", "migrations", f);
+    const parts2 = f.split("/");
+    const base = parts2.pop();
+    if (parts2.includes("migrations")) add2("**/migrations/**", "migrations", f);
     if (base.endsWith(".tf")) add2("**/*.tf", "Terraform", f);
-    if (parts.includes("dags")) add2("**/dags/**", "DAGs", f);
+    if (parts2.includes("dags")) add2("**/dags/**", "DAGs", f);
     if (base.endsWith(".proto")) add2("**/*.proto", "API definitions", f);
     const api = /(openapi|swagger)[^/]*\.(yaml|yml|json)$/i.exec(base);
     if (api !== null) add2(`**/*${api[1]}*.{yaml,yml,json}`, "API definitions", f);
     for (const b of beside) {
       let dir = "";
-      for (const part of parts) {
+      for (const part of parts2) {
         if (part === b.folder && b.dirs.has(dir) && dir.length <= 200) add2(`${literal2(dir)}${b.folder}/**`, b.kind, f);
         dir += `${part}/`;
       }
@@ -40739,7 +40756,7 @@ function modelWarnings(cfg) {
     ["local runs", "localModel", cfg.localModel],
     ...r.enabled ? [["the AI reviewer", "aiReview.model", r.model], ...REVIEW_LEVELS.map((l) => [`the reviewer at level ${l}`, `aiReview.levels.${l}.model`, r.levels?.[l]?.model])] : []
   ];
-  const out = own2.flatMap(([reach, setting, value]) => value === void 0 || value === model ? [] : [`model: ${model} does not reach ${reach}: ${setting} is ${value}; if that is not meant, remove that line`]);
+  const out = own2.flatMap(([reach2, setting, value]) => value === void 0 || value === model ? [] : [`model: ${model} does not reach ${reach2}: ${setting} is ${value}; if that is not meant, remove that line`]);
   const filled2 = filledFromModel(cfg);
   if (!filled2.local) return out;
   const ci = cfg.agents[0];
@@ -41147,8 +41164,8 @@ fgit() {
 `;
 }
 function withAuthor(script, app) {
-  const after = [PRELUDE_CORE, FGIT].find((x) => script.includes(x));
-  return after === void 0 ? script : once(script, after, after + authorBlock(app));
+  const after2 = [PRELUDE_CORE, FGIT].find((x) => script.includes(x));
+  return after2 === void 0 ? script : once(script, after2, after2 + authorBlock(app));
 }
 function resolveAuthor(script, app) {
   const a = authorOf(app);
@@ -41304,25 +41321,25 @@ import { createHash as createHash7 } from "node:crypto";
 function signInFingerprint(config3, pin = CLAUDE_CODE_VERSION) {
   if (!hasCiAgent(config3)) return createHash7("sha256").update(JSON.stringify(["none"])).digest("hex");
   const a = config3.agents[0];
-  const parts = [a.harness, a.auth, a.harness === "copilot" ? a.model ?? null : pin, a.version ?? null, a.baseUrl ?? null, agentSecretName(a)];
-  return createHash7("sha256").update(JSON.stringify(parts)).digest("hex");
+  const parts2 = [a.harness, a.auth, a.harness === "copilot" ? a.model ?? null : pin, a.version ?? null, a.baseUrl ?? null, agentSecretName(a)];
+  return createHash7("sha256").update(JSON.stringify(parts2)).digest("hex");
 }
 function commandsFingerprint(config3) {
   const { testCommand, buildCommand, installCommand, formatCommand } = config3.stack;
-  const parts = [testCommand, buildCommand ?? null, installCommand ?? null, ...formatCommand === void 0 ? [] : [formatCommand]];
+  const parts2 = [testCommand, buildCommand ?? null, installCommand ?? null, ...formatCommand === void 0 ? [] : [formatCommand]];
   const tools = config3.stack.tools;
-  if (tools !== void 0) parts.push({ tools: [tools.node ?? null, tools.python ?? null, tools.java ?? null, tools.go ?? null, tools.dotnet ?? null] });
+  if (tools !== void 0) parts2.push({ tools: [tools.node ?? null, tools.python ?? null, tools.java ?? null, tools.go ?? null, tools.dotnet ?? null] });
   const r = config3.aiReview;
   if (r.enabled) {
-    parts.push({ aiReview: [r.e2e?.start !== void 0, r.e2e?.command !== void 0, r.e2e?.use.includes("browser") === true, ...r.secondLook?.enabled === true ? ["second-look"] : [], ...r.levelByTier !== void 0 ? ["tier-level"] : []] });
+    parts2.push({ aiReview: [r.e2e?.start !== void 0, r.e2e?.command !== void 0, r.e2e?.use.includes("browser") === true, ...r.secondLook?.enabled === true ? ["second-look"] : [], ...r.levelByTier !== void 0 ? ["tier-level"] : []] });
   }
-  if (config3.network !== void 0) parts.push({ network: [config3.network.mode, networkLists(config3)] });
+  if (config3.network !== void 0) parts2.push({ network: [config3.network.mode, networkLists(config3)] });
   const env = config3.environments;
-  if (env !== void 0 && hasLocalResources(env)) parts.push({ environments: sortDeep(env) });
-  if (config3.ci.enabled) parts.push({ ci: true });
+  if (env !== void 0 && hasLocalResources(env)) parts2.push({ environments: sortDeep(env) });
+  if (config3.ci.enabled) parts2.push({ ci: true });
   const app = config3.github?.app;
-  if (app !== void 0) parts.push({ githubApp: [app.enabled, app.slug, app.clientId, app.botId] });
-  return createHash7("sha256").update(JSON.stringify(parts)).digest("hex");
+  if (app !== void 0) parts2.push({ githubApp: [app.enabled, app.slug, app.clientId, app.botId] });
+  return createHash7("sha256").update(JSON.stringify(parts2)).digest("hex");
 }
 function sortDeep(v) {
   if (Array.isArray(v)) return v.map(sortDeep);
@@ -41706,7 +41723,7 @@ function deployCheckJob(config3) {
     name: "deploy-check (${{ needs.gate.outputs.change }} ${{ needs.run.outputs.code }})",
     needs: ["gate", "run"],
     if: "needs.run.outputs.stage == 'deploy'",
-    permissions: { contents: "read", actions: "read" },
+    permissions: { contents: "read", actions: "read", "pull-requests": "write" },
     "runs-on": "ubuntu-latest",
     "timeout-minutes": 5,
     outputs: { ask: "${{ steps.check.outputs.ask }}" },
@@ -41721,20 +41738,20 @@ function deployCheckJob(config3) {
       },
       {
         id: "check",
-        name: "Is a deploy of this code already waiting? (trusted)",
+        name: "Ask for the deploy? (trusted)",
         env: { GH_TOKEN: "${{ github.token }}", DEFAULT_BRANCH: "${{ github.event.repository.default_branch }}", CHANGE: "${{ needs.gate.outputs.change }}", CODE: VERIFIED_CODE },
         run: DEPLOY_CHECK_SCRIPT
       }
     ]
   };
 }
-function jiraReportJob(config3, after) {
+function jiraReportJob(config3, after2) {
   const key = jiraTicketsKey(config3);
   const onKey = `startsWith(needs.gate.outputs.change, '${key}-')`;
-  const checked = after === "run" && config3.deploy.approval === "environment";
+  const checked = after2 === "run" && config3.deploy.approval === "environment";
   return {
-    needs: after === "run" ? ["gate", "run", ...checked ? ["deploy-check"] : []] : ["gate", "run", "deploy"],
-    if: after === "run" ? `always() && ${onKey}` : `always() && needs.deploy.result != 'skipped' && ${onKey}`,
+    needs: after2 === "run" ? ["gate", "run", ...checked ? ["deploy-check"] : []] : ["gate", "run", "deploy"],
+    if: after2 === "run" ? `always() && ${onKey}` : `always() && needs.deploy.result != 'skipped' && ${onKey}`,
     // queue: max, so no waiting report is dropped (each carries facts of its own run: a failure, a delivered stop).
     concurrency: { group: "zforge-jira/${{ needs.gate.outputs.change }}", "cancel-in-progress": false, queue: "max" },
     // A report never turns the workflow red (a failed checkout, or a timeout while Jira asks to wait): notices only.
@@ -41758,10 +41775,10 @@ function jiraReportJob(config3, after) {
           GH_TOKEN: "${{ github.token }}",
           ...jiraEnv(config3),
           CHANGE: "${{ needs.gate.outputs.change }}",
-          JOB: after,
-          JOB_OUTCOME: after === "run" ? "${{ needs.run.result }}" : "${{ needs.deploy.result }}",
+          JOB: after2,
+          JOB_OUTCOME: after2 === "run" ? "${{ needs.run.result }}" : "${{ needs.deploy.result }}",
           RUN_STAGE: "${{ needs.run.outputs.stage }}",
-          JIRA_STOP: after === "run" ? "${{ needs.run.outputs.jira_stop }}" : "",
+          JIRA_STOP: after2 === "run" ? "${{ needs.run.outputs.jira_stop }}" : "",
           ...checked ? { DEPLOY_ASK: "${{ needs.deploy-check.outputs.ask }}" } : {}
         },
         run: JIRA_REPORT_SCRIPT
@@ -42152,6 +42169,9 @@ var PROTECTED_OWNED_PATHS = [
 ];
 var CODEOWNERS_PATHS = [".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS"];
 var PROTECTED_PATHS = PROTECTED_OWNED_PATHS.map((p) => p.replace(/^\/+/, "").replace(/\/+$/, ""));
+function isProtected(path2) {
+  return PROTECTED_PATHS.some((p) => p.endsWith("*") ? !path2.includes("/") && path2.startsWith(p.slice(0, -1)) : path2 === p || path2.startsWith(`${p}/`));
+}
 var UNPINNED_VERSION = "0.0.0";
 var DEFAULT_AUTH = { "claude-code": "anthropic-key", copilot: "copilot-licence", cursor: "anthropic-key" };
 var LICENCE_WARNING = "one person's licence pays for every run on this repository";
@@ -42175,8 +42195,8 @@ function safePath(realRoot, rel) {
     throw new Error(`refusing unsafe install path: ${JSON.stringify(rel)}`);
   }
   let cur = realRoot;
-  const parts = rel.split("/");
-  for (const [i, part] of parts.entries()) {
+  const parts2 = rel.split("/");
+  for (const [i, part] of parts2.entries()) {
     cur = join9(cur, part);
     let st;
     try {
@@ -42186,7 +42206,7 @@ function safePath(realRoot, rel) {
       throw e;
     }
     if (st.isSymbolicLink()) throw new Error(`refusing to write through a symlink: ${rel} (at ${cur})`);
-    if (i < parts.length - 1 && !st.isDirectory()) throw new Error(`cannot install ${rel}: ${cur} exists and is not a directory`);
+    if (i < parts2.length - 1 && !st.isDirectory()) throw new Error(`cannot install ${rel}: ${cur} exists and is not a directory`);
   }
   return join9(realRoot, rel);
 }
@@ -42226,11 +42246,11 @@ function linkedPath(realRoot, rel) {
     }
     const to = readlinkSync(join9(realRoot, at));
     first ??= { at, to };
-    const parts = to.split("/").filter((c) => c !== "" && c !== ".");
-    const lateUp = parts.some((c, i) => c === ".." && i > 0 && parts[i - 1] !== "..");
+    const parts2 = to.split("/").filter((c) => c !== "" && c !== ".");
+    const lateUp = parts2.some((c, i) => c === ".." && i > 0 && parts2[i - 1] !== "..");
     if (++links > MAX_LINKS || isAbsolute2(to) || lateUp || !PROTECTED_PATHS.some((p) => at === p || at.startsWith(`${p}/`))) refuse2();
-    todo.unshift(...parts);
-    fromTarget += parts.length;
+    todo.unshift(...parts2);
+    fromTarget += parts2.length;
   }
   const real = done.join("/");
   if (first === void 0) return rel;
@@ -42329,10 +42349,10 @@ function placeBlockLast(existing, begin, end, bodyLines, label) {
     return { text: fromLf(t + (t.endsWith("\n\n") ? "" : "\n") + block2.join("\n") + "\n", crlf), moved: false };
   }
   const before = lines.slice(0, at[0]);
-  const after = lines.slice(at[1] + 1);
-  const moved = after.some((l) => l.trim() !== "");
-  if (!moved) return { text: fromLf([...before, ...block2].join("\n") + "\n", crlf), moved: false };
-  const rest = [...before, ...after];
+  const after2 = lines.slice(at[1] + 1);
+  const moved2 = after2.some((l) => l.trim() !== "");
+  if (!moved2) return { text: fromLf([...before, ...block2].join("\n") + "\n", crlf), moved: false };
+  const rest = [...before, ...after2];
   while (rest.length > 0 && rest[rest.length - 1].trim() === "") rest.pop();
   return { text: fromLf([...rest, "", ...block2].join("\n") + "\n", crlf), moved: true };
 }
@@ -42399,8 +42419,8 @@ function mergeSettings(existing, ours, warnings = []) {
   return out;
 }
 function linkIn(root, rel) {
-  const parts = rel.split("/");
-  return parts.map((_p, i) => parts.slice(0, i + 1).join("/")).find((p) => lstatSync5(join9(root, p)).isSymbolicLink());
+  const parts2 = rel.split("/");
+  return parts2.map((_p, i) => parts2.slice(0, i + 1).join("/")).find((p) => lstatSync5(join9(root, p)).isSymbolicLink());
 }
 function codeownersAt(root, rel) {
   try {
@@ -42704,10 +42724,10 @@ function usesPrettier(root) {
 var FORM_PATH = ".github/ISSUE_TEMPLATE/zforge-change.yml";
 var JIRA_TEMPLATE_PATH = ".zforge/jira-ticket-template.md";
 function ticketForm(jiraKey) {
-  const field = (label, description, required4) => ({
+  const field = (label, description, required5) => ({
     type: "textarea",
     attributes: { label, description },
-    validations: { required: required4 }
+    validations: { required: required5 }
   });
   const body2 = [];
   if (jiraKey !== void 0) {
@@ -43241,7 +43261,7 @@ function networkFactLine(r, mode) {
   }
   let shown2 = 0;
   let more = 0;
-  const parts = [];
+  const parts2 = [];
   for (const [kind, hosts] of byKind) {
     const names3 = [];
     for (const { host } of sorted(hosts)) {
@@ -43250,9 +43270,9 @@ function networkFactLine(r, mode) {
         shown2++;
       } else more++;
     }
-    if (names3.length > 0) parts.push(`${kind}: ${names3.join(", ")}`);
+    if (names3.length > 0) parts2.push(`${kind}: ${names3.join(", ")}`);
   }
-  const detail = total === 0 ? "" : ` (${parts.join("; ")}${more > 0 ? `${parts.length > 0 ? ", " : ""}and ${more} more` : ""})`;
+  const detail = total === 0 ? "" : ` (${parts2.join("; ")}${more > 0 ? `${parts2.length > 0 ? ", " : ""}and ${more} more` : ""})`;
   const count = total === 0 ? "no call refused" : `${total} ${total === 1 ? "call" : "calls"} refused${detail}`;
   return `Network: ${count}${mode === "report" ? " (reported, not enforced)" : ""}
 Deploy network: reported, not enforced`;
@@ -43342,11 +43362,11 @@ function totalOf(record2) {
   if (record2.costUsd > TOO_MUCH || listed2 > TOO_MUCH) throw new Error("cost.json is damaged");
   return listed2 - record2.costUsd > ROUNDING ? listed2 : record2.costUsd;
 }
-function figure(parts) {
+function figure(parts2) {
   let sum = 0;
   let unknown2 = false;
   let none = true;
-  for (const p of parts) {
+  for (const p of parts2) {
     if (p === null || !(sum + p <= Number.MAX_SAFE_INTEGER)) {
       unknown2 = true;
       continue;
@@ -43400,14 +43420,14 @@ function nothingReported(s2) {
 }
 function moneyText(s2) {
   const about = s2.noFigure > 0 ? "at least" : "about";
-  const parts = [];
+  const parts2 = [];
   const has = (b) => s2.by[b] > 0;
-  if (has("api")) parts.push(`${about} ${dollars(s2.by.api)} by API key`);
+  if (has("api")) parts2.push(`${about} ${dollars(s2.by.api)} by API key`);
   if (has("licence")) {
-    parts.push(parts.length === 0 && !has("unrecorded") ? `worth ${about} ${dollars(s2.by.licence)} at API prices, on a Claude licence (an estimate, not a bill)` : `use of a Claude licence worth ${about} ${dollars(s2.by.licence)} at API prices`);
+    parts2.push(parts2.length === 0 && !has("unrecorded") ? `worth ${about} ${dollars(s2.by.licence)} at API prices, on a Claude licence (an estimate, not a bill)` : `use of a Claude licence worth ${about} ${dollars(s2.by.licence)} at API prices`);
   }
-  if (has("unrecorded")) parts.push(`${about} ${dollars(s2.by.unrecorded)} at API prices (billing not recorded)`);
-  return parts.length === 0 ? `${about} ${dollars(0)} at API prices` : parts.join(", plus ");
+  if (has("unrecorded")) parts2.push(`${about} ${dollars(s2.by.unrecorded)} at API prices (billing not recorded)`);
+  return parts2.length === 0 ? `${about} ${dollars(0)} at API prices` : parts2.join(", plus ");
 }
 var SPEND_UNREADABLE = "Spend: unknown (cost.json could not be read)";
 function spendText(text2) {
@@ -43454,10 +43474,10 @@ var TEST_DIRS = /* @__PURE__ */ new Set(["test", "tests", "__tests__", "e2e"]);
 var CODE_TEST_DIRS = /* @__PURE__ */ new Set(["spec", "cypress"]);
 var NOT_CODE = /\.(?:md|txt|json|ya?ml)$/i;
 function isTestPath(path2) {
-  const parts = path2.split("/");
-  const name = parts.pop() ?? "";
-  if (parts.some((p) => TEST_DIRS.has(p))) return true;
-  if (parts.some((p) => CODE_TEST_DIRS.has(p)) && /\.[A-Za-z0-9]+$/.test(name) && !NOT_CODE.test(name)) return true;
+  const parts2 = path2.split("/");
+  const name = parts2.pop() ?? "";
+  if (parts2.some((p) => TEST_DIRS.has(p))) return true;
+  if (parts2.some((p) => CODE_TEST_DIRS.has(p)) && /\.[A-Za-z0-9]+$/.test(name) && !NOT_CODE.test(name)) return true;
   return /\.(?:test|spec|cy)\.[A-Za-z0-9]+$/.test(name) || /_test\.(?:go|py|rb|ex|exs)$/.test(name) || /^test_.*\.py$/.test(name) || /(?:Test|Tests|IT|Spec)\.(?:java|kt|cs|scala|groovy|swift)$/.test(name);
 }
 var MARKER = new RegExp(
@@ -43581,16 +43601,16 @@ function list2(items) {
 }
 function integrityLines(t, path2 = (p) => p) {
   if (t === null) return ["Warning: test integrity: unknown (the diff could not be read or is too large). Check the test files yourself."];
-  const parts = [];
+  const parts2 = [];
   const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
-  if (t.deleted.length > 0) parts.push(`${n(t.deleted.length, "test file", "test files")} deleted (${list2(t.deleted.map(path2))})`);
-  if (t.renamed.length > 0) parts.push(`${n(t.renamed.length, "test file", "test files")} renamed (${list2(t.renamed.map((r) => `${path2(r.from)} to ${path2(r.to)}`))})`);
-  if (t.skips.length > 0) parts.push(`${n(t.skips.length, "skip or focus marker", "skip or focus markers")} added (${list2(t.skips.map((s2) => `${path2(s2.file)}:${s2.line}`))})`);
-  if (t.binary.length > 0) parts.push(`${n(t.binary.length, "test file", "test files")} changed as binary (${list2(t.binary.map(path2))})`);
-  if (parts.length === 0) return ["Test integrity: no test file deleted or renamed, no skip marker added"];
-  const tail2 = ". Check each before approving.";
-  const head = `Warning: test integrity: ${parts.join("; ")}`;
-  return [head.length + tail2.length <= LINE_MAX ? head + tail2 : `${cut3(head, LINE_MAX - tail2.length - 1)}\u2026${tail2}`];
+  if (t.deleted.length > 0) parts2.push(`${n(t.deleted.length, "test file", "test files")} deleted (${list2(t.deleted.map(path2))})`);
+  if (t.renamed.length > 0) parts2.push(`${n(t.renamed.length, "test file", "test files")} renamed (${list2(t.renamed.map((r) => `${path2(r.from)} to ${path2(r.to)}`))})`);
+  if (t.skips.length > 0) parts2.push(`${n(t.skips.length, "skip or focus marker", "skip or focus markers")} added (${list2(t.skips.map((s2) => `${path2(s2.file)}:${s2.line}`))})`);
+  if (t.binary.length > 0) parts2.push(`${n(t.binary.length, "test file", "test files")} changed as binary (${list2(t.binary.map(path2))})`);
+  if (parts2.length === 0) return ["Test integrity: no test file deleted or renamed, no skip marker added"];
+  const tail3 = ". Check each before approving.";
+  const head = `Warning: test integrity: ${parts2.join("; ")}`;
+  return [head.length + tail3.length <= LINE_MAX ? head + tail3 : `${cut3(head, LINE_MAX - tail3.length - 1)}\u2026${tail3}`];
 }
 
 // src/cli/pr-body.ts
@@ -43709,16 +43729,16 @@ function buildPrText(o) {
     `Tests: ${tests}`
   ];
   const costJson = read2("cost.json");
-  const spend = costJson === null ? null : spendText(costJson);
-  const after = [
+  const spend2 = costJson === null ? null : spendText(costJson);
+  const after2 = [
     ...o.network ?? [],
     ...baseRed ? [`Base: the tests failed on the branch before this change (exit ${String(base["exitCode"])}), so not every failure is the change's`] : [],
-    ...spend === null ? [] : [spend.line],
+    ...spend2 === null ? [] : [spend2.line],
     `Tier: ${tier2}`,
     `Evidence: ${evidence}`
   ];
-  const block2 = [clean4(before.join("\n")), ...integrity, clean4(after.join("\n")), ...spend === null || spend.table === "" ? [] : [`
-${spend.table}`]].join("\n");
+  const block2 = [clean4(before.join("\n")), ...integrity, clean4(after2.join("\n")), ...spend2 === null || spend2.table === "" ? [] : [`
+${spend2.table}`]].join("\n");
   const conventional = o.config.pullRequest?.titleStyle === "conventional";
   if (!ready) {
     const line = `Zforge change ${o.id}${issue2 === null ? "" : ` for #${issue2}`}. Tier: ${tier2}. Evidence: ${evidence}.`;
@@ -43921,23 +43941,23 @@ function applyCriteriaFindings(v, o) {
     const failed = unverified.filter((c) => criteria[c - 1].proofFailed === true);
     const couldNot = unverified.filter((c) => criteria[c - 1].evidence !== "" && criteria[c - 1].proofFailed !== true);
     const noVerdict = unverified.filter((c) => criteria[c - 1].evidence === "");
-    const parts = [`The spec lists ${count}.`];
+    const parts2 = [`The spec lists ${count}.`];
     if (couldNot.length > 0) {
-      parts.push("A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again.");
+      parts2.push("A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again.");
     }
     if (noVerdict.length > 0) {
-      parts.push(`The reviewer gave no usable verdict for ${which(noVerdict)}: each needs one entry in the criteria list of findings.json with the verdict met or not-met and its evidence. The next review round clears this when every criterion has a verdict.`);
+      parts2.push(`The reviewer gave no usable verdict for ${which(noVerdict)}: each needs one entry in the criteria list of findings.json with the verdict met or not-met and its evidence. The next review round clears this when every criterion has a verdict.`);
     }
     if (failed.length > 0) {
-      parts.push(`zforge could not confirm met for ${which(failed)}: each met names how it is shown (live, test or code) with proof zforge can check. The next review round clears this when the proof holds.`);
+      parts2.push(`zforge could not confirm met for ${which(failed)}: each met names how it is shown (live, test or code) with proof zforge can check. The next review round clears this when the proof holds.`);
     }
     if (couldNot.length > 0) {
       const lines = couldNot.map((c) => `- Criterion ${c}: ${oneLine2(clean(criteria[c - 1].evidence, REASON_CAP, []))}`).join("\n");
-      parts.push(`The reviewer could not check ${which(couldNot)}:
+      parts2.push(`The reviewer could not check ${which(couldNot)}:
 
 ${lines}`);
-    } else parts.push("A person can add the label zforge:ai-review-override to accept the review without them.");
-    if (failed.length > 0) parts.push(`What zforge found:
+    } else parts2.push("A person can add the label zforge:ai-review-override to accept the review without them.");
+    if (failed.length > 0) parts2.push(`What zforge found:
 
 ${failed.map((c) => `- Criterion ${c}: ${oneLine2(clean(criteria[c - 1].evidence, REASON_CAP, []))}`).join("\n")}`);
     openUnverified = {
@@ -43946,7 +43966,7 @@ ${failed.map((c) => `- Criterion ${c}: ${oneLine2(clean(criteria[c - 1].evidence
       file: PR_DESCRIPTION,
       title: "Acceptance criteria without a verdict",
       status: "open",
-      body: sliceSafe(parts.join(" "), BODY_CAP2)
+      body: sliceSafe(parts2.join(" "), BODY_CAP2)
     };
   }
   let openUnmet = null;
@@ -44326,9 +44346,9 @@ function childEnv(home, as) {
   return { ...minimalEnv(home, process.env, as !== void 0), ...as?.proxy === void 0 ? {} : proxyEnv(as.proxy) };
 }
 var FORWARD_RE = /^ZFORGE_[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/;
-function forwardedEnv(parent = process.env) {
+function forwardedEnv(parent = process.env, more = []) {
   const out = {};
-  for (const name of (parent["ZFORGE_ENV_NAMES"] ?? "").split(" ")) {
+  for (const name of [...(parent["ZFORGE_ENV_NAMES"] ?? "").split(" "), ...more]) {
     if (!FORWARD_RE.test(name)) continue;
     if (RESERVED_RESOURCE_NAMES.includes(name.split("_")[1].toLowerCase()) || RESERVED_VARIABLES.includes(name)) continue;
     const v = parent[name];
@@ -44753,8 +44773,8 @@ ${r.output}
 [exit ${r.exitCode}]
 `, secrets));
   if (r.exitCode === 0) return null;
-  const tail2 = logTail(logPath, secrets);
-  const shown2 = tail2.length > 1500 ? tail2.slice(-1500) : tail2;
+  const tail3 = logTail(logPath, secrets);
+  const shown2 = tail3.length > 1500 ? tail3.slice(-1500) : tail3;
   return {
     id: "e2e-install-failed",
     severity: "high",
@@ -44781,8 +44801,8 @@ function blockedMarker(env = process.env) {
   const p = env[REVIEW_LOG_ENV];
   return p ? `${p}.blocked` : "";
 }
-function notReady(ready, timeoutMs, tail2, secrets, why) {
-  const shown2 = tail2.length > 1500 ? tail2.slice(-1500) : tail2;
+function notReady(ready, timeoutMs, tail3, secrets, why) {
+  const shown2 = tail3.length > 1500 ? tail3.slice(-1500) : tail3;
   const body2 = `${why} (${ready}, waited ${Math.round(timeoutMs / 1e3)} s). Last ${LOG_LINES} log lines:
 
 ${shown2 === "" ? "(the app wrote no log output)" : shown2}`;
@@ -44805,7 +44825,7 @@ async function startApp(o) {
     mkdirSync3(home, { recursive: true });
     mkdirSync3(join15(logPath, ".."), { recursive: true });
   }
-  const env = { ...minimalEnv(home, o.env, other !== void 0), ...other?.as.proxy === void 0 ? {} : proxyEnv(other.as.proxy), ...forwardedEnv(o.env) };
+  const env = { ...minimalEnv(home, o.env, other !== void 0), ...other?.as.proxy === void 0 ? {} : proxyEnv(other.as.proxy), ...forwardedEnv(o.env, o.envNames) };
   const fd = other === void 0 ? openSync3(logPath, "w") : openOutput(other.out, "app.log");
   let child;
   let exited = false;
@@ -45456,16 +45476,16 @@ function refreshStops(folder, list6, code) {
 }
 function confirmRecords(o) {
   const before = o.before === null ? [] : records(o.before) ?? [];
-  let after = [];
+  let after2 = [];
   let unreadable = false;
   try {
-    after = loadCheckpoints(o.folder);
+    after2 = loadCheckpoints(o.folder);
   } catch {
     unreadable = true;
   }
   const left = /* @__PURE__ */ new Map();
   for (const r of before) left.set(JSON.stringify(r), (left.get(JSON.stringify(r)) ?? 0) + 1);
-  const added = after.flatMap((r) => {
+  const added = after2.flatMap((r) => {
     const key = JSON.stringify(r);
     const n = left.get(key) ?? 0;
     if (n > 0) {
@@ -45506,7 +45526,7 @@ function confirmRecords(o) {
   const all2 = [...before, ...added];
   refreshStops(o.folder, all2, o.code);
   if (unreadable) rmSync3(join17(o.folder.root, "checkpoints.json"), { recursive: true, force: true });
-  if (all2.length > 0 || after.length > 0) saveCheckpoints(o.folder, all2);
+  if (all2.length > 0 || after2.length > 0) saveCheckpoints(o.folder, all2);
   if (stopsInForce(o.folder, all2).length > 0) return { status: "stop", note: "" };
   if (unconfirmed.length === 0) return { status: "ok", note: "" };
   const missing = missingCheckpoints(o.folder, requiredCheckpointsBefore("deploy", o.tier));
@@ -45521,7 +45541,7 @@ function confirmRecords(o) {
   };
 }
 var stopMarker = (stops) => `<!-- zforge:stop ${createHash10("sha256").update(stops.map((s2) => `${s2.id} ${s2.at} ${s2.subject ?? ""}`).join("\n")).digest("hex").slice(0, 16)} -->`;
-function stopNote(stops, secrets) {
+function stopNote(stops, secrets, defaultBranch) {
   const said2 = stops.map((s2) => {
     const text2 = clean(s2.reason ?? s2.summary, STOP_REASON_CAP, secrets);
     const whose = s2.reason !== void 0 ? `The ${s2.source === "advisor" ? "advisor" : "reviewer"}'s words (an agent wrote them, zforge did not check them)` : "The agent's note (zforge did not check it)";
@@ -45531,11 +45551,14 @@ ${(text2 === "" ? "(none)" : text2).split(/\r?\n/).map((l) => `> ${oneLine2(l)}`
   });
   const docs = new Set(stops.map((s2) => STOP_DOCS[s2.id]));
   const change = docs.has("spec") ? "`/zforge revise <what to change>`" : docs.has("plan") ? "`/zforge revise <what to change>`" : "`/zforge fix <what to do>`";
+  const code = stops.some((s2) => STOP_DOCS[s2.id] === void 0);
   return [
     stopMarker(stops),
     `Zforge stopped: ${stops.every((s2) => s2.source === "advisor") ? "the advisor" : "a reviewer"} said STOP, so nothing is deployed and the change is not announced as ready for review.`,
     ...said2,
-    `To go on, change what it is about (${change}), or overrule it: a person with write access comments \`/dismiss stop <reason>\` as a new comment, then \`/zforge\`. The STOP holds until one of the two.`
+    `To go on, change what it is about (${change}), or overrule it: a person with write access comments \`/dismiss stop <reason>\` as a new comment, then \`/zforge\`.`,
+    ...code ? [`If the cause is on \`${defaultBranch}\`, not in this change: once it is fixed there, comment \`/zforge update\`. That brings it in, and the next verify asks for the checkpoint again.`] : [],
+    code ? `The STOP holds until the code changes (by a fix, a push or a merge of \`${defaultBranch}\`) or it is overruled.` : "The STOP holds until what it is about changes or it is overruled."
   ].join("\n\n");
 }
 
@@ -45865,7 +45888,7 @@ async function checkpointStops(argv, gh) {
   if (blocking.length === 0) return 0;
   const marker2 = stopMarker(blocking);
   const posted2 = pr !== null && (await api().issueComments(pr)).some((c) => isZforge(c, who) && c.body.includes(marker2));
-  if (typeof v["note-out"] === "string") writeFileSync6(v["note-out"], posted2 ? "" : stopNote(blocking, secrets), { mode: 384 });
+  if (typeof v["note-out"] === "string") writeFileSync6(v["note-out"], posted2 ? "" : stopNote(blocking, secrets, config2(v).codeHost.defaultBranch), { mode: 384 });
   process.stdout.write(`stop: ${blocking.map((s2) => s2.id).join(", ")}
 `);
   return 3;
@@ -46035,16 +46058,16 @@ var CiReader = class {
     if (this.commits.length === 0) return UNKNOWN;
     try {
       if (this.required === void 0) this.required = this.cfg.ci.requiredChecks ?? await this.gh.requiredChecks(this.cfg.codeHost.defaultBranch);
-      const required4 = this.required;
-      if (required4 === null || required4.length === 0) return UNKNOWN;
-      const names3 = required4.map(nameOf);
+      const required5 = this.required;
+      if (required5 === null || required5.length === 0) return UNKNOWN;
+      const names3 = required5.map(nameOf);
       if (names3.some((n) => ZFORGE_JOB_NAMES.includes(n))) return UNKNOWN;
       await Promise.all(
         this.commits.filter((sha4) => !this.settled(sha4, names3)).map(async (sha4) => {
           this.seen.set(sha4, await this.gh.checkReports(sha4));
         })
       );
-      return ciReport(required4, this.list.map((c) => ({ ...c, reports: this.seen.get(c.sha) ?? [] })));
+      return ciReport(required5, this.list.map((c) => ({ ...c, reports: this.seen.get(c.sha) ?? [] })));
     } catch (e) {
       this.warn(`warning: the CI checks could not be read: ${e.message.split("\n")[0]}`);
       return UNKNOWN;
@@ -46450,8 +46473,8 @@ async function deriveFacts(o) {
       const resumeBefore = ms(resumeAt) > ms(rec.at) && startBlocked(rec) ? await latestResume(comments.filter((c) => ms(c.at) <= ms(rec.at)), isPerson) : void 0;
       ai = aiReviewFacts(o.folder.root, rec, o.code, resumeAt, resumeBefore);
       ai.overridden = ai.reviewedCode && await overrideAdded(await r.gh.labelEvents(r.pr), rec, isPerson);
-      const after = Math.max(ms(rec.at), ms(rec.fixNoop?.at) || 0);
-      ai.resumeRequested = resumeAt !== void 0 && ms(resumeAt) > after;
+      const after2 = Math.max(ms(rec.at), ms(rec.fixNoop?.at) || 0);
+      ai.resumeRequested = resumeAt !== void 0 && ms(resumeAt) > after2;
     } else ai = aiReviewFacts(o.folder.root, rec, o.code);
     facts.aiReview = ai;
   }
@@ -46513,12 +46536,12 @@ function ciResultsText(report, annotations, secrets) {
   const passed = report.checks.filter((c) => c.result === "pass").length;
   const running2 = report.checks.filter((c) => c.result === "pending").length;
   const missing = report.checks.filter((c) => c.result === "missing").length;
-  const parts = [
+  const parts2 = [
     passed > 0 ? `${plural2(passed, "other required check passed", "other required checks passed")}` : "",
     running2 > 0 ? `${running2} ${running2 === 1 ? "is" : "are"} still running` : "",
     missing > 0 ? `${missing} ${missing === 1 ? "has" : "have"} not reported` : ""
   ].filter((p) => p !== "");
-  if (parts.length > 0) lines.push("", parts.join(", "));
+  if (parts2.length > 0) lines.push("", parts2.join(", "));
   const text2 = lines.join("\n") + "\n";
   return text2.length <= CI_RESULTS_MAX ? text2 : sliceSafe(text2, CI_RESULTS_MAX - 1) + "\n";
 }
@@ -46985,8 +47008,33 @@ async function openDeploy(run2, o) {
   }
   return null;
 }
+async function protectedFiles(run2, repo, commit) {
+  const t = await get(run2, `repos/${repo}/git/trees/${commit}?recursive=1`);
+  if (t.truncated !== false) throw new Error("GitHub cut the list of files");
+  return new Map(t.tree.filter((e) => e.type !== "tree" && isProtected(e.path)).map((e) => [e.path, `${e.mode} ${e.sha}`]));
+}
+async function protectedDiffer(run2, o) {
+  const head = async (branch) => {
+    const sha4 = (await get(run2, `repos/${o.repo}/git/ref/heads/${branch}`)).object?.sha ?? "";
+    if (!/^[0-9a-f]{40}$/.test(sha4)) throw new Error(`the branch ${branch} could not be read`);
+    return sha4;
+  };
+  const base = await head(o.defaultBranch);
+  const [ours, theirs] = [await protectedFiles(run2, o.repo, await head(`zforge/${o.change}`)), await protectedFiles(run2, o.repo, base)];
+  return { paths: [.../* @__PURE__ */ new Set([...ours.keys(), ...theirs.keys()])].filter((p) => ours.get(p) !== theirs.get(p)).sort(), base };
+}
 
 // src/cli/deploy-waiting.ts
+function notAsked(o) {
+  const branch = `zforge/${o.change}`;
+  const next = o.paths.some((p) => p.startsWith(".github/workflows/")) ? `a person with write access runs \`gh pr update-branch ${o.pr}\` (a merge), or merges ${o.defaultBranch} into ${branch} and pushes (\`/zforge update\` cannot push workflow files).` : `comment \`/zforge update\` to merge ${o.defaultBranch} in.`;
+  return [
+    `<!-- zforge:deploy-not-asked ${o.code} ${o.base} -->`,
+    `Zforge: the deploy of ${branch} was not asked for, so there is nothing to approve. The protected files (zforge's own: workflows, zforge.yaml, ...) on ${branch} differ from ${o.defaultBranch} as it is now, so the deploy could only stop. Do not approve an older request for this code. These differ:`,
+    fenced(o.paths),
+    `Next: ${next} The merged code is verified again, then the deploy is asked for again. A change that ${branch} itself made to these files must be reverted on the branch.`
+  ].join("\n");
+}
 async function deployWaitingCmd(argv, run2 = spawnRunner) {
   const v = parse4(argv, { repo: { type: "string" }, run: { type: "string" }, change: { type: "string" }, code: { type: "string" }, "default-branch": { type: "string" } });
   const repo = required2(v, "repo");
@@ -46997,21 +47045,761 @@ async function deployWaitingCmd(argv, run2 = spawnRunner) {
   if (!/^[0-9]+$/.test(ownRun)) throw new UsageError("--run must be a run id");
   if (!/^[0-9a-f]{64}$/.test(code)) throw new UsageError("--code must be a CODE SIG (64 lowercase hex characters)");
   const change = parseChangeId(required2(v, "change"));
+  const out = (line) => void process.stdout.write(`${line}
+`);
+  const warn5 = (what, e) => out(`::warning::${what}, so the deploy is asked for: ${e.message.split("\n", 1)[0]}`);
+  const no = (why) => {
+    out(`::notice::${why}
+ask=no`);
+    return 0;
+  };
+  const gh = new GhCliClient(run2, repo);
+  try {
+    const pull = await gh.branchPull(`zforge/${change}`);
+    if (pull !== null && !pull.open) return no(`no deploy request: pull request #${pull.number} is closed or merged`);
+    const moved2 = await protectedDiffer(run2, { repo, change, defaultBranch });
+    if (pull !== null && moved2.paths.length > 0) {
+      await postOnce(
+        { issueComments: async (n) => (await gh.issueComments(n)).filter(isGateRecord), comment: (n, b) => gh.comment(n, b) },
+        pull.number,
+        notAsked({ change, code, base: moved2.base, defaultBranch, pr: pull.number, paths: moved2.paths })
+      );
+      return no(`no deploy request: the protected files differ from ${defaultBranch}; pull request #${pull.number} says what to do`);
+    }
+  } catch (e) {
+    warn5("the pull request and its protected files could not be checked", e);
+  }
   let open2 = null;
   try {
     open2 = await openDeploy(run2, { repo, ownRun, change, code, defaultBranch });
   } catch (e) {
-    process.stdout.write(`::warning::open deploy requests could not be read, so the deploy is asked for: ${e.message.split("\n", 1)[0]}
-`);
+    warn5("open deploy requests could not be read", e);
   }
-  process.stdout.write(open2 === null ? "ask=yes\n" : `::notice::no second deploy request: this code already has one open: ${open2.url}
-ask=no
-`);
+  if (open2 !== null) return no(`no second deploy request: this code already has one open: ${open2.url}`);
+  out("ask=yes");
   return 0;
 }
 
-// src/cli/install.ts
+// src/cli/stale-labels.ts
 import { readFileSync as readFileSync24 } from "node:fs";
+
+// src/line/comments.ts
+var marker = (what, key) => `<!-- zforge:line-${what} ${key} -->`;
+var short = (sha4) => sha4.slice(0, 12);
+var notFinishedMarker = (id) => marker("not-finished", id);
+var AGAIN = "comment `/zforge merge` again";
+function placeComment(o) {
+  return `${marker("place", o.id)}
+Zforge: this change is in the merge line, place ${o.place} of ${o.of}. At its turn zforge merges ${o.defaultBranch} in, tests and reviews the result again, and merges the pull request. \`/zforge merge off\` takes it out.`;
+}
+var named = (stage) => stage === "await-conflict-help" || STAGES.includes(stage) ? stage : "unknown";
+function notFinishedComment(o) {
+  const stage = named(o.stage);
+  return `${notFinishedMarker(o.id)}
+Zforge: not finished yet (stage ${stage}). Nothing was put in the merge line. Next: ${nextStep(stage)}. When zforge says the change is ready (and deployed, where it deploys), ${AGAIN}.`;
+}
+function nextStep(stage) {
+  switch (stage) {
+    case "await-spec-approval":
+      return "a person approves the spec with the label zforge:spec-approved";
+    case "await-plan-approval":
+      return "a person approves the plan with the label zforge:plan-approved";
+    case "await-decision":
+      return "answer the open questions of the AI review (`/decide`)";
+    case "await-review":
+      return "a named reviewer approves this pull request, then comment `/zforge`";
+    case "await-deploy-approval":
+      return "a person with write access adds the label zforge:deploy-approved";
+    case "await-conflict-help":
+      return "solve the conflicts and push, then comment `/zforge`";
+    case "await-ai-review-help":
+    case "unknown":
+      return "do what zforge's last comment asks";
+    default:
+      return "comment `/zforge`, which goes on from there";
+  }
+}
+function earlyComment(o) {
+  return `${marker("early", o.id)}
+Zforge: the \`/zforge merge\` comment was written before this change was finished, so it does not count. It is finished now: ${AGAIN}.`;
+}
+function outComment(o) {
+  const [what, text2] = {
+    off: ["off", "this change was taken out of the merge line."],
+    edited: ["edited", `the \`/zforge merge\` comment was edited after it was written, so it does not count. ${AGAIN[0].toUpperCase()}${AGAIN.slice(1)} as a new comment.`],
+    "fix-after": ["fix", `this change was taken out of the merge line: a \`/zforge fix\` or \`/zforge revise\` came after the request. When it is finished again, ${AGAIN}.`],
+    "pushed-after": ["pushed", `this change was taken out of the merge line: somebody pushed to zforge/${o.changeId} after the \`/zforge merge\` comment, which does not cover that code. Look at it. If zforge has not said since the push that the change is ready, comment \`/zforge\` first (a push alone may start no run). Then ${AGAIN}.`],
+    "fix-open": ["fix-open", `this change was taken out of the merge line: a \`/zforge fix\` still has points without an answer. Comment \`/zforge\` to try them again, or write a new \`/zforge fix\`. When it is finished again, ${AGAIN}.`],
+    unreadable: ["unreadable", `nothing was merged: GitHub did not show what is needed to tell that the \`/zforge merge\` comment covers this code (who pushed, and when). ${AGAIN[0].toUpperCase()}${AGAIN.slice(1)}.`]
+  }[o.why];
+  return `${marker(what, o.id ?? o.tip)}
+Zforge: ${text2}`;
+}
+function gaveUpComment(o) {
+  const stage = named(o.stage);
+  const held = `${marker("held", o.token)}
+Zforge: zforge/${o.changeId} gave up its turn in the merge line:`;
+  if (o.unverified === true) return `${held} its run did not verify the code it finished with. The other changes go on. That code may never have been tested by zforge. Look at what changed since the \`/zforge merge\` comment; when the code is right, ${AGAIN}: the new comment covers the code as it is then.`;
+  const why = o.outcome !== "success" ? `its run ${o.outcome === "cancelled" ? "was cancelled" : "failed"}` : stage === "done" ? `its run did not take ${o.defaultBranch} in` : `its run stopped at stage ${stage}`;
+  const next = o.outcome === "success" && stage === "await-review" ? " The code as it is now has no approval of a named reviewer (the merge of the default branch or a push changes the code). To go on, a named reviewer approves this pull request, then comment `/zforge`." : "";
+  return `${held} ${why}.${next} The other changes go on. When it is finished again it goes back to its place by itself. After a push by a person, or a \`/zforge fix\` or \`/zforge revise\`, it does not: ${AGAIN} then.`;
+}
+function scopeComment(o) {
+  return [
+    marker("scope", `${o.tip} ${o.id}`),
+    o.marked === void 0 ? `Zforge: zforge/${o.changeId} was not merged. Since the \`/zforge merge\` comment, files changed that did not conflict with ${o.defaultBranch}:` : `Zforge: zforge/${o.changeId} was not merged. Conflict markers are left in, or files changed that did not conflict with ${o.defaultBranch}:`,
+    fenced(o.files),
+    // A new request takes the code as it is: not offered for code with markers, and it would not help a protected file.
+    o.guarded !== void 0 || o.marked !== void 0 ? `${[...o.marked === void 0 ? [] : ["Remove the markers"], ...o.guarded === void 0 ? [] : [`Protected files (${o.guarded.length} of the list) must be as on ${o.defaultBranch}`]].join(". ")}${o.marked !== void 0 && o.guarded === void 0 ? " and push" : ". Change that and push"}, comment \`/zforge\` so zforge verifies it, then ${AGAIN}.` : `Look at them. When they are right, comment on this pull request: \`/zforge merge\` accepts exactly this code, and lands at once if ${o.defaultBranch} has not moved.`
+  ].join("\n");
+}
+function mergingComment(o) {
+  const shown2 = o.commits.slice(0, 20).map(short);
+  const more = o.commits.length - shown2.length;
+  return [
+    marker("merging", `${o.tip} ${o.id}`),
+    `Zforge: merging zforge/${o.changeId} into ${o.defaultBranch} (commit ${short(o.tip)}, tested with ${o.defaultBranch} at ${short(o.base)}).`,
+    o.commits.length === 0 ? `${o.defaultBranch} had not moved since the request.` : `Merged in since the request: ${shown2.join(", ")}${more > 0 ? ` and ${more} more` : ""}.`,
+    ...o.solved.length === 0 ? [] : ["Files with solved conflicts:", fenced(o.solved)],
+    ...o.deployed === null || o.deployed === o.tip ? [] : [`The last deploy was of commit ${short(o.deployed)}: it did not have what came after.`]
+  ].join("\n");
+}
+function refusedMergeComment(o) {
+  return [
+    marker("refused", `${o.tip} ${o.id}`),
+    `Zforge: zforge/${o.changeId} was not merged. What GitHub answered, by merge method:`,
+    fenced(o.reasons.map((r) => inert2(r, [], 320))),
+    `The other changes go on. When that is sorted out, ${AGAIN}.`
+  ].join("\n");
+}
+function failedMergeComment(o) {
+  return `${marker("error", `${o.tip} ${o.id}`)}
+Zforge: zforge/${o.changeId} could not be checked or merged (see the workflow logs). The other changes go on: ${AGAIN} to retry.`;
+}
+function lostTurnComment(o) {
+  return `${marker("lost", /^[0-9a-f]{32}$/.test(o.token) ? o.token : "turn")}
+Zforge: the turn of zforge/${o.changeId} in the merge line was lost (its run did not report back). It keeps its place, and zforge gives it a turn again.`;
+}
+function reviewComment(o) {
+  const text2 = o.objection.why === "changes" ? `${o.objection.logins.map((l) => `\`${l}\``).join(", ")} requested changes, and that is still open. Resolve it with them (they approve or dismiss their review), then ${AGAIN}.` : `this change needs the approval of a named reviewer, and there is none for its code (it may have been dismissed). When a reviewer has approved it, ${AGAIN}.`;
+  return `${marker("review", `${o.tip} ${o.id}`)}
+Zforge: zforge/${o.changeId} was not merged: ${text2}`;
+}
+function movedComment(o) {
+  return `${marker("moved", o.merge)}
+Zforge: something else was merged into ${o.defaultBranch} in the same moment as this pull request. The merge (commit ${short(o.merge)}) was not tested with it: check ${o.defaultBranch} (tested with it at ${short(o.base)}).`;
+}
+
+// src/line/request.ts
+var COMMANDS = ["merge", "merge-off", "fix", "revise"];
+async function requestOf(o) {
+  const commands = o.comments.flatMap((c) => {
+    const kind = c.bot === true || isBotLogin(c.login) ? void 0 : parseCommand(c.body)?.kind;
+    return kind !== void 0 && COMMANDS.includes(kind) ? [{ c, kind }] : [];
+  }).sort((a, b) => Date.parse(b.c.at) - Date.parse(a.c.at) || (b.c.id ?? 0) - (a.c.id ?? 0));
+  let found = null;
+  let fixed = false;
+  let early;
+  let offAt;
+  const tooEarly = () => early === void 0 ? { counts: false, why: "none" } : { counts: false, why: "early", id: early };
+  try {
+    for (const { c, kind } of commands) {
+      if (found !== null && kind !== "merge-off") continue;
+      if (!await o.isPerson(c.login)) continue;
+      if (found !== null) {
+        offAt = c.id;
+        break;
+      }
+      if (kind === "fix" || kind === "revise") {
+        fixed = true;
+        continue;
+      }
+      if (kind === "merge-off") return early !== void 0 ? tooEarly() : { counts: false, why: "off", ...c.id === void 0 ? {} : { id: c.id } };
+      if (c.id !== void 0 && o.early?.has(c.id) === true) {
+        early ??= c.id;
+        continue;
+      }
+      found = c;
+    }
+  } catch {
+    return { counts: false, why: "unreadable" };
+  }
+  if (found === null) return tooEarly();
+  const id = found.id;
+  const asked = Date.parse(found.at);
+  if (id === void 0 || Number.isNaN(asked)) return { counts: false, why: "unreadable" };
+  const dead = (why) => early === void 0 ? { counts: false, why, id } : tooEarly();
+  if (!unedited(found)) return dead("edited");
+  if (fixed) return dead("fix-after");
+  const unreadable = { counts: false, why: "unreadable", id };
+  const times = o.pushes.map((p) => Date.parse(p.at));
+  if (times.some((t) => Number.isNaN(t) || t === asked)) return unreadable;
+  const before = o.pushes.find((_, i) => times[i] < asked);
+  if (before === void 0 || o.pushes[0].after !== o.tip) return unreadable;
+  try {
+    for (const [i, p] of o.pushes.entries()) {
+      if (times[i] < asked || p.actor === WORKFLOW_BOT) continue;
+      if (!await o.sameTree(p.before, p.after)) return dead("pushed-after");
+    }
+  } catch {
+    return unreadable;
+  }
+  return { counts: true, id, login: found.login, at: found.at, codeAt: before.after, ...offAt === void 0 ? {} : { offAt } };
+}
+
+// src/line/scope.ts
+var SHA2 = /^[0-9a-f]{40}$/;
+var names2 = async (git, args) => {
+  const r = await git(["diff", "--name-only", "-z", "--no-renames", ...args]);
+  if (r.code !== 0) throw new Error(`git diff failed (exit ${r.code})`);
+  return r.stdout.split("\0").filter(Boolean);
+};
+async function sameCode(git, a, b, changeId4) {
+  return (await names2(git, [a, b])).every((n) => n.startsWith(`zforge-evidence/${changeId4}/`));
+}
+async function turnScope(git, o) {
+  if (![o.codeAt, o.base, o.tip].every((s2) => SHA2.test(s2))) throw new Error("codeAt, base and tip must be full commit ids");
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(o.changeId)) throw new Error("invalid change id");
+  const m = await git(["merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", o.codeAt, o.base]);
+  const [tree = "", ...rest] = m.stdout.split("\0");
+  if (m.code !== 0 && m.code !== 1 || !SHA2.test(tree)) throw new Error(`git merge-tree failed (exit ${m.code})`);
+  const conflicts = new Set(m.code === 1 ? rest.filter(Boolean) : []);
+  const own2 = `zforge-evidence/${o.changeId}/`;
+  const changed = (await names2(git, [tree, o.tip])).filter((n) => !n.startsWith(own2));
+  const guarded2 = await names2(git, [o.base, o.tip, "--", ...o.protectedPaths]);
+  const marked = [];
+  for (const file2 of conflicts) {
+    if (newMarkerLines(await linesOf(git, o.tip, file2), await linesOf(git, o.codeAt, file2), await linesOf(git, o.base, file2))) marked.push(file2);
+  }
+  const extra = [.../* @__PURE__ */ new Set([...changed.filter((n) => !conflicts.has(n)), ...guarded2, ...marked])].sort();
+  if (extra.length === 0) return { ok: true, solved: changed.sort() };
+  return { ok: false, extra, ...marked.length > 0 ? { marked: marked.sort() } : {}, ...guarded2.length > 0 ? { guarded: guarded2.sort() } : {} };
+}
+
+// src/line/state.ts
+var changeId = external_exports.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/);
+var request = external_exports.number().int().positive();
+var lineSchema = external_exports.strictObject({
+  // `dispatched`: the turn's run was started. A turn saved without it is started again, with the same token.
+  turn: external_exports.strictObject({ change: changeId, request, since: external_exports.string(), token: external_exports.string(), dispatched: external_exports.boolean() }).nullable(),
+  // `paused`: when a turn of the change last stopped at a usage limit; it waits behind the others until a run ends without one.
+  entries: external_exports.record(changeId, external_exports.strictObject({ request, state: external_exports.enum(["queued", "held"]), paused: external_exports.string().optional() }))
+});
+var empty = () => ({ turn: null, entries: {} });
+function parseLine(text2) {
+  if (text2 === null) return { state: empty(), bad: false };
+  try {
+    const r = lineSchema.safeParse(JSON.parse(text2));
+    if (r.success) return { state: r.data, bad: false };
+  } catch {
+  }
+  return { state: empty(), bad: true };
+}
+var lineOrder = ([, a], [, b]) => Number(a.paused !== void 0) - Number(b.paused !== void 0) || (a.paused ?? "").localeCompare(b.paused ?? "") || a.request - b.request;
+function nextInLine(s2) {
+  if (s2.turn !== null) return null;
+  const queued = Object.entries(s2.entries).filter(([, e]) => e.state === "queued").sort(lineOrder);
+  return queued[0]?.[0] ?? null;
+}
+var TURN_MS = 6 * 36e5;
+var SKEW_MS = 5 * 6e4;
+function turnLost(s2, now) {
+  if (s2.turn === null) return false;
+  const age = now.getTime() - Date.parse(s2.turn.since);
+  return !(age <= TURN_MS && age >= -SKEW_MS);
+}
+
+// src/line/step.ts
+var READ_RETRIES = 4;
+var READ_PAUSE_MS = 2e3;
+var BUSY = /^Base branch was modified/;
+var BUSY_RETRIES = 2;
+var BUSY_PAUSE_MS = 5e3;
+async function readAgain(sleep2, read2, unreadable) {
+  for (let i = 0; ; i++) {
+    try {
+      const t = await read2();
+      if (i === READ_RETRIES || !unreadable(t)) return t;
+    } catch (e) {
+      if (i === READ_RETRIES) throw e;
+    }
+    await sleep2(READ_PAUSE_MS);
+  }
+}
+var patient = (git, sleep2) => (args) => args.includes("fetch") || args.includes("ls-remote") ? readAgain(sleep2, () => git(args), (r) => r.code !== 0) : git(args);
+var SHA3 = /^[0-9a-f]{40}$/;
+var branchOf = (change) => `zforge/${change}`;
+async function revParse(git, what) {
+  const r = await git(["rev-parse", "--verify", "-q", what]);
+  if (r.code !== 0 || !SHA3.test(r.stdout.trim())) throw new Error("a commit could not be read");
+  return r.stdout.trim();
+}
+async function fetchTip(git, branch) {
+  const ref = `refs/zforge-line/${branch}`;
+  const r = await git(["fetch", "-q", "--no-tags", "origin", `+refs/heads/${branch}:${ref}`]);
+  if (r.code !== 0) throw new Error(`could not fetch ${branch}`);
+  return revParse(git, `${ref}^{commit}`);
+}
+async function ensure(git, sha4) {
+  if (!SHA3.test(sha4)) throw new Error("not a commit id");
+  if ((await git(["cat-file", "-e", `${sha4}^{commit}`])).code === 0) return;
+  if ((await git(["fetch", "-q", "--no-tags", "origin", sha4])).code !== 0) throw new Error("a commit could not be fetched");
+}
+async function contains(git, tip, commit) {
+  try {
+    await ensure(git, commit);
+    await ensure(git, tip);
+  } catch {
+    return false;
+  }
+  return (await git(["merge-base", "--is-ancestor", commit, tip])).code === 0;
+}
+async function readRequest(d, change, pr) {
+  const branch = branchOf(change);
+  const comments = await d.gh.issueComments(pr);
+  const tip = await fetchTip(d.git, branch);
+  const roles = /* @__PURE__ */ new Map();
+  const isPerson = (login) => {
+    if (!LOGIN_RE.test(login) || isBotLogin(login)) return Promise.resolve(false);
+    const key = login.toLowerCase();
+    if (!roles.has(key)) roles.set(key, d.gh.permissionStrict(login).then((r) => r !== null && APPROVER_ROLES.has(r)));
+    return roles.get(key);
+  };
+  const tree = async (commit) => {
+    await ensure(d.git, commit);
+    return revParse(d.git, `${commit}^{tree}`);
+  };
+  const sameTree = async (a, b) => {
+    if (/^0+$/.test(a) || /^0+$/.test(b)) return false;
+    return await tree(a) === await tree(b);
+  };
+  const pushes = await d.gh.branchActivity(branch).catch(() => []);
+  const marked = (what) => comments.flatMap((c) => {
+    const m = isGateRecord(c) ? new RegExp(`^<!-- zforge:line-${what} ([0-9]+) -->`).exec(c.body) : null;
+    return m === null ? [] : [Number(m[1])];
+  });
+  let request2 = await requestOf({ comments, pushes, isPerson, sameTree, tip, early: new Set(marked("not-finished")) });
+  if (request2.counts) {
+    const id = request2.id;
+    const offs = marked("off");
+    const before = Math.max(request2.offAt ?? 0, ...offs.filter((o) => o < id));
+    request2 = offs.some((o) => o > id) ? { counts: false, why: "none" } : { ...request2, ...before === 0 ? {} : { offAt: before } };
+  }
+  if (request2.counts) {
+    const id = request2.id;
+    const open2 = async () => {
+      if (marked("fix-open").includes(id)) return { counts: false, why: "none" };
+      const log = await d.git(["log", "--format=%B", "-E", "--grep=^Zforge-(Command-Handled|Usage-Limit|Fix-Unanswered): ", tip]);
+      if (log.code !== 0) return { counts: false, why: "unreadable", id };
+      const fixes = openFixes(log.stdout);
+      const newest = fixes.size === 0 ? null : await newestCommand(comments, isPerson);
+      return newest !== null && fixes.has(newest.id) ? { counts: false, why: "fix-open", id } : request2;
+    };
+    request2 = await open2().catch(() => ({ counts: false, why: "unreadable", id }));
+  }
+  return { request: request2, tip, comments };
+}
+async function codeAsAsked(git, o) {
+  await ensure(git, o.codeAt);
+  return sameCode(git, o.codeAt, o.tip, o.change);
+}
+var LostLease = class extends Error {
+};
+var ATTEMPTS = 3;
+async function lineStep(d, o) {
+  const log = [];
+  for (let i = 1; ; i++) {
+    try {
+      await attempt({ ...d, git: patient(d.git, d.sleep) }, o, (m) => log.push(m));
+      return log;
+    } catch (e) {
+      if (!(e instanceof LostLease)) throw e;
+      if (i === ATTEMPTS) throw new Error(`refs/zforge/line could not be written: it changed during ${ATTEMPTS} attempts`);
+      log.push("refs/zforge/line changed meanwhile: the step is done again");
+    }
+  }
+}
+async function attempt(d, o, log) {
+  const loaded = await d.store.load();
+  const s2 = structuredClone(loaded.state);
+  let at = loaded.at;
+  let written = JSON.stringify(loaded.state);
+  const save = async (state2) => {
+    const text2 = JSON.stringify(state2);
+    if (text2 === written) return;
+    if (!await d.store.save(state2, at)) throw new LostLease();
+    const now = await d.store.load();
+    if (JSON.stringify(now.state) !== text2) throw new LostLease();
+    at = now.at;
+    written = text2;
+  };
+  const has = (change) => Object.hasOwn(s2.entries, change);
+  const why = (e) => e.message.split("\n")[0];
+  const views = /* @__PURE__ */ new Map();
+  const view = (change) => {
+    if (!views.has(change)) {
+      views.set(change, readAgain(d.sleep, async () => {
+        const pull = await d.gh.branchPull(branchOf(change));
+        if (pull === null || !pull.open) return "gone";
+        return { ...await readRequest(d, change, pull.number), pull };
+      }, (v) => v !== null && v !== "gone" && !v.request.counts && v.request.why === "unreadable").catch((e) => {
+        log(`${change}: could not be read (${why(e)}); nothing is merged`);
+        return null;
+      }));
+    }
+    return views.get(change);
+  };
+  const tell = async (change, text2) => {
+    try {
+      const again = (read2) => readAgain(d.sleep, read2, () => false);
+      const pull = await again(() => d.gh.branchPull(branchOf(change)));
+      if (pull === null) return;
+      const first = text2.split("\n")[0];
+      if ((await again(() => d.gh.issueComments(pull.number))).some((c) => isGateRecord(c) && c.body.startsWith(first))) return;
+      await d.gh.comment(pull.number, text2);
+    } catch (e) {
+      log(`${change}: a comment could not be posted (${why(e)})`);
+    }
+  };
+  const out = async (change, v, finished = false) => {
+    const r = v.request;
+    if (r.counts) return;
+    if (r.why !== "unreadable" && has(change)) {
+      delete s2.entries[change];
+      log(`${change}: taken out (${r.why})`);
+    }
+    if (r.why === "early") {
+      if (finished && r.id !== void 0) await tell(change, earlyComment({ id: r.id }));
+    } else if (r.why !== "none") await tell(change, outComment({ why: r.why, ...r.id === void 0 ? {} : { id: r.id }, tip: v.tip, changeId: change }));
+  };
+  const current = o.run !== null && s2.turn !== null && s2.turn.change === o.run.change && o.run.token !== "" && s2.turn.token === o.run.token;
+  const run2 = o.run !== null && o.run.token !== "" && !current ? null : o.run;
+  const turnRun = run2 !== null && current;
+  if (turnRun) s2.turn = { ...s2.turn, dispatched: true };
+  const turnBefore = s2.turn;
+  if (run2 !== null) {
+    const v = await view(run2.change);
+    if (v === "gone") delete s2.entries[run2.change];
+    else if (v !== null) {
+      const finished = run2.outcome === "success" && run2.stage === "done";
+      const early = !finished && run2.outcome === "success" && run2.command !== null && v.comments.some((c) => c.id === run2.command && c.bot !== true && parseCommand(c.body)?.kind === "merge");
+      if (early) {
+        await tell(run2.change, notFinishedComment({ id: run2.command, stage: run2.stage }));
+        views.delete(run2.change);
+      } else if (!v.request.counts) await out(run2.change, v, finished);
+      else if (finished) {
+        const { id, offAt } = v.request;
+        const old = has(run2.change) ? s2.entries[run2.change].request : void 0;
+        const keep = old !== void 0 && !(offAt !== void 0 && offAt > old);
+        s2.entries[run2.change] = { request: keep ? Math.min(old, id) : id, state: "queued" };
+      }
+    }
+  }
+  if (run2 !== null && !run2.limited && has(run2.change)) delete s2.entries[run2.change].paused;
+  let paused = false;
+  if (run2 !== null && turnRun && !run2.restarted) {
+    const token2 = run2.token;
+    s2.turn = null;
+    const done = run2.outcome === "success" && run2.stage === "done";
+    const took = done && await contains(d.git, run2.tip, run2.base);
+    if (!done && run2.limited) {
+      paused = true;
+      if (has(run2.change)) s2.entries[run2.change].paused = d.now().toISOString();
+      log(`${run2.change}: its run stopped at a usage limit; it keeps its place and no turn is given now`);
+    } else if (!took && has(run2.change)) {
+      s2.entries[run2.change].state = "held";
+      log(`${run2.change}: gave up its turn`);
+      await tell(run2.change, gaveUpComment({ token: token2, changeId: run2.change, outcome: run2.outcome, stage: run2.stage, defaultBranch: o.defaultBranch }));
+    }
+  }
+  for (const change of /* @__PURE__ */ new Set([...Object.keys(s2.entries), ...s2.turn === null ? [] : [s2.turn.change]])) {
+    try {
+      const pull = await d.gh.branchPull(branchOf(change));
+      if (pull !== null && pull.open) continue;
+    } catch (e) {
+      log(`${change}: its pull request could not be read (${why(e)})`);
+      continue;
+    }
+    delete s2.entries[change];
+    if (s2.turn?.change === change) s2.turn = null;
+    log(`${change}: no open pull request, taken out`);
+  }
+  if (turnLost(s2, d.now())) {
+    const { change, token: token2 } = s2.turn;
+    log(`${change}: its turn was lost and is free again`);
+    s2.turn = null;
+    if (has(change)) await tell(change, lostTurnComment({ token: token2, changeId: change }));
+  }
+  if (run2 !== null && !run2.restarted && run2.outcome === "success" && run2.stage === "done" && has(run2.change) && s2.entries[run2.change].state === "queued" && (s2.turn === null || s2.turn.change === run2.change)) {
+    const v = await view(run2.change);
+    if (v !== null && v !== "gone" && v.request.counts) await merge2(run2, v, v.request);
+  }
+  async function reviewed(change, key) {
+    const about = { id: key.id, tip: key.tip, changeId: change };
+    let text2;
+    try {
+      const found = await readAgain(d.sleep, () => objection(d, { pr: key.pr, change, tip: key.tip, config: o.config }), () => false);
+      if (found === null) return true;
+      text2 = reviewComment({ ...about, objection: found });
+      log(`${change}: not merged, held (${found.why === "changes" ? "changes requested" : "no approval"})`);
+    } catch (e) {
+      text2 = failedMergeComment(about);
+      log(`${change}: the reviews could not be read (${why(e)}); held`);
+    }
+    s2.entries[change].state = "held";
+    await tell(change, text2);
+    return false;
+  }
+  async function merge2(r, v, request2) {
+    const change = r.change;
+    const branch = branchOf(change);
+    const key = { id: request2.id, tip: r.tip, changeId: change };
+    const hold = async (text2) => {
+      s2.entries[change].state = "held";
+      log(`${change}: not merged, held`);
+      await tell(change, text2);
+    };
+    const moved2 = () => log(`${change}: ${o.defaultBranch} or the branch moved; it stays in the line`);
+    try {
+      const base = await fetchTip(d.git, o.defaultBranch);
+      if (v.pull.base !== o.defaultBranch) throw new Error(`its pull request does not go into ${o.defaultBranch}`);
+      if (!await contains(d.git, r.tip, base) || v.tip !== r.tip || v.pull.head !== r.tip) return moved2();
+      await ensure(d.git, request2.codeAt);
+      const scope = await turnScope(d.git, { codeAt: request2.codeAt, base, tip: r.tip, changeId: change, protectedPaths: o.protectedPaths });
+      if (!scope.ok) return await hold(scopeComment({ ...key, files: scope.extra, ...scope.marked === void 0 ? {} : { marked: scope.marked }, ...scope.guarded === void 0 ? {} : { guarded: scope.guarded }, defaultBranch: o.defaultBranch }));
+      if (!r.verified && !await codeAsAsked(d.git, { codeAt: request2.codeAt, tip: r.tip, change })) {
+        if (turnRun) return await hold(gaveUpComment({ token: r.token, changeId: change, outcome: r.outcome, stage: r.stage, defaultBranch: o.defaultBranch, unverified: true }));
+        log(`${change}: this run did not verify the code that came after the request; it gets a turn`);
+        return;
+      }
+      const review = { id: request2.id, tip: r.tip, pr: v.pull.number };
+      if (!await reviewed(change, review)) return;
+      const allowed = await readAgain(d.sleep, () => d.gh.mergeMethods(), () => false);
+      let methods = ["merge", "squash", "rebase"].filter((m) => allowed[m] !== false);
+      const reasons = [];
+      if (scope.solved.length > 0 && methods.includes("rebase")) {
+        methods = methods.filter((m) => m !== "rebase");
+        reasons.push("rebase: not tried, it would drop the merge commit that holds the solved conflicts");
+      }
+      if (methods.length === 0) return await hold(refusedMergeComment({ ...key, reasons: reasons.length > 0 ? reasons : ["the repository allows no merge method"] }));
+      await save(turnRun ? { ...s2, turn: turnBefore } : s2);
+      await tell(change, mergingComment({ ...key, defaultBranch: o.defaultBranch, base, ...await mergedIn(request2.codeAt, base, r.tip, change), solved: scope.solved }));
+      let done = null;
+      for (const method of methods) {
+        for (let busy = 0; done === null; busy++) {
+          const now = await readAgain(d.sleep, () => readRequest(d, change, v.pull.number), (x) => !x.request.counts && x.request.why === "unreadable");
+          views.delete(change);
+          if (!now.request.counts) {
+            if (now.request.why === "unreadable") throw new Error("the request could not be read again");
+            return await out(change, now);
+          }
+          if (now.request.id !== request2.id || now.tip !== r.tip) return moved2();
+          if (!await reviewed(change, review)) return;
+          let answer;
+          try {
+            answer = await d.gh.mergePull(v.pull.number, { sha: r.tip, method });
+          } catch (e) {
+            if ((await d.gh.branchPull(branch))?.merged !== true) throw e;
+            done = { method, sha: null };
+            continue;
+          }
+          if (answer.merged) {
+            done = { method, sha: answer.sha };
+            continue;
+          }
+          const pull = await readAgain(d.sleep, () => d.gh.branchPull(branch), () => false);
+          if (pull?.merged === true) {
+            done = { method, sha: null };
+            continue;
+          }
+          if (await fetchTip(d.git, o.defaultBranch) !== base || pull?.head !== r.tip) return moved2();
+          if (answer.status === 405 && BUSY.test(answer.reason) && busy < BUSY_RETRIES) {
+            await d.sleep(BUSY_PAUSE_MS);
+            continue;
+          }
+          reasons.push(`${method}: ${answer.reason}`);
+          if (answer.status !== 405) return await hold(refusedMergeComment({ ...key, reasons }));
+          break;
+        }
+        if (done !== null) break;
+      }
+      if (done === null) return await hold(refusedMergeComment({ ...key, reasons }));
+      delete s2.entries[change];
+      if (s2.turn?.change === change) s2.turn = null;
+      log(`${change}: merged`);
+      await closeTicket(change);
+      if (done.sha !== null) await checkMerge(change, done.sha, done.method, base, r.tip);
+    } catch (e) {
+      if (e instanceof LostLease) throw e;
+      log(`${change}: could not be checked or merged (${why(e)})`);
+      if (turnRun) await hold(failedMergeComment(key));
+    }
+  }
+  async function closeTicket(change) {
+    const issue2 = issueNumberOf(change);
+    if (issue2 === null) return;
+    try {
+      const found = await readAgain(d.sleep, () => d.gh.issueInfo(issue2), () => false);
+      if (found.state === "open" && !found.isPr) await d.gh.closeIssue(issue2);
+    } catch (e) {
+      log(`${change}: issue #${issue2} could not be closed (${why(e)})`);
+    }
+  }
+  async function mergedIn(codeAt, base, tip, change) {
+    const fork = (await d.git(["merge-base", codeAt, base])).stdout.trim();
+    const list6 = SHA3.test(fork) ? await d.git(["rev-list", "--first-parent", `${fork}..${base}`]) : null;
+    let deployed = null;
+    try {
+      const record2 = JSON.parse((await d.git(["cat-file", "blob", `${tip}:zforge-evidence/${change}/deploy.json`])).stdout);
+      if (record2?.success === true && typeof record2.commit === "string" && SHA3.test(record2.commit)) deployed = record2.commit;
+    } catch {
+    }
+    return { commits: (list6?.stdout ?? "").split("\n").filter((c) => SHA3.test(c)), deployed };
+  }
+  async function checkMerge(change, merge3, method, base, tip) {
+    try {
+      await fetchTip(d.git, o.defaultBranch);
+      await ensure(d.git, merge3);
+      const same = method === "rebase" ? await revParse(d.git, `${merge3}^{tree}`) === await revParse(d.git, `${tip}^{tree}`) : await revParse(d.git, `${merge3}^1`) === base;
+      if (!same) await tell(change, movedComment({ merge: merge3, defaultBranch: o.defaultBranch, base }));
+    } catch (e) {
+      log(`${change}: the merge could not be read back (${why(e)})`);
+    }
+  }
+  const skipped = /* @__PURE__ */ new Set();
+  while (s2.turn === null && !paused) {
+    const change = nextInLine({ turn: null, entries: Object.fromEntries(Object.entries(s2.entries).filter(([c]) => !skipped.has(c))) });
+    if (change === null) break;
+    skipped.add(change);
+    const v = await view(change);
+    if (v === null) continue;
+    if (v === "gone") delete s2.entries[change];
+    else if (!v.request.counts) await out(change, v);
+    else if (await reviewed(change, { id: v.request.id, tip: v.tip, pr: v.pull.number })) s2.turn = { change, request: v.request.id, since: d.now().toISOString(), token: d.token(), dispatched: false };
+  }
+  await save(s2);
+  const open2 = s2.turn;
+  if (open2 !== null && !open2.dispatched) {
+    if (await d.dispatch(open2.change, open2.token).catch(() => false)) {
+      s2.turn = { ...open2, dispatched: true };
+      log(`${open2.change}: it is its turn`);
+    } else {
+      s2.turn = null;
+      log(`${open2.change}: its turn could not be started; it stays in the line`);
+    }
+    await save(s2);
+  }
+  if (run2 !== null && run2.command !== null && has(run2.change) && s2.entries[run2.change].state === "queued") {
+    const queued = Object.entries(s2.entries).filter(([c, e]) => e.state === "queued" && c !== s2.turn?.change).sort(lineOrder).map(([c]) => c);
+    const order = [...s2.turn === null ? [] : [s2.turn.change], ...queued];
+    await tell(run2.change, placeComment({ id: run2.command, place: order.indexOf(run2.change) + 1, of: order.length, defaultBranch: o.defaultBranch }));
+  }
+}
+
+// src/cli/stale-labels.ts
+var DOCS2 = ["spec", "plan"];
+var LATER_PUSHES = 20;
+async function staleLabelsCmd(argv, run2 = spawnRunner, env = process.env, sleep2 = (ms2) => new Promise((r) => setTimeout(r, ms2))) {
+  const repo = env["GITHUB_REPOSITORY"] ?? "";
+  const pr = Number(env["ZFORGE_PR"]);
+  const after2 = env["AFTER_SHA"] ?? "";
+  const id = parseChangeId(env["ZFORGE_CHANGE_ID"] ?? "");
+  if (!/^[0-9a-f]{40}$/.test(after2) || !Number.isInteger(pr) || pr < 1) throw new UsageError("AFTER_SHA must be a commit sha and ZFORGE_PR a number");
+  if (!argv.every((d) => DOCS2.includes(d))) throw new UsageError("the documents are spec and plan");
+  const gh = new GhCliClient(run2, repo, voiceFromEnv());
+  let pushed = NaN;
+  try {
+    const event = JSON.parse(readFileSync24(env["GITHUB_EVENT_PATH"] ?? "", "utf8"));
+    pushed = Date.parse(String(event.pull_request?.updated_at));
+  } catch {
+    process.stderr.write("::warning::the event cannot be read; the approval labels are removed\n");
+  }
+  const api = async (path2) => {
+    const r = await run2("gh", ["api", `repos/${repo}/${path2}`]);
+    if (r.exitCode !== 0) throw new Error(`${path2} cannot be read`);
+    return JSON.parse(r.stdout);
+  };
+  const blob = async (doc, ref) => {
+    const sha4 = (await api(`contents/zforge-evidence/${id}/${doc}.md?ref=${ref}`)).sha;
+    if (typeof sha4 !== "string") throw new Error(`${doc}.md cannot be read at ${ref}`);
+    return sha4;
+  };
+  const committed = async (doc) => {
+    const list6 = await api(`commits?sha=${after2}&path=zforge-evidence/${id}/${doc}.md&per_page=1`);
+    return Date.parse(String(list6[0]?.commit?.committer?.date));
+  };
+  const seen = /* @__PURE__ */ new Map();
+  const blobAt = (doc, commit) => {
+    const key = `${doc} ${commit}`;
+    if (!seen.has(key)) seen.set(key, blob(doc, commit));
+    return seen.get(key);
+  };
+  const unchangedSince = async (doc, sha4, at) => {
+    const { tip, pushes } = await readAgain(sleep2, async () => {
+      const ref = await api(`git/ref/heads/zforge/${id}`);
+      return { tip: ref.object?.sha, pushes: await gh.branchActivity(`zforge/${id}`) };
+    }, (x) => x.pushes[0]?.after !== x.tip);
+    const times = pushes.map((p) => Date.parse(p.at));
+    if (pushes[0]?.after !== tip || times.some(Number.isNaN) || !times.some((t) => t <= at)) return false;
+    const later2 = times.filter((t) => t >= at).length;
+    if (later2 > LATER_PUSHES || times.slice(0, later2).some((t) => t < at)) return false;
+    for (let i = 0; i < later2; i++) {
+      const p = pushes[i];
+      if (i + 1 < pushes.length && p.before !== pushes[i + 1].after) return false;
+      if (await blobAt(doc, p.before) !== sha4 || await blobAt(doc, p.after) !== sha4) return false;
+    }
+    return true;
+  };
+  let events = null;
+  let comments = [];
+  let local2 = true;
+  try {
+    events = await gh.labelEvents(pr);
+    comments = await gh.issueComments(pr);
+    local2 = (await gh.labels(pr)).includes("zforge:local");
+  } catch {
+    process.stderr.write("::warning::the labels or comments could not be read; the approval labels are removed\n");
+    events = null;
+  }
+  const removed = [];
+  for (const doc of argv) {
+    const approval = events === null ? void 0 : approvalsFromEvents(events).find((a) => a.gate === doc);
+    let keep = false;
+    try {
+      const at = Date.parse(approval?.at ?? "");
+      if (at > pushed && at > await committed(doc)) {
+        const sha4 = await blobAt(doc, after2);
+        keep = sha4 === await blob(doc, `zforge/${id}`) && (!local2 || stampedBefore(comments, doc, sha4, at)) && await unchangedSince(doc, sha4, at);
+      }
+    } catch (e) {
+      process.stderr.write(`::warning::the approval of ${doc}.md could not be checked: ${e.message.split("\n", 1)[0]}
+`);
+    }
+    if (keep) continue;
+    process.stdout.write(`${doc}
+`);
+    if (events === null || approval !== void 0) removed.push(doc);
+  }
+  const marker2 = `<!-- zforge:approval-removed ${after2} -->`;
+  if (removed.length > 0 && !comments.some((c) => (c.bot === true || isGateRecord(c)) && c.body.includes(marker2))) {
+    const names3 = removed.map((d) => `zforge:${d}-approved (${d}.md)`).join(" and ");
+    await gh.comment(pr, `${marker2}
+Zforge: ${after2.slice(0, 7)} was pushed with a change to ${removed.map((d) => `${d}.md`).join(" and ")}, and no approval given after it could be confirmed, so this label is removed: ${names3}. Read the document again, then add the label again.`).catch(() => process.stderr.write("::warning::the comment about the removed approval could not be posted\n"));
+  }
+  return 0;
+}
+function stampedBefore(comments, doc, sha4, at) {
+  const records3 = comments.filter(isGateRecord).flatMap((c) => {
+    const m = /<!-- zforge:stamped spec=([0-9a-f]{40}|none) plan=([0-9a-f]{40}|none)/.exec(c.body);
+    return m === null ? [] : [{ at: Date.parse(c.at), blob: m[doc === "spec" ? 1 : 2] }];
+  }).sort((a, b) => a.at - b.at);
+  let first = NaN;
+  for (let i = records3.length - 1; i >= 0 && records3[i].blob === sha4; i--) first = records3[i].at;
+  return at > first;
+}
+
+// src/cli/install.ts
+import { readFileSync as readFileSync25 } from "node:fs";
 var AUTH_KINDS = ["anthropic-key", "claude-licence", "openrouter-key", "copilot-licence", "copilot-org", "openai-compatible"];
 async function installCmd(argv) {
   const v = parse4(argv, {
@@ -47043,7 +47831,7 @@ async function installCmd(argv) {
   else if (str2("pins") !== void 0) {
     let j;
     try {
-      j = JSON.parse(readFileSync24(str2("pins"), "utf8"));
+      j = JSON.parse(readFileSync25(str2("pins"), "utf8"));
     } catch (e) {
       throw new Error(`cannot read --pins file: ${e.message}`);
     }
@@ -47102,7 +47890,7 @@ async function profileAddCmd(argv) {
 }
 
 // src/cli/hook.ts
-import { mkdirSync as mkdirSync5, readFileSync as readFileSync25, rmSync as rmSync5, statSync as statSync7, writeFileSync as writeFileSync8 } from "node:fs";
+import { mkdirSync as mkdirSync5, readFileSync as readFileSync26, rmSync as rmSync5, statSync as statSync7, writeFileSync as writeFileSync8 } from "node:fs";
 import { tmpdir as tmpdir6 } from "node:os";
 import { join as join25, resolve as resolve6 } from "node:path";
 var ALLOW = 0;
@@ -47157,7 +47945,7 @@ function unanswered(input2) {
   try {
     const st = statSync7(path2);
     if (!st.isFile() || st.size > MAX_TRANSCRIPT) return [];
-    const seen = seenIn(readFileSync25(path2, "utf8"));
+    const seen = seenIn(readFileSync26(path2, "utf8"));
     return seen.conversation ? unansweredIn(seen) : [];
   } catch {
     return [];
@@ -47167,7 +47955,7 @@ var STAGE_BEFORE = { "draft-spec": "plan", "draft-plan": "build", verify: "done"
 var NO_CHECKPOINT_STAGES = /* @__PURE__ */ new Set(["build", "ai-review", "ai-fix", "resolve"]);
 function readCounter(path2) {
   try {
-    const n = Number.parseInt(readFileSync25(path2, "utf8").trim(), 10);
+    const n = Number.parseInt(readFileSync26(path2, "utf8").trim(), 10);
     return Number.isFinite(n) && n > 0 ? n : 0;
   } catch {
     return 0;
@@ -47182,9 +47970,9 @@ async function hookStop(_argv) {
     if (input2["stop_hook_active"] === true) return [];
     if (NO_CHECKPOINT_STAGES.has(stage)) return [];
     const before = STAGE_BEFORE[stage];
-    const required4 = requiredCheckpointsBefore(before, tierFromMeta(folder));
-    const unseen = unanswered(input2).filter((id) => required4.includes(id));
-    const missing = unaskedCheckpoints(folder, required4).filter((id) => !unseen.includes(id)).map((id) => `checkpoint:${id}`);
+    const required5 = requiredCheckpointsBefore(before, tierFromMeta(folder));
+    const unseen = unanswered(input2).filter((id) => required5.includes(id));
+    const missing = unaskedCheckpoints(folder, required5).filter((id) => !unseen.includes(id)).map((id) => `checkpoint:${id}`);
     const counter = join25(process.env["ZFORGE_STATE_DIR"] || tmpdir6(), "zforge-stop-blocks", folder.changeId, stage);
     if (missing.length === 0 && unseen.length === 0) {
       try {
@@ -47230,7 +48018,7 @@ async function hookPreDeploy(_argv) {
 }
 
 // src/cli/evidence.ts
-import { existsSync as existsSync15, readFileSync as readFileSync26 } from "node:fs";
+import { existsSync as existsSync15, readFileSync as readFileSync27 } from "node:fs";
 import { resolve as resolve7 } from "node:path";
 var FLAT_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 var RESERVED = /* @__PURE__ */ new Set([
@@ -47317,7 +48105,7 @@ async function evidenceRaiseTier(argv) {
   let old = {};
   let current;
   try {
-    old = JSON.parse(readFileSync26(resolve7(folder.root, "meta.json"), "utf8"));
+    old = JSON.parse(readFileSync27(resolve7(folder.root, "meta.json"), "utf8"));
     current = tierFromMeta(folder);
   } catch {
     current = void 0;
@@ -47398,7 +48186,7 @@ async function harnessArgsCmd(argv) {
 }
 
 // src/cli/review.ts
-import { appendFileSync as appendFileSync2, closeSync as closeSync4, existsSync as existsSync16, mkdirSync as mkdirSync6, readFileSync as readFileSync27, realpathSync as realpathSync4, rmSync as rmSync6, statSync as statSync8, writeFileSync as writeFileSync9 } from "node:fs";
+import { appendFileSync as appendFileSync2, closeSync as closeSync4, existsSync as existsSync16, mkdirSync as mkdirSync6, readFileSync as readFileSync28, realpathSync as realpathSync4, rmSync as rmSync6, statSync as statSync8, writeFileSync as writeFileSync9 } from "node:fs";
 import { basename as basename2, isAbsolute as isAbsolute5, join as join26, relative as relative3, resolve as resolve8, sep as sep3 } from "node:path";
 import { randomBytes as randomBytes2 } from "node:crypto";
 import { parseArgs as parseArgs3 } from "node:util";
@@ -47654,17 +48442,31 @@ var skipSpace = (s2, i) => {
   return i;
 };
 function literal3(code, i) {
-  const q2 = code[i];
-  if (q2 !== "'" && q2 !== '"' && q2 !== "`") return null;
-  let j = i + 1;
-  while (j < code.length && code[j] !== q2) j += code[j] === "\\" ? 2 : 1;
-  if (j >= code.length) return null;
-  const value = code.slice(i + 1, j).replace(/\\(['"`\\])/g, "$1");
-  const plus = skipSpace(code, j + 1);
-  const next = code[plus] === "+" ? literal3(code, skipSpace(code, plus + 1)) : null;
-  return next === null ? { value, end: j + 1 } : { value: value + next.value, end: next.end };
+  let out = null;
+  for (; ; ) {
+    const q2 = code[i];
+    if (q2 !== "'" && q2 !== '"' && q2 !== "`") return out;
+    let j = i + 1;
+    while (j < code.length && code[j] !== q2) j += code[j] === "\\" ? 2 : 1;
+    if (j >= code.length) return out;
+    out = { value: (out?.value ?? "") + code.slice(i + 1, j).replace(/\\(['"`\\])/g, "$1"), end: j + 1 };
+    const plus = skipSpace(code, j + 1);
+    if (code[plus] !== "+") return out;
+    i = skipSpace(code, plus + 1);
+  }
 }
-var inside2 = (ranges, at) => ranges.some(([a, b]) => at > a && at < b);
+function pairs(bare) {
+  const out = /* @__PURE__ */ new Map();
+  const open2 = { "(": [], "[": [], "{": [] };
+  for (const m of bare.matchAll(/[()[\]{}]/g)) {
+    if (open2[m[0]] !== void 0) open2[m[0]].push(m.index);
+    else {
+      const at = open2[m[0] === ")" ? "(" : m[0] === "]" ? "[" : "{"].pop();
+      if (at !== void 0) out.set(at, m.index).set(m.index, at);
+    }
+  }
+  return out;
+}
 function typeArgsEnd(bare, i) {
   if (bare[i] !== "<") return i;
   for (let j = i, depth = 0; j < i + 300 && j < bare.length; j++) {
@@ -47673,27 +48475,187 @@ function typeArgsEnd(bare, i) {
   }
   return i;
 }
-function hasBody(code, bare, at) {
+function hasBody(code, bare, pair, at) {
   let i = skipSpace(code, at);
   if (code[i] !== ",") return false;
   i = skipSpace(code, i + 1);
   if (code[i] === "{") {
-    i = skipSpace(code, closeOf(bare, i) + 1);
+    i = skipSpace(code, (pair.get(i) ?? bare.length) + 1);
     if (code[i] !== ",") return false;
     i = skipSpace(code, i + 1);
   }
   return !/^(?:[){\d]|(?:undefined|null)\b|$)/.test(code.slice(i, i + 12));
 }
-function jsHits(code, bare, name) {
-  const found = [];
-  const skippedGroups = [];
+var WORK = 3e6;
+var Spent = class extends Error {
+};
+var spend = (b, n = 1) => {
+  if ((b.left -= n) < 0) throw new Spent();
+};
+function tail2(code, i) {
+  let j = skipSpace(code, i);
+  if (code.startsWith("as const", j)) j = skipSpace(code, j + 8);
+  if (code.startsWith("satisfies ", j)) j = skipSpace(code, j + /^satisfies [\w$.<>[\]|& ]{0,200}/.exec(code.slice(j, j + 210))[0].length);
+  return j;
+}
+function parts(bare, pair, open2, budget) {
+  const close = pair.get(open2) ?? bare.length;
+  const out = [];
+  let from = open2 + 1;
+  for (let i = from; i <= close; i++) {
+    const c = bare[i];
+    if (i === close || c === ",") {
+      spend(budget);
+      if (skipSpace(bare, from) < i) out.push([from, i]);
+      else if (i < close) out.push([i, i]);
+      from = i + 1;
+    } else if (c === "(" || c === "[" || c === "{") i = pair.get(i) ?? close;
+  }
+  return out;
+}
+var textValue = (value, num, budget) => {
+  spend(budget, value.length >> 6);
+  const text2 = squash(value);
+  return text2 === "" ? null : { text: text2, num };
+};
+var WORD = /^(?:true|false|null|undefined)(?![\w$.])/;
+var wordValue = (text2) => ({ text: text2, num: false, word: true });
+var DEPTH_MAX = 50;
+function valueAt(code, bare, pair, [from, to], budget, depth = 0) {
+  spend(budget);
+  if (depth > DEPTH_MAX) return null;
+  const i = skipSpace(code, from);
+  if (code[i] === "'" || code[i] === '"' || code[i] === "`") {
+    const s2 = literal3(code, i);
+    return s2 === null || tail2(code, s2.end) < to || code[i] === "`" && s2.value.includes("${") ? null : textValue(s2.value, false, budget);
+  }
+  const number4 = /^-?\d[\d_]*(?:\.\d+)?(?![\w$.])/.exec(code.slice(i, i + 40));
+  if (number4 !== null) return tail2(code, i + number4[0].length) < to ? null : textValue(number4[0].replace(/_/g, ""), true, budget);
+  const word = WORD.exec(code.slice(i, i + 12))?.[0];
+  if (word !== void 0) return tail2(code, i + word.length) < to ? null : wordValue(word);
+  if (code[i] !== "[" && code[i] !== "{" || tail2(code, (pair.get(i) ?? bare.length) + 1) < to) return null;
+  if (code[i] === "[") return { items: parts(bare, pair, i, budget).map((p) => valueAt(code, bare, pair, p, budget, depth + 1)) };
+  const keys = /* @__PURE__ */ new Map();
+  let skip = false;
+  for (const [a, b] of parts(bare, pair, i, budget)) {
+    const at = skipSpace(code, a);
+    if (code.startsWith("...", at)) keys.clear();
+    const key = /^(?:([A-Za-z_$][\w$]*)|'([^'\\\n]{0,100})'|"([^"\\\n]{0,100})")\s{0,50}(:?)/.exec(code.slice(at, at + 200));
+    if (key === null) continue;
+    const name = key[1] ?? key[2] ?? key[3];
+    const start = at + key[0].length;
+    if (/^(?:skip|todo)$/.test(name) && !(key[4] === ":" && /^\s{0,50}false\b/.test(code.slice(start, start + 60)))) skip = true;
+    keys.set(name, key[4] === ":" ? valueAt(code, bare, pair, [start, b], budget, depth + 1) : null);
+  }
+  return { keys, skip };
+}
+function taggedRows(text2, budget) {
+  spend(budget, text2.length >> 4);
+  const lines = text2.slice(1, -1).split("\n").map((l) => l.trim()).filter((l) => l !== "" && !l.startsWith("//"));
+  const header2 = (lines[0] ?? "").split("|").map((h) => h.trim());
+  const cell4 = /\$\{([^{}]*)\}/g;
+  const rows = lines.slice(1).filter((l) => l.includes("${")).map((line) => {
+    if (!/^[\s|]*(?:\/\/.*)?$/.test(line.replace(cell4, ""))) return null;
+    const items = [...line.matchAll(cell4)].map((m) => {
+      const s2 = m[1].trim();
+      const string4 = literal3(s2, 0);
+      if (string4 !== null) return string4.end === s2.length ? textValue(string4.value, false, budget) : null;
+      if (WORD.exec(s2)?.[0] === s2) return wordValue(s2);
+      return /^-?\d[\d_]*(?:\.\d+)?$/.test(s2) ? textValue(s2.replace(/_/g, ""), true, budget) : null;
+    });
+    const keys = new Map(header2.map((h, n) => [h, items[n] ?? null]));
+    const skip = header2.some((h, n) => /^(?:skip|todo)$/.test(h) && items[n]?.text !== "false");
+    return { keys, skip };
+  });
+  return { rows, numbered: true };
+}
+function bindings(pattern) {
+  if (!/^[{[]/.test(pattern)) return /* @__PURE__ */ new Map([[pattern, []]]);
+  const out = /* @__PURE__ */ new Map();
+  pattern.slice(1, -1).split(",").forEach((part, n) => {
+    const m = /^\s*([A-Za-z_$][\w$]*)(?:\s{0,50}:\s{0,50}([A-Za-z_$][\w$]*))?\s*(?:=|$)/.exec(part);
+    if (m !== null) out.set(m[2] ?? m[1], [pattern[0] === "[" ? n : m[1]]);
+  });
+  return out;
+}
+var PATTERN = String.raw`[A-Za-z_$][\w$]*|\[[^\][]{0,200}\]|\{[^{}]{0,200}\}`;
+var FOR_HEAD = new RegExp(String.raw`^\s{0,50}(?:const|let|var)\s{1,50}(${PATTERN})\s{1,50}of(?![\w$])`);
+var PARAM = new RegExp(String.raw`^\s{0,50}(?:async\s{1,50})?(?:function\b[^(]{0,100})?\(\s{0,50}(${PATTERN})|^\s{0,50}(?:async\s{1,50})?([A-Za-z_$][\w$]*)\s{0,50}=>`);
+function loopsOf(code, bare, pair) {
+  const out = [];
+  for (const m of bare.matchAll(/(?<![\w$.])for\s{0,50}(?:await\s{0,50})?\(|\.\s{0,50}(?:forEach|map)\s{0,50}\(/g)) {
+    const open2 = m.index + m[0].length - 1;
+    const close = pair.get(open2) ?? bare.length;
+    if (m[0].startsWith("for")) {
+      const head = FOR_HEAD.exec(code.slice(open2 + 1, Math.min(close, open2 + 500)));
+      if (head === null) continue;
+      let start = skipSpace(code, close + 1);
+      if (code[start] !== "{") start += /^[\w$.\s]{0,200}\(/.exec(code.slice(start, start + 201))?.[0].length ?? 0;
+      if (code[start] !== "{") start--;
+      out.push({ from: close, to: pair.get(start) ?? close, vars: bindings(head[1]), list: [open2 + 1 + head[0].length, close] });
+      continue;
+    }
+    const param = PARAM.exec(code.slice(open2 + 1, open2 + 500));
+    if (param === null) continue;
+    let end = m.index;
+    while (/\s/.test(bare[end - 1] ?? "")) end--;
+    let from = end;
+    if (bare[end - 1] === "]") from = pair.get(end - 1) ?? end;
+    else while (from > 0 && end - from < 100 && /[\w$]/.test(bare[from - 1])) from--;
+    const owned = /[\w$.)\]]/.test(bare[from - 1] ?? "");
+    out.push({ from: open2, to: close, vars: bindings(param[1] ?? param[2]), list: from < end && !owned ? [from, end] : null });
+  }
+  return out;
+}
+function below(list6, n) {
+  let a = 0;
+  for (let b = list6.length; a < b; ) {
+    const mid = a + b >> 1;
+    if (list6[mid] < n) a = mid + 1;
+    else b = mid;
+  }
+  return a;
+}
+var between = (list6, from, to) => (list6[below(list6, from + 1)] ?? Infinity) < to;
+var places = (s2, re) => [...s2.matchAll(re)].map((m) => m.index);
+var NAMED_CUT = 40;
+function printed(v, kind) {
+  if (v === null || !("text" in v) || kind === "number" && !v.num) return [];
+  if (kind === "quoted" && v.word) return v.text === "undefined" ? [] : [v.text];
+  if (kind === "quoted" && !v.num) return [`'${v.text}'`, `"${v.text}"`];
+  return kind === "named" && !v.num && v.text.length > NAMED_CUT ? [v.text, `${sliceSafe(v.text, NAMED_CUT - 1)}\u2026`] : [v.text];
+}
+function walk(v, path2) {
+  for (const step of path2) {
+    if (v === null) return null;
+    v = (typeof step === "number" ? "items" in v ? v.items[step] : void 0 : "keys" in v ? v.keys.get(step) : void 0) ?? null;
+  }
+  return v;
+}
+function readJs(code, bare) {
+  const pair = pairs(bare);
+  const loops = loopsOf(code, bare, pair);
+  const selfSkips = places(bare, /\b(?:this|t|ctx|context)\.skip\s*\(/g);
+  const calls = [];
+  const skippedFrom = [];
+  const skippedTo = [];
+  const inSkipped = (at) => {
+    const n = below(skippedFrom, at) - 1;
+    return n >= 0 && at < skippedTo[n];
+  };
   const running2 = [];
+  let around = null;
+  let nextLoop = 0;
+  const leave = (p) => {
+    while (around !== null && around.loop.to < p) around = around.up;
+  };
   const call = /(?<![\w$.])(?:t\.|Deno\.)?(it|test|specify|describe|context|suite|xit|xtest|xspecify|xdescribe|xcontext|fit|fdescribe)(?![\w$])/g;
   for (const m of code.matchAll(call)) {
     if (bare.slice(m.index, m.index + m[0].length) !== m[0]) continue;
     const mods = [];
     let i = m.index + m[0].length;
     let group = false;
+    let each = null;
     for (; ; ) {
       i = skipSpace(code, i);
       const word = /^\.\s*([A-Za-z]+)/.exec(code.slice(i, i + 40));
@@ -47704,28 +48666,240 @@ function jsHits(code, bare, name) {
       } else if (code[i] === "`" && group) {
         const table = literal3(code, i);
         if (table === null) break;
+        each = { tagged: [i, table.end] };
         i = table.end;
         group = false;
+      } else if (code[i] === "<" && group && typeArgsEnd(bare, i) > i) {
+        i = typeArgsEnd(bare, i);
       } else if (code[i] === "(" && group) {
-        i = closeOf(bare, i) + 1;
+        const close = pair.get(i) ?? bare.length;
+        if (/^(?:each|for)$/.test(mods.at(-1))) each = { list: [i + 1, close] };
+        i = close + 1;
         group = false;
       } else break;
     }
     i = skipSpace(code, typeArgsEnd(bare, i));
     if (code[i] !== "(") continue;
-    const end = closeOf(bare, i);
+    const end = pair.get(i) ?? bare.length;
     const isGroup = /describe|context|suite/.test(m[1]) || mods.includes("describe");
     const at = skipSpace(code, i + 1);
     const title = literal3(code, at);
-    const after = title?.end ?? at + Math.max(0, bare.slice(at, end).indexOf(","));
-    const skipped = m[1].startsWith("x") || mods.some((x) => /^(?:skip|skipIf|runIf|todo|fixme|fails|failing|ignore)$/.test(x)) || /^\s*,\s*\{[^{}]*\b(?:skip|todo|ignore)\s*:(?!\s*false\b)/.test(code.slice(after, after + 300));
-    if (skipped && isGroup) skippedGroups.push([m.index, end]);
-    const off = skipped || !isGroup && (!hasBody(code, bare, after) || /\b(?:this|t|ctx|context)\.skip\s*\(/.test(bare.slice(i, end)));
-    if (!off && !isGroup) running2.push(m.index);
-    if (title !== null && squash(title.value) === name) found.push({ at: m.index, end, group: isGroup, skipped: off });
+    const comma = title === null ? bare.slice(at, end).indexOf(",") : -1;
+    const past = title?.end ?? at + Math.max(0, comma);
+    const skipped = m[1].startsWith("x") || mods.some((x) => /^(?:skip|skipIf|runIf|todo|fixme|fails|failing|ignore)$/.test(x)) || /^\s*,\s*\{[^{}]*\b(?:skip|todo|ignore)\s*:(?!\s*false\b)/.test(code.slice(past, past + 300));
+    if (skipped && isGroup && !inSkipped(m.index)) {
+      skippedFrom.push(m.index);
+      skippedTo.push(end);
+    }
+    const off = skipped || !isGroup && (!hasBody(code, bare, pair, past) || between(selfSkips, i, end));
+    if (!off && !isGroup && !inSkipped(m.index)) running2.push(m.index);
+    for (; nextLoop < loops.length && loops[nextLoop].from < m.index; nextLoop++) {
+      leave(loops[nextLoop].from);
+      around = { loop: loops[nextLoop], up: around };
+    }
+    leave(m.index);
+    calls.push({
+      at: m.index,
+      end,
+      group: isGroup,
+      off,
+      written: title === null ? "" : squash(title.value),
+      title: title?.value ?? null,
+      template: code[at] === "`",
+      each,
+      expression: comma > 0 ? code.slice(at, at + comma) : null,
+      loops: around
+    });
   }
-  const runs = running2.filter((at) => !inside2(skippedGroups, at));
-  return found.map((h) => ({ at: h.at, skipped: h.skipped || inside2(skippedGroups, h.at) || h.group && !runs.some((at) => at > h.at && at < h.end) }));
+  return {
+    calls,
+    inSkipped,
+    tokens: tokensOf2(code, bare, pair),
+    runsInside: (c) => between(running2, c.at, c.end)
+  };
+}
+function tokensOf2(code, bare, pair) {
+  let consts;
+  let leftOut;
+  const lists = /* @__PURE__ */ new Map();
+  const made = /* @__PURE__ */ new Map();
+  const none = () => ({ rows: [], numbered: true, skipped: false });
+  const declared = () => {
+    if (consts !== void 0) return consts;
+    consts = /* @__PURE__ */ new Map();
+    const blocks2 = [];
+    for (const m of bare.matchAll(/[{}]|(?<![\w$.])const(?![\w$])/g)) {
+      if (m[0] === "{") blocks2.push(pair.get(m.index) ?? bare.length);
+      else if (m[0] === "}") {
+        if (blocks2.at(-1) === m.index) blocks2.pop();
+      } else {
+        const d = /^const\s{1,50}([A-Za-z_$][\w$]*)\s{0,50}(?::[^=;\n]{0,200})?=\s{0,50}(?=[[{])/.exec(code.slice(m.index, m.index + 500));
+        if (d === null) continue;
+        const all2 = consts.get(d[1]) ?? consts.set(d[1], []).get(d[1]);
+        all2.push({ at: m.index, value: m.index + d[0].length, to: blocks2.at(-1) ?? bare.length });
+      }
+    }
+    return consts;
+  };
+  const whole = (end) => {
+    const j = tail2(code, end);
+    return j >= code.length || ";,)}".includes(code[j]) || !".[(?+".includes(code[j]) && code.slice(end, j).includes("\n");
+  };
+  const listed2 = ([from, to], at, budget) => {
+    let start = skipSpace(code, from);
+    if (code[start] === "[") {
+      const past = tail2(code, (pair.get(start) ?? bare.length) + 1);
+      if (past < to && code[past] !== ",") return none();
+    } else {
+      const name = /^[A-Za-z_$][\w$]{0,100}/.exec(code.slice(start, start + 101))?.[0];
+      const past = name === void 0 ? 0 : tail2(code, start + name.length);
+      if (name === void 0 || past < to && code[past] !== ",") return none();
+      const all2 = declared().get(name) ?? [];
+      let n = all2.length - 1;
+      while (n >= 0 && (spend(budget), all2[n].at > at || all2[n].to < at)) n--;
+      const value = all2[n]?.value;
+      if (value === void 0 || code[value] !== "[" || !whole((pair.get(value) ?? bare.length) + 1)) return none();
+      start = value;
+    }
+    const cached2 = lists.get(start);
+    if (cached2 !== void 0) return cached2;
+    const ranges = parts(bare, pair, start, budget);
+    const source = {
+      rows: ranges.map((p) => valueAt(code, bare, pair, p, budget)),
+      numbered: ranges.every(([a]) => !code.startsWith("...", skipSpace(code, a))),
+      skipped: false
+    };
+    lists.set(start, source);
+    return source;
+  };
+  return (call, budget) => {
+    const known = made.get(call);
+    if (known !== void 0) return known;
+    const { title, each, expression, at } = call;
+    const text2 = title ?? (expression === null ? "" : `\${${expression}}`);
+    const marks = each !== null ? /\$\{([^{}]*)\}|%[%#$sidfjpo]|\$(?:\d+|[A-Za-z_]\w*(?:\.\w+)*)/g : call.template || title === null ? /\$\{([^{}]*)\}/g : null;
+    let table;
+    const rows = () => table ??= each === null ? none() : each.tagged !== void 0 ? { ...taggedRows(code.slice(...each.tagged), budget), skipped: false } : listed2(each.list, at, budget);
+    const looped = /* @__PURE__ */ new Map();
+    const variable = (inner) => {
+      const m = /^\s*([A-Za-z_$][\w$]*)((?:\??\.[A-Za-z_$][\w$]*|\[\d+\])*)\s*$/.exec(inner);
+      if (m === null) return null;
+      let a = call.loops;
+      while (a !== null && !a.loop.vars.has(m[1])) {
+        spend(budget);
+        a = a.up;
+      }
+      const loop = a?.loop;
+      if (loop === void 0 || loop.list === null) return null;
+      let source = looped.get(loop);
+      if (source === void 0) {
+        leftOut ??= places(bare, /(?<![\w$.])(?:continue(?![\w$])|return(?=[ \t]{0,50}[;}\n])|if\s{0,50}\((?:[^()\n]|\([^()\n]{0,100}\)){0,200}\)\s{0,50}\{?\s{0,50}return(?![\w$]))/g);
+        source = { ...listed2(loop.list, at, budget), skipped: between(leftOut, loop.from, at) };
+        looped.set(loop, source);
+      }
+      const path2 = [...loop.vars.get(m[1]), ...[...m[2].matchAll(/[A-Za-z_$][\w$]*|\d+/g)].map((s2) => /^\d/.test(s2[0]) ? Number(s2[0]) : s2[0])];
+      return { from: source, get: (row2) => printed(walk(row2, path2), "text") };
+    };
+    const out = [];
+    let last = 0;
+    let column = 0;
+    for (const m of marks === null ? [] : text2.matchAll(marks)) {
+      if (out.length > 40) break;
+      const mark = m[0];
+      let token2;
+      if (mark.startsWith("${")) token2 = title === null || call.template ? variable(m[1]) : mark;
+      else if (mark === "%%") token2 = "%";
+      else if (mark === "%#" || mark === "%$") {
+        const source = rows();
+        token2 = { from: source, get: (_row, n) => [source.numbered ? String(mark === "%#" ? n : n + 1) : null] };
+      } else if (mark.startsWith("%")) {
+        const n = column++;
+        const kind = mark === "%s" ? "text" : /%[idf]/.test(mark) ? "number" : "quoted";
+        token2 = { from: rows(), get: (row2) => printed(row2 !== null && "items" in row2 ? row2.items[n] ?? null : n === 0 ? row2 : null, kind) };
+      } else {
+        const path2 = mark.slice(1).split(".").map((s2) => /^\d/.test(s2) ? Number(s2) : s2);
+        token2 = { from: rows(), get: (row2) => printed(walk(row2, path2), "named") };
+      }
+      if (token2 === null) {
+        made.set(call, []);
+        return [];
+      }
+      out.push(text2.slice(last, m.index), token2);
+      last = m.index + mark.length;
+    }
+    if (last > 0 && out.length <= 42) out.push(text2.slice(last));
+    else out.length = 0;
+    const tokens = out.map((t, i) => {
+      if (typeof t !== "string") return t;
+      const one = t.replace(/\s+/g, " ");
+      return i === 0 ? one.trimStart() : i === out.length - 1 ? one.trimEnd() : one;
+    });
+    made.set(call, tokens);
+    return tokens;
+  };
+}
+var reach = (ends, at, runs) => {
+  ends.set(at, runs || ends.get(at) === true);
+};
+function matchTitle(name, from, tokens, budget) {
+  let states = [...from].map(([at, runs]) => ({ at, runs, rows: /* @__PURE__ */ new Map() }));
+  for (const t of tokens) {
+    const next = /* @__PURE__ */ new Map();
+    const add2 = (s2) => {
+      const key = `${s2.at};${[...s2.rows.values()].join()}`;
+      if (s2.runs || !next.has(key)) next.set(key, s2);
+    };
+    for (const s2 of states) {
+      spend(budget);
+      if (typeof t === "string") {
+        if (name.startsWith(t, s2.at)) add2({ ...s2, at: s2.at + t.length });
+        continue;
+      }
+      const chosen = s2.rows.get(t.from);
+      const [a, b] = chosen === void 0 ? [0, t.from.rows.length] : [chosen, chosen + 1];
+      for (let n = a; n < b; n++) {
+        spend(budget);
+        const row2 = t.from.rows[n];
+        for (const value of t.get(row2, n)) {
+          if (value === null || !name.startsWith(value, s2.at)) continue;
+          const skip = t.from.skipped || row2 !== null && "skip" in row2 && row2.skip;
+          add2({ at: s2.at + value.length, runs: s2.runs && !skip, rows: chosen === void 0 ? new Map(s2.rows).set(t.from, n) : s2.rows });
+        }
+      }
+    }
+    states = [...next.values()];
+    if (states.length === 0) break;
+  }
+  const out = /* @__PURE__ */ new Map();
+  for (const s2 of states) reach(out, s2.at, s2.runs);
+  return out;
+}
+var SEPARATORS = [" > ", " \u203A ", " "];
+var after = (name, ends) => [...ends].flatMap(([e, runs]) => SEPARATORS.filter((s2) => name.startsWith(s2, e)).map((s2) => [e + s2.length, runs]));
+var inside2 = (ranges, at) => ranges.some(([a, b]) => at > a && at < b);
+var hit = (js, c, skipped) => ({ at: c.at, skipped: skipped || js.inSkipped(c.at) || c.group && !js.runsInside(c) });
+var plainHits = (js, name) => js.calls.filter((c) => c.title !== null && c.written === name).map((c) => hit(js, c, c.off));
+function printedHits(path2, js, name, budget) {
+  const starts = [[0, true]];
+  for (const p of [path2, path2.slice(path2.lastIndexOf("/") + 1)]) if (name.startsWith(p)) starts.push(...after(name, [[p.length, true]]));
+  const groups = [];
+  const found = [];
+  for (const c of js.calls) {
+    while (groups.length > 0 && groups.at(-1).end < c.at) groups.pop();
+    const from = /* @__PURE__ */ new Map();
+    for (const [at, runs2] of [...starts, ...after(name, groups.at(-1)?.ends ?? [])]) reach(from, at, runs2);
+    if (from.size > 4) spend(budget, from.size);
+    const ends = /* @__PURE__ */ new Map();
+    if (c.written !== "") {
+      for (const [at, runs2] of from) if (name.startsWith(c.written, at)) reach(ends, at + c.written.length, runs2);
+    }
+    const tokens = js.tokens(c, budget);
+    if (tokens.length > 0) for (const [at, runs2] of matchTitle(name, from, tokens, budget)) reach(ends, at, runs2);
+    if (c.group) groups.push({ end: c.end, ends });
+    const runs = ends.get(name.length);
+    if (runs !== void 0) found.push(hit(js, c, c.off || !runs));
+  }
+  return found;
 }
 function header(code, bare, at, end) {
   let start = bare.lastIndexOf("\n", at) + 1;
@@ -47794,7 +48968,18 @@ function declarations(family, name) {
       return null;
   }
 }
-function otherHits(family, text2, code, bare, name) {
+var SUBTEST = /(?:\.Run\(|(?<![\w$])(?:name|desc|description|title|label|scenario)\s{0,20}:|\{)\s{0,50}("(?:\\.|[^"\\\n])*"|`[^`]*`)|("(?:\\.|[^"\\\n])*")(?=\s{0,20}:)/g;
+function subtests(code, [a, b]) {
+  const part = code.slice(a, b);
+  const flat = [...part.matchAll(/\[\]string\s{0,20}\{([^{}]*)\}/g)].flatMap((m) => [...m[1].matchAll(/"(?:\\.|[^"\\\n])*"/g)].map((v) => v[0]));
+  const found = [...part.matchAll(SUBTEST)].map((m) => m[1] ?? m[2]);
+  return new Set([...found, ...flat].map((v) => squash(literal3(v, 0)?.value ?? "").replace(/\s/g, "_")));
+}
+function otherHits(family, text2, code, bare, name, printed2) {
+  const bracket = printed2 && family === "python" ? name.indexOf("[") : -1;
+  const isCase = bracket > 0 && name.endsWith("]");
+  const plain4 = isCase ? name.slice(0, bracket) : name;
+  const go = printed2 && family === "go" ? /^((?:Test|Fuzz)\w*)\/(.+)$/.exec(name) : null;
   const indented = family === "python" || family === "ruby" || family === "elixir";
   const off = [];
   for (const m of bare.matchAll(/(?<![\w$.])(class|xdescribe|xcontext)(?![\w$])/g)) {
@@ -47807,12 +48992,19 @@ function otherHits(family, text2, code, bare, name) {
     const [a, b] = body(bare, at, end, indented);
     hits.push({ at, skipped: all2 || skipped || inside2(off, at) || SKIP_HEADER[family].test(header(code, bare, at, end)) || SKIP_BODY.test(bare.slice(Math.max(a, end), b)) });
   };
-  const last = /^[\w$]+(?:(?:::|\.|#|\/)[\w$]+)+$/.test(name) ? name.split(/::|\.|#|\//).at(-1) : name;
-  const decl = declarations(family, last);
+  const last = printed2 && family === "python" && plain4.includes("::") ? plain4.slice(plain4.lastIndexOf("::") + 2) : /^[\w$]+(?:(?:::|\.|#|\/)[\w$]+)+$/.test(plain4) ? plain4.split(/::|\.|#|\//).at(-1) : plain4;
+  const decl = declarations(family, go === null ? last : go[1]);
+  const hasSubtest = (at, end) => {
+    const texts = subtests(code, body(bare, at, end, indented));
+    const sub = go[2].replace(/\s/g, "_");
+    return texts.has(sub) || sub.split("/").every((s2) => texts.has(s2));
+  };
   for (const m of decl === null ? [] : code.matchAll(decl.at)) {
     if (bare[m.index] !== code[m.index]) continue;
     const end = m.index + m[0].length;
-    if (decl.isTest(header(code, bare, m.index, end))) add2(m.index, end, false);
+    const head = header(code, bare, m.index, end);
+    if (!decl.isTest(head) || isCase && !/@[\w.]*\bparametrize\b/.test(head) || go !== null && !hasSubtest(m.index, end)) continue;
+    add2(m.index, end, false);
   }
   const call = /(\.Run|(?<![\w$.])(?:it|test|specify|describe|context|xit|xspecify|xdescribe|xcontext|fit))(?![\w$])[ \t]*\(?\s*(?=['"`])/g;
   for (const m of code.matchAll(call)) {
@@ -47830,13 +49022,31 @@ function otherHits(family, text2, code, bare, name) {
   }
   return hits;
 }
+var PARTS_MAX2 = 8;
 function findTest(path2, text2, name) {
   const family = FAMILIES[/\.([A-Za-z0-9]+)$/.exec(path2)?.[1]?.toLowerCase() ?? ""] ?? "other";
   const { code, bare } = lex(text2.replace(/\r\n/g, "\n"), family);
-  const wanted = squash(name);
-  const hits = family === "js" ? jsHits(code, bare, wanted) : otherHits(family, text2, code, bare, wanted);
-  if (hits.some((h) => !h.skipped)) return "runs";
-  return hits.length > 0 ? "skipped" : "absent";
+  const js = family === "js" ? readJs(code, bare) : null;
+  const budget = { left: WORK };
+  const found = (hits) => hits.some((h) => !h.skipped) ? "runs" : hits.length > 0 ? "skipped" : "absent";
+  const one = (wanted) => {
+    const plain4 = found(js === null ? otherHits(family, text2, code, bare, wanted, false) : plainHits(js, wanted));
+    if (plain4 !== "absent") return plain4;
+    if (js === null) return found(otherHits(family, text2, code, bare, wanted, true));
+    try {
+      return found(printedHits(path2, js, wanted, budget));
+    } catch (e) {
+      if (e instanceof Spent) return "absent";
+      throw e;
+    }
+  };
+  const whole = one(squash(name));
+  if (whole !== "absent") return whole;
+  const parts2 = name.split(/; |\n/).map(squash).filter((p) => p !== "");
+  if (parts2.length < 2 || parts2.length > PARTS_MAX2 || parts2.some((p) => tooShort(p) !== null)) return "absent";
+  const each = parts2.map(one);
+  if (each.includes("absent")) return "absent";
+  return each.includes("skipped") ? "skipped" : "runs";
 }
 
 // src/review/proof.ts
@@ -47898,8 +49108,9 @@ function testProblem(test, f) {
   const text2 = f.read(test.file);
   if (text2 === null) return `${file2} is not in the reviewed commit`;
   const found = findTest(test.file, text2, test.name);
-  if (found === "absent") return `the named test is not in ${file2}`;
-  if (found === "skipped") return `the named test in ${file2} is skipped or todo`;
+  const named2 = `the test "${quote(test.name)}"`;
+  if (found === "absent") return `${named2} is not in ${file2}`;
+  if (found === "skipped") return `${named2} in ${file2} is skipped or todo`;
   return f.testsPassed ? null : "zforge's own test run did not pass for this code";
 }
 function codeProblem(e, f) {
@@ -48047,22 +49258,22 @@ function loadLine(load) {
 }
 var lf4 = (body2) => body2.replace(/\r\n/g, "\n");
 var bodyHash = (body2) => createHash12("sha256").update(withoutPostId(lf4(body2))).digest("hex");
-function capped(head, entries, tail2, sep5) {
-  const join37 = (es, note2) => [...head, ...es, ...note2, ...tail2].join(sep5);
+function capped(head, entries, tail3, sep5) {
+  const join38 = (es, note2) => [...head, ...es, ...note2, ...tail3].join(sep5);
   const texts = entries.map((e) => e.full);
   let cut5 = 0;
   let left = 0;
   const note = () => cut5 + left === 0 ? [] : [`(${cut5} text${cut5 === 1 ? "" : "s"} cut${left > 0 ? `, ${left} entr${left === 1 ? "y" : "ies"} left out` : ""} to keep this under GitHub's size limit; the full text is in the review records under zforge-evidence/)`];
-  for (let i = texts.length - 1; i >= 0 && join37(texts, note()).length > BODY_CAP4; i--) {
+  for (let i = texts.length - 1; i >= 0 && join38(texts, note()).length > BODY_CAP4; i--) {
     if (texts[i] === entries[i].cut) continue;
     texts[i] = entries[i].cut;
     cut5++;
   }
-  while (texts.length > 0 && join37(texts, note()).length > BODY_CAP4) {
+  while (texts.length > 0 && join38(texts, note()).length > BODY_CAP4) {
     texts.pop();
     left++;
   }
-  const out = join37(texts, note());
+  const out = join38(texts, note());
   return out.length > BODY_CAP4 ? sliceSafe(out, BODY_CAP4) : out;
 }
 var MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/;
@@ -48084,8 +49295,8 @@ function secondLookLine(rec) {
 function severityCounts(list6) {
   const h = list6.filter((f) => f.severity === "high").length;
   const m = list6.filter((f) => f.severity === "medium").length;
-  const parts = [...h > 0 ? [`${h} high`] : [], ...m > 0 ? [`${m} medium`] : []];
-  return parts.length === 0 ? "" : ` (${parts.join(", ")})`;
+  const parts2 = [...h > 0 ? [`${h} high`] : [], ...m > 0 ? [`${m} medium`] : []];
+  return parts2.length === 0 ? "" : ` (${parts2.join(", ")})`;
 }
 function notConfirmedList(rec) {
   const gone = all(rec).filter((f) => f.closedBy === "not-confirmed" && f.closedRound === rec.round);
@@ -48709,7 +49920,7 @@ function pausedComment(rec, replies2, code, decisions2 = {}) {
   const own2 = open2.filter((f) => TRUSTED_FINDING_IDS.includes(f.id)).map((f) => `\`${f.id}\``);
   const dismiss = open2.some((f) => f.severity !== "decision" && !TRUSTED_FINDING_IDS.includes(f.id)) ? "; (4) a person with write access closes one finding with `/dismiss <id> <reason>` (the id is under each finding in the review)" : "";
   const cannot = own2.length === 0 ? "" : ` \`/dismiss\` cannot close zforge's own findings (${own2.join(", ")}): only the label \`zforge:ai-review-override\` covers them.`;
-  const tail2 = [
+  const tail3 = [
     ...!untried ? [] : ["", open2.some((f) => f.id === PORT_IN_USE_ID) ? "The app could not be tried because its port was already in use. Free the port on the machine that runs the review, then comment `/zforge`." : "The app could not be tried. Check the install and the start command, then comment `/zforge`."],
     "",
     `Ways on: (1) push a fix to this branch; (2) comment \`/zforge\` to ${owed || untried ? "run the reviewer again" : "have the builder try the open findings once more"}; (3) a person with write access adds the label \`zforge:ai-review-override\`, which counts as green for the current code only (the pull request's history shows who added it)${dismiss}.${cannot}`,
@@ -48717,7 +49928,7 @@ function pausedComment(rec, replies2, code, decisions2 = {}) {
     PAUSED_MARKER,
     pausedCodeMarker(code)
   ];
-  return capped(head, entries, tail2, "\n");
+  return capped(head, entries, tail3, "\n");
 }
 async function postPaused(gh, pr, rec, replies2, code, log = new PostedLog({}), mention = [], decisions2 = {}) {
   const m = pausedCodeMarker(code);
@@ -48756,8 +49967,8 @@ function waitingComment(rec, decisions2, local2 = false) {
   const each = `Answer each one with its own new comment, for example ${how}.`;
   const next = "zforge then says here which stage is ready to run on your computer. No `/zforge` is needed.";
   const last = n === 1 ? `Answer with a new comment: ${how}. ${local2 ? next : "zforge then goes on by itself, so no `/zforge` is needed."}` : `${each} ${local2 ? `After the last answer, ${next.replace("then ", "")}` : "zforge goes on by itself after the last answer, so no `/zforge` is needed."}`;
-  const tail2 = ["", last, "", WAITING_MARKER, ...open2.map(waitingKeyMarker)];
-  return capped(head, entries, tail2, "\n");
+  const tail3 = ["", last, "", WAITING_MARKER, ...open2.map(waitingKeyMarker)];
+  return capped(head, entries, tail3, "\n");
 }
 async function postWaiting(gh, pr, rec, decisions2, log = new PostedLog({}), mention = [], local2 = false) {
   const open2 = unanswered2(rec, decisions2);
@@ -48834,7 +50045,7 @@ function recordedModel(cfg, level, root) {
   const local2 = localRound(cfg);
   if (!local2) return levelModel(cfg.aiReview, level) ?? cfg.agents?.[0]?.model;
   try {
-    const meta3 = JSON.parse(readFileSync27(join26(root, "meta.json"), "utf8"));
+    const meta3 = JSON.parse(readFileSync28(join26(root, "meta.json"), "utf8"));
     const m = meta3.localRun?.model;
     return typeof m === "string" && modelId.safeParse(m).success ? m : void 0;
   } catch {
@@ -48850,7 +50061,7 @@ function readFindingsFile(path2, folder) {
 }
 function testsPassed(folder) {
   try {
-    const r = JSON.parse(readFileSync27(join26(folder.root, "test-result.json"), "utf8"));
+    const r = JSON.parse(readFileSync28(join26(folder.root, "test-result.json"), "utf8"));
     return isObject6(r) && r["exitCode"] === 0;
   } catch {
     return false;
@@ -49405,7 +50616,7 @@ async function reviewHttp(argv, deps = {}) {
   assertNotBlocked();
   const cfg = config2({});
   const secrets = secretValuesFrom();
-  const pairs = (values["query"] ?? []).map((q2) => {
+  const pairs2 = (values["query"] ?? []).map((q2) => {
     const at = q2.indexOf("=");
     if (at < 1) throw new UsageError("--query must be name=value with a name");
     try {
@@ -49418,15 +50629,15 @@ async function reviewHttp(argv, deps = {}) {
     }
   });
   const given = positionals[1];
-  if (pairs.length > 0 && given.includes("#")) throw new UsageError("--query cannot be added to a path with a #");
-  const path2 = pairs.length === 0 ? given : `${given}${given.includes("?") ? "&" : "?"}${pairs.join("&")}`;
+  if (pairs2.length > 0 && given.includes("#")) throw new UsageError("--query cannot be added to a path with a #");
+  const path2 = pairs2.length === 0 ? given : `${given}${given.includes("?") ? "&" : "?"}${pairs2.join("&")}`;
   const url2 = refused2(() => reviewUrl(path2, reviewOrigin(cfg, "api")));
   const headers = refused2(() => (values["header"] ?? []).map(parseHeader));
   refuseSecret("path", given, secrets);
   for (const [, v] of headers) refuseSecret("header", v, secrets);
   let body2;
   if (typeof values["data-file"] === "string") {
-    body2 = readFileSync27(realInside(values["data-file"], "zforge-work/review/data", "--data-file"));
+    body2 = readFileSync28(realInside(values["data-file"], "zforge-work/review/data", "--data-file"));
     refuseSecret("data file", Buffer.from(body2).toString("utf8"), secrets);
   }
   const forms = values["form"] ?? [];
@@ -49435,7 +50646,7 @@ async function reviewHttp(argv, deps = {}) {
     if (body2 !== void 0) throw new UsageError("--form/--form-file cannot be combined with --data-file");
     if (headers.some(([k]) => k.toLowerCase() === "content-type")) throw new UsageError("--form/--form-file set the Content-Type; do not pass a Content-Type --header");
     const boundary = `zforge-form-${randomBytes2(16).toString("hex")}`;
-    const parts = [];
+    const parts2 = [];
     const field = (spec, flag2) => {
       const at = spec.indexOf("=");
       const name = at < 0 ? "" : spec.slice(0, at);
@@ -49445,7 +50656,7 @@ async function reviewHttp(argv, deps = {}) {
     for (const f of forms) {
       const [name, value] = field(f, "--form");
       refuseSecret("form value", value, secrets);
-      parts.push(Buffer.from(`--${boundary}\r
+      parts2.push(Buffer.from(`--${boundary}\r
 Content-Disposition: form-data; name="${name}"\r
 \r
 ${value}\r
@@ -49456,17 +50667,17 @@ ${value}\r
       const real = realInside(path3, "zforge-work/review/data", "--form-file");
       if (!statSync8(real).isFile()) throw new UsageError(`--form-file ${name}: ${path3} is not a regular file`);
       if (statSync8(real).size > FORM_CAP) throw new UsageError(`--form-file ${name}: ${path3} is larger than ${FORM_CAP} bytes`);
-      const content = readFileSync27(real);
+      const content = readFileSync28(real);
       refuseSecret("form file", content.toString("utf8"), secrets);
-      parts.push(Buffer.from(`--${boundary}\r
+      parts2.push(Buffer.from(`--${boundary}\r
 Content-Disposition: form-data; name="${name}"; filename="${basename2(real).replace(/[^A-Za-z0-9_. -]/g, "_")}"\r
 Content-Type: application/octet-stream\r
 \r
 `), content, Buffer.from("\r\n"));
     }
-    parts.push(Buffer.from(`--${boundary}--\r
+    parts2.push(Buffer.from(`--${boundary}--\r
 `));
-    body2 = Buffer.concat(parts);
+    body2 = Buffer.concat(parts2);
     if (body2.length > FORM_CAP) throw new UsageError(`the form is larger than ${FORM_CAP} bytes (1 MiB)`);
     headers.push(["Content-Type", `multipart/form-data; boundary=${boundary}`]);
   }
@@ -49481,7 +50692,7 @@ function readBurstFile(path2) {
   if (real !== join26(realpathSync4(process.cwd()), relative3(process.cwd(), resolve8(path2)))) throw new UsageError("the burst file and its folders must not be links");
   const st = statSync8(real);
   if (!st.isFile() || st.size > FORM_CAP) throw new UsageError(`the burst file must be a regular file of at most ${FORM_CAP} bytes`);
-  return readFileSync27(real, "utf8");
+  return readFileSync28(real, "utf8");
 }
 async function reviewBurst(argv, deps = {}) {
   const { positionals } = parseAppArgs(argv, {});
@@ -49557,7 +50768,7 @@ async function reviewE2e(argv) {
       process.stdout.write("no app to stop\n");
       return 0;
     }
-    const pid = Number(readFileSync27(pidFile, "utf8").trim());
+    const pid = Number(readFileSync28(pidFile, "utf8").trim());
     stopApp(pid);
     rmSync6(pidFile, { force: true });
     process.stdout.write("app stopped\n");
@@ -49619,7 +50830,7 @@ import { fileURLToPath as fileURLToPath2 } from "node:url";
 var import_yaml10 = __toESM(require_dist(), 1);
 import { execFile, spawn as spawn5 } from "node:child_process";
 import { randomBytes as randomBytes3 } from "node:crypto";
-import { existsSync as existsSync19, mkdirSync as mkdirSync10, mkdtempSync as mkdtempSync6, readFileSync as readFileSync33, realpathSync as realpathSync5, rmSync as rmSync10, writeFileSync as writeFileSync14 } from "node:fs";
+import { existsSync as existsSync19, mkdirSync as mkdirSync10, mkdtempSync as mkdtempSync6, readFileSync as readFileSync34, realpathSync as realpathSync5, rmSync as rmSync10, writeFileSync as writeFileSync14 } from "node:fs";
 import { tmpdir as osTmpdir } from "node:os";
 import { join as join31, resolve as resolve10, sep as sep4 } from "node:path";
 
@@ -49630,20 +50841,20 @@ function limitLine(o) {
   return `${reached(o)}${o.limit.resets === null ? "" : `, which resets ${when(o.limit.resets)}`}. The limit is what stopped it, not this change`;
 }
 function limitComment(o) {
-  const after = o.limit.resets === null ? "Claude Code gave no reset time. When the limit has reset," : `The limit resets ${when(o.limit.resets)}. After that,`;
+  const after2 = o.limit.resets === null ? "Claude Code gave no reset time. When the limit has reset," : `The limit resets ${when(o.limit.resets)}. After that,`;
   const next = o.pr === null ? "remove the label `zforge` from this ticket and add it again" : "comment `/zforge` and zforge goes on from this stage";
   return [
     `<!-- zforge:usage-limit ${o.runId} -->`,
     `Zforge paused at stage ${o.stage}: ${reached(o)}. The limit is what stopped it, not this change.`,
     "",
-    `${after} ${next}. A run started earlier stops again.`,
+    `${after2} ${next}. A run started earlier stops again.`,
     "",
     `${o.counted === true ? "" : "This stop is not counted: it uses up no fix round and no redraft. "}[Open the run](${o.runUrl})`
   ].join("\n");
 }
 
 // src/local/progress.ts
-import { mkdirSync as mkdirSync7, readdirSync as readdirSync8, readFileSync as readFileSync28, renameSync as renameSync2, unlinkSync as unlinkSync2, writeFileSync as writeFileSync10 } from "node:fs";
+import { mkdirSync as mkdirSync7, readdirSync as readdirSync8, readFileSync as readFileSync29, renameSync as renameSync2, unlinkSync as unlinkSync2, writeFileSync as writeFileSync10 } from "node:fs";
 import { homedir } from "node:os";
 import { join as join27 } from "node:path";
 var ProgressRecordSchema = external_exports.object({
@@ -49663,12 +50874,12 @@ var KEEPALIVE_MS = 3e4;
 var RUNNING_STALE_MS = 12e4;
 var ENDED_KEEP_MS = 24 * 36e5;
 function stateDir(kind, repo, env = process.env, home = homedir()) {
-  const parts = repo.split("/");
-  if (parts.length !== 2 || parts.some((p) => p === "" || p.includes("..") || p.includes("\\") || p.includes("\0"))) {
+  const parts2 = repo.split("/");
+  if (parts2.length !== 2 || parts2.some((p) => p === "" || p.includes("..") || p.includes("\\") || p.includes("\0"))) {
     throw new Error(`invalid repository slug: ${JSON.stringify(repo)}`);
   }
   const state2 = env.XDG_STATE_HOME || join27(home, ".local", "state");
-  return join27(state2, "zforge", kind, parts.join("__").toLowerCase());
+  return join27(state2, "zforge", kind, parts2.join("__").toLowerCase());
 }
 var progressDir = (repo, env = process.env, home = homedir()) => stateDir("runs", repo, env, home);
 var ANSI = /\u001b\[[0-?]*[ -/]*[@-~]|\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)/g;
@@ -49754,7 +50965,7 @@ function records2(dir) {
   for (const name of names3.filter((n) => n.endsWith(".json")).sort()) {
     const path2 = join27(dir, name);
     try {
-      const parsed = ProgressRecordSchema.safeParse(JSON.parse(readFileSync28(path2, "utf8")));
+      const parsed = ProgressRecordSchema.safeParse(JSON.parse(readFileSync29(path2, "utf8")));
       if (parsed.success) out.push({ path: path2, record: parsed.data });
     } catch {
     }
@@ -49778,10 +50989,10 @@ function pruneProgress(repo, o = {}) {
 }
 
 // src/local/spend.ts
-import { appendFileSync as appendFileSync3, lstatSync as lstatSync9, mkdirSync as mkdirSync8, readFileSync as readFileSync29, renameSync as renameSync3, rmSync as rmSync7, writeFileSync as writeFileSync11 } from "node:fs";
+import { appendFileSync as appendFileSync3, lstatSync as lstatSync9, mkdirSync as mkdirSync8, readFileSync as readFileSync30, renameSync as renameSync3, rmSync as rmSync7, writeFileSync as writeFileSync11 } from "node:fs";
 import { join as join28 } from "node:path";
 var MAX_FILE = 1024 * 1024;
-function parseLine(line) {
+function parseLine2(line) {
   try {
     const r = parseCost(`{"costUsd":0,"runs":[${line}]}`).runs[0];
     if (!/^[a-z][a-z-]{0,39}$/.test(r.stage)) return null;
@@ -49811,7 +51022,7 @@ function pendingSpend(o) {
       throw e;
     }
     if (!st.isFile() || st.size > MAX_FILE) throw new Error(`${file2()} is not a plain file of at most 1 MiB`);
-    return readFileSync29(file2(), "utf8");
+    return readFileSync30(file2(), "utf8");
   };
   const failed = (what, e) => o.warn(`warning: the spend of this change's unpushed runs could not be ${what}: ${e.message.split("\n")[0]}`);
   return {
@@ -49831,7 +51042,7 @@ function pendingSpend(o) {
       taken = [];
       try {
         for (const line of read2().split("\n")) {
-          const run2 = line === "" ? null : parseLine(line);
+          const run2 = line === "" ? null : parseLine2(line);
           if (run2 === null) continue;
           runs.push(run2);
           taken.push(line);
@@ -49864,10 +51075,281 @@ function pendingSpend(o) {
   };
 }
 
+// src/github/plan-moved.ts
+var MAX = 20;
+var PLAIN = /^[\w./@+()[\]-]{1,200}$/;
+function namedByPlan(plan, changed) {
+  const named2 = (path2) => {
+    const quoted = path2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?<![\\w./@+-])(?:\\./)?${quoted}(?![\\w/@+-]|\\.\\w)`).test(plan);
+  };
+  return [...new Set(changed)].filter((p) => PLAIN.test(p) && !p.startsWith("zforge-evidence/") && named2(p)).sort();
+}
+var planPath = (change) => `zforge-evidence/${change}/plan.md`;
+function planNote(m, defaultBranch) {
+  const more = m.files.length - MAX;
+  return ` Since the plan was drafted, ${defaultBranch} changed files that the plan names (file names, data): ${m.files.slice(0, MAX).join(", ")}${more > 0 ? ` and ${more} more` : ""}. Read them as they are now; keep what the other changes brought, where the plan would drop it; say in your summary what you did differently.`;
+}
+function planMovedComment(m, change, defaultBranch) {
+  return [
+    `<!-- zforge:plan-moved ${m.plan} -->`,
+    `Zforge: since the plan of zforge/${change} was drafted, ${defaultBranch} changed these files that the plan names:`,
+    fenced(m.files),
+    "The builder is asked to read them as they are now and to keep what the other changes brought. Look at these files when you review."
+  ].join("\n");
+}
+var moved = (plan, text2, changed) => {
+  const files = namedByPlan(text2, changed);
+  return files.length === 0 ? null : { plan, files };
+};
+async function planMoved(run2, o) {
+  const get2 = async (path3) => {
+    const r = await run2("gh", ["api", path3]);
+    if (r.exitCode !== 0) throw new Error(`gh api ${path3} failed`);
+    return JSON.parse(r.stdout);
+  };
+  const path2 = planPath(o.change);
+  const commits = await get2(`repos/${o.repo}/commits?sha=${encodeURIComponent(`zforge/${o.change}`)}&path=${encodeURIComponent(path2)}&per_page=1`);
+  const plan = commits[0]?.sha;
+  if (plan === void 0 || !/^[0-9a-f]{40}$/.test(plan)) return null;
+  const { files = [] } = await get2(`repos/${o.repo}/compare/${plan}...${o.defaultBranch}`);
+  if (files.length === 0) return null;
+  const { content } = await get2(`repos/${o.repo}/contents/${path2}?ref=${plan}`);
+  return moved(plan, Buffer.from(content, "base64").toString("utf8"), files.flatMap((f) => [f.filename, ...f.previous_filename === void 0 ? [] : [f.previous_filename]]));
+}
+async function planMovedLocal(git, o) {
+  const out = async (args) => {
+    const r = await git(args);
+    if (r.code !== 0) throw new Error(`git ${args[0] ?? ""} failed`);
+    return r.stdout;
+  };
+  const plan = (await out(["log", "-1", "--format=%H", o.tip, "--not", o.base, "--", planPath(o.change)])).trim();
+  if (plan === "") return null;
+  const from = (await out(["merge-base", plan, o.base])).trim();
+  const changed = (await out(["diff", "--name-only", "--no-renames", "-z", from, o.base])).split("\0").filter(Boolean);
+  return moved(plan, await out(["cat-file", "blob", `${plan}:${planPath(o.change)}`]), changed);
+}
+
+// src/jira/report.ts
+var MARKER_RE = /^<!-- zforge:(spec-ready|plan-ready|review-ready|await-review|await-deploy-approval|ticket-changed)(?: ([^ ]{1,80}))? -->$/;
+var ISO_AT = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{8,15}Z$/;
+function markerValueOk(kind, value) {
+  switch (kind) {
+    case "spec-ready":
+    case "plan-ready":
+      return value === "unknown" || value !== void 0 && ISO_AT.test(value) && !Number.isNaN(Date.parse(value));
+    case "review-ready":
+      return value === "unknown" || value !== void 0 && /^[0-9a-f]{64}$/.test(value);
+    case "ticket-changed":
+      return value !== void 0 && /^[0-9a-f]{64}$/.test(value);
+    default:
+      return value === void 0;
+  }
+}
+var NOTICES_PER_REPORT = 10;
+function markerLines(comments, who) {
+  const out = [];
+  for (const c of comments) {
+    if (!isZforge(c, who)) continue;
+    for (const l of c.body.split("\n")) {
+      const m = MARKER_RE.exec(l.trim());
+      if (m !== null && markerValueOk(m[1], m[2])) out.push(l.trim());
+    }
+  }
+  return out;
+}
+function pickPr(prs, repo) {
+  const own2 = prs.filter((p2) => p2.headRepo.toLowerCase() === repo.toLowerCase());
+  const open2 = own2.filter((p2) => p2.state === "open").sort((a, b) => b.number - a.number)[0];
+  const p = open2 ?? own2.sort((a, b) => b.number - a.number)[0];
+  return p === void 0 ? null : { number: p.number, open: p.state === "open", merged: p.merged };
+}
+async function gatherState(gh, o, who) {
+  const branch = `zforge/${o.key}`;
+  const pr = pickPr(await gh.pullsByHead(branch), o.repo);
+  const branchExists = await gh.branchExists(branch);
+  const comments = pr === null ? [] : await gh.issueComments(pr.number);
+  const markers = markerLines(comments, who);
+  const limit = `<!-- zforge:usage-limit ${o.runId} -->`;
+  const limited = comments.some((c) => isZforge(c, who) && c.body.split("\n").some((l) => l.trim() === limit));
+  let deployedCommit = null;
+  if (branchExists) {
+    const raw = await gh.fileOnBranch(branch, `zforge-evidence/${o.key}/deploy.json`);
+    try {
+      const d = raw === null ? null : JSON.parse(raw);
+      if (d !== null && d.success === true && typeof d.commit === "string" && /^[0-9a-f]{40}$/.test(d.commit)) deployedCommit = d.commit;
+    } catch {
+    }
+  }
+  return { ...o, pr, branchExists, markers, deployedCommit, limited };
+}
+function noticesFor(s2) {
+  if (s2.pr === null && !s2.branchExists && !s2.delivered) return [];
+  const base = `${s2.server}/${s2.repo}`;
+  const prUrl = s2.pr === null ? null : `${base}/pull/${s2.pr.number}`;
+  const runUrl = `${base}/actions/runs/${s2.runId}`;
+  const on = s2.pr === null ? "" : ` on pull request #${s2.pr.number}`;
+  const out = [];
+  const add2 = (first, ...lines) => addN(false, first, ...lines);
+  const addRun = (first, ...lines) => addN(true, first, ...lines);
+  const addN = (perRun, first, ...lines) => {
+    if (!out.some((n) => n.first === first)) out.push({ first, ...perRun ? { perRun } : {}, body: [first, "", ...lines, ...prUrl === null ? [] : [`Pull request: ${prUrl}`], `Run: ${runUrl}`].join("\n") });
+  };
+  if (s2.delivered) addRun(`Zforge: ticket ${s2.key} was already delivered; the dispatch did not run it again.`, "For more work, create a new ticket.");
+  for (const m of s2.markers) {
+    const [, kind, value] = MARKER_RE.exec(m);
+    switch (kind) {
+      case "spec-ready":
+        add2(`Zforge: spec ready for approval${on} (${value ?? "unknown"}).`, `${capital(approverWords(s2.approvers))} reviews it on GitHub and adds the label zforge:spec-approved.`);
+        break;
+      case "plan-ready":
+        add2(`Zforge: plan ready for approval${on} (${value ?? "unknown"}).`, `${capital(approverWords(s2.approvers))} reviews it on GitHub and adds the label zforge:plan-approved.`);
+        break;
+      case "review-ready":
+        add2(`Zforge: change verified and ready for review${on} (${(value ?? "unknown").slice(0, 12)}).`, "The code is built and its checks passed; the review happens on GitHub.");
+        break;
+      case "await-review":
+        add2(`Zforge: waiting for a reviewer's approval${on}.`, "A configured reviewer approves the pull request on GitHub.");
+        break;
+      case "await-deploy-approval":
+        add2(`Zforge: deploy approval waiting${on}.`, "The deploy waits for its approval on GitHub.");
+        break;
+      case "ticket-changed":
+        add2(`Zforge: ticket changed after the spec was drafted${on} (${(value ?? "unknown").slice(0, 12)}).`, `Any spec approval given before the change no longer counts; ${s2.approvers === void 0 ? "a person" : approverWords(s2.approvers)} approves the spec again on GitHub.`);
+        break;
+    }
+  }
+  if (s2.deployNext && s2.pr !== null) addRun(`Zforge: deploy job started${on} (run ${s2.runId}).`, "It may wait for its environment approval on GitHub.");
+  if (s2.deployedCommit !== null) add2(`Zforge: deployed${on} (${s2.deployedCommit.slice(0, 12)}).`, "The verified change is deployed; a person merges the pull request on GitHub.");
+  if (s2.runFailed && s2.limited === true) addRun(`Zforge: the usage limit was reached (run ${s2.runId}).`, "The limit is what stopped it, not this change. After the limit resets, a person comments /zforge on the pull request.");
+  else if (s2.runFailed && s2.job === "deploy") addRun(`Zforge: the deploy job failed or its approval was refused (run ${s2.runId}).`, "See the run on GitHub; nothing more was deployed by it.");
+  else if (s2.runFailed) addRun(`Zforge: a run failed (run ${s2.runId}).`, s2.pr === null ? "See the run on GitHub; a person starts the run again." : "See the run on GitHub; a person comments /zforge on the pull request to try again.");
+  return out;
+}
+var linkTitle = (repo, pr) => `Pull request #${pr} (${repo})`;
+async function reconcile(jira, key, notices, link, warn5) {
+  if (notices.length === 0 && link === null) return 0;
+  const me = await jira.myself();
+  const firsts = new Set((await jira.allComments(key)).filter((c) => c.author?.accountId === me.accountId).map((c) => adfToText(c.body).split("\n")[0].trim()));
+  let posted2 = 0;
+  const due = notices.filter((n) => !firsts.has(n.first)).sort((a, b) => Number(b.perRun === true) - Number(a.perRun === true));
+  if (due.length > NOTICES_PER_REPORT) warn5(`${due.length} notices are due on ${key}; ${NOTICES_PER_REPORT} are posted now and the rest by the next report`);
+  for (const n of due.slice(0, NOTICES_PER_REPORT)) {
+    try {
+      await jira.addComment(key, n.body);
+      firsts.add(n.first);
+      posted2++;
+    } catch (e) {
+      warn5(`the notice "${n.first}" could not be posted on ${key}: ${e instanceof Error ? e.message : "error"}`);
+    }
+  }
+  if (link !== null) {
+    await jira.addRemoteLink(key, link.url, link.title).catch((e) => warn5(`the link to the pull request could not be added on ${key}: ${e instanceof Error ? e.message : "error"}`));
+  }
+  return posted2;
+}
+
+// src/cli/jira.ts
+var OUTCOMES = ["success", "failure", "cancelled", "skipped"];
+function serverUrl(env) {
+  const s2 = env["GITHUB_SERVER_URL"] ?? "";
+  return /^https:\/\/[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?$/.test(s2) ? s2 : "https://github.com";
+}
+var warn = (m) => void process.stderr.write(`::warning::${m}
+`);
+async function jiraReport(argv, deps = {}) {
+  const v = parse4(argv, {
+    change: { type: "string" },
+    repo: { type: "string" },
+    "run-id": { type: "string" },
+    job: { type: "string" },
+    outcome: { type: "string" },
+    stage: { type: "string" },
+    "jira-stop": { type: "string" },
+    "deploy-ask": { type: "string" },
+    config: { type: "string" }
+  });
+  const key = required2(v, "change");
+  const repo = required2(v, "repo");
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new UsageError("--repo must be owner/name");
+  const runId = required2(v, "run-id");
+  if (!/^[0-9]{1,20}$/.test(runId)) throw new UsageError("--run-id must be digits");
+  const job = required2(v, "job");
+  if (job !== "run" && job !== "deploy") throw new UsageError("--job must be run or deploy");
+  const outcome = required2(v, "outcome");
+  if (!OUTCOMES.includes(outcome)) throw new UsageError(`--outcome must be one of ${OUTCOMES.join(", ")}`);
+  const stop = typeof v["jira-stop"] === "string" ? v["jira-stop"] : "";
+  if (stop !== "" && stop !== "delivered") throw new UsageError("--jira-stop must be delivered or empty");
+  const stage = typeof v["stage"] === "string" ? v["stage"] : "";
+  const cfg = config2(v);
+  const projectKey = cfg.jira?.tickets === true ? cfg.jira.projectKey : void 0;
+  if (projectKey === void 0 || !isJiraChange(key, projectKey)) {
+    process.stdout.write(`${key} is not a change of the Jira project; nothing reported
+`);
+    return 0;
+  }
+  const env = deps.env ?? process.env;
+  const jira = jiraFromEnv(cfg, env, deps.makeJira ?? jiraClient);
+  if (jira === null) {
+    warn(`${jiraEnvProblem(cfg, env)}; nothing was reported on ${key}`);
+    return 0;
+  }
+  try {
+    const gh = deps.makeGithub?.(repo) ?? new GhCliClient(spawnRunner, repo);
+    const server = serverUrl(env);
+    const state2 = await gatherState(gh, {
+      key,
+      repo,
+      server,
+      runId,
+      delivered: stop === "delivered",
+      runFailed: outcome === "failure",
+      deployNext: job === "run" && outcome === "success" && stage === "deploy" && v["deploy-ask"] !== "no",
+      job,
+      approvers: specPlanApprovers(cfg)
+    }, identityOf(cfg));
+    const notices = noticesFor(state2);
+    const link = state2.pr === null ? null : { url: `${server}/${repo}/pull/${state2.pr.number}`, title: linkTitle(repo, state2.pr.number) };
+    const posted2 = await reconcile(jira, key, notices, notices.length === 0 ? null : link, warn);
+    process.stdout.write(`${posted2} notice(s) posted on ${key} (${notices.length} due)
+`);
+  } catch (e) {
+    warn(`the report on ${key} could not be made: ${e instanceof Error ? e.message : "error"}; the next report tries again`);
+  }
+  return 0;
+}
+async function jiraCheck(argv, deps = {}) {
+  const v = parse4(argv, { config: { type: "string" } });
+  const cfg = config2(v);
+  if (cfg.jira?.tickets !== true) {
+    process.stdout.write("jira.tickets is off; nothing to check\n");
+    return 0;
+  }
+  const jira = jiraFromEnv(cfg, deps.env ?? process.env, deps.makeJira ?? jiraClient);
+  if (jira === null) {
+    process.stderr.write(`::error::${jiraEnvProblem(cfg, deps.env ?? process.env)}: zforge cannot read Jira tickets
+`);
+    return 1;
+  }
+  try {
+    await jira.myself();
+    process.stdout.write("Jira token works\n");
+    return 0;
+  } catch (e) {
+    if (e instanceof JiraError && e.kind === "refused") {
+      process.stderr.write(`::error::${JIRA_REFUSED}
+`);
+      return 1;
+    }
+    warn(`Jira could not be reached to check the token: ${e instanceof Error ? e.message : "error"}`);
+    return 0;
+  }
+}
+
 // src/local/hardened-git.ts
 import { execFileSync as execFileSync3 } from "node:child_process";
 import { createHash as createHash13 } from "node:crypto";
-import { existsSync as existsSync17, lstatSync as lstatSync10, mkdtempSync as mkdtempSync4, readdirSync as readdirSync9, readFileSync as readFileSync30, readlinkSync as readlinkSync2, rmSync as rmSync8, writeFileSync as writeFileSync12 } from "node:fs";
+import { existsSync as existsSync17, lstatSync as lstatSync10, mkdtempSync as mkdtempSync4, readdirSync as readdirSync9, readFileSync as readFileSync31, readlinkSync as readlinkSync2, rmSync as rmSync8, writeFileSync as writeFileSync12 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
 import { join as join29 } from "node:path";
 var HARDENED_ARGS = [
@@ -49884,7 +51366,7 @@ var HARDENED_ARGS = [
 ];
 var read = (f) => {
   try {
-    return readFileSync30(f, "utf8");
+    return readFileSync31(f, "utf8");
   } catch {
     return "\0missing";
   }
@@ -49920,7 +51402,7 @@ function snapshotGitConfig(env, tmp, repoFiles, pins) {
   let excludesFile = "/dev/null";
   if (existsSync17(ignoreSrc)) {
     excludesFile = join29(dir, "ignore");
-    writeFileSync12(excludesFile, readFileSync30(ignoreSrc));
+    writeFileSync12(excludesFile, readFileSync31(ignoreSrc));
   }
   const baseEnv = { ...env, GIT_NO_REPLACE_OBJECTS: "1", GIT_CONFIG_GLOBAL: explicit === "/dev/null" ? "/dev/null" : global };
   const files = [...repoFiles, ...globals];
@@ -49955,7 +51437,7 @@ function disposeSnapshot(s2) {
 }
 function replaceRefs(commonDir) {
   const out = [];
-  const walk2 = (abs, rel) => {
+  const walk3 = (abs, rel) => {
     let names3;
     try {
       names3 = readdirSync9(abs);
@@ -49963,9 +51445,9 @@ function replaceRefs(commonDir) {
       out.push(rel);
       return;
     }
-    for (const n of names3) walk2(join29(abs, n), `${rel}/${n}`);
+    for (const n of names3) walk3(join29(abs, n), `${rel}/${n}`);
   };
-  if (existsSync17(join29(commonDir, "refs", "replace"))) walk2(join29(commonDir, "refs", "replace"), "refs/replace");
+  if (existsSync17(join29(commonDir, "refs", "replace"))) walk3(join29(commonDir, "refs", "replace"), "refs/replace");
   for (const l of read(join29(commonDir, "packed-refs")).split("\n")) {
     const ref = l.split(" ")[1];
     if (ref?.startsWith("refs/replace/")) out.push(ref);
@@ -49987,7 +51469,7 @@ function snapshotHooks(commonDir) {
     else if (st.isDirectory()) {
       out.set(rel, `dir:${mode}`);
       for (const n of readdirSync9(join29(commonDir, rel))) visit2(`${rel}/${n}`);
-    } else if (st.isFile()) out.set(rel, `file:${mode}:${createHash13("sha256").update(readFileSync30(join29(commonDir, rel))).digest("hex")}`);
+    } else if (st.isFile()) out.set(rel, `file:${mode}:${createHash13("sha256").update(readFileSync31(join29(commonDir, rel))).digest("hex")}`);
     else out.set(rel, `special:${mode}`);
   };
   visit2("hooks");
@@ -49995,21 +51477,21 @@ function snapshotHooks(commonDir) {
   return out;
 }
 function changedHooks(commonDir, before) {
-  const after = snapshotHooks(commonDir);
+  const after2 = snapshotHooks(commonDir);
   const names3 = /* @__PURE__ */ new Set();
-  for (const [p, v] of after) if (before.get(p) !== v) names3.add(p);
-  for (const p of before.keys()) if (!after.has(p)) names3.add(p);
+  for (const [p, v] of after2) if (before.get(p) !== v) names3.add(p);
+  for (const p of before.keys()) if (!after2.has(p)) names3.add(p);
   return [...names3].sort();
 }
 
 // src/local/run-steps.ts
 import { createHash as createHash14 } from "node:crypto";
-import { chmodSync as chmodSync3, closeSync as closeSync5, constants as constants3, copyFileSync, existsSync as existsSync18, fstatSync as fstatSync3, lstatSync as lstatSync11, mkdirSync as mkdirSync9, mkdtempSync as mkdtempSync5, openSync as openSync4, readFileSync as readFileSync32, readdirSync as readdirSync10, readlinkSync as readlinkSync3, rmSync as rmSync9, writeFileSync as writeFileSync13 } from "node:fs";
+import { chmodSync as chmodSync3, closeSync as closeSync5, constants as constants3, copyFileSync, existsSync as existsSync18, fstatSync as fstatSync3, lstatSync as lstatSync11, mkdirSync as mkdirSync9, mkdtempSync as mkdtempSync5, openSync as openSync4, readFileSync as readFileSync33, readdirSync as readdirSync10, readlinkSync as readlinkSync3, rmSync as rmSync9, writeFileSync as writeFileSync13 } from "node:fs";
 import { isAbsolute as isAbsolute6, join as join30 } from "node:path";
 
 // src/cli/settings.ts
 var import_yaml9 = __toESM(require_dist(), 1);
-import { readFileSync as readFileSync31 } from "node:fs";
+import { readFileSync as readFileSync32 } from "node:fs";
 
 // src/settings/catalog.ts
 var SETTING_GROUPS = [
@@ -50292,19 +51774,19 @@ var isMap3 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 function present(raw, segments, at = "", known = []) {
   const [segment, ...rest] = segments;
   if (!isMap3(raw)) return [];
-  const join37 = (k) => at === "" ? plain3(k) : `${at}.${plain3(k)}`;
+  const join38 = (k) => at === "" ? plain3(k) : `${at}.${plain3(k)}`;
   if (segment === "<name>" || segment === "<input>") {
-    return Object.entries(raw).filter(([k]) => segment === "<name>" || !known.includes(k)).flatMap(([k, v]) => rest.length === 0 ? [[join37(k), v]] : present(v, rest, join37(k), known));
+    return Object.entries(raw).filter(([k]) => segment === "<name>" || !known.includes(k)).flatMap(([k, v]) => rest.length === 0 ? [[join38(k), v]] : present(v, rest, join38(k), known));
   }
   const isList = segment.endsWith("[]");
   const key = isList ? segment.slice(0, -2) : segment;
   if (!Object.hasOwn(raw, key)) return [];
   const value = raw[key];
   if (isList) {
-    if (!Array.isArray(value) || value.length === 0) return [[join37(key), value]];
-    return value.flatMap((v, i) => present(v, rest, `${join37(key)}[${i}]`, known));
+    if (!Array.isArray(value) || value.length === 0) return [[join38(key), value]];
+    return value.flatMap((v, i) => present(v, rest, `${join38(key)}[${i}]`, known));
   }
-  return rest.length === 0 ? [[join37(key), value]] : present(value, rest, join37(key), known);
+  return rest.length === 0 ? [[join38(key), value]] : present(value, rest, join38(key), known);
 }
 function linesOf2(raw, s2, all2) {
   const segments = s2.path.split(".");
@@ -50467,7 +51949,7 @@ async function settingsCmd(argv) {
   const path2 = typeof v["config"] === "string" ? v["config"] : "./zforge.yaml";
   let text2;
   try {
-    text2 = readFileSync31(path2, "utf8");
+    text2 = readFileSync32(path2, "utf8");
   } catch (e) {
     throw new ConfigError(`Cannot read config ${path2}: ${e.message}`);
   }
@@ -50549,7 +52031,7 @@ function prepareEvidence(worktree, changeId4, config3, tier2) {
   } else {
     let old = {};
     try {
-      old = JSON.parse(readFileSync32(metaPath, "utf8"));
+      old = JSON.parse(readFileSync33(metaPath, "utf8"));
     } catch {
     }
     const t = old["tier"];
@@ -50559,9 +52041,9 @@ function prepareEvidence(worktree, changeId4, config3, tier2) {
       writeEvidence(folder, "meta.json", JSON.stringify(meta4, null, 2));
     }
   }
-  const meta3 = JSON.parse(readFileSync32(metaPath, "utf8"));
+  const meta3 = JSON.parse(readFileSync33(metaPath, "utf8"));
   const costPath = join30(root, "cost.json");
-  return { folder, meta: meta3, cost: existsSync18(costPath) && !isLink(costPath) ? readFileSync32(costPath, "utf8") : null };
+  return { folder, meta: meta3, cost: existsSync18(costPath) && !isLink(costPath) ? readFileSync33(costPath, "utf8") : null };
 }
 async function writeWorkFiles(git, worktree, baseSha, ticketText) {
   if ((await git(["ls-tree", "--name-only", "HEAD", "--", "zforge-work"])).trim() !== "") {
@@ -50569,7 +52051,7 @@ async function writeWorkFiles(git, worktree, baseSha, ticketText) {
   }
   const exclude = (await git(["rev-parse", "--git-path", "info/exclude"])).trim();
   const excludePath = isAbsolute6(exclude) ? exclude : join30(worktree, exclude);
-  const current = existsSync18(excludePath) ? readFileSync32(excludePath, "utf8") : "";
+  const current = existsSync18(excludePath) ? readFileSync33(excludePath, "utf8") : "";
   if (!current.split("\n").includes("/zforge-work/")) {
     mkdirSync9(join30(excludePath, ".."), { recursive: true });
     writeFileSync13(excludePath, `${current}${current === "" || current.endsWith("\n") ? "" : "\n"}/zforge-work/
@@ -50581,9 +52063,6 @@ async function writeWorkFiles(git, worktree, baseSha, ticketText) {
   writeFileSync13(join30(work, ".gitignore"), "*\n");
   writeFileSync13(join30(work, "ticket.md"), ticketText);
   writeFileSync13(join30(work, "changed-files.txt"), await git(["diff", "--name-only", "--no-renames", `${baseSha}...HEAD`, "--", ".", ":(exclude)zforge-evidence"]));
-}
-function isProtected(path2) {
-  return PROTECTED_PATHS.some((p) => p.endsWith("*") ? !path2.includes("/") && path2.startsWith(p.slice(0, -1)) : path2 === p || path2.startsWith(`${p}/`));
 }
 function diskFiles(worktree) {
   const out = /* @__PURE__ */ new Map();
@@ -50603,7 +52082,7 @@ function diskFiles(worktree) {
     }
     if (!prot) return;
     if (st.isSymbolicLink()) out.set(rel, `link:${readlinkSync3(abs)}`);
-    else if (st.isFile()) out.set(rel, `${st.mode & 73 ? "x" : "-"}${createHash14("sha256").update(readFileSync32(abs)).digest("hex")}`);
+    else if (st.isFile()) out.set(rel, `${st.mode & 73 ? "x" : "-"}${createHash14("sha256").update(readFileSync33(abs)).digest("hex")}`);
     else out.set(rel, "special");
   };
   for (const n of readdirSync10(worktree)) if (n !== ".git") visit2(n, false);
@@ -50616,10 +52095,10 @@ async function protectedSig(git, worktree, rev) {
 async function protectedViolations(git, worktree, start, before) {
   const names3 = /* @__PURE__ */ new Set();
   for (const n of (await git(["diff", "--name-only", "--no-renames", "-z", start, "HEAD", "--", ...PROTECTED_PATHS])).split("\0")) if (n !== "") names3.add(n);
-  const after = await protectedSig(git, worktree, "HEAD");
-  if (after.tree !== before.tree && names3.size === 0) names3.add("(the protected tree changed)");
-  for (const [p, h] of after.disk) if (before.disk.get(p) !== h) names3.add(p);
-  for (const p of before.disk.keys()) if (!after.disk.has(p)) names3.add(p);
+  const after2 = await protectedSig(git, worktree, "HEAD");
+  if (after2.tree !== before.tree && names3.size === 0) names3.add("(the protected tree changed)");
+  for (const [p, h] of after2.disk) if (before.disk.get(p) !== h) names3.add(p);
+  for (const p of before.disk.keys()) if (!after2.disk.has(p)) names3.add(p);
   return [...names3].sort();
 }
 function recordRun(e, localRun, runs) {
@@ -50676,7 +52155,7 @@ async function earlierFix(git, base, ids, changeId4) {
   try {
     let from = "";
     let first = "";
-    let hit = "";
+    let hit2 = "";
     let cur = [];
     const got = [];
     for (const c of (await git(["log", "--topo-order", "--reverse", "--format=%H", "HEAD", "--not", base])).split("\n").filter(Boolean)) {
@@ -50687,12 +52166,12 @@ async function earlierFix(git, base, ids, changeId4) {
         cur = lines.flatMap((l) => /^Zforge-Command-Handled: (?:fix|with-[1-9][0-9]{0,18}) ([1-9][0-9]{0,18})$/.exec(l)?.[1] ?? []).map(Number);
       } else if (from !== "" && given.some((g) => lines.includes(g))) {
         const d = (await git(["log", "-1", "--format=%H", `${from}..${c}`, "--not", base, "--", ".", ":(exclude)zforge-evidence"])).trim();
-        hit = d || hit;
+        hit2 = d || hit2;
         if (d !== "") got.push(...cur);
         from = "";
       }
     }
-    return hit !== "" && await codeSig(git, `${first}^`, changeId4) !== await codeSig(git, "HEAD", changeId4) ? { commit: hit, ids: got } : none;
+    return hit2 !== "" && await codeSig(git, `${first}^`, changeId4) !== await codeSig(git, "HEAD", changeId4) ? { commit: hit2, ids: got } : none;
   } catch {
     return none;
   }
@@ -50700,7 +52179,7 @@ async function earlierFix(git, base, ids, changeId4) {
 function regularFile(path2, max = MAX_EVIDENCE) {
   try {
     const st = lstatSync11(path2);
-    return st.isFile() && st.size <= max ? readFileSync32(path2) : null;
+    return st.isFile() && st.size <= max ? readFileSync33(path2) : null;
   } catch {
     return null;
   }
@@ -50713,7 +52192,7 @@ function fixAnswers(worktree, max) {
     if (isLink(join30(worktree, "zforge-work")) || isLink(review) || !lstatSync11(file2).isFile()) return null;
     fd = openSync4(file2, constants3.O_RDONLY | (constants3.O_NOFOLLOW ?? 0) | (constants3.O_NONBLOCK ?? 0));
     const st = fstatSync3(fd);
-    return st.isFile() && st.nlink === 1 && st.size <= max ? readFileSync32(fd, "utf8") : null;
+    return st.isFile() && st.nlink === 1 && st.size <= max ? readFileSync33(fd, "utf8") : null;
   } catch {
     return null;
   } finally {
@@ -50738,7 +52217,7 @@ function agentSaid(worktree, secrets) {
     fd = openSync4(file2, constants3.O_RDONLY | (constants3.O_NOFOLLOW ?? 0) | (constants3.O_NONBLOCK ?? 0));
     const open2 = fstatSync3(fd);
     if (!open2.isFile() || open2.nlink !== 1 || open2.size > SAY_MAX) return refused3;
-    const seen = readFileSync32(fd, "utf8").split(/([\n\t])/).map((p, i) => i % 2 === 1 ? p : plain3(p).replace(/[\u00ad\u200c\u200d\u2061-\u2064]/g, "")).join("");
+    const seen = readFileSync33(fd, "utf8").split(/([\n\t])/).map((p, i) => i % 2 === 1 ? p : plain3(p).replace(/[\u00ad\u200c\u200d\u2061-\u2064]/g, "")).join("");
     const text2 = scrubSecrets(seen, secrets).trim();
     return { text: text2 === "" ? null : text2, problem: null };
   } catch {
@@ -50952,6 +52431,7 @@ var SKILLS = {
   "ai-review": "zforge-review",
   "ai-fix": "zforge-build"
 };
+var TEST_STAGES = ["build", "verify", "ai-fix"];
 function localEnvNames(config3, dir) {
   const env = config3.environments;
   if (!hasLocalResources(env) || env === void 0) return [];
@@ -51233,9 +52713,34 @@ async function remoteTip(git, branch) {
   const line = out.split("\n").find((l) => l.endsWith(`	refs/heads/${branch}`));
   return line ? line.split("	")[0] : null;
 }
+async function movedBy(git, branch, id, from, to) {
+  try {
+    await git(["fetch", "--quiet", "--no-tags", "--no-recurse-submodules", "origin", `refs/heads/${branch}`]);
+    const subjects = (await git(["log", "--format=%s", `${from}..${String(to)}`])).split("\n").filter(Boolean);
+    const head = `zforge: evidence for ${id} `;
+    const own2 = (s2) => s2.startsWith(head) && /^\([a-z0-9-]+\)$/.test(s2.slice(head.length)) || s2 === `zforge: stamp for ${id}`;
+    return subjects.length > 0 && subjects.every(own2) ? `zforge's own commit "${subjects[0]}"` : "a push";
+  } catch {
+    return "a push";
+  }
+}
+async function saveSteps(git, branch, id) {
+  const tip = (await git(["rev-parse", "--short", `refs/heads/${branch}`])).trim();
+  const holder = (await git(["worktree", "list", "--porcelain"]).catch(() => "")).split("\n\n").find((b) => b.split("\n").includes(`branch refs/heads/${branch}`));
+  const path2 = holder?.split("\n")[0].slice("worktree ".length);
+  const steps = [
+    `git branch kept/${id}-${tip} ${branch}`,
+    ...path2 === void 0 ? [] : [existsSync19(path2) ? `git -C "${path2}" switch --detach` : "git worktree prune"],
+    `git branch -D ${branch}`
+  ];
+  return `To save the commits and go on, run these in your checkout, then run again (the next run does the stage again; the saved branch keeps the commits${path2 === void 0 ? "" : ", the folder keeps its files"}):
+${steps.map((c) => `  ${c}`).join("\n")}`;
+}
 async function onTopOfBaseline(gitWith, tmp, branch, id, from, to) {
   const git = gitWith({});
   const record2 = `zforge-evidence/${id}/baseline.json`;
+  const records3 = [record2, `zforge-evidence/${id}/network.json`];
+  const touched = /* @__PURE__ */ new Set();
   const lines = async (args) => (await git(args)).split("\n").filter(Boolean);
   const dir = mkdtempSync6(join31(tmp, "zforge-idx-"));
   try {
@@ -51246,12 +52751,18 @@ async function onTopOfBaseline(gitWith, tmp, branch, id, from, to) {
     for (const c of theirs) {
       const [parents, subject] = (await git(["log", "-1", "--format=%P%n%s", c])).split("\n");
       const files = (await git(["diff-tree", "--no-commit-id", "--name-only", "-r", "--no-renames", "-z", c])).split("\0").filter(Boolean);
-      if (parents !== parent || subject !== `zforge: evidence for ${id} (baseline)` || files.length !== 1 || files[0] !== record2) return false;
+      if (parents !== parent || subject !== `zforge: evidence for ${id} (baseline)` || !files.includes(record2)) return false;
+      if (!files.every((f) => records3.includes(f))) return false;
+      for (const f of files) touched.add(f);
       parent = c;
     }
     if (theirs.length === 0 || parent !== to) return false;
-    const blob = /^100644 blob ([0-9a-f]{40,64})\t/.exec(await git(["ls-tree", to, "--", record2]))?.[1];
-    if (blob === void 0) return false;
+    const blobs = [];
+    for (const f of touched) {
+      const blob = /^100644 blob ([0-9a-f]{40,64})\t/.exec(await git(["ls-tree", to, "--", f]))?.[1];
+      if (blob === void 0) return false;
+      blobs.push("--cacheinfo", `100644,${blob},${f}`);
+    }
     const head = (await git(["rev-parse", `refs/heads/${branch}`])).trim();
     const ours = await lines(["rev-list", "--reverse", "--topo-order", `${from}..${head}`]);
     parent = from;
@@ -51262,7 +52773,7 @@ async function onTopOfBaseline(gitWith, tmp, branch, id, from, to) {
       parent = c;
       const g = gitWith({ GIT_INDEX_FILE: join31(dir, "index"), GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email3, GIT_AUTHOR_DATE: date5 });
       await g(["read-tree", c]);
-      await g(["update-index", "--add", "--cacheinfo", `100644,${blob},${record2}`]);
+      await g(["update-index", "--add", ...blobs]);
       const tree = (await g(["write-tree"])).trim();
       tip = (await g(["commit-tree", tree, "-p", tip, "-m", (await git(["log", "-1", "--format=%B", c])).replace(/\n+$/, "")])).trim();
     }
@@ -51273,10 +52784,10 @@ async function onTopOfBaseline(gitWith, tmp, branch, id, from, to) {
   } finally {
     rmSync10(dir, { recursive: true, force: true });
   }
-  await git(["reset", "-q"]).then(() => git(["checkout", "-q", "HEAD", "--", record2])).catch(() => "");
+  await git(["reset", "-q"]).then(() => git(["checkout", "-q", "HEAD", "--", ...touched])).catch(() => "");
   return true;
 }
-function nextStep(stage, config3, tier2) {
+function nextStep2(stage, config3, tier2) {
   const gates = requiredGates(config3, tier2);
   const who = approverWords(specPlanApprovers(config3));
   if (stage === "draft-spec" && gates.includes("spec")) return `spec approval (${who} adds the label zforge:spec-approved)`;
@@ -51360,7 +52871,7 @@ async function runLocal(o, d) {
     await g(["fetch", "--quiet", "origin"]);
     let defaultBranch;
     try {
-      defaultBranch = (0, import_yaml10.parse)(readFileSync33(join31(top, "zforge.yaml"), "utf8"))?.codeHost?.defaultBranch;
+      defaultBranch = (0, import_yaml10.parse)(readFileSync34(join31(top, "zforge.yaml"), "utf8"))?.codeHost?.defaultBranch;
     } catch {
       defaultBranch = void 0;
     }
@@ -51393,7 +52904,7 @@ async function runLocal(o, d) {
         await blob(`${baseSha}:zforge.yaml`),
         (await g(["hash-object", "--no-filters", "--", join31(top, "zforge.yaml")])).trim()
       ];
-      same = cliBase === cliHere && (yamlBase === yamlHere || readFileSync33(join31(top, "zforge.yaml"), "utf8").replace(/\r\n/g, "\n") === await g(["show", `${baseSha}:zforge.yaml`]));
+      same = cliBase === cliHere && (yamlBase === yamlHere || readFileSync34(join31(top, "zforge.yaml"), "utf8").replace(/\r\n/g, "\n") === await g(["show", `${baseSha}:zforge.yaml`]));
     } catch {
       same = false;
     }
@@ -51454,7 +52965,11 @@ async function runLocal(o, d) {
     }
     if (localTip !== "" && localTip !== start) {
       const behind = await g(["merge-base", "--is-ancestor", localTip, start]).then(() => true, () => false);
-      if (!behind) throw new Stop(`your local branch ${branch} has commits not on GitHub; push or delete it first`);
+      if (!behind) {
+        const list6 = (await g(["log", "-n", "10", "--format=%h %s", `${start}..${localTip}`])).split("\n").map((l) => cleanLine(l)).filter((l) => l !== null);
+        throw new Stop(`your local branch ${branch} has commits not on GitHub: ${list6.join(", ")}
+${await saveSteps(g, branch, id)}`);
+      }
     }
     const tmp = (d.tmpdir ?? osTmpdir)();
     runTmp = tmp;
@@ -51549,7 +53064,7 @@ ${t.body}`;
       const rel = `zforge-evidence/${id}/ticket.md`;
       let old = null;
       try {
-        old = readFileSync33(join31(path2, rel), "utf8");
+        old = readFileSync34(join31(path2, rel), "utf8");
       } catch {
       }
       writeFileSync14(join31(path2, rel), snapshotRecord(snapshot));
@@ -51573,7 +53088,8 @@ Zforge-Local-Run: zforge run`
         throw new Stop(`the ticket changed, and its record could not be pushed: ${firstLine(e)}`);
       }
       const planned = (await wt(["ls-tree", "--name-only", start, "--", `zforge-evidence/${id}/plan.md`])).trim() !== "";
-      const text2 = changedComment(snapshot, changeSummary(old?.startsWith(TICKET_HEADER) ? old : null, snapshot), planned, specPlanApprovers(config3));
+      const recorded = `${serverUrl(env)}/${o.repo}/commit/${(await wt(["rev-parse", "HEAD"])).trim()}`;
+      const text2 = changedComment(snapshot, changeSummary(old?.startsWith(TICKET_HEADER) ? old : null, snapshot), planned, specPlanApprovers(config3), recorded);
       if (pr !== null) await d.gh.comment(pr, text2).catch((e) => err(`warning: the notice could not be posted: ${firstLine(e)}`));
       throw new Stop(`The ticket ${ticketName(snapshot)} changed after the spec was drafted; zforge recorded it. ${capital(approverWords(specPlanApprovers(config3)))} approves the spec again (remove zforge:spec-approved and add it again), then run again.`, 0, true);
     }
@@ -51690,6 +53206,12 @@ Zforge-Local-Run: zforge run`
         if (need !== void 0 && compareVersions(version2.found, need) < 0) throw new Stop(`${cli} ${version2.found} is older than ${need}, which ${m} needs: run \`claude update\``);
       }
     }
+    const envNames = localEnvNames(config3, path2);
+    const usesServices = TEST_STAGES.includes(stage) || reviewing && (config3.aiReview.e2e?.command !== void 0 || config3.aiReview.e2e?.start !== void 0 && config3.aiReview.e2e.ready !== void 0);
+    const unset = usesServices ? envNames.filter((n) => env[n] === void 0) : [];
+    if (unset.length > 0) {
+      throw new Stop(`the ${stage} stage uses your local services, and these variables are not set here: ${unset.join(", ")}. Start the services, export the variables and run again (${DOCS}/guides/services.md#local-runs); nothing was run`);
+    }
     for (const n of [issueNumber, pr]) {
       if (n === null) continue;
       try {
@@ -51724,7 +53246,7 @@ Zforge-Local-Run: zforge run`
         throw new Stop(`a reviewer said STOP at ${held.map((r) => r.id).join(", ")}; nothing was run. Change what it is about, or comment /dismiss stop <reason> and /zforge on the pull request.`);
       }
       const file2 = join31(evidence.folder.root, "checkpoints.json");
-      if (existsSync19(file2)) ckptBefore = readFileSync33(file2, "utf8");
+      if (existsSync19(file2)) ckptBefore = readFileSync34(file2, "utf8");
     } catch (e) {
       if (e instanceof Stop) throw e;
       throw new Stop(`zforge-evidence/${id}/checkpoints.json cannot be read (${firstLine(e)}); restore it from an earlier commit of ${branch}, or delete it, and run again`);
@@ -51735,6 +53257,18 @@ Zforge-Local-Run: zforge run`
     if (command?.result.findings !== void 0) {
       mkdirSync10(join31(path2, "zforge-work", "review"), { recursive: true });
       writeFileSync14(join31(path2, "zforge-work", "review", "human-findings.json"), command.result.findings);
+    }
+    let planMovedSentence = "";
+    if (pr !== null && (stage === "build" || stage === "verify")) {
+      try {
+        const moved2 = await planMovedLocal(rg, { tip: "HEAD", base: baseSha, change: id });
+        if (moved2 !== null) {
+          planMovedSentence = planNote(moved2, defaultBranch);
+          await postOnce(d.gh, pr, planMovedComment(moved2, id, defaultBranch));
+        }
+      } catch (e) {
+        err(`warning: the files changed since the plan could not be said (${firstLine(e)})`);
+      }
     }
     if (pr !== null) {
       try {
@@ -51768,7 +53302,7 @@ Zforge-Local-Run: zforge run`
     if (reviewing) {
       try {
         reviewPatch = await writeReviewInputs(wt, path2, baseSha);
-        changedText = readFileSync33(join31(path2, "zforge-work", "changed-files.txt"), "utf8");
+        changedText = readFileSync34(join31(path2, "zforge-work", "changed-files.txt"), "utf8");
       } catch (e) {
         throw new Stop(`cannot write the AI reviewer's inputs: ${firstLine(e)}`);
       }
@@ -51781,7 +53315,7 @@ Zforge-Local-Run: zforge run`
     const before = await protectedSig(wt, path2, "HEAD");
     const prefixes = stackCommandPrefixes(config3);
     const earlier = stage === "build" && (await wt(["diff", "--name-only", `${baseSha}...${start}`, "--", ".", ":(exclude)zforge-evidence"])).trim() !== "";
-    const prompt = stagePrompt({ minutes: o.timeoutMinutes ?? 30, earlier, skill, changeId: id, stage, pr, tier: st.tier, facts: st.facts, projectCommands: projectCommandsText(prefixes), local: true, format: config3.stack.formatCommand !== void 0, envNames: localEnvNames(config3, path2), ...command === null ? {} : { command: command.kind }, ...command?.result.ids === void 0 ? {} : { findingIds: command.result.ids }, ...ciResults ? { ciResults } : {} });
+    const prompt = stagePrompt({ minutes: o.timeoutMinutes ?? 30, earlier, skill, changeId: id, stage, pr, tier: st.tier, facts: st.facts, projectCommands: projectCommandsText(prefixes), local: true, format: config3.stack.formatCommand !== void 0, envNames, ...command === null ? {} : { command: command.kind }, ...command?.result.ids === void 0 ? {} : { findingIds: command.result.ids }, ...ciResults ? { ciResults } : {} }) + planMovedSentence;
     const buildCommand = (p, second = false) => reviewing ? reviewerCommand(config3, adapter.id, { prompt: p, cwd: path2, local: true, tier: st.tier, browser: playwright !== null && e2e?.use.includes("browser") === true, ...second ? { secondLook: true } : {}, ...second ? secondModel === void 0 ? {} : { model: secondModel } : model === void 0 ? {} : { model } }) : adapter.headless(p, {
       cwd: path2,
       local: true,
@@ -51844,11 +53378,11 @@ ${await hw(["status", "--porcelain", "--untracked-files=all", "--", ".", ":(excl
     let result;
     let verdicts;
     let secondSignalled = false;
-    const spend = pendingSpend({ repo: o.repo, change: id, env, warn: err });
+    const spend2 = pendingSpend({ repo: o.repo, change: id, env, warn: err });
     const countRun = (r, runEnv, runStage, runModelName) => {
       if (r.exitCode === 127 && r.stdout.startsWith("spawn failed: ")) return;
       const p = adapter.parseRun(r.stdout, runEnv);
-      spend.add({
+      spend2.add({
         stage: runStage,
         model: runModelName ?? null,
         costUsd: adapter.costReporting ? p.costUsd : null,
@@ -51867,7 +53401,7 @@ ${await hw(["status", "--porcelain", "--untracked-files=all", "--", ".", ":(excl
             appStartedAt = Date.now();
             out(`Starting the app: ${e2e.start}`);
           };
-          const app = await (d.startApp ?? startApp)({ cmd: e2e.start, ready: e2e.ready, timeoutMs: e2e.readyTimeoutSeconds * 1e3, cwd: path2, env, onSpawn });
+          const app = await (d.startApp ?? startApp)({ cmd: e2e.start, ready: e2e.ready, timeoutMs: e2e.readyTimeoutSeconds * 1e3, cwd: path2, env, envNames, onSpawn });
           if (app.ok) {
             appPid = app.pid;
             appExited = app.exited;
@@ -51879,7 +53413,7 @@ ${await hw(["status", "--porcelain", "--untracked-files=all", "--", ".", ":(excl
         }
         if (e2e?.command !== void 0) {
           mkdirSync10(join31(path2, E2E_DIR2, "home"), { recursive: true });
-          const r = await runCheck(e2e.command, path2, minimalEnv(join31(path2, E2E_DIR2, "home"), env));
+          const r = await runCheck(e2e.command, path2, { ...minimalEnv(join31(path2, E2E_DIR2, "home"), env), ...forwardedEnv(env, envNames) });
           writeFileSync14(join31(path2, COMMAND_OUT), scrubSecrets(`$ ${e2e.command}
 ${r.output}
 [exit ${r.exitCode}]
@@ -51992,10 +53526,10 @@ ${r.output}
     if (head !== `refs/heads/${branch}`) throw new Stop(`the agent left ${branch}; nothing was pushed; ${kept}`);
     let tampered = false;
     if (treeBefore !== null) {
-      const moved = (await hw(["rev-parse", "HEAD"])).trim() !== (await hw(["rev-parse", `${start}^{commit}`])).trim();
-      if (moved || await treeOutsideWork(withIndex, tmp) !== treeBefore) {
+      const moved2 = (await hw(["rev-parse", "HEAD"])).trim() !== (await hw(["rev-parse", `${start}^{commit}`])).trim();
+      if (moved2 || await treeOutsideWork(withIndex, tmp) !== treeBefore) {
         tampered = true;
-        if (moved) await hw(["reset", "-q", "--mixed", start]);
+        if (moved2) await hw(["reset", "-q", "--mixed", start]);
         await restoreOutsideWork(withIndex, tmp, treeBefore);
         out("The reviewer changed files outside zforge-work/; the changes were discarded and a high finding is recorded instead of its findings.");
       }
@@ -52064,7 +53598,7 @@ ${r.output}
       }
     }
     try {
-      recordRun(evidence, { harness: adapter.id, version: version2.found, model: model ?? null }, spend.take());
+      recordRun(evidence, { harness: adapter.id, version: version2.found, model: model ?? null }, spend2.take());
     } catch (e) {
       throw new Stop(`${firstLine(e)}; nothing was pushed; ${kept}`);
     }
@@ -52110,7 +53644,9 @@ ${r.output}
       startRemote = nowRemote;
     }
     if (nowRemote !== startRemote) {
-      throw new Stop(`the branch ${branch} changed on GitHub during the run (an agent push or another member); nothing more was pushed; check it on GitHub; ${kept}`);
+      const who = await movedBy(hw, branch, id, startRemote ?? baseSha, nowRemote);
+      throw new Stop(`the branch ${branch} changed on GitHub during the run (${who}); nothing more was pushed; check it on GitHub; ${kept}
+${await saveSteps(hw, branch, id)}`);
     }
     try {
       await hw(["push", "--quiet", "--no-verify", "origin", `refs/heads/${branch}:refs/heads/${branch}`]);
@@ -52118,12 +53654,16 @@ ${r.output}
       const mine = (await hw(["rev-parse", `refs/heads/${branch}`]).catch(() => "")).trim();
       if (mine === "" || await remoteTip(hw, branch).catch(() => null) !== mine) {
         const m = String(e.message);
-        if (/rejected|non-fast-forward|fetch first|stale info/.test(m)) throw new Stop(`Someone else pushed to ${branch} while this ran; nothing was overwritten. Run again.`);
+        if (/rejected|non-fast-forward|fetch first|stale info/.test(m)) {
+          const who = await movedBy(hw, branch, id, startRemote ?? baseSha, await remoteTip(hw, branch).catch(() => null));
+          throw new Stop(`Someone else pushed to ${branch} while this ran (${who}); nothing was overwritten; ${kept}
+${await saveSteps(hw, branch, id)}`);
+        }
         throw new Stop(`git push failed: ${firstLine(e)}; ${kept}`);
       }
       err(`warning: git push reported an error (${firstLine(e)}), but ${branch} on GitHub has this run's commit; going on`);
     }
-    spend.settle();
+    spend2.settle();
     let stopped = null;
     if (command !== null && pr !== null) {
       const pushed = (await hw(["rev-parse", "HEAD"])).trim();
@@ -52150,7 +53690,7 @@ ${r.output}
       await d.gh.editPr(pr, await prText(hw, path2, baseSha, "HEAD", id, config3, env, { relations, runGit: hrg })).catch((e) => out(`warning: the description of #${pr} was not updated: ${firstLine(e)}`));
     }
     if (stopped !== null) throw new Stop(stopped);
-    out(`Pushed ${stage} for ${id}. CI now checks it; the next step is ${nextStep(stage, config3, st.tier)}.`);
+    out(`Pushed ${stage} for ${id}. CI now checks it; the next step is ${nextStep2(stage, config3, st.tier)}.`);
     if (o.keep) out(`The worktree is kept at ${path2}.`);
     return 0;
   } catch (e) {
@@ -52245,7 +53785,7 @@ async function runCmd(argv) {
 
 // src/cli/run-format.ts
 import { createHash as createHash15 } from "node:crypto";
-import { lstatSync as lstatSync12, readFileSync as readFileSync34, writeFileSync as writeFileSync15 } from "node:fs";
+import { lstatSync as lstatSync12, readFileSync as readFileSync35, writeFileSync as writeFileSync15 } from "node:fs";
 import { join as join32 } from "node:path";
 var TIMEOUT_MS3 = 10 * 60 * 1e3;
 var MAX_LOG = 64 * 1024;
@@ -52286,16 +53826,16 @@ function selectFormatted(o) {
 }
 function fsProbe(root) {
   return (path2) => {
-    const parts = path2.split("/");
-    if (parts.some((s2) => s2 === "" || s2 === "." || s2 === "..")) return { kind: "other" };
+    const parts2 = path2.split("/");
+    if (parts2.some((s2) => s2 === "" || s2 === "." || s2 === "..")) return { kind: "other" };
     try {
-      for (let i = 1; i < parts.length; i++) {
-        const st2 = lstatSync12(join32(root, ...parts.slice(0, i)));
+      for (let i = 1; i < parts2.length; i++) {
+        const st2 = lstatSync12(join32(root, ...parts2.slice(0, i)));
         if (!st2.isDirectory()) return { kind: "other" };
       }
       const st = lstatSync12(join32(root, path2));
       if (!st.isFile()) return { kind: "other" };
-      return { kind: "file", exec: (st.mode & 64) !== 0, content: readFileSync34(join32(root, path2)) };
+      return { kind: "file", exec: (st.mode & 64) !== 0, content: readFileSync35(join32(root, path2)) };
     } catch (e) {
       return e.code === "ENOENT" ? { kind: "missing" } : { kind: "other" };
     }
@@ -52332,9 +53872,9 @@ async function runFormatCmd(argv) {
   if (t !== void 0 && (typeof t !== "string" || !/^[1-9][0-9]*$/.test(t))) throw new UsageError("--timeout-ms must be a positive integer");
   const timeoutMs = typeof t === "string" ? Number(t) : TIMEOUT_MS3;
   const inputs = {
-    tree: parseLsTree(readFileSync34(treeFile, "utf8")),
-    changed: parseZList(readFileSync34(changedFile, "utf8")),
-    protected: parseZList(readFileSync34(protectedFile, "utf8"))
+    tree: parseLsTree(readFileSync35(treeFile, "utf8")),
+    changed: parseZList(readFileSync35(changedFile, "utf8")),
+    protected: parseZList(readFileSync35(protectedFile, "utf8"))
   };
   const secrets = [...removed, ...secretValuesFrom(), ...cfg.deploy.secrets.map((n) => process.env[n] ?? "")];
   const h = homeFor(as, "zforge-format-");
@@ -52393,8 +53933,11 @@ async function thirdPartyCheck(argv) {
 }
 
 // src/cli/ticket.ts
-import { readFileSync as readFileSync35, writeFileSync as writeFileSync16 } from "node:fs";
+import { readFileSync as readFileSync36, writeFileSync as writeFileSync16 } from "node:fs";
 import { join as join33 } from "node:path";
+
+// src/github/required-checks-note.ts
+var requiredChecksNote = (branch) => `\`${branch}\` requires status checks, and GitHub Actions does not run them on zforge's own last commit (its push starts no workflow). To start them, close and reopen the pull request, or push an empty commit to its branch.`;
 
 // src/github/gate.ts
 var GATE_KINDS = ["spec-ready", "plan-ready", "review-ready", "await-review", "deploy-approval", "deploy-wait", "ticket-changed", "ci"];
@@ -52454,7 +53997,7 @@ function gateInputProblems(g) {
 }
 async function postGate(gh, g, warn5 = () => void 0) {
   const bodies = (await gh.issueComments(g.pr)).map((c) => c.body);
-  const has = (...parts) => bodies.some((b) => parts.every((p) => b.includes(p)));
+  const has = (...parts2) => bodies.some((b) => parts2.every((p) => b.includes(p)));
   const post = async (text2) => {
     await gh.comment(g.pr, withMentions(text2, g.requesters));
     return "posted";
@@ -52518,8 +54061,11 @@ ${q2}`}`);
       const next = g.stage === "deploy" ? "It is ready for review; the deploy job runs next." : g.stage === "await-deploy-approval" ? "It is ready for review; the deploy waits for its approval (see the comment that follows)." : g.stage === "done" && g.deployed !== void 0 ? `It is ready for review and merge. The deployed code is older: commit ${g.deployed.slice(0, 12)} was deployed, and the code changed after that (a fix, or a merge of the default branch). A change deploys once, so the code verified here is not deployed. If a fix made after the deploy must be deployed, open a follow-up ticket.` : "Nothing else waits on zforge: it is ready for review and merge.";
       const over = g.overridden === true ? " The AI review did not approve this code: a person overrode it with the label zforge:ai-review-override (the history of this pull request shows who), so its open findings still stand. They are in its last comment." : "";
       const line = g.stage !== "done" || g.mergeLine !== true ? "" : g.inTurn === true ? " You need not comment again: it is in the merge line, and zforge goes on with its turn." : " Comment `/zforge merge` and zforge merges it in its turn, tested with everything merged before it; you can also merge it yourself, but a change that has its turn in the line at that moment is then tested again from the start.";
+      const checks = g.stage !== "done" || g.checksOn === void 0 ? "" : `
+
+${requiredChecksNote(g.checksOn)}`;
       return post(`${key}
-Change verified (code ${g.code ?? "unknown"}). ${next}${line}${over}${failed}`);
+Change verified (code ${g.code ?? "unknown"}). ${next}${line}${over}${failed}${checks}`);
     }
     case "await-review": {
       const asking = (g.changes ?? []).filter((l) => LOGIN_RE.test(l));
@@ -52619,226 +54165,10 @@ ${text2}`);
   }
 }
 
-// src/jira/report.ts
-var MARKER_RE = /^<!-- zforge:(spec-ready|plan-ready|review-ready|await-review|await-deploy-approval|ticket-changed)(?: ([^ ]{1,80}))? -->$/;
-var ISO_AT = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{8,15}Z$/;
-function markerValueOk(kind, value) {
-  switch (kind) {
-    case "spec-ready":
-    case "plan-ready":
-      return value === "unknown" || value !== void 0 && ISO_AT.test(value) && !Number.isNaN(Date.parse(value));
-    case "review-ready":
-      return value === "unknown" || value !== void 0 && /^[0-9a-f]{64}$/.test(value);
-    case "ticket-changed":
-      return value !== void 0 && /^[0-9a-f]{64}$/.test(value);
-    default:
-      return value === void 0;
-  }
-}
-var NOTICES_PER_REPORT = 10;
-function markerLines(comments, who) {
-  const out = [];
-  for (const c of comments) {
-    if (!isZforge(c, who)) continue;
-    for (const l of c.body.split("\n")) {
-      const m = MARKER_RE.exec(l.trim());
-      if (m !== null && markerValueOk(m[1], m[2])) out.push(l.trim());
-    }
-  }
-  return out;
-}
-function pickPr(prs, repo) {
-  const own2 = prs.filter((p2) => p2.headRepo.toLowerCase() === repo.toLowerCase());
-  const open2 = own2.filter((p2) => p2.state === "open").sort((a, b) => b.number - a.number)[0];
-  const p = open2 ?? own2.sort((a, b) => b.number - a.number)[0];
-  return p === void 0 ? null : { number: p.number, open: p.state === "open", merged: p.merged };
-}
-async function gatherState(gh, o, who) {
-  const branch = `zforge/${o.key}`;
-  const pr = pickPr(await gh.pullsByHead(branch), o.repo);
-  const branchExists = await gh.branchExists(branch);
-  const comments = pr === null ? [] : await gh.issueComments(pr.number);
-  const markers = markerLines(comments, who);
-  const limit = `<!-- zforge:usage-limit ${o.runId} -->`;
-  const limited = comments.some((c) => isZforge(c, who) && c.body.split("\n").some((l) => l.trim() === limit));
-  let deployedCommit = null;
-  if (branchExists) {
-    const raw = await gh.fileOnBranch(branch, `zforge-evidence/${o.key}/deploy.json`);
-    try {
-      const d = raw === null ? null : JSON.parse(raw);
-      if (d !== null && d.success === true && typeof d.commit === "string" && /^[0-9a-f]{40}$/.test(d.commit)) deployedCommit = d.commit;
-    } catch {
-    }
-  }
-  return { ...o, pr, branchExists, markers, deployedCommit, limited };
-}
-function noticesFor(s2) {
-  if (s2.pr === null && !s2.branchExists && !s2.delivered) return [];
-  const base = `${s2.server}/${s2.repo}`;
-  const prUrl = s2.pr === null ? null : `${base}/pull/${s2.pr.number}`;
-  const runUrl = `${base}/actions/runs/${s2.runId}`;
-  const on = s2.pr === null ? "" : ` on pull request #${s2.pr.number}`;
-  const out = [];
-  const add2 = (first, ...lines) => addN(false, first, ...lines);
-  const addRun = (first, ...lines) => addN(true, first, ...lines);
-  const addN = (perRun, first, ...lines) => {
-    if (!out.some((n) => n.first === first)) out.push({ first, ...perRun ? { perRun } : {}, body: [first, "", ...lines, ...prUrl === null ? [] : [`Pull request: ${prUrl}`], `Run: ${runUrl}`].join("\n") });
-  };
-  if (s2.delivered) addRun(`Zforge: ticket ${s2.key} was already delivered; the dispatch did not run it again.`, "For more work, create a new ticket.");
-  for (const m of s2.markers) {
-    const [, kind, value] = MARKER_RE.exec(m);
-    switch (kind) {
-      case "spec-ready":
-        add2(`Zforge: spec ready for approval${on} (${value ?? "unknown"}).`, `${capital(approverWords(s2.approvers))} reviews it on GitHub and adds the label zforge:spec-approved.`);
-        break;
-      case "plan-ready":
-        add2(`Zforge: plan ready for approval${on} (${value ?? "unknown"}).`, `${capital(approverWords(s2.approvers))} reviews it on GitHub and adds the label zforge:plan-approved.`);
-        break;
-      case "review-ready":
-        add2(`Zforge: change verified and ready for review${on} (${(value ?? "unknown").slice(0, 12)}).`, "The code is built and its checks passed; the review happens on GitHub.");
-        break;
-      case "await-review":
-        add2(`Zforge: waiting for a reviewer's approval${on}.`, "A configured reviewer approves the pull request on GitHub.");
-        break;
-      case "await-deploy-approval":
-        add2(`Zforge: deploy approval waiting${on}.`, "The deploy waits for its approval on GitHub.");
-        break;
-      case "ticket-changed":
-        add2(`Zforge: ticket changed after the spec was drafted${on} (${(value ?? "unknown").slice(0, 12)}).`, `Any spec approval given before the change no longer counts; ${s2.approvers === void 0 ? "a person" : approverWords(s2.approvers)} approves the spec again on GitHub.`);
-        break;
-    }
-  }
-  if (s2.deployNext && s2.pr !== null) addRun(`Zforge: deploy job started${on} (run ${s2.runId}).`, "It may wait for its environment approval on GitHub.");
-  if (s2.deployedCommit !== null) add2(`Zforge: deployed${on} (${s2.deployedCommit.slice(0, 12)}).`, "The verified change is deployed; a person merges the pull request on GitHub.");
-  if (s2.runFailed && s2.limited === true) addRun(`Zforge: the usage limit was reached (run ${s2.runId}).`, "The limit is what stopped it, not this change. After the limit resets, a person comments /zforge on the pull request.");
-  else if (s2.runFailed && s2.job === "deploy") addRun(`Zforge: the deploy job failed or its approval was refused (run ${s2.runId}).`, "See the run on GitHub; nothing more was deployed by it.");
-  else if (s2.runFailed) addRun(`Zforge: a run failed (run ${s2.runId}).`, s2.pr === null ? "See the run on GitHub; a person starts the run again." : "See the run on GitHub; a person comments /zforge on the pull request to try again.");
-  return out;
-}
-var linkTitle = (repo, pr) => `Pull request #${pr} (${repo})`;
-async function reconcile(jira, key, notices, link, warn5) {
-  if (notices.length === 0 && link === null) return 0;
-  const me = await jira.myself();
-  const firsts = new Set((await jira.allComments(key)).filter((c) => c.author?.accountId === me.accountId).map((c) => adfToText(c.body).split("\n")[0].trim()));
-  let posted2 = 0;
-  const due = notices.filter((n) => !firsts.has(n.first)).sort((a, b) => Number(b.perRun === true) - Number(a.perRun === true));
-  if (due.length > NOTICES_PER_REPORT) warn5(`${due.length} notices are due on ${key}; ${NOTICES_PER_REPORT} are posted now and the rest by the next report`);
-  for (const n of due.slice(0, NOTICES_PER_REPORT)) {
-    try {
-      await jira.addComment(key, n.body);
-      firsts.add(n.first);
-      posted2++;
-    } catch (e) {
-      warn5(`the notice "${n.first}" could not be posted on ${key}: ${e instanceof Error ? e.message : "error"}`);
-    }
-  }
-  if (link !== null) {
-    await jira.addRemoteLink(key, link.url, link.title).catch((e) => warn5(`the link to the pull request could not be added on ${key}: ${e instanceof Error ? e.message : "error"}`));
-  }
-  return posted2;
-}
-
-// src/cli/jira.ts
-var OUTCOMES = ["success", "failure", "cancelled", "skipped"];
-function serverUrl(env) {
-  const s2 = env["GITHUB_SERVER_URL"] ?? "";
-  return /^https:\/\/[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?$/.test(s2) ? s2 : "https://github.com";
-}
-var warn = (m) => void process.stderr.write(`::warning::${m}
-`);
-async function jiraReport(argv, deps = {}) {
-  const v = parse4(argv, {
-    change: { type: "string" },
-    repo: { type: "string" },
-    "run-id": { type: "string" },
-    job: { type: "string" },
-    outcome: { type: "string" },
-    stage: { type: "string" },
-    "jira-stop": { type: "string" },
-    "deploy-ask": { type: "string" },
-    config: { type: "string" }
-  });
-  const key = required2(v, "change");
-  const repo = required2(v, "repo");
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new UsageError("--repo must be owner/name");
-  const runId = required2(v, "run-id");
-  if (!/^[0-9]{1,20}$/.test(runId)) throw new UsageError("--run-id must be digits");
-  const job = required2(v, "job");
-  if (job !== "run" && job !== "deploy") throw new UsageError("--job must be run or deploy");
-  const outcome = required2(v, "outcome");
-  if (!OUTCOMES.includes(outcome)) throw new UsageError(`--outcome must be one of ${OUTCOMES.join(", ")}`);
-  const stop = typeof v["jira-stop"] === "string" ? v["jira-stop"] : "";
-  if (stop !== "" && stop !== "delivered") throw new UsageError("--jira-stop must be delivered or empty");
-  const stage = typeof v["stage"] === "string" ? v["stage"] : "";
-  const cfg = config2(v);
-  const projectKey = cfg.jira?.tickets === true ? cfg.jira.projectKey : void 0;
-  if (projectKey === void 0 || !isJiraChange(key, projectKey)) {
-    process.stdout.write(`${key} is not a change of the Jira project; nothing reported
-`);
-    return 0;
-  }
-  const env = deps.env ?? process.env;
-  const jira = jiraFromEnv(cfg, env, deps.makeJira ?? jiraClient);
-  if (jira === null) {
-    warn(`${jiraEnvProblem(cfg, env)}; nothing was reported on ${key}`);
-    return 0;
-  }
-  try {
-    const gh = deps.makeGithub?.(repo) ?? new GhCliClient(spawnRunner, repo);
-    const server = serverUrl(env);
-    const state2 = await gatherState(gh, {
-      key,
-      repo,
-      server,
-      runId,
-      delivered: stop === "delivered",
-      runFailed: outcome === "failure",
-      deployNext: job === "run" && outcome === "success" && stage === "deploy" && v["deploy-ask"] !== "no",
-      job,
-      approvers: specPlanApprovers(cfg)
-    }, identityOf(cfg));
-    const notices = noticesFor(state2);
-    const link = state2.pr === null ? null : { url: `${server}/${repo}/pull/${state2.pr.number}`, title: linkTitle(repo, state2.pr.number) };
-    const posted2 = await reconcile(jira, key, notices, notices.length === 0 ? null : link, warn);
-    process.stdout.write(`${posted2} notice(s) posted on ${key} (${notices.length} due)
-`);
-  } catch (e) {
-    warn(`the report on ${key} could not be made: ${e instanceof Error ? e.message : "error"}; the next report tries again`);
-  }
-  return 0;
-}
-async function jiraCheck(argv, deps = {}) {
-  const v = parse4(argv, { config: { type: "string" } });
-  const cfg = config2(v);
-  if (cfg.jira?.tickets !== true) {
-    process.stdout.write("jira.tickets is off; nothing to check\n");
-    return 0;
-  }
-  const jira = jiraFromEnv(cfg, deps.env ?? process.env, deps.makeJira ?? jiraClient);
-  if (jira === null) {
-    process.stderr.write(`::error::${jiraEnvProblem(cfg, deps.env ?? process.env)}: zforge cannot read Jira tickets
-`);
-    return 1;
-  }
-  try {
-    await jira.myself();
-    process.stdout.write("Jira token works\n");
-    return 0;
-  } catch (e) {
-    if (e instanceof JiraError && e.kind === "refused") {
-      process.stderr.write(`::error::${JIRA_REFUSED}
-`);
-      return 1;
-    }
-    warn(`Jira could not be reached to check the token: ${e instanceof Error ? e.message : "error"}`);
-    return 0;
-  }
-}
-
 // src/cli/ticket.ts
 function readRecord(root) {
   try {
-    return readFileSync35(join33(root, "ticket.md"), "utf8").slice(0, 1 << 20);
+    return readFileSync36(join33(root, "ticket.md"), "utf8").slice(0, 1 << 20);
   } catch {
     return null;
   }
@@ -52878,12 +54208,12 @@ async function ticketBuild(argv) {
   const pr = typeof v["pr"] === "string" && v["pr"] !== "" ? parsePr(v["pr"]) : null;
   writeFileSync16(out, ticketFile({ issue: null, comments: [], commentsLeft: 0, refs: [] }));
   const issueNo = issueNumberOf(id);
-  let parts = null;
+  let parts2 = null;
   if (issueNo !== null) {
     const n = issueNo;
     try {
       const t = await readTicket(gh, n, warn2);
-      parts = t.parts;
+      parts2 = t.parts;
       const env = [`ZFORGE_TICKET_SIG=${t.snapshot.sig}`, `ZFORGE_TICKET_AT=${isoSeconds2(t.snapshot.updatedAt)}`];
       if (t.parentUnread) env.push("ZFORGE_TICKET_PARENT=unread");
       try {
@@ -52941,7 +54271,7 @@ ZFORGE_JIRA_REASON=${reason}
 `);
           stopLines("unmarked");
         } else {
-          parts = t.parts;
+          parts2 = t.parts;
           const isPerson = approverCheck((l) => gh.permission(l));
           const named3 = typeof v["actor"] === "string" && LOGIN_RE.test(v["actor"]) ? v["actor"] : recordStartedBy(readRecord(folderFor(v).root));
           const starter = named3 !== null && await isPerson(named3).catch(() => false) ? named3 : null;
@@ -52992,21 +54322,21 @@ Run: ${runUrl}`).catch(() => warn2(`the start notice could not be posted on ${id
         }
       }
     } catch (e) {
-      parts = null;
+      parts2 = null;
       unread(e instanceof JiraError ? e.message : "unexpected error");
     }
   }
-  if (parts === null && pr !== null) {
+  if (parts2 === null && pr !== null) {
     try {
       const p = await gh.issueInfo(pr);
-      parts = { issue: null, prTitle: { title: p.title, author: p.author }, comments: [], commentsLeft: 0, refs: [] };
+      parts2 = { issue: null, prTitle: { title: p.title, author: p.author }, comments: [], commentsLeft: 0, refs: [] };
     } catch {
       warn2(`pull request #${pr} could not be read`);
     }
   }
-  if (parts !== null) writeFileSync16(out, ticketFile(parts));
-  const named2 = isJiraChange(id, jiraKey) ? id : `issue #${parts?.issue?.number ?? ""}`;
-  process.stdout.write(`ticket file written${parts?.issue ? ` (${named2}, ${parts.comments.length} comments, ${parts.refs.length} referenced issues)` : ""}
+  if (parts2 !== null) writeFileSync16(out, ticketFile(parts2));
+  const named2 = isJiraChange(id, jiraKey) ? id : `issue #${parts2?.issue?.number ?? ""}`;
+  process.stdout.write(`ticket file written${parts2?.issue ? ` (${named2}, ${parts2.comments.length} comments, ${parts2.refs.length} referenced issues)` : ""}
 `);
   return 0;
 }
@@ -53018,7 +54348,7 @@ async function evidenceBlob(ref, id, name) {
 function snapshotFrom(v) {
   let text2;
   try {
-    text2 = readFileSync35(required2(v, "from"), "utf8");
+    text2 = readFileSync36(required2(v, "from"), "utf8");
   } catch {
     return null;
   }
@@ -53060,7 +54390,7 @@ async function ticketChanged(argv) {
   if (s2 === null || s2.sig !== required2(v, "sig")) throw new Blocked("the ticket snapshot is unreadable or does not match its signature");
   let record2 = null;
   try {
-    record2 = readFileSync35(join33(folder.root, "ticket.md"), "utf8");
+    record2 = readFileSync36(join33(folder.root, "ticket.md"), "utf8");
   } catch {
   }
   process.stdout.write(`${changedComment(s2, changeSummary(record2?.startsWith(TICKET_HEADER) ? record2 : null, s2), v["planned"] === true, approversOf(v))}
@@ -53164,7 +54494,11 @@ async function gateCmd(argv) {
       warn2(`the reviews could not be read: ${e.message.split("\n")[0]}`);
     }
   }
-  if (kind === "review-ready" && str2("config") !== void 0) g.mergeLine = config2(v).mergeLine.enabled;
+  if (kind === "review-ready" && str2("config") !== void 0) {
+    const cfg = config2(v);
+    g.mergeLine = cfg.mergeLine.enabled;
+    if (g.stage === "done" && !cfg.ci.enabled && await gh.requiredChecks(cfg.codeHost.defaultBranch).catch(() => null) !== null) g.checksOn = cfg.codeHost.defaultBranch;
+  }
   if (v["in-turn"] === true) g.inTurn = true;
   if (v["asked"] === true) g.asked = true;
   if (kind === "deploy-wait") {
@@ -53200,14 +54534,24 @@ async function gateCmd(argv) {
     if (s2 === null || s2.sig !== required2(v, "sig")) throw new Blocked("the ticket snapshot is unreadable or does not match its signature");
     let record2 = null;
     try {
-      record2 = readFileSync35(required2(v, "record"), "utf8");
+      record2 = readFileSync36(required2(v, "record"), "utf8");
     } catch {
     }
-    g.text = changedComment(s2, changeSummary(record2?.startsWith(TICKET_HEADER) ? record2 : null, s2), v["planned"] === true, approversOf(v));
+    let at;
+    const change = process.env["ZFORGE_CHANGE_ID"] ?? "";
+    if (change !== "") {
+      try {
+        const sha4 = await gh.newestCommit(`zforge/${change}`, `zforge-evidence/${change}/ticket.md`);
+        if (sha4 !== null) at = `${serverUrl(process.env)}/${required2(v, "repo")}/commit/${sha4}`;
+      } catch (e) {
+        warn2(`the commit of the ticket's record could not be read: ${e.message.split("\n", 1)[0]}`);
+      }
+    }
+    g.text = changedComment(s2, changeSummary(record2?.startsWith(TICKET_HEADER) ? record2 : null, s2), v["planned"] === true, approversOf(v), at);
   }
   if ((kind === "spec-ready" || kind === "plan-ready") && str2("doc") !== void 0) {
     try {
-      g.doc = readFileSync35(str2("doc"), "utf8").slice(0, 1 << 20);
+      g.doc = readFileSync36(str2("doc"), "utf8").slice(0, 1 << 20);
       g.secrets = secretValuesFrom();
     } catch {
     }
@@ -53262,6 +54606,7 @@ var SUBCOMMANDS = [
   "run-format",
   "deploy-gate",
   "deploy-waiting",
+  "stale-labels",
   "sign-in-check",
   "agent-model",
   "run",
@@ -53313,15 +54658,17 @@ var SUBCOMMANDS = [
   "settings",
   "usage-limit",
   "agent-summary",
-  "say"
+  "say",
+  "verify-note",
+  "deploy-note"
 ];
 
 // src/cli/command.ts
-import { lstatSync as lstatSync13, readFileSync as readFileSync36, writeFileSync as writeFileSync17 } from "node:fs";
+import { lstatSync as lstatSync13, readFileSync as readFileSync37, writeFileSync as writeFileSync17 } from "node:fs";
 import { join as join34 } from "node:path";
-function client2(repo) {
+function client2(repo, run2 = spawnRunner) {
   try {
-    return new GhCliClient(spawnRunner, repo, voiceFromEnv());
+    return new GhCliClient(run2, repo, voiceFromEnv());
   } catch (e) {
     throw new UsageError(e.message);
   }
@@ -53337,7 +54684,7 @@ function trusted(v) {
 function copied(path2) {
   try {
     const st = lstatSync13(path2);
-    return st.isFile() && st.size <= ANSWERS_MAX ? readFileSync36(path2, "utf8") : null;
+    return st.isFile() && st.size <= ANSWERS_MAX ? readFileSync37(path2, "utf8") : null;
   } catch {
     return null;
   }
@@ -53380,7 +54727,7 @@ async function commandPending(argv) {
   const stage = required2(v, "stage");
   if (!STAGES.includes(stage)) throw new UsageError("--stage must be a stage name");
   const facts = parseFacts(required2(v, "facts"));
-  const log = readFileSync36(required2(v, "log"), "utf8");
+  const log = readFileSync37(required2(v, "log"), "utf8");
   const out = required2(v, "out");
   const issueNo = issueNumberOf(changeId4);
   const local2 = v["local"] === true ? { mention: (typeof v["mention"] === "string" ? v["mention"] : "").split(" ").filter(Boolean) } : void 0;
@@ -53395,15 +54742,35 @@ async function commandPending(argv) {
 `);
   return 0;
 }
-async function commandPeople(argv) {
+async function planMovedSay(run2, gh, repo, pr) {
+  const change = process.env["ZFORGE_CHANGE_ID"] ?? "";
+  const defaultBranch = process.env["DEFAULT_BRANCH"] ?? "";
+  if (change === "" || defaultBranch === "") return;
+  const warn5 = (e) => void process.stderr.write(`::warning::the files changed since the plan could not be said: ${e.message.split("\n", 1)[0]}
+`);
+  try {
+    const moved2 = await planMoved(run2, { repo, change: parseChangeId(change), defaultBranch });
+    if (moved2 === null) return;
+    process.stdout.write(`${planNote(moved2, defaultBranch)}
+`);
+    const who = identityFrom(trusted({}));
+    await postOnce({ issueComments: async (n) => (await gh.issueComments(n)).filter((c) => isZforge(c, who)), comment: (n, b) => gh.comment(n, b) }, pr, planMovedComment(moved2, change, defaultBranch));
+  } catch (e) {
+    warn5(e);
+  }
+}
+async function commandPeople(argv, run2 = spawnRunner) {
   const v = parse4(argv, { repo: { type: "string" }, pr: { type: "string" }, stage: { type: "string" }, facts: { type: "string" }, out: { type: "string" } });
   const stage = required2(v, "stage");
   if (!STAGES.includes(stage)) throw new UsageError("--stage must be a stage name");
   const facts = parseFacts(required2(v, "facts"));
   const out = required2(v, "out");
-  const text2 = await peopleFor(client2(required2(v, "repo")), { pr: parsePr(required2(v, "pr")), stage, planAt: facts.planUpdatedAt });
+  const repo = required2(v, "repo");
+  const pr = parsePr(required2(v, "pr"));
+  const gh = client2(repo, run2);
+  if (stage === "build" || stage === "verify") await planMovedSay(run2, gh, repo, pr);
+  const text2 = await peopleFor(gh, { pr, stage, planAt: facts.planUpdatedAt });
   if (text2 !== null) writeFileSync17(out, text2, { mode: 384 });
-  process.stdout.write(text2 === null ? "people: nothing said\n" : "people: written\n");
   return 0;
 }
 async function commandDoneCmd(argv) {
@@ -53430,7 +54797,7 @@ async function commandDoneCmd(argv) {
   let threads = [];
   if (typeof v["threads"] === "string") {
     try {
-      const t = JSON.parse(readFileSync36(v["threads"], "utf8"));
+      const t = JSON.parse(readFileSync37(v["threads"], "utf8"));
       if (Array.isArray(t)) threads = t.filter((x) => typeof x?.finding === "string" && Number.isSafeInteger(x?.comment));
     } catch {
     }
@@ -53439,7 +54806,7 @@ async function commandDoneCmd(argv) {
   if (kind === "fix" && changed !== "failed") {
     const given = required2(v, "given-back");
     if (!/^[0-9]{1,4}$/.test(given)) throw new UsageError("--given-back must be a number");
-    judged = judgeFix({ findings: readFileSync36(required2(v, "findings"), "utf8"), answers: copied(required2(v, "answers")), changed: changed === "yes", credited: changed === "earlier" && typeof v["credited"] === "string" ? v["credited"].split(" ").map(Number) : [], givenBack: Number(given), secrets: secretValuesFrom() });
+    judged = judgeFix({ findings: readFileSync37(required2(v, "findings"), "utf8"), answers: copied(required2(v, "answers")), changed: changed === "yes", credited: changed === "earlier" && typeof v["credited"] === "string" ? v["credited"].split(" ").map(Number) : [], givenBack: Number(given), secrets: secretValuesFrom() });
     process.stdout.write(`${[judged.verdict, ...judged.verdict === "retry" ? answerLines(commentId(required2(v, "comment")), judged) : []].join("\n")}
 `);
   }
@@ -53450,622 +54817,7 @@ async function commandDoneCmd(argv) {
 }
 
 // src/cli/update.ts
-import { readFileSync as readFileSync37, writeFileSync as writeFileSync18 } from "node:fs";
-
-// src/line/comments.ts
-var marker = (what, key) => `<!-- zforge:line-${what} ${key} -->`;
-var short = (sha4) => sha4.slice(0, 12);
-var notFinishedMarker = (id) => marker("not-finished", id);
-var AGAIN = "comment `/zforge merge` again";
-function placeComment(o) {
-  return `${marker("place", o.id)}
-Zforge: this change is in the merge line, place ${o.place} of ${o.of}. At its turn zforge merges ${o.defaultBranch} in, tests and reviews the result again, and merges the pull request. \`/zforge merge off\` takes it out.`;
-}
-var named = (stage) => stage === "await-conflict-help" || STAGES.includes(stage) ? stage : "unknown";
-function notFinishedComment(o) {
-  const stage = named(o.stage);
-  return `${notFinishedMarker(o.id)}
-Zforge: not finished yet (stage ${stage}). Nothing was put in the merge line. Next: ${nextStep2(stage)}. When zforge says the change is ready (and deployed, where it deploys), ${AGAIN}.`;
-}
-function nextStep2(stage) {
-  switch (stage) {
-    case "await-spec-approval":
-      return "a person approves the spec with the label zforge:spec-approved";
-    case "await-plan-approval":
-      return "a person approves the plan with the label zforge:plan-approved";
-    case "await-decision":
-      return "answer the open questions of the AI review (`/decide`)";
-    case "await-review":
-      return "a named reviewer approves this pull request, then comment `/zforge`";
-    case "await-deploy-approval":
-      return "a person with write access adds the label zforge:deploy-approved";
-    case "await-conflict-help":
-      return "solve the conflicts and push, then comment `/zforge`";
-    case "await-ai-review-help":
-    case "unknown":
-      return "do what zforge's last comment asks";
-    default:
-      return "comment `/zforge`, which goes on from there";
-  }
-}
-function earlyComment(o) {
-  return `${marker("early", o.id)}
-Zforge: the \`/zforge merge\` comment was written before this change was finished, so it does not count. It is finished now: ${AGAIN}.`;
-}
-function outComment(o) {
-  const [what, text2] = {
-    off: ["off", "this change was taken out of the merge line."],
-    edited: ["edited", `the \`/zforge merge\` comment was edited after it was written, so it does not count. ${AGAIN[0].toUpperCase()}${AGAIN.slice(1)} as a new comment.`],
-    "fix-after": ["fix", `this change was taken out of the merge line: a \`/zforge fix\` or \`/zforge revise\` came after the request. When it is finished again, ${AGAIN}.`],
-    "pushed-after": ["pushed", `this change was taken out of the merge line: somebody pushed to zforge/${o.changeId} after the \`/zforge merge\` comment, which does not cover that code. Look at it. If zforge has not said since the push that the change is ready, comment \`/zforge\` first (a push alone may start no run). Then ${AGAIN}.`],
-    "fix-open": ["fix-open", `this change was taken out of the merge line: a \`/zforge fix\` still has points without an answer. Comment \`/zforge\` to try them again, or write a new \`/zforge fix\`. When it is finished again, ${AGAIN}.`],
-    unreadable: ["unreadable", `nothing was merged: GitHub did not show what is needed to tell that the \`/zforge merge\` comment covers this code (who pushed, and when). ${AGAIN[0].toUpperCase()}${AGAIN.slice(1)}.`]
-  }[o.why];
-  return `${marker(what, o.id ?? o.tip)}
-Zforge: ${text2}`;
-}
-function gaveUpComment(o) {
-  const stage = named(o.stage);
-  const held = `${marker("held", o.token)}
-Zforge: zforge/${o.changeId} gave up its turn in the merge line:`;
-  if (o.unverified === true) return `${held} its run did not verify the code it finished with. The other changes go on. That code may never have been tested by zforge. Look at what changed since the \`/zforge merge\` comment; when the code is right, ${AGAIN}: the new comment covers the code as it is then.`;
-  const why = o.outcome !== "success" ? `its run ${o.outcome === "cancelled" ? "was cancelled" : "failed"}` : stage === "done" ? `its run did not take ${o.defaultBranch} in` : `its run stopped at stage ${stage}`;
-  const next = o.outcome === "success" && stage === "await-review" ? " The code as it is now has no approval of a named reviewer (the merge of the default branch or a push changes the code). To go on, a named reviewer approves this pull request, then comment `/zforge`." : "";
-  return `${held} ${why}.${next} The other changes go on. When it is finished again it goes back to its place by itself. After a push by a person, or a \`/zforge fix\` or \`/zforge revise\`, it does not: ${AGAIN} then.`;
-}
-function scopeComment(o) {
-  return [
-    marker("scope", `${o.tip} ${o.id}`),
-    o.marked === void 0 ? `Zforge: zforge/${o.changeId} was not merged. Since the \`/zforge merge\` comment, files changed that did not conflict with ${o.defaultBranch}:` : `Zforge: zforge/${o.changeId} was not merged. Conflict markers are left in, or files changed that did not conflict with ${o.defaultBranch}:`,
-    fenced(o.files),
-    // A new request takes the code as it is: not offered for code with markers, and it would not help a protected file.
-    o.guarded !== void 0 || o.marked !== void 0 ? `${[...o.marked === void 0 ? [] : ["Remove the markers"], ...o.guarded === void 0 ? [] : [`Protected files (${o.guarded.length} of the list) must be as on ${o.defaultBranch}`]].join(". ")}${o.marked !== void 0 && o.guarded === void 0 ? " and push" : ". Change that and push"}, comment \`/zforge\` so zforge verifies it, then ${AGAIN}.` : `Look at them. When they are right, comment on this pull request: \`/zforge merge\` accepts exactly this code, and lands at once if ${o.defaultBranch} has not moved.`
-  ].join("\n");
-}
-function mergingComment(o) {
-  const shown2 = o.commits.slice(0, 20).map(short);
-  const more = o.commits.length - shown2.length;
-  return [
-    marker("merging", `${o.tip} ${o.id}`),
-    `Zforge: merging zforge/${o.changeId} into ${o.defaultBranch} (commit ${short(o.tip)}, tested with ${o.defaultBranch} at ${short(o.base)}).`,
-    o.commits.length === 0 ? `${o.defaultBranch} had not moved since the request.` : `Merged in since the request: ${shown2.join(", ")}${more > 0 ? ` and ${more} more` : ""}.`,
-    ...o.solved.length === 0 ? [] : ["Files with solved conflicts:", fenced(o.solved)],
-    ...o.deployed === null || o.deployed === o.tip ? [] : [`The last deploy was of commit ${short(o.deployed)}: it did not have what came after.`]
-  ].join("\n");
-}
-function refusedMergeComment(o) {
-  return [
-    marker("refused", `${o.tip} ${o.id}`),
-    `Zforge: zforge/${o.changeId} was not merged. What GitHub answered, by merge method:`,
-    fenced(o.reasons.map((r) => inert2(r, [], 320))),
-    `The other changes go on. When that is sorted out, ${AGAIN}.`
-  ].join("\n");
-}
-function failedMergeComment(o) {
-  return `${marker("error", `${o.tip} ${o.id}`)}
-Zforge: zforge/${o.changeId} could not be checked or merged (see the workflow logs). The other changes go on: ${AGAIN} to retry.`;
-}
-function lostTurnComment(o) {
-  return `${marker("lost", /^[0-9a-f]{32}$/.test(o.token) ? o.token : "turn")}
-Zforge: the turn of zforge/${o.changeId} in the merge line was lost (its run did not report back). It keeps its place, and zforge gives it a turn again.`;
-}
-function reviewComment(o) {
-  const text2 = o.objection.why === "changes" ? `${o.objection.logins.map((l) => `\`${l}\``).join(", ")} requested changes, and that is still open. Resolve it with them (they approve or dismiss their review), then ${AGAIN}.` : `this change needs the approval of a named reviewer, and there is none for its code (it may have been dismissed). When a reviewer has approved it, ${AGAIN}.`;
-  return `${marker("review", `${o.tip} ${o.id}`)}
-Zforge: zforge/${o.changeId} was not merged: ${text2}`;
-}
-function movedComment(o) {
-  return `${marker("moved", o.merge)}
-Zforge: something else was merged into ${o.defaultBranch} in the same moment as this pull request. The merge (commit ${short(o.merge)}) was not tested with it: check ${o.defaultBranch} (tested with it at ${short(o.base)}).`;
-}
-
-// src/line/request.ts
-var COMMANDS = ["merge", "merge-off", "fix", "revise"];
-async function requestOf(o) {
-  const commands = o.comments.flatMap((c) => {
-    const kind = c.bot === true || isBotLogin(c.login) ? void 0 : parseCommand(c.body)?.kind;
-    return kind !== void 0 && COMMANDS.includes(kind) ? [{ c, kind }] : [];
-  }).sort((a, b) => Date.parse(b.c.at) - Date.parse(a.c.at) || (b.c.id ?? 0) - (a.c.id ?? 0));
-  let found = null;
-  let fixed = false;
-  let early;
-  let offAt;
-  const tooEarly = () => early === void 0 ? { counts: false, why: "none" } : { counts: false, why: "early", id: early };
-  try {
-    for (const { c, kind } of commands) {
-      if (found !== null && kind !== "merge-off") continue;
-      if (!await o.isPerson(c.login)) continue;
-      if (found !== null) {
-        offAt = c.id;
-        break;
-      }
-      if (kind === "fix" || kind === "revise") {
-        fixed = true;
-        continue;
-      }
-      if (kind === "merge-off") return early !== void 0 ? tooEarly() : { counts: false, why: "off", ...c.id === void 0 ? {} : { id: c.id } };
-      if (c.id !== void 0 && o.early?.has(c.id) === true) {
-        early ??= c.id;
-        continue;
-      }
-      found = c;
-    }
-  } catch {
-    return { counts: false, why: "unreadable" };
-  }
-  if (found === null) return tooEarly();
-  const id = found.id;
-  const asked = Date.parse(found.at);
-  if (id === void 0 || Number.isNaN(asked)) return { counts: false, why: "unreadable" };
-  const dead = (why) => early === void 0 ? { counts: false, why, id } : tooEarly();
-  if (!unedited(found)) return dead("edited");
-  if (fixed) return dead("fix-after");
-  const unreadable = { counts: false, why: "unreadable", id };
-  const times = o.pushes.map((p) => Date.parse(p.at));
-  if (times.some((t) => Number.isNaN(t) || t === asked)) return unreadable;
-  const before = o.pushes.find((_, i) => times[i] < asked);
-  if (before === void 0 || o.pushes[0].after !== o.tip) return unreadable;
-  try {
-    for (const [i, p] of o.pushes.entries()) {
-      if (times[i] < asked || p.actor === WORKFLOW_BOT) continue;
-      if (!await o.sameTree(p.before, p.after)) return dead("pushed-after");
-    }
-  } catch {
-    return unreadable;
-  }
-  return { counts: true, id, login: found.login, at: found.at, codeAt: before.after, ...offAt === void 0 ? {} : { offAt } };
-}
-
-// src/line/scope.ts
-var SHA2 = /^[0-9a-f]{40}$/;
-var names2 = async (git, args) => {
-  const r = await git(["diff", "--name-only", "-z", "--no-renames", ...args]);
-  if (r.code !== 0) throw new Error(`git diff failed (exit ${r.code})`);
-  return r.stdout.split("\0").filter(Boolean);
-};
-async function sameCode(git, a, b, changeId4) {
-  return (await names2(git, [a, b])).every((n) => n.startsWith(`zforge-evidence/${changeId4}/`));
-}
-async function turnScope(git, o) {
-  if (![o.codeAt, o.base, o.tip].every((s2) => SHA2.test(s2))) throw new Error("codeAt, base and tip must be full commit ids");
-  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(o.changeId)) throw new Error("invalid change id");
-  const m = await git(["merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", o.codeAt, o.base]);
-  const [tree = "", ...rest] = m.stdout.split("\0");
-  if (m.code !== 0 && m.code !== 1 || !SHA2.test(tree)) throw new Error(`git merge-tree failed (exit ${m.code})`);
-  const conflicts = new Set(m.code === 1 ? rest.filter(Boolean) : []);
-  const own2 = `zforge-evidence/${o.changeId}/`;
-  const changed = (await names2(git, [tree, o.tip])).filter((n) => !n.startsWith(own2));
-  const guarded2 = await names2(git, [o.base, o.tip, "--", ...o.protectedPaths]);
-  const marked = [];
-  for (const file2 of conflicts) {
-    if (newMarkerLines(await linesOf(git, o.tip, file2), await linesOf(git, o.codeAt, file2), await linesOf(git, o.base, file2))) marked.push(file2);
-  }
-  const extra = [.../* @__PURE__ */ new Set([...changed.filter((n) => !conflicts.has(n)), ...guarded2, ...marked])].sort();
-  if (extra.length === 0) return { ok: true, solved: changed.sort() };
-  return { ok: false, extra, ...marked.length > 0 ? { marked: marked.sort() } : {}, ...guarded2.length > 0 ? { guarded: guarded2.sort() } : {} };
-}
-
-// src/line/state.ts
-var changeId = external_exports.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/);
-var request = external_exports.number().int().positive();
-var lineSchema = external_exports.strictObject({
-  // `dispatched`: the turn's run was started. A turn saved without it is started again, with the same token.
-  turn: external_exports.strictObject({ change: changeId, request, since: external_exports.string(), token: external_exports.string(), dispatched: external_exports.boolean() }).nullable(),
-  // `paused`: when a turn of the change last stopped at a usage limit; it waits behind the others until a run ends without one.
-  entries: external_exports.record(changeId, external_exports.strictObject({ request, state: external_exports.enum(["queued", "held"]), paused: external_exports.string().optional() }))
-});
-var empty = () => ({ turn: null, entries: {} });
-function parseLine2(text2) {
-  if (text2 === null) return { state: empty(), bad: false };
-  try {
-    const r = lineSchema.safeParse(JSON.parse(text2));
-    if (r.success) return { state: r.data, bad: false };
-  } catch {
-  }
-  return { state: empty(), bad: true };
-}
-var lineOrder = ([, a], [, b]) => Number(a.paused !== void 0) - Number(b.paused !== void 0) || (a.paused ?? "").localeCompare(b.paused ?? "") || a.request - b.request;
-function nextInLine(s2) {
-  if (s2.turn !== null) return null;
-  const queued = Object.entries(s2.entries).filter(([, e]) => e.state === "queued").sort(lineOrder);
-  return queued[0]?.[0] ?? null;
-}
-var TURN_MS = 6 * 36e5;
-var SKEW_MS = 5 * 6e4;
-function turnLost(s2, now) {
-  if (s2.turn === null) return false;
-  const age = now.getTime() - Date.parse(s2.turn.since);
-  return !(age <= TURN_MS && age >= -SKEW_MS);
-}
-
-// src/line/step.ts
-var READ_RETRIES = 4;
-var READ_PAUSE_MS = 2e3;
-var BUSY = /^Base branch was modified/;
-var BUSY_RETRIES = 2;
-var BUSY_PAUSE_MS = 5e3;
-async function readAgain(sleep2, read2, unreadable) {
-  for (let i = 0; ; i++) {
-    try {
-      const t = await read2();
-      if (i === READ_RETRIES || !unreadable(t)) return t;
-    } catch (e) {
-      if (i === READ_RETRIES) throw e;
-    }
-    await sleep2(READ_PAUSE_MS);
-  }
-}
-var patient = (git, sleep2) => (args) => args.includes("fetch") || args.includes("ls-remote") ? readAgain(sleep2, () => git(args), (r) => r.code !== 0) : git(args);
-var SHA3 = /^[0-9a-f]{40}$/;
-var branchOf = (change) => `zforge/${change}`;
-async function revParse(git, what) {
-  const r = await git(["rev-parse", "--verify", "-q", what]);
-  if (r.code !== 0 || !SHA3.test(r.stdout.trim())) throw new Error("a commit could not be read");
-  return r.stdout.trim();
-}
-async function fetchTip(git, branch) {
-  const ref = `refs/zforge-line/${branch}`;
-  const r = await git(["fetch", "-q", "--no-tags", "origin", `+refs/heads/${branch}:${ref}`]);
-  if (r.code !== 0) throw new Error(`could not fetch ${branch}`);
-  return revParse(git, `${ref}^{commit}`);
-}
-async function ensure(git, sha4) {
-  if (!SHA3.test(sha4)) throw new Error("not a commit id");
-  if ((await git(["cat-file", "-e", `${sha4}^{commit}`])).code === 0) return;
-  if ((await git(["fetch", "-q", "--no-tags", "origin", sha4])).code !== 0) throw new Error("a commit could not be fetched");
-}
-async function contains(git, tip, commit) {
-  try {
-    await ensure(git, commit);
-    await ensure(git, tip);
-  } catch {
-    return false;
-  }
-  return (await git(["merge-base", "--is-ancestor", commit, tip])).code === 0;
-}
-async function readRequest(d, change, pr) {
-  const branch = branchOf(change);
-  const comments = await d.gh.issueComments(pr);
-  const tip = await fetchTip(d.git, branch);
-  const roles = /* @__PURE__ */ new Map();
-  const isPerson = (login) => {
-    if (!LOGIN_RE.test(login) || isBotLogin(login)) return Promise.resolve(false);
-    const key = login.toLowerCase();
-    if (!roles.has(key)) roles.set(key, d.gh.permissionStrict(login).then((r) => r !== null && APPROVER_ROLES.has(r)));
-    return roles.get(key);
-  };
-  const tree = async (commit) => {
-    await ensure(d.git, commit);
-    return revParse(d.git, `${commit}^{tree}`);
-  };
-  const sameTree = async (a, b) => {
-    if (/^0+$/.test(a) || /^0+$/.test(b)) return false;
-    return await tree(a) === await tree(b);
-  };
-  const pushes = await d.gh.branchActivity(branch).catch(() => []);
-  const marked = (what) => comments.flatMap((c) => {
-    const m = isGateRecord(c) ? new RegExp(`^<!-- zforge:line-${what} ([0-9]+) -->`).exec(c.body) : null;
-    return m === null ? [] : [Number(m[1])];
-  });
-  let request2 = await requestOf({ comments, pushes, isPerson, sameTree, tip, early: new Set(marked("not-finished")) });
-  if (request2.counts) {
-    const id = request2.id;
-    const offs = marked("off");
-    const before = Math.max(request2.offAt ?? 0, ...offs.filter((o) => o < id));
-    request2 = offs.some((o) => o > id) ? { counts: false, why: "none" } : { ...request2, ...before === 0 ? {} : { offAt: before } };
-  }
-  if (request2.counts) {
-    const id = request2.id;
-    const open2 = async () => {
-      if (marked("fix-open").includes(id)) return { counts: false, why: "none" };
-      const log = await d.git(["log", "--format=%B", "-E", "--grep=^Zforge-(Command-Handled|Usage-Limit|Fix-Unanswered): ", tip]);
-      if (log.code !== 0) return { counts: false, why: "unreadable", id };
-      const fixes = openFixes(log.stdout);
-      const newest = fixes.size === 0 ? null : await newestCommand(comments, isPerson);
-      return newest !== null && fixes.has(newest.id) ? { counts: false, why: "fix-open", id } : request2;
-    };
-    request2 = await open2().catch(() => ({ counts: false, why: "unreadable", id }));
-  }
-  return { request: request2, tip, comments };
-}
-async function codeAsAsked(git, o) {
-  await ensure(git, o.codeAt);
-  return sameCode(git, o.codeAt, o.tip, o.change);
-}
-var LostLease = class extends Error {
-};
-var ATTEMPTS = 3;
-async function lineStep(d, o) {
-  const log = [];
-  for (let i = 1; ; i++) {
-    try {
-      await attempt({ ...d, git: patient(d.git, d.sleep) }, o, (m) => log.push(m));
-      return log;
-    } catch (e) {
-      if (!(e instanceof LostLease)) throw e;
-      if (i === ATTEMPTS) throw new Error(`refs/zforge/line could not be written: it changed during ${ATTEMPTS} attempts`);
-      log.push("refs/zforge/line changed meanwhile: the step is done again");
-    }
-  }
-}
-async function attempt(d, o, log) {
-  const loaded = await d.store.load();
-  const s2 = structuredClone(loaded.state);
-  let at = loaded.at;
-  let written = JSON.stringify(loaded.state);
-  const save = async (state2) => {
-    const text2 = JSON.stringify(state2);
-    if (text2 === written) return;
-    if (!await d.store.save(state2, at)) throw new LostLease();
-    const now = await d.store.load();
-    if (JSON.stringify(now.state) !== text2) throw new LostLease();
-    at = now.at;
-    written = text2;
-  };
-  const has = (change) => Object.hasOwn(s2.entries, change);
-  const why = (e) => e.message.split("\n")[0];
-  const views = /* @__PURE__ */ new Map();
-  const view = (change) => {
-    if (!views.has(change)) {
-      views.set(change, readAgain(d.sleep, async () => {
-        const pull = await d.gh.branchPull(branchOf(change));
-        if (pull === null || !pull.open) return "gone";
-        return { ...await readRequest(d, change, pull.number), pull };
-      }, (v) => v !== null && v !== "gone" && !v.request.counts && v.request.why === "unreadable").catch((e) => {
-        log(`${change}: could not be read (${why(e)}); nothing is merged`);
-        return null;
-      }));
-    }
-    return views.get(change);
-  };
-  const tell = async (change, text2) => {
-    try {
-      const again = (read2) => readAgain(d.sleep, read2, () => false);
-      const pull = await again(() => d.gh.branchPull(branchOf(change)));
-      if (pull === null) return;
-      const first = text2.split("\n")[0];
-      if ((await again(() => d.gh.issueComments(pull.number))).some((c) => isGateRecord(c) && c.body.startsWith(first))) return;
-      await d.gh.comment(pull.number, text2);
-    } catch (e) {
-      log(`${change}: a comment could not be posted (${why(e)})`);
-    }
-  };
-  const out = async (change, v, finished = false) => {
-    const r = v.request;
-    if (r.counts) return;
-    if (r.why !== "unreadable" && has(change)) {
-      delete s2.entries[change];
-      log(`${change}: taken out (${r.why})`);
-    }
-    if (r.why === "early") {
-      if (finished && r.id !== void 0) await tell(change, earlyComment({ id: r.id }));
-    } else if (r.why !== "none") await tell(change, outComment({ why: r.why, ...r.id === void 0 ? {} : { id: r.id }, tip: v.tip, changeId: change }));
-  };
-  const current = o.run !== null && s2.turn !== null && s2.turn.change === o.run.change && o.run.token !== "" && s2.turn.token === o.run.token;
-  const run2 = o.run !== null && o.run.token !== "" && !current ? null : o.run;
-  const turnRun = run2 !== null && current;
-  if (turnRun) s2.turn = { ...s2.turn, dispatched: true };
-  const turnBefore = s2.turn;
-  if (run2 !== null) {
-    const v = await view(run2.change);
-    if (v === "gone") delete s2.entries[run2.change];
-    else if (v !== null) {
-      const finished = run2.outcome === "success" && run2.stage === "done";
-      const early = !finished && run2.outcome === "success" && run2.command !== null && v.comments.some((c) => c.id === run2.command && c.bot !== true && parseCommand(c.body)?.kind === "merge");
-      if (early) {
-        await tell(run2.change, notFinishedComment({ id: run2.command, stage: run2.stage }));
-        views.delete(run2.change);
-      } else if (!v.request.counts) await out(run2.change, v, finished);
-      else if (finished) {
-        const { id, offAt } = v.request;
-        const old = has(run2.change) ? s2.entries[run2.change].request : void 0;
-        const keep = old !== void 0 && !(offAt !== void 0 && offAt > old);
-        s2.entries[run2.change] = { request: keep ? Math.min(old, id) : id, state: "queued" };
-      }
-    }
-  }
-  if (run2 !== null && !run2.limited && has(run2.change)) delete s2.entries[run2.change].paused;
-  let paused = false;
-  if (run2 !== null && turnRun && !run2.restarted) {
-    const token2 = run2.token;
-    s2.turn = null;
-    const done = run2.outcome === "success" && run2.stage === "done";
-    const took = done && await contains(d.git, run2.tip, run2.base);
-    if (!done && run2.limited) {
-      paused = true;
-      if (has(run2.change)) s2.entries[run2.change].paused = d.now().toISOString();
-      log(`${run2.change}: its run stopped at a usage limit; it keeps its place and no turn is given now`);
-    } else if (!took && has(run2.change)) {
-      s2.entries[run2.change].state = "held";
-      log(`${run2.change}: gave up its turn`);
-      await tell(run2.change, gaveUpComment({ token: token2, changeId: run2.change, outcome: run2.outcome, stage: run2.stage, defaultBranch: o.defaultBranch }));
-    }
-  }
-  for (const change of /* @__PURE__ */ new Set([...Object.keys(s2.entries), ...s2.turn === null ? [] : [s2.turn.change]])) {
-    try {
-      const pull = await d.gh.branchPull(branchOf(change));
-      if (pull !== null && pull.open) continue;
-    } catch (e) {
-      log(`${change}: its pull request could not be read (${why(e)})`);
-      continue;
-    }
-    delete s2.entries[change];
-    if (s2.turn?.change === change) s2.turn = null;
-    log(`${change}: no open pull request, taken out`);
-  }
-  if (turnLost(s2, d.now())) {
-    const { change, token: token2 } = s2.turn;
-    log(`${change}: its turn was lost and is free again`);
-    s2.turn = null;
-    if (has(change)) await tell(change, lostTurnComment({ token: token2, changeId: change }));
-  }
-  if (run2 !== null && !run2.restarted && run2.outcome === "success" && run2.stage === "done" && has(run2.change) && s2.entries[run2.change].state === "queued" && (s2.turn === null || s2.turn.change === run2.change)) {
-    const v = await view(run2.change);
-    if (v !== null && v !== "gone" && v.request.counts) await merge2(run2, v, v.request);
-  }
-  async function reviewed(change, key) {
-    const about = { id: key.id, tip: key.tip, changeId: change };
-    let text2;
-    try {
-      const found = await readAgain(d.sleep, () => objection(d, { pr: key.pr, change, tip: key.tip, config: o.config }), () => false);
-      if (found === null) return true;
-      text2 = reviewComment({ ...about, objection: found });
-      log(`${change}: not merged, held (${found.why === "changes" ? "changes requested" : "no approval"})`);
-    } catch (e) {
-      text2 = failedMergeComment(about);
-      log(`${change}: the reviews could not be read (${why(e)}); held`);
-    }
-    s2.entries[change].state = "held";
-    await tell(change, text2);
-    return false;
-  }
-  async function merge2(r, v, request2) {
-    const change = r.change;
-    const branch = branchOf(change);
-    const key = { id: request2.id, tip: r.tip, changeId: change };
-    const hold = async (text2) => {
-      s2.entries[change].state = "held";
-      log(`${change}: not merged, held`);
-      await tell(change, text2);
-    };
-    const moved = () => log(`${change}: ${o.defaultBranch} or the branch moved; it stays in the line`);
-    try {
-      const base = await fetchTip(d.git, o.defaultBranch);
-      if (v.pull.base !== o.defaultBranch) throw new Error(`its pull request does not go into ${o.defaultBranch}`);
-      if (!await contains(d.git, r.tip, base) || v.tip !== r.tip || v.pull.head !== r.tip) return moved();
-      await ensure(d.git, request2.codeAt);
-      const scope = await turnScope(d.git, { codeAt: request2.codeAt, base, tip: r.tip, changeId: change, protectedPaths: o.protectedPaths });
-      if (!scope.ok) return await hold(scopeComment({ ...key, files: scope.extra, ...scope.marked === void 0 ? {} : { marked: scope.marked }, ...scope.guarded === void 0 ? {} : { guarded: scope.guarded }, defaultBranch: o.defaultBranch }));
-      if (!r.verified && !await codeAsAsked(d.git, { codeAt: request2.codeAt, tip: r.tip, change })) {
-        if (turnRun) return await hold(gaveUpComment({ token: r.token, changeId: change, outcome: r.outcome, stage: r.stage, defaultBranch: o.defaultBranch, unverified: true }));
-        log(`${change}: this run did not verify the code that came after the request; it gets a turn`);
-        return;
-      }
-      const review = { id: request2.id, tip: r.tip, pr: v.pull.number };
-      if (!await reviewed(change, review)) return;
-      const allowed = await readAgain(d.sleep, () => d.gh.mergeMethods(), () => false);
-      let methods = ["merge", "squash", "rebase"].filter((m) => allowed[m] !== false);
-      const reasons = [];
-      if (scope.solved.length > 0 && methods.includes("rebase")) {
-        methods = methods.filter((m) => m !== "rebase");
-        reasons.push("rebase: not tried, it would drop the merge commit that holds the solved conflicts");
-      }
-      if (methods.length === 0) return await hold(refusedMergeComment({ ...key, reasons: reasons.length > 0 ? reasons : ["the repository allows no merge method"] }));
-      await save(turnRun ? { ...s2, turn: turnBefore } : s2);
-      await tell(change, mergingComment({ ...key, defaultBranch: o.defaultBranch, base, ...await mergedIn(request2.codeAt, base, r.tip, change), solved: scope.solved }));
-      let done = null;
-      for (const method of methods) {
-        for (let busy = 0; done === null; busy++) {
-          const now = await readAgain(d.sleep, () => readRequest(d, change, v.pull.number), (x) => !x.request.counts && x.request.why === "unreadable");
-          views.delete(change);
-          if (!now.request.counts) {
-            if (now.request.why === "unreadable") throw new Error("the request could not be read again");
-            return await out(change, now);
-          }
-          if (now.request.id !== request2.id || now.tip !== r.tip) return moved();
-          if (!await reviewed(change, review)) return;
-          let answer;
-          try {
-            answer = await d.gh.mergePull(v.pull.number, { sha: r.tip, method });
-          } catch (e) {
-            if ((await d.gh.branchPull(branch))?.merged !== true) throw e;
-            done = { method, sha: null };
-            continue;
-          }
-          if (answer.merged) {
-            done = { method, sha: answer.sha };
-            continue;
-          }
-          const pull = await readAgain(d.sleep, () => d.gh.branchPull(branch), () => false);
-          if (pull?.merged === true) {
-            done = { method, sha: null };
-            continue;
-          }
-          if (await fetchTip(d.git, o.defaultBranch) !== base || pull?.head !== r.tip) return moved();
-          if (answer.status === 405 && BUSY.test(answer.reason) && busy < BUSY_RETRIES) {
-            await d.sleep(BUSY_PAUSE_MS);
-            continue;
-          }
-          reasons.push(`${method}: ${answer.reason}`);
-          if (answer.status !== 405) return await hold(refusedMergeComment({ ...key, reasons }));
-          break;
-        }
-        if (done !== null) break;
-      }
-      if (done === null) return await hold(refusedMergeComment({ ...key, reasons }));
-      delete s2.entries[change];
-      if (s2.turn?.change === change) s2.turn = null;
-      log(`${change}: merged`);
-      await closeTicket(change);
-      if (done.sha !== null) await checkMerge(change, done.sha, done.method, base, r.tip);
-    } catch (e) {
-      if (e instanceof LostLease) throw e;
-      log(`${change}: could not be checked or merged (${why(e)})`);
-      if (turnRun) await hold(failedMergeComment(key));
-    }
-  }
-  async function closeTicket(change) {
-    const issue2 = issueNumberOf(change);
-    if (issue2 === null) return;
-    try {
-      const found = await readAgain(d.sleep, () => d.gh.issueInfo(issue2), () => false);
-      if (found.state === "open" && !found.isPr) await d.gh.closeIssue(issue2);
-    } catch (e) {
-      log(`${change}: issue #${issue2} could not be closed (${why(e)})`);
-    }
-  }
-  async function mergedIn(codeAt, base, tip, change) {
-    const fork = (await d.git(["merge-base", codeAt, base])).stdout.trim();
-    const list6 = SHA3.test(fork) ? await d.git(["rev-list", "--first-parent", `${fork}..${base}`]) : null;
-    let deployed = null;
-    try {
-      const record2 = JSON.parse((await d.git(["cat-file", "blob", `${tip}:zforge-evidence/${change}/deploy.json`])).stdout);
-      if (record2?.success === true && typeof record2.commit === "string" && SHA3.test(record2.commit)) deployed = record2.commit;
-    } catch {
-    }
-    return { commits: (list6?.stdout ?? "").split("\n").filter((c) => SHA3.test(c)), deployed };
-  }
-  async function checkMerge(change, merge3, method, base, tip) {
-    try {
-      await fetchTip(d.git, o.defaultBranch);
-      await ensure(d.git, merge3);
-      const same = method === "rebase" ? await revParse(d.git, `${merge3}^{tree}`) === await revParse(d.git, `${tip}^{tree}`) : await revParse(d.git, `${merge3}^1`) === base;
-      if (!same) await tell(change, movedComment({ merge: merge3, defaultBranch: o.defaultBranch, base }));
-    } catch (e) {
-      log(`${change}: the merge could not be read back (${why(e)})`);
-    }
-  }
-  const skipped = /* @__PURE__ */ new Set();
-  while (s2.turn === null && !paused) {
-    const change = nextInLine({ turn: null, entries: Object.fromEntries(Object.entries(s2.entries).filter(([c]) => !skipped.has(c))) });
-    if (change === null) break;
-    skipped.add(change);
-    const v = await view(change);
-    if (v === null) continue;
-    if (v === "gone") delete s2.entries[change];
-    else if (!v.request.counts) await out(change, v);
-    else if (await reviewed(change, { id: v.request.id, tip: v.tip, pr: v.pull.number })) s2.turn = { change, request: v.request.id, since: d.now().toISOString(), token: d.token(), dispatched: false };
-  }
-  await save(s2);
-  const open2 = s2.turn;
-  if (open2 !== null && !open2.dispatched) {
-    if (await d.dispatch(open2.change, open2.token).catch(() => false)) {
-      s2.turn = { ...open2, dispatched: true };
-      log(`${open2.change}: it is its turn`);
-    } else {
-      s2.turn = null;
-      log(`${open2.change}: its turn could not be started; it stays in the line`);
-    }
-    await save(s2);
-  }
-  if (run2 !== null && run2.command !== null && has(run2.change) && s2.entries[run2.change].state === "queued") {
-    const queued = Object.entries(s2.entries).filter(([c, e]) => e.state === "queued" && c !== s2.turn?.change).sort(lineOrder).map(([c]) => c);
-    const order = [...s2.turn === null ? [] : [s2.turn.change], ...queued];
-    await tell(run2.change, placeComment({ id: run2.command, place: order.indexOf(run2.change) + 1, of: order.length, defaultBranch: o.defaultBranch }));
-  }
-}
-
-// src/cli/update.ts
+import { readFileSync as readFileSync38, writeFileSync as writeFileSync18 } from "node:fs";
 var warn3 = (m) => {
   process.stderr.write(`::warning::${m}
 `);
@@ -54126,7 +54878,7 @@ async function updatePlan(argv) {
   const stage = required2(v, "stage");
   const gitDir = required2(v, "git-dir");
   if (!gitDir.startsWith("/")) throw new UsageError("--git-dir must be an absolute path");
-  const protectedPaths = readFileSync37(required2(v, "protected-file"), "utf8").split("\0").filter(Boolean);
+  const protectedPaths = readFileSync38(required2(v, "protected-file"), "utf8").split("\0").filter(Boolean);
   if (protectedPaths.length === 0) throw new UsageError("--protected-file lists no path");
   const gh = client3(required2(v, "repo"));
   const pr = typeof v["pr"] === "string" && v["pr"] !== "" ? parsePr(v["pr"]) : null;
@@ -54329,7 +55081,7 @@ async function updateDone(argv) {
 
 // src/cli/line.ts
 import { randomBytes as randomBytes4 } from "node:crypto";
-import { existsSync as existsSync20, readFileSync as readFileSync38 } from "node:fs";
+import { existsSync as existsSync20, readFileSync as readFileSync39 } from "node:fs";
 import { join as join36 } from "node:path";
 
 // src/line/store.ts
@@ -54351,10 +55103,10 @@ function gitLineStore(plain4, warn5, sleep2 = pause2) {
   return {
     async load() {
       const at = await remote();
-      if (at === null) return { state: parseLine2(null).state, at };
+      if (at === null) return { state: parseLine(null).state, at };
       await run(git, ["fetch", "-q", "--no-tags", "origin", at]);
       const file2 = await git(["cat-file", "blob", `${at}:line.json`]);
-      const { state: state2, bad } = parseLine2(file2.code === 0 ? file2.stdout : "");
+      const { state: state2, bad } = parseLine(file2.code === 0 ? file2.stdout : "");
       if (bad) warn5(`${LINE_REF} holds no line.json that can be read: the line counts as empty`);
       return { state: state2, at };
     },
@@ -54468,7 +55220,7 @@ async function lineStepCmd(argv, exec2 = spawnRunner, write = print, sleep2 = pa
     write("the merge line is off (mergeLine.enabled: false)\n");
     return 0;
   }
-  const protectedPaths = v["protected-file"] === void 0 ? [...PROTECTED_PATHS] : readFileSync38(required2(v, "protected-file"), "utf8").split("\0").filter(Boolean);
+  const protectedPaths = v["protected-file"] === void 0 ? [...PROTECTED_PATHS] : readFileSync39(required2(v, "protected-file"), "utf8").split("\0").filter(Boolean);
   if (protectedPaths.length === 0) throw new UsageError("--protected-file lists no path");
   const git = await lineGit(v, repo);
   const done = await lineStep(
@@ -54513,7 +55265,7 @@ async function lineWantedCmd(argv, exec2 = spawnRunner, write = print, sleep2 = 
 }
 
 // src/cli/net.ts
-import { closeSync as closeSync7, existsSync as existsSync21, fstatSync as fstatSync5, openSync as openSync6, readFileSync as readFileSync40, readSync as readSync4, writeFileSync as writeFileSync20 } from "node:fs";
+import { closeSync as closeSync7, existsSync as existsSync21, fstatSync as fstatSync5, openSync as openSync6, readFileSync as readFileSync41, readSync as readSync4, writeFileSync as writeFileSync20 } from "node:fs";
 import { isAbsolute as isAbsolute7 } from "node:path";
 
 // src/net/own.ts
@@ -54521,7 +55273,7 @@ import { randomBytes as randomBytes5 } from "node:crypto";
 import { accessSync as accessSync2, closeSync as closeSync6, constants as constants4, fchmodSync, fstatSync as fstatSync4, lstatSync as lstatSync14, openSync as openSync5, readdirSync as readdirSync11, readSync as readSync3, renameSync as renameSync4, unlinkSync as unlinkSync3, writeSync } from "node:fs";
 var SLASH = Buffer.from("/");
 var under = (dir, name) => Buffer.concat([dir, SLASH, name]);
-function walk(tree, visit2, failed) {
+function walk2(tree, visit2, failed) {
   const dev = lstatSync14(tree).dev;
   const todo = [tree];
   visit2(tree, lstatSync14(tree));
@@ -54579,7 +55331,7 @@ function ownTree(tree, uid = process.getuid()) {
   const root = Buffer.from(tree);
   if (!lstatSync14(root).isDirectory()) throw new Error(`${tree} is not a folder`);
   const shared = [];
-  walk(root, (path2, st) => {
+  walk2(root, (path2, st) => {
     if (st.isFile() && st.nlink > 1 && foreign(st, uid)) shared.push(path2);
   }, () => void 0);
   let replaced = 0;
@@ -54592,7 +55344,7 @@ function ownTree(tree, uid = process.getuid()) {
   }
   const bad = [];
   const name = (p) => p.length === root.length ? "." : p.subarray(root.length + 1).toString("utf8");
-  walk(root, (path2, st) => {
+  walk2(root, (path2, st) => {
     if (st.isSymbolicLink()) return;
     let ok2 = !foreign(st, uid);
     if (ok2 && st.isFile()) {
@@ -54608,7 +55360,7 @@ function ownTree(tree, uid = process.getuid()) {
 }
 
 // src/net/proxy.ts
-import { appendFileSync as appendFileSync4, readFileSync as readFileSync39 } from "node:fs";
+import { appendFileSync as appendFileSync4, readFileSync as readFileSync40 } from "node:fs";
 import { lookup } from "node:dns/promises";
 import net2 from "node:net";
 var MAX_HEAD_BYTES = 8192;
@@ -54628,10 +55380,10 @@ function groups6(ip) {
   const halves = s2.split("::");
   if (halves.length > 2) return null;
   const head = halves[0] === "" ? [] : halves[0].split(":");
-  const tail2 = halves.length === 2 ? halves[1] === "" ? [] : halves[1].split(":") : [];
-  const fill = 8 - head.length - tail2.length;
+  const tail3 = halves.length === 2 ? halves[1] === "" ? [] : halves[1].split(":") : [];
+  const fill = 8 - head.length - tail3.length;
   if (halves.length === 2 ? fill < 1 : fill !== 0) return null;
-  const all2 = [...head, ...Array(halves.length === 2 ? fill : 0).fill("0"), ...tail2];
+  const all2 = [...head, ...Array(halves.length === 2 ? fill : 0).fill("0"), ...tail3];
   if (all2.length !== 8 || !all2.every((g) => /^[0-9a-f]{1,4}$/i.test(g))) return null;
   return all2.map((g) => parseInt(g, 16));
 }
@@ -54661,7 +55413,7 @@ function forbiddenAddress(ip) {
 function readList(file2) {
   const none = { phase: "?", mode: "enforce", hosts: /* @__PURE__ */ new Set() };
   try {
-    const j = JSON.parse(readFileSync39(file2, "utf8"));
+    const j = JSON.parse(readFileSync40(file2, "utf8"));
     if (!Array.isArray(j.hosts) || !j.hosts.every((h) => typeof h === "string")) return none;
     const phase = typeof j.phase === "string" && /^[a-z]{1,16}$/.test(j.phase) ? j.phase : "?";
     return { phase, mode: j.mode === "report" ? "report" : "enforce", hosts: new Set(j.hosts.map((h) => h.toLowerCase())) };
@@ -54868,7 +55620,7 @@ async function netReport(argv) {
   if (!NETWORK_MODES.includes(mode)) throw new UsageError("--mode must be off, report or enforce");
   let record2 = { runs: [] };
   if (existsSync21(recordFile)) {
-    const parsed = networkRecordSchema.safeParse(safeJson(readFileSync40(recordFile, "utf8")));
+    const parsed = networkRecordSchema.safeParse(safeJson(readFileSync41(recordFile, "utf8")));
     if (!parsed.success) throw new Blocked("network record unreadable", [`${recordFile} is not a network record`]);
     record2 = parsed.data;
   }
@@ -54938,7 +55690,7 @@ async function usageLimitCmd(argv) {
 }
 
 // src/cli/agent-summary.ts
-import { readFileSync as readFileSync41, writeFileSync as writeFileSync21 } from "node:fs";
+import { readFileSync as readFileSync42, writeFileSync as writeFileSync21 } from "node:fs";
 var AGENT_SUMMARY_CAP = 1e4;
 function agentSummaryText(raw, secrets) {
   const all2 = scrubSecrets(raw, secrets).trim();
@@ -54952,7 +55704,145 @@ ${safe}${note}`);
 }
 async function agentSummaryCmd(argv) {
   const v = parse4(argv, { from: { type: "string" }, out: { type: "string" } });
-  writeFileSync21(required2(v, "out"), agentSummaryText(readFileSync41(required2(v, "from"), "utf8"), secretValuesFrom()), { flag: "wx", mode: 384 });
+  writeFileSync21(required2(v, "out"), agentSummaryText(readFileSync42(required2(v, "from"), "utf8"), secretValuesFrom()), { flag: "wx", mode: 384 });
+  return 0;
+}
+
+// src/cli/stop-notes.ts
+import { execFileSync as execFileSync4 } from "node:child_process";
+import { readFileSync as readFileSync43 } from "node:fs";
+import { join as join37 } from "node:path";
+var ANSI_RE = /\u001b(?:\[[0-?]*[ -/]*[@-~]|\][^\u0007\u001b]*(?:\u0007|\u001b\\)|[@-_])/g;
+var OUTPUT_LINES = 10;
+var OUTPUT_CHARS = 1e3;
+var NAMES = 5;
+var NAME_CHARS = 200;
+var readable = (text2, secrets) => scrubSecrets(text2.replace(ANSI_RE, ""), secrets).split(/\r\n?|\n/).map(oneLine2).filter((l) => l !== "");
+var quote2 = (lines, secrets) => {
+  const shown2 = lines.map((l) => clean(l, OUTPUT_CHARS, secrets)).join("\n");
+  const fence2 = "`".repeat(Math.max(3, ...[...shown2.matchAll(/`+/g)].map((m) => m[0].length + 1)));
+  return `${fence2}text
+${shown2}
+${fence2}`;
+};
+function lastLines(lines, count = OUTPUT_LINES) {
+  const out = [];
+  let room = OUTPUT_CHARS;
+  for (const l of lines.slice(-count).reverse()) {
+    if (room <= 0) break;
+    out.unshift(l.slice(-room));
+    room -= l.length;
+  }
+  return out;
+}
+var SHAPES = [
+  [
+    /^FAIL (.+? > .+)$/,
+    // vitest
+    /^FAILED (\S+::.+?)(?: - .*)?$/,
+    // pytest
+    /^--- FAIL: (\S+)/,
+    // go
+    /^test (\S+) \.\.\. FAILED$/,
+    // cargo
+    /^(?:\[ERROR\] )?(\S+) .*<<< (?:FAILURE|ERROR)!$/,
+    // Maven surefire
+    /^(\S+ > .+) FAILED$/
+    // Gradle
+  ],
+  [/^● (?!Console$)(.+)$/, /^[✗✘×✖] (.+)$/, /^not ok \d+ - (.+)$/],
+  [/^FAIL (\S+)$/]
+];
+function failingTests(output2, secrets = []) {
+  const lines = readable(output2, secrets).map((l) => l.slice(0, 1e3));
+  for (const shapes of SHAPES) {
+    const names3 = lines.flatMap((l) => {
+      const name = shapes.map((re) => re.exec(l)?.[1]).find((n) => n !== void 0);
+      return name === void 0 ? [] : [name.replace(/ \(?\d+(?:\.\d+)? ?m?s\)?$/, "").slice(0, NAME_CHARS)];
+    });
+    if (names3.length > 0) return [...new Set(names3)];
+  }
+  return [];
+}
+function outputBlock(output2, secrets) {
+  const names3 = failingTests(output2, secrets);
+  if (names3.length > 0) return `Failing tests:
+
+${quote2(names3.slice(0, NAMES), secrets)}${names3.length > NAMES ? `
+
+and ${names3.length - NAMES} more` : ""}`;
+  const last = lastLines(readable(output2, secrets), 5);
+  return last.length === 0 ? "" : `The end of the test output:
+
+${quote2(last, secrets)}`;
+}
+function verifyNote(o) {
+  const why = clean(oneLine2(o.why), 2e3, o.secrets);
+  const said2 = `Zforge stopped: the verification of stage verify was not recorded: ${why}.`;
+  if (o.output === void 0) return why.includes("/zforge") ? said2 : `${said2} Then comment \`/zforge\` to run verify again.`;
+  const push = `push a fix to \`zforge/${o.id}\` and comment \`/zforge\``;
+  const next = o.verifiedOnce ? `To go on, comment \`/zforge fix <what to do>\`, or ${push}.` : `To go on, ${push} (\`/zforge fix\` works only after a change was verified once).`;
+  const other = `If this change is not the cause: comment \`/zforge\` to run verify again. If the cause is on \`${o.defaultBranch}\` and is fixed there, comment \`/zforge update\` to bring the fix in.`;
+  return [said2, outputBlock(o.output, o.secrets), `${next} ${other}`].filter((p) => p !== "").join("\n\n");
+}
+function deployNote(o) {
+  const r = o.record;
+  const see = `zforge-evidence/${o.id}/deploy.json`;
+  if (r.success === true) return `Zforge: deployed (see ${see}).${o.checksOn === void 0 ? "" : `
+
+${requiredChecksNote(o.checksOn)}`}`;
+  const seconds2 = Math.round((Date.parse(String(r.finishedAt)) - Date.parse(String(r.startedAt))) / 1e3);
+  const how = r.timedOut === true ? `stopped after ${Number.isFinite(seconds2) ? `${seconds2} seconds` : "its time limit"}` : typeof r.exitCode === "number" ? `exit ${r.exitCode}` : "killed before it ended";
+  const last = lastLines(readable(typeof r.output === "string" ? r.output : "", o.secrets));
+  return [
+    `Zforge: the deploy failed (${how}); see ${see}.`,
+    last.length === 0 ? "The deploy command printed nothing." : `The end of the deploy command's output:
+
+${quote2(last, o.secrets)}`,
+    "zforge does not know whether the version from before still runs: check it.",
+    "Then comment `/zforge` to deploy the same code again, or `/zforge fix <what to do>` to change the code first (zforge verifies it and deploys it)."
+  ].join("\n\n");
+}
+var secretsFor = (deploySecrets) => [...secretValuesFrom(), ...deploySecrets.map((n) => process.env[n] ?? "")];
+async function verifyNoteCmd(argv) {
+  const v = parse4(argv, { ...COMMON_OPTS, why: { type: "string" }, "only-tests": { type: "boolean" }, base: { type: "string" } });
+  const folder = folderFor(v);
+  const cfg = config2(v);
+  const secrets = secretsFor(cfg.deploy.secrets);
+  const output2 = () => readFileSync43(join37(folder.root, "test-output.txt"), "utf8");
+  if (v["only-tests"] === true) {
+    const block2 = outputBlock(output2(), secrets);
+    if (block2 !== "") process.stdout.write(`
+
+${block2}
+`);
+    return 0;
+  }
+  const why = required2(v, "why");
+  if (why.startsWith("zforge's format step")) return 0;
+  let verifiedOnce = false;
+  const base = v["base"];
+  try {
+    if (typeof base === "string" && /^[0-9a-f]{40}$/.test(base)) verifiedOnce = wasVerified(execFileSync4("git", ["log", "--format=%B", `${base}..HEAD`], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 }));
+  } catch {
+  }
+  process.stdout.write(`${verifyNote({ id: folder.changeId, why, output: why.startsWith("the trusted tests failed") ? output2() : void 0, defaultBranch: cfg.codeHost.defaultBranch, verifiedOnce, secrets })}
+`);
+  return 0;
+}
+async function deployNoteCmd(argv) {
+  const v = parse4(argv, { ...COMMON_OPTS, commit: { type: "string" } });
+  const folder = folderFor(v);
+  const cfg = config2(v);
+  const record2 = JSON.parse(readFileSync43(join37(folder.root, "deploy.json"), "utf8"));
+  if (record2.commit !== required2(v, "commit")) throw new Error("deploy.json is not the record of this deploy");
+  let checksOn;
+  if (record2.success === true) {
+    const rules = await (async () => ghClient(v).requiredChecks(cfg.codeHost.defaultBranch))().catch(() => null);
+    if (rules !== null) checksOn = cfg.codeHost.defaultBranch;
+  }
+  process.stdout.write(`${deployNote({ id: folder.changeId, record: record2, secrets: secretsFor(cfg.deploy.secrets), checksOn })}
+`);
   return 0;
 }
 
@@ -54960,6 +55850,8 @@ async function agentSummaryCmd(argv) {
 var HANDLERS = {
   "agent-summary": agentSummaryCmd,
   say: sayCmd,
+  "verify-note": verifyNoteCmd,
+  "deploy-note": deployNoteCmd,
   "validate-config": validateConfig,
   classify,
   "next-stage": nextStageCmd,
@@ -54985,6 +55877,7 @@ var HANDLERS = {
   "run-format": runFormatCmd,
   "deploy-gate": deployGateCmd,
   "deploy-waiting": (argv) => deployWaitingCmd(argv),
+  "stale-labels": (argv) => staleLabelsCmd(argv),
   "sign-in-check": signInCheckCmd,
   "agent-model": agentModelCmd,
   run: runCmd,
@@ -55039,8 +55932,8 @@ var HANDLERS = {
 async function main(argv) {
   try {
     const sub = SUBCOMMANDS.find((s2) => {
-      const parts = s2.split(" ");
-      return parts.every((p, i) => argv[i] === p);
+      const parts2 = s2.split(" ");
+      return parts2.every((p, i) => argv[i] === p);
     });
     if (!sub) throw new UsageError(`usage: zforge <${SUBCOMMANDS.join("|")}> [options]`);
     return await HANDLERS[sub](argv.slice(sub.split(" ").length));

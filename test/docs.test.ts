@@ -46,6 +46,19 @@ describe('documentation of reading one order', () => {
   });
 });
 
+describe('documentation of removing a line', () => {
+  const call = '`POST /api/orders/:id/remove-line`';
+  const lineStarting = (start: string) => API.split('\n').find((line) => line.startsWith(start)) ?? '';
+
+  it('describes the call and names it in its error rows', () => {
+    expect(lineStarting(`| ${call} |`)).toContain('"lineId": 3');
+    for (const code of ['invalid_input', 'too_large', 'foreign_origin', 'not_found', 'not_draft', 'internal_error']) {
+      expect(lineStarting(`| \`${code}\` |`), code).toContain(call);
+    }
+    expect(lineStarting('| `not_found` |')).toContain(`${call} (order or line)`);
+  });
+});
+
 describe('documentation of the barcodes', () => {
   it('describes the field, the scan route and the new error code', () => {
     expect(API).toContain('"barcode": "4006381333931"');
@@ -57,5 +70,18 @@ describe('documentation of the barcodes', () => {
 describe('documentation of the unusually large orders', () => {
   it('states the rule of the warning in the README', () => {
     expect(README).toContain('more than 10 times the largest quantity of one product');
+  });
+});
+
+describe('documentation of changing the note of a draft', () => {
+  const call = '`POST /api/orders/:id/note`';
+  const lineStarting = (start: string) => API.split('\n').find((line) => line.startsWith(start)) ?? '';
+
+  it('describes the call, names it in the error rows and says it in the README', () => {
+    expect(lineStarting(`| ${call} |`)).not.toBe('');
+    for (const code of ['invalid_input', 'too_large', 'foreign_origin', 'not_found', 'not_draft', 'internal_error']) {
+      expect(lineStarting(`| \`${code}\` |`), code).toContain(call);
+    }
+    expect(README).toContain('The note of a draft can be changed');
   });
 });

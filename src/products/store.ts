@@ -59,6 +59,12 @@ export async function listProducts(pool: pg.Pool, search = ''): Promise<Product[
   return (await pool.query(`SELECT ${COLUMNS} FROM ${FROM} ${filter} ORDER BY code`, search ? [search] : [])).rows;
 }
 
+/** The number of all products. */
+export async function countProducts(pool: pg.Pool): Promise<number> {
+  // count(*) is a bigint; the type parser in db/pool.ts makes it a number.
+  return (await pool.query('SELECT count(*) AS total FROM products')).rows[0].total;
+}
+
 /** The product with the barcode. */
 export async function findByBarcode(pool: pg.Pool, barcode: string): Promise<Product> {
   const result = await pool.query(`SELECT ${COLUMNS} FROM ${FROM} WHERE barcode = $1`, [barcode]);
