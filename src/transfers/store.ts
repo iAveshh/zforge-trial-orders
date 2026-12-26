@@ -21,9 +21,8 @@ function isForeignKeyViolation(error: unknown): boolean {
 
 /**
  * Moves stock of one product from one warehouse to another in one transaction. Only free pieces (not held
- * by a placed order) move. Both rows are inserted
- * and locked in ascending warehouse id order, so two opposite transfers cannot deadlock. Nothing changes
- * on any failure.
+ * by a placed order) move. Both rows are inserted and locked in ascending warehouse id order, so two
+ * opposite transfers cannot deadlock. Nothing changes on any failure.
  */
 export async function transferStock(pool: pg.Pool, transfer: Transfer): Promise<TransferResult> {
   const { productId, fromWarehouseId, toWarehouseId, quantity } = transfer;
