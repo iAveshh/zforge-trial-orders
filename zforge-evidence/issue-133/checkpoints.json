@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Approve with small fixes, all applied: optional chargeFn so the throwing case can be tested; AC4 limited to declined and error answers, AC3 states what a throw leaves; customer id read on the transaction client without locking the order; refunds clearly out of scope and payment defined as paying an invoice.",
+    "at": "2026-12-26T07:11:42.024Z",
+    "verdict": "approve"
+  }
+]
