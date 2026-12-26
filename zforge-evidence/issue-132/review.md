@@ -1,6 +1,6 @@
 # Review: issue-132
 
-Reviewed `git diff origin/main...HEAD` (source, tests, docs) against spec.md and plan.md. `/code-review` and `/simplify` were not used; the diff was read directly.
+Reviewed `git diff origin/main...HEAD` (source, tests, docs) against spec.md, after the merge of the default branch and the conflict resolution. `/code-review` and `/simplify` were not used; the diff was read directly. `bash scripts/test.sh` and `npm run build` passed on the merged code.
 
 ## Acceptance criteria
 
@@ -13,10 +13,15 @@ Reviewed `git diff origin/main...HEAD` (source, tests, docs) against spec.md and
 ## Correctness and quality
 
 - The handler follows the order page `GET /orders/:id`. No new query, store function or migration.
-- The path does not clash with `/api/orders.csv` or `/api/orders/:id/returns`.
-- The two typed lists of customer routes are updated, and the test name says eleven.
 - No dead code and no unrelated changes in source, tests or docs.
 - Edge case: an id that is not a valid positive whole number matches no route (existing behaviour, as the spec says). No test of its own for this call.
+
+## Other changes merged in (issue-133, issue-143)
+
+- Routes: `POST /api/products/scan` (issue-143) does not clash with `GET /api/orders/:id`. issue-133 adds no route.
+- Access rules: the scan route is not for customers, so the customer route list still has eleven entries, as the test says.
+- Names and numbers: no new migration or error code in this change, so nothing clashes with `021_product_barcode.sql` or `barcode_taken`. `payment failed` logging does not touch this call.
+- docs/api.md and test/docs.test.ts were the conflicting files. Both sides are present: the `not_found` and `internal_error` rows name the scan route and the new call, both test blocks remain, and no conflict markers are left.
 
 ## Findings
 

@@ -28,10 +28,17 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: all five criteria are met by named tests, tests and build passed on the merged code, the handler checks ownership before reading, and no clash with issue-133 or issue-143. Customers newly see agreed and normal price on uninvoiced orders, as the approved spec accepts.",
+    "at": "2026-12-26T08:43:26.780Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "summary": "Approve: evidence is complete and verify passes; one read-only route with tested ownership check, no migration, dependency or config change, rollback is a revert. The customer view of agreed and normal price on uninvoiced orders is accepted in the spec and named in pr.md.",
-    "at": "2026-12-26T08:10:39.013Z",
+    "summary": "Approve: verify passes and pre-done is recorded; one read-only route with a tested ownership check, no migration, dependency or config change, rollback is a revert. The merged barcode migration is not part of this change. The customer view of agreed and normal price on uninvoiced orders is accepted in the spec and named in pr.md.",
+    "at": "2026-12-26T08:43:47.850Z",
     "verdict": "approve"
   }
 ]

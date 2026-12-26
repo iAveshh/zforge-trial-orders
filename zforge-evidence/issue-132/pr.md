@@ -10,7 +10,7 @@ A new call, `GET /api/orders/:id`, returns one order with its lines, shipment an
 
 ## How verified
 
-The test script (type check and all tests) and the build passed. The diff was reviewed against the spec, and a security review of it was done. No manual call against a running app was made, and no test covers a malformed id for this call in particular.
+The test script (type check and all tests) and the build passed, run again after the default branch was merged in. The diff was reviewed against the spec and checked for clashes with the merged barcode and payment logging changes, and a security review of it was done. No manual call against a running app was made in this verification, and no test covers a malformed id for this call in particular.
 
 - AC1: test/orders-read.test.ts, "answers a draft with its lines, and no shipment or invoice" and "answers a shipped order as the ship call did, then with the id of its invoice" - passed
 - AC2: test/orders-read.test.ts, "answers an unknown id 404 not_found" - passed
