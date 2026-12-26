@@ -17,3 +17,11 @@ describe('documentation of the shipping', () => {
     expect(API).not.toContain('shipping_cents');
   });
 });
+
+describe('documentation of the barcodes', () => {
+  it('describes the field, the scan route and the new error code', () => {
+    expect(API).toContain('"barcode": "4006381333931"');
+    expect(API).toContain('`POST /api/products/scan`');
+    expect(API).toContain('`barcode_taken`');
+  });
+});
