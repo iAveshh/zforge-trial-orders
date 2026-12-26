@@ -27,6 +27,12 @@ Placing an order holds no stock. It picks a warehouse and succeeds even when tha
 
 Reserved pieces are computed from the orders, not stored. There is no migration, cancelling and shipping release them by changing the status, and orders already placed count at once.
 
+### Decided by the requester
+
+- An order that no single warehouse can fill is refused with 409 `not_enough_stock`.
+- Transfers move free pieces only.
+- The products page shows the same available number as the API, also when it is negative.
+
 ### Placing
 
 The `wrong_status`, `no_lines` and `no_warehouse` checks stay, ahead of the stock checks. The lines of one product are added up. An order is placed only when both hold:
@@ -58,7 +64,7 @@ A transfer moves free pieces only. After locking its rows it reads the reserved 
 ### Interfaces and documents
 
 - Each product in `GET /api/products` and in the `POST /api/products` answer gets `available`, a whole number that can be negative. `stock` keeps its meaning.
-- The products page gets an "Available" column next to "Stock".
+- The products page gets an "Available" column next to "Stock", with the same number as the API.
 - README and `docs/api.md` (Products, Stock, Transfers, the place call and the error table) describe the new behaviour.
 
 ## Alternatives
@@ -67,11 +73,12 @@ A transfer moves free pieces only. After locking its rows it reads the reserved 
 - Checking only the total over all warehouses: simpler, but an order ships from one warehouse, so it could still be placed and then fail to ship.
 - Letting transfers move reserved pieces: placed orders would not really hold their stock.
 - Refusing counts below the reserved pieces: a count records what is on the shelf and must be accepted.
+- Showing 0 on the page instead of a negative number: hides a shortfall and differs from the API.
 
 ## Acceptance criteria
 
 1. `GET /api/products` returns for each product `available`: its stock over all warehouses minus the line quantities of all placed orders. Lines of drafts, cancelled orders and shipped orders are not subtracted.
-2. The products page shows each product's available number in its own column.
+2. The products page shows each product's available number in its own column, the same number as the API, also when it is negative.
 3. Placing an order whose need of a product is more than is available answers 409 `not_enough_stock`; the order stays a draft with no delivery date, warehouse or e-mail.
 4. Placing answers 409 `not_enough_stock` when no single warehouse has enough free stock for the whole order, even if the total over warehouses is enough.
 5. When every product's need is within `available`, placing picks the first warehouse by name, letter case ignored, whose free stock covers the whole order, with the lines of one product added up.
@@ -94,10 +101,7 @@ A transfer moves free pieces only. After locking its rows it reads the reserved 
 
 - `available` is the total over all warehouses. Because an order ships from one warehouse, placing also needs one warehouse that can fill it.
 - "The pieces of its lines" are held in the warehouse chosen at placing.
-- Transfers must not take reserved pieces.
-- A negative available number is better than hiding a shortfall behind 0.
 
 ## Open questions
 
-- Should an order that only the total over several warehouses can fill be refused (assumed here), or placed and filled by a transfer later?
-- Should the products page show 0 instead of a negative number?
+None

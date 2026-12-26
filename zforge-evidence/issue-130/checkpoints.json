@@ -5,5 +5,12 @@
     "summary": "Approve once two points were fixed, both done: a shortfall in one warehouse could let AC5 place an order AC3 refuses, so placing now needs both enough available in total and one warehouse with enough free stock (new AC11); open questions sent to the requester. Also noted the transfer race test that the build must tighten.",
     "at": "2026-12-26T07:12:01.949Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Revision approved. The three requester decisions are recorded (single-warehouse refusal, transfers move free pieces only, page shows the same number as the API including negatives), AC2 extended, open questions closed. Design otherwise unchanged. No further spec changes needed.",
+    "at": "2026-12-26T07:22:28.568Z",
+    "verdict": "approve"
   }
 ]
