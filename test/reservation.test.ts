@@ -214,3 +214,50 @@ describe('placing reserves stock', () => {
     }
   });
 });
+
+describe('transfers move free pieces only', () => {
+  const move = (productId: number, fromWarehouseId: number, toWarehouseId: number, quantity: number) =>
+    app.post('/api/transfers', { productId, fromWarehouseId, toWarehouseId, quantity });
+
+  it('refuses more than the free pieces and changes nothing', async () => {
+    app = await startApp();
+    const north = await warehouse('North');
+    const product = await newProduct(app, { stock: 5 });
+    await placed([[product.id, 3]]);
+    const main = await warehouseIdNamed(app.db.pool, 'Main');
+
+    const refused = await move(product.id, main, north, 3);
+    expect(refused.status).toBe(409);
+    expect(refused.json.error).toEqual({
+      code: 'not_enough_stock',
+      message: `Not enough stock of ${product.code} in Main: 2 left, 3 needed`,
+    });
+    expect(await listed(product.id)).toMatchObject({ stock: 5, available: 2 });
+    expect((await move(product.id, main, north, 2)).status).toBe(201);
+
+    await count(product.id, 'Main', 1);
+    const short = await move(product.id, main, north, 1);
+    expect(short.json.error.message).toBe(`Not enough stock of ${product.code} in Main: 0 left, 1 needed`);
+  });
+
+  it('never leaves reserved pieces uncovered when a transfer races a placing', async () => {
+    app = await startApp();
+    const north = await warehouse('North');
+    const product = await newProduct(app, { stock: 5 });
+    const orderId = await draft([[product.id, 5]]);
+    const main = await warehouseIdNamed(app.db.pool, 'Main');
+    const release = await holdStock(product.id);
+    const placing = place(orderId);
+    const transfer = move(product.id, main, north, 5);
+    try {
+      await waiting(2);
+    } finally {
+      await release();
+    }
+    const [placedResponse, moved] = await Promise.all([placing, transfer]);
+
+    expect(placedResponse.status).toBe(200);
+    // Either the placing came first and holds Main, or the transfer did and the order ships from North.
+    expect(moved.status).toBe(placedResponse.json.warehouseName === 'Main' ? 409 : 201);
+  });
+});
