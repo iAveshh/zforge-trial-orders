@@ -1,6 +1,6 @@
 # Review of issue-195
 
-Reviewed the diff of `src` and `test` against `origin/main`, the spec and the plan. `bash scripts/test.sh` and `npm run build` passed on the present code in this run.
+Reviewed the diff of `src` and `test` against `main`, after the merge of the changes of issue-196, with the spec, the plan and the spec of issue-196. `bash scripts/test.sh` and `npm run build` passed on the present code in this run.
 
 ## Spec compliance
 
@@ -13,10 +13,16 @@ Reviewed the diff of `src` and `test` against `origin/main`, the spec and the pl
 
 ## Correctness and quality
 
-- The other callers of `listCustomers` (API, new-order page, seed) pass no sort and keep the name order.
-- The ticket's "from A to Z and then by name" is matched.
-- The header test now strips markup before comparing titles, so it still checks the same list plus City.
-- No unrelated changes, no dead code. README and `docs/api.md` need no change: the API is unchanged.
+- The other callers of `listCustomers` pass no sort and keep the name order.
+- The header test strips markup before comparing titles, so it checks the same list plus City.
+- No unrelated changes and no dead code.
+- One difference from the plan, from the merge: the header test reads the titles of the first table only, not of the whole page, so the country table of issue-196 is not counted.
+
+## Clashes with issue-196
+
+- The country counts are computed from the list that is now possibly sorted by city. `countByCountry` in `src/customers/countries.ts` takes the spelling from the lowest id and sorts by count and name, so the order of its input does not change the result.
+- The merged page keeps both: the City column in the list, then the "Customers per country" table, then the form. The new cell has the classes `name city`, so the row pattern of the country tests does not match it.
+- "The customers table stays as it is" in the spec of issue-196 limits that change only; the City column is what this spec asks for.
 
 ## Findings
 
@@ -26,3 +32,4 @@ No finding needs a code change.
 
 - The `city` class on the City cell has no style; it marks the cell for the test, as the plan says.
 - The table is one column wider and the city shows in both Address and City, as the spec's risks say.
+- No single test combines `?sort=city` with the country counts; the counts do not depend on the list order by construction.

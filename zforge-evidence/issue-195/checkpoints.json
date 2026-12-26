@@ -21,10 +21,17 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: diff matches spec and plan; ORDER BY comes from fixed strings; the city is escaped; the API and other callers keep the name order; each criterion has a test; tests and build passed on the merged code; the country counts of issue-196 do not depend on the list order.",
+    "at": "2026-12-26T19:05:42.998Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "summary": "Evidence complete and the deploy is low risk: a read-only page change with no migration, data write, dependency, configuration or API change; reverting the pull request undoes it. zforge re-runs the tests on the final code.",
-    "at": "2026-12-26T18:34:49.222Z",
+    "summary": "Evidence complete and verified on the merged code; read-only display change with no migration, data, dependency or API change; reverting the pull request undoes it; the merged page was not viewed in a browser.",
+    "at": "2026-12-26T19:05:56.060Z",
     "verdict": "approve"
   }
 ]

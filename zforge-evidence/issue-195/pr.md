@@ -6,11 +6,11 @@ For a sales trip the customers of one area are needed together, and the customer
 
 ## What changed
 
-The customers page has a City column after Address. Its title links to the list sorted by city, ignoring letter case, and then by name. Without that choice, or with any other sort value, the page stays sorted by name. The API is unchanged.
+The customers page has a City column after Address. Its title links to the list sorted by city, ignoring letter case, and then by name. Without that choice, or with any other sort value, the page stays sorted by name. The API is unchanged. The count of customers per country, added to the same page on the main branch, is kept and does not depend on the chosen order.
 
 ## How verified
 
-The type check, the whole test suite (`bash scripts/test.sh`) and `npm run build` passed. The diff was reviewed against the spec and checked for security. Not verified: the wider table was not looked at in a browser, including on a narrow screen.
+The type check, the whole test suite (`bash scripts/test.sh`) and `npm run build` passed on the merged code. The diff was reviewed against the spec and checked for security. Not verified: the merged page was not looked at in a browser, including on a narrow screen.
 
 - AC1: test/customers-sort.test.ts, "lists by city ignoring letter case, then by name" (store and page) - passed
 - AC2: test/customers-sort.test.ts, "lists by city ignoring letter case, then by name" (same city in different letter case) - passed
