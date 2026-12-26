@@ -1,0 +1,136 @@
+{
+  "round": 3,
+  "codeSig": "f7456e70052a17b59153f290bf31859417ef37d0ee7aa24c7db27aff3f132aa7",
+  "at": "2026-12-26T08:11:28.961Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-customer-id-in-log",
+      "severity": "decision",
+      "file": "src/invoices/store.ts",
+      "title": "Is it acceptable to log the customer id and payment details of each failed payment?",
+      "body": "Each failed payment now writes a customer id, order id, invoice number, amount and provider reference to standard output. These are identifiers that point to a customer (who may be a person), not the name, email, address or card token. The ticket asks for the customer in the line and the spec names this under Risks, but no non-goal settles the trade-off.\n\nWhat is stored: those ids, the amount, the status and the reference. Where: the application's standard output, and wherever the host collects it. How long: not defined; the spec leaves log storage and retention out of scope. Who can read it: anyone with access to the application log; the application has no control over that.\n\nOptions:\n1. Accept the line as it is, with the log's current access and retention.\n2. Accept it, and set a retention time and a list of readers for the log outside this change.\n3. Leave the customer id out; support then finds the customer through the invoice or the order. This contradicts criterion 4 of the spec and criterion 2 of the ticket, so the spec would have to change first.",
+      "status": "open",
+      "evidence": "src/invoices/store.ts:144-145 `payment failed invoice=${invoice.number} order=${invoice.orderId} customer=${customerId}` + ` amountCents=${invoice.totalCents} status=${status} reference=${reference}`. In app.log after POST /api/invoices/1/pay: `payment failed invoice=INV-2026-00001 order=3 customer=1 amountCents=3750 status=declined reference=pay_ca8d65f1-32c8-4b9a-803f-c33684c8b6fb`",
+      "line": 144,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "20501844a34733dbe78ab123d44ef29efe2148afff511a87cabf36462e7d5453",
+      "at": "2026-12-26T07:45:18.616Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "20501844a34733dbe78ab123d44ef29efe2148afff511a87cabf36462e7d5453",
+      "at": "2026-12-26T07:52:29.046Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "f7456e70052a17b59153f290bf31859417ef37d0ee7aa24c7db27aff3f132aa7",
+      "at": "2026-12-26T08:11:28.961Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires exactly one line per declined payment, API and web form. tok_declined through POST /api/invoices/1/pay and the form POST /invoices/1/pay each answered 409 payment_declined, and app.log gained exactly one `payment failed ... status=declined` line for each.",
+      "by": "live",
+      "answered": [
+        409,
+        502
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires exactly one line when the provider answers with an error. tok_error answered 502 payment_failed, the expected answer for a provider error, through the API and the form; app.log gained exactly one `payment failed ... status=error` line for each.",
+      "by": "live",
+      "answered": [
+        409,
+        502
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires one line with status=no_answer reference=none, the same 500 and no attempt. The test compares the whole line, sees the same error rethrown and no payments row; 'leaves the caller the same 500 when the provider throws (AC3, AC7)' asserts the 500 body. The test run passed. The stand-in cannot throw, so not live.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires all six fields, matching the invoice and the attempt. The two 'through the API' tests in this describe compare the whole line with the invoice and the stored status, amount and reference. Live, the line had INV-2026-00001, order=2, customer=1, amountCents=3750, as the invoice and order do; the app does not show the stored reference.",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires no line for a successful payment. tok_ok answered 200 with status paid; app.log has no `payment failed` line for INV-2026-00002.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires no card token, name, email or address. After the 409 and 502 answers, all 44 `payment failed` lines match a pattern of only invoice, order, customer id, amount, status and reference; no tok_ text is in the log. src/invoices/store.ts:142-147 receives no token or customer details, and the tests assert the same.",
+      "by": "live",
+      "answered": [
+        409,
+        502
+      ]
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Requires unchanged responses and attempts. Live: 409 payment_declined, 502 payment_failed and, on invoice 2, 200 with invoice and payment, as docs/api.md says; GET /invoices/1 lists all 44 attempts. The INSERT and the errors thrown are unchanged, and the payment tests in test/invoices.test.ts passed.",
+      "by": "live",
+      "answered": [
+        409,
+        502
+      ]
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "adds a read and a log line inside the payment transaction, while the invoice row is locked",
+    "by": "burst",
+    "evidence": "40 declined payments at once on one invoice: all 409, slowest 132 ms, ready URL at most 46 ms during the burst; 40 new log lines and 40 new attempts read back. No 5xx or timeout. The new read uses the transaction's own client and takes no lock (src/invoices/store.ts:163)."
+  }
+}

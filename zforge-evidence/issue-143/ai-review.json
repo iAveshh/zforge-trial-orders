@@ -1,0 +1,145 @@
+{
+  "round": 1,
+  "codeSig": "acd90d7099e16ecab1da62f39efbec04138853e5ec85b4b2e43b5a12e19998e8",
+  "at": "2026-12-26T08:06:19.162Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 9,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "acd90d7099e16ecab1da62f39efbec04138853e5ec85b4b2e43b5a12e19998e8",
+      "at": "2026-12-26T08:06:19.162Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires 201 with the barcode. A staff POST with barcode \" 4006381333931 \" answered 201 and the product had \"barcode\":\"4006381333931\".",
+      "by": "live",
+      "answered": [
+        201,
+        409,
+        400
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires that several products can be added without a barcode. Three POSTs (field missing, null, two spaces) all answered 201; GET /api/products then listed NONE-1, NONE-2 and NONE-3 with barcode null.",
+      "by": "live",
+      "answered": [
+        201,
+        409,
+        400
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires 400 invalid_input and nothing added. Wrong check digit, 12 digits, a letter and a JSON number all answered 400, and none of BAD-1 to BAD-4 is in the list. The code was read live for the wrong check digit (invalid_input); the passing test \"refuses the barcode %j and adds nothing\" asserts it for all.",
+      "by": "live",
+      "answered": [
+        201,
+        409,
+        400
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires 409 barcode_taken and nothing added, also at once. A second product with 4006381333931 answered 409 barcode_taken and RV-2 is not listed. 60 POSTs at once with one barcode and four codes gave one 201 and 59 409; only RACE-1 is listed.",
+      "by": "live",
+      "answered": [
+        201,
+        409,
+        400
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires an optional form field and a scan that finds the product. GET /products has the Barcode input without required; the form POST with 2000000000008 answered 303, and POST /api/products/scan then answered 200 with FORM-1.",
+      "by": "live",
+      "answered": [
+        303,
+        409
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires 200 with the product. Scanning 4006381333931 answered 200 with RV-1, the same fields as the answer that added it.",
+      "by": "live",
+      "answered": [
+        200,
+        404,
+        403,
+        400
+      ]
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Requires 404 not_found. The valid, unused barcode 1000000000009 answered 404 with code not_found.",
+      "by": "live",
+      "answered": [
+        200,
+        404,
+        403,
+        400
+      ]
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Requires 400 invalid_input. An empty object, a blank barcode, a wrong check digit and a JSON number all answered 400. The code was read live for the wrong check digit (invalid_input); the passing scan test \"refuses %j\" asserts it for all.",
+      "by": "live",
+      "answered": [
+        200,
+        404,
+        403,
+        400
+      ]
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Requires 403 not_allowed for a customer. With the customer session the scan of an existing barcode answered 403 with code not_allowed, which is what the criterion asks for.",
+      "by": "live",
+      "answered": [
+        200,
+        404,
+        403,
+        400
+      ]
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "The test asserts that all three are in the document. Read as well: docs/api.md:63 describes the barcode field, docs/api.md:65 the scan route and docs/api.md:273 barcode_taken with status 409. The text matches the answers of the running app.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "Adding a product writes two rows in one transaction and a unique barcode that two requests can claim at once.",
+    "by": "burst",
+    "evidence": "60 POST /api/products at once with one barcode and four codes: one 201, 59 409, no 5xx or timeout, slowest 107 ms, ready URL at most 34 ms during the burst. Read back: one product has the barcode, with stock 1."
+  }
+}
