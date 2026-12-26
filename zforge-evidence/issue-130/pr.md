@@ -29,7 +29,7 @@ The type check, all tests including the invoice service tests, and the build pas
 - AC10: test/reservation.test.ts, "accepts a count below the reserved pieces and shows a negative number" - passed
 - AC11: test/reservation.test.ts, "counts a shortfall in one warehouse against what the others have free" - passed
 
-Not verified: the speed of the product queries on a large order history was not measured, no test in the repository runs the warehouse page's transfer form against reserved pieces, and no test scans a product that has reserved pieces.
+Not verified: the speed of the product queries on a large order history was not measured. No test in the repository runs the warehouse page's transfer form against reserved pieces or scans a product that has reserved pieces; the live run of the AI review tried both.
 
 ## Risk and rollback
 

@@ -42,10 +42,17 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: no code changed since the last verify and the default branch has no new commits; the recorded test and build pass covers the present code; locking and all eleven criteria hold; no clash with the merged tickets; the missing index and test gaps are disclosed. Nothing blocks.",
+    "at": "2026-12-26T09:24:15.437Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "summary": "Evidence verify is complete and covers the merged code; no migration, data, config or dependency change in this change, rollback is reverting its code. Disclosed, not blocking: placed orders count at once so available may be negative; no index on the product of an order line. zforge reruns the tests on the final code.",
-    "at": "2026-12-26T09:01:16.637Z",
+    "summary": "Evidence complete and nothing irreversible: this change has no migration or data change; orders already placed count as reserved at once, so over-promised products show negative available and refuse new orders, as disclosed; roll back by reverting only this change and keeping migration 021 of issue-143; the missing index on order lines is disclosed.",
+    "at": "2026-12-26T09:24:36.235Z",
     "verdict": "approve"
   }
 ]
