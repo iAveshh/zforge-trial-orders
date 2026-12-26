@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Approved the design. Applied: acceptance criteria now depend on a recorded shipment rather than the status; tests use a fixed ship time on another day than creation, in both views; noted no API, flag or logging change.",
+    "at": "2026-12-26T12:36:08.310Z",
+    "verdict": "approve"
+  }
+]
