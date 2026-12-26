@@ -19,5 +19,12 @@
     "summary": "Advisor approved the plan: all 12 criteria covered; split examples, refusal order, locking, sum cast and concurrency expectations checked. Applied its two edits: exact seed INSERT columns including provider_reference, and the correct expected failures for the new route tests.",
     "at": "2026-12-26T08:21:00.536Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Revised plan approved after small edits. Redraft fits store.ts on main: payInvoice keeps chargeFn, customer read, try/catch and logs the open cents; payInvoices writes one payment-failed line per share. Applied: 404 cases assert Invoice not found again; console.error spies restored and silenced in the cannot-record case; checked CUSTOMER values do not collide with amounts in the lines.",
+    "at": "2026-12-26T08:31:19.473Z",
+    "verdict": "approve"
   }
 ]

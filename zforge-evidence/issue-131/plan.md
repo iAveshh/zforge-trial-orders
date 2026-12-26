@@ -4,9 +4,10 @@ Spec: `zforge-evidence/issue-131/spec.md`. Tier: high.
 
 ## Ground rules
 
-- **Migration number: 022, not 021.** The spec says `021`; the repository owner asked on PR 157, after the spec was written, for `022`, because `021` belongs to #143, which merges first. Everything the spec says about the `021` file (rollback included) applies to `022`. Do not create a `021` file. `src/db/migrate.ts` accepts the gap, but refuses a `021` on a database that already ran `022`, so #143 must merge and be applied first.
+- **Migration number: 022, not 021.** The spec says `021`; the repository owner asked on PR 157, after the spec was written, for `022`, because `021` belongs to #143. #143 is merged and `db/migrations/021_product_barcode.sql` is there. Everything the spec says about the `021` file (rollback included) applies to `022`.
+- **The failed-payment log line (#133, merged).** `payInvoice` now takes `chargeFn`, reads the customer before the charge and writes a `payment failed` line. All of that stays, and the new call writes the same line, one for each invoice with a share. This is asked for in the revision of this plan; the spec does not mention it. `test/payment-failed-log.test.ts` must pass unchanged.
 - Commands: only `bash scripts/test.sh` (type check, vitest, pytest; no single-file runs), `npm run build` and `bash scripts/install.sh`. The database variables `ZFORGE_DB_*` are already set; do not start services or hard-code values.
-- Because the test script type-checks first, a test that imports a missing module fails at the type check.
+- Because the test script type-checks first, a test that imports a missing module or export fails at the type check.
 - Every task ends with `bash scripts/test.sh` passing and `npm run build` passing.
 
 ## Task 1: migration 022
@@ -67,15 +68,17 @@ Commit: `feat: split an amount over open invoices`
 
 ## Task 3: the single payment charges the open cents
 
-Files: create `src/invoices/open.ts`, `test/payments-open.test.ts`; change `src/invoices/store.ts` (`payInvoice`).
+Files: create `src/invoices/open.ts`, `test/payments-open.test.ts`; change `src/invoices/store.ts` (`payInvoice`, `logFailedPayment`).
 
-1. Write the failing test (`startInvoiceService`, `startApp`, `placedOrder` with a product of price 1250, tax 2000, quantity 2, so the total is 3750, as in `test/invoices.test.ts`):
-   - Insert with SQL a `succeeded` payment of 1000 for the invoice (`provider_reference` `'pay_seed'`). `POST /api/invoices/:id/pay` with `tok_ok` answers 200, `payment.amountCents` 2750, `invoice.status` `paid`, and the succeeded sum is 3750.
+1. Write the failing test (`startInvoiceService`, `startApp`, `placedOrder` with a product of price 1250, tax 2000, quantity 2, so the total is 3750, as in `test/invoices.test.ts`). Spy on `console.log` in `beforeEach` with an empty implementation and `vi.restoreAllMocks()` in `afterEach`, as `test/payment-failed-log.test.ts` does. Each case uses a new invoice; "partly paid" means a `succeeded` payment of 1000 inserted with SQL (`provider_reference` unique per invoice, for example `pay_seed_<id>`).
+   - Partly paid: `POST /api/invoices/:id/pay` with `tok_ok` answers 200, `payment.amountCents` 2750, `invoice.status` `paid`, and the succeeded sum is 3750. No `payment failed` line.
    - Keys of `invoice` in the answer do not include `paidCents` or `openCents` (shape unchanged).
    - A second call answers 409 `already_paid`.
    - An invoice whose status is set to `paid` with SQL and has no payment rows answers 409 `already_paid`.
    - `declined` and `error` rows do not count: after a `tok_declined` call, `tok_ok` charges 3750.
-2. Run `bash scripts/test.sh`. Expected: the first case fails (3750 charged, not 2750).
+   - Partly paid, `tok_declined`: 409 `payment_declined`, and `log.mock.calls` equals one line `payment failed invoice=<number> order=<order id> customer=<customer id> amountCents=2750 status=declined reference=<reference of the new row>`.
+   - Partly paid, `payInvoice(app.db.pool, id, 'tok_secret', provider)` with a `provider` that throws: rejects with the same error, `provider` called with `('tok_secret', 2750)`, one line with `amountCents=2750 status=no_answer reference=none`, no new row.
+2. Run `bash scripts/test.sh`. Expected: the partly paid cases fail (3750 charged and logged, not 2750).
 3. Create `src/invoices/open.ts`:
    ```ts
    import type pg from 'pg';
@@ -101,14 +104,28 @@ Files: create `src/invoices/open.ts`, `test/payments-open.test.ts`; change `src/
    }
    ```
    `::bigint` matters: `sum(bigint)` is `numeric`, which `pg` returns as text.
-4. In `payInvoice`, keep the locking `SELECT ... FOR UPDATE`, then:
+4. In `src/invoices/store.ts`, give `logFailedPayment` the amount as a parameter:
+   ```ts
+   function logFailedPayment(
+     invoice: Pick<Invoice, 'number' | 'orderId'>,
+     customerId: number,
+     amountCents: number,
+     status: string,
+     reference: string,
+   ): void {
+     console.log(
+       `payment failed invoice=${invoice.number} order=${invoice.orderId} customer=${customerId}` +
+         ` amountCents=${amountCents} status=${status} reference=${reference}`,
+     );
+   }
+   ```
+5. In `payInvoice` keep the `chargeFn` parameter, the locking `SELECT ... FOR UPDATE`, the customer read, the try/catch and both `logFailedPayment` calls, with their comments. Replace the `status === 'paid'` check (the customer read stays after the new check) by:
    ```ts
    const open = openCents(invoice, (await paidByInvoice(client, [id])).get(id) ?? 0);
    if (open === 0) throw conflict('already_paid', 'The invoice is already paid');
-   const attempt = await charge(cardToken, open);
    ```
-   Insert `open` as `amount_cents`. A succeeded charge marks the invoice `paid` as today. Change the doc comment to "Pays what is open on the invoice".
-5. Run `bash scripts/test.sh` and `npm run build`. Expected: both pass.
+   Call `chargeFn(cardToken, open)`, not `charge(...)`. Pass `open` to both `logFailedPayment` calls and insert it as `amount_cents`. A succeeded charge marks the invoice `paid` as today. Change the doc comment to "Pays what is open on the invoice. Every attempt is recorded, also one that did not succeed."
+6. Run `bash scripts/test.sh` and `npm run build`. Expected: both pass, `test/payment-failed-log.test.ts` unchanged.
 
 Commit: `feat: a single payment charges only the open amount`
 
@@ -117,23 +134,31 @@ Commit: `feat: a single payment charges only the open amount`
 Files: create `src/invoices/input.ts`, `test/payments.test.ts`; change `src/invoices/store.ts` (add `payInvoices`), `src/invoices/routes.ts`.
 
 1. Write the failing test `test/payments.test.ts`.
-   - Watch the card charge as `test/returns-web-refund-refusals.test.ts` mocks the provider: `vi.mock('../src/payments/provider.js', ...)` returning `{ ...actual, charge: vi.fn(actual.charge) }`. In `beforeEach`, `vi.mocked(charge).mockClear().mockImplementation(actual.charge)` (get `actual` with `vi.importActual`).
+   - Watch the card charge as `test/payment-failed-log.test.ts` mocks the provider: `vi.mock('../src/payments/provider.js', ...)` returning `{ ...actual, charge: vi.fn(actual.charge) }`. In `beforeEach`, `vi.mocked(charge).mockClear().mockImplementation(actual.charge)` (get `actual` with `vi.importActual`), and spy on `console.log` with an empty implementation; restore it in `afterEach` with `log.mockRestore()`. Every case that spies on `console.error` restores that spy too.
    - Helpers: `newCustomer()` posts `CUSTOMER` to `/api/customers`; `invoiceOf(customerId, priceCents)` makes a product (`taxRate: 0`, `stock: 100`), an order of that customer, one line of quantity 1, places and invoices it. A price of 10000 gives a total of exactly 10000 (free shipping). Do not use `newOrder`, which makes a new customer each time.
    - `payMany(invoiceIds, amountCents, cardToken = 'tok_ok')` posts to `/api/payments`.
+   - `failedLines()` as in `test/payment-failed-log.test.ts`; `expectedLine(invoice, amountCents, status, reference)` builds the same line from the invoice's number, order id and customer id.
    - Cases:
      - Three invoices of 10000, amount 10000, ids sent as `[c, a, b]`: 200; `payments` equals `[{invoiceId: a, amountCents: 3334}, {b, 3333}, {c, 3333}]`; `invoices` equals `[{id: a, paidCents: 3334, status: 'open'}, ...]`; `charge` called once with `('tok_ok', 10000)`; 3 rows with one distinct `provider_reference` adding to 10000. Then amount 20000 on the same three: 200, all `paid`, each `paidCents` 10000.
      - Earlier part payment: invoices of 10000 and 20000; pay 5000 on the first alone; pay 5000 on both: shares 1000 and 4000.
      - Amount 1 on two invoices: shares 1 and 0, both listed, only one row.
      - 400 `invalid_input`: no `cardToken`, numeric token, token of 201 characters; amount missing, 0, 1.5, `"100"`, `Number.MAX_SAFE_INTEGER + 2`; `invoiceIds` missing, not a list, `[]`, 101 different ids, `[a, a]`, `[0]`, `["1"]`, `[1.5]`, `[2147483648]`.
-     - Order of refusals: 100 unknown ids gives 404; an unknown id with invoices of two customers gives 404 `not_found`; two customers with an amount above the open sum gives 409 `mixed_customers`; open sum exceeded (and `Number.MAX_SAFE_INTEGER`) gives 409 `too_much`; only fully paid invoices give 409 `too_much` for amount 1 and for a large one; paid plus open gives 409 `already_paid` for an amount up to the open sum and `too_much` above it.
+     - Order of refusals: 100 unknown ids gives 404; an unknown id with invoices of two customers gives 404 `not_found`; two customers with an amount above the open sum gives 409 `mixed_customers`; open sum exceeded (and `Number.MAX_SAFE_INTEGER`) gives 409 `too_much`; only fully paid invoices give 409 `too_much` for amount 1 and for a large one; paid plus open gives 409 `already_paid` for an amount up to the open sum and `too_much` above it. The 404 cases also assert the message `Invoice not found`, which tells them apart from a missing route (`Page not found`).
      - In every 400, 404 and 409 case above: `charge` not called, payment rows and invoice statuses unchanged.
-     - `tok_declined` gives 409 `payment_declined` and `tok_error` 502 `payment_failed`; a row with that status per invoice with a share, one reference per attempt; no invoice status or paid cents changes.
+     - `tok_declined` gives 409 `payment_declined` and `tok_error` 502 `payment_failed`, each on three invoices of 10000 with amount 10000: a row with that status per invoice with a share, one reference per attempt; no invoice status or paid cents changes; `log.mock.calls` equals exactly three lines in ascending invoice id with `amountCents` 3334, 3333, 3333 and that reference.
+     - Declined after a part payment: the line's `amountCents` is the share of the open cents (invoices of 10000 and 20000, 5000 paid on the first, `tok_declined` for 5000: 1000 and 4000).
+     - Share of 0: `tok_declined` with amount 1 on two invoices writes one line, for the first invoice only.
+     - Provider throws, direct call `payInvoices(app.db.pool, 'tok_secret', 10000, ids, provider)`: rejects with the same error; `provider` called once with `('tok_secret', 10000)`; one line per share with `status=no_answer reference=none`; no rows, no status change. With amount 1 on two invoices: one line.
+     - Provider throws through the API (`vi.mocked(charge).mockRejectedValueOnce(...)`, `console.error` silenced): 500 `internal_error`, the same lines, no rows.
+     - Attempt cannot be recorded (`ALTER TABLE payments ADD CONSTRAINT refuse_new CHECK (false) NOT VALID`, dropped in a `finally`; `console.error` silenced): `tok_declined` answers 500 and the lines are still written.
+     - Success writes no `payment failed` line.
+     - In every case that writes a line, no line contains the card token or any non-empty value of `CUSTOMER` (name, email, address).
      - Access, with `send` of `test/helpers/access.ts`: a customer account (made with `createAccount` and `createSession`) gets 403 `not_allowed`; no token gets 401 `sign_in_required`; no rows.
      - Concurrency, with `charge` delayed 50 ms before calling `actual.charge`:
        - two shared payments of the full sum with ids in opposite order: statuses `[200, 409]`, succeeded sum equals the total, `charge` called once;
        - five payments of 8000 on three invoices of 10000: three 200, two 409 `too_much`, succeeded sum 24000, no invoice above its total;
        - `POST /api/invoices/:id/pay` together with a shared payment of the full sum: statuses `[200, 409]`, no invoice above its total.
-2. Run `bash scripts/test.sh`. Expected: the success, 400, 409 and 502 cases fail because the missing route answers 404. The customer 403 and no-session 401 cases already pass. The unknown-invoice cases assert the message `Invoice not found` as well as the code, so they fail too (the missing route says `Page not found`).
+2. Run `bash scripts/test.sh`. Expected: type check fails, `store.js` has no export `payInvoices`.
 3. Create `src/invoices/input.ts`:
    ```ts
    import { invalid } from '../http/errors.js';
@@ -153,25 +178,33 @@ Files: create `src/invoices/input.ts`, `test/payments.test.ts`; change `src/invo
      return ids;
    }
    ```
-4. Add to `src/invoices/store.ts`:
+4. Add to `src/invoices/store.ts` (import `openCents`, `paidByInvoice` and `splitAmount`):
    ```ts
    /** One charge over several invoices of one customer, split by what is open. Every attempt is recorded. */
-   export async function payInvoices(pool: pg.Pool, cardToken: string, amountCents: number, invoiceIds: number[]) {
+   export async function payInvoices(
+     pool: pg.Pool,
+     cardToken: string,
+     amountCents: number,
+     invoiceIds: number[],
+     chargeFn: (cardToken: string, amountCents: number) => Promise<Charge> = charge,
+   ) {
      const ids = [...invoiceIds].sort((a, b) => a - b);
      const result = await inTransaction(pool, async (client) => {
        // Locked in ascending id, so that two payments take turns and cannot deadlock.
        const found = await client.query(
-         `SELECT id, total_cents AS "totalCents", status FROM invoices WHERE id = ANY($1::int[]) ORDER BY id FOR UPDATE`,
+         `SELECT ${COLUMNS} FROM invoices WHERE id = ANY($1::int[]) ORDER BY id FOR UPDATE`,
          [ids],
        );
-       const invoices: Pick<Invoice, 'id' | 'totalCents' | 'status'>[] = found.rows;
+       const invoices: Invoice[] = found.rows;
        if (invoices.length < ids.length) throw notFound('Invoice');
+       // Read before the provider is asked, without locking the orders.
        const owners = await client.query(
-         `SELECT count(DISTINCT o.customer_id)::int AS n FROM invoices i JOIN orders o ON o.id = i.order_id
+         `SELECT DISTINCT o.customer_id AS "customerId" FROM invoices i JOIN orders o ON o.id = i.order_id
           WHERE i.id = ANY($1::int[])`,
          [ids],
        );
-       if (owners.rows[0].n > 1) throw conflict('mixed_customers', 'The invoices belong to more than one customer');
+       if (owners.rows.length > 1) throw conflict('mixed_customers', 'The invoices belong to more than one customer');
+       const customerId: number = owners.rows[0].customerId;
        const paid = await paidByInvoice(client, ids);
        const open = invoices.map((invoice) => openCents(invoice, paid.get(invoice.id) ?? 0));
        if (amountCents > open.reduce((sum, value) => sum + value, 0)) {
@@ -179,7 +212,22 @@ Files: create `src/invoices/input.ts`, `test/payments.test.ts`; change `src/invo
        }
        if (open.includes(0)) throw conflict('already_paid', 'One of the invoices is already paid');
        const shares = splitAmount(amountCents, open);
-       const attempt = await charge(cardToken, amountCents);
+       const logFailed = (status: string, reference: string) => {
+         for (const [index, invoice] of invoices.entries()) {
+           const share = shares[index]!;
+           if (share > 0) logFailedPayment(invoice, customerId, share, status, reference);
+         }
+       };
+       let attempt: Charge;
+       try {
+         attempt = await chargeFn(cardToken, amountCents);
+       } catch (error) {
+         // The error's text stays out of the line: it could hold the card token.
+         logFailed('no_answer', 'none');
+         throw error;
+       }
+       // Written before the attempts are recorded, so that they are there even when recording fails.
+       if (attempt.status !== 'succeeded') logFailed(attempt.status, attempt.reference);
        const succeeded = attempt.status === 'succeeded';
        const answer = {
          payments: [] as { invoiceId: number; amountCents: number }[],
@@ -210,7 +258,7 @@ Files: create `src/invoices/input.ts`, `test/payments.test.ts`; change `src/invo
    }
    ```
    Move the two `throw` lines at the end of `payInvoice` into `function checkCharged(status: PaymentStatus): void` and use it in both.
-5. In `src/invoices/routes.ts` add (import `readWhole` and `readInvoiceIds`):
+5. In `src/invoices/routes.ts` add (import `payInvoices`, `readWhole` and `readInvoiceIds`):
    ```ts
    {
      method: 'POST',
@@ -226,7 +274,7 @@ Files: create `src/invoices/input.ts`, `test/payments.test.ts`; change `src/invo
    },
    ```
    No `customerAllowed`, so a customer gets 403. The route-list tests (`access-gate`, `access-customer`, `staff-session`) pick the route up by themselves and need no edit.
-6. Run `bash scripts/test.sh` and `npm run build`. Expected: both pass.
+6. Run `bash scripts/test.sh` and `npm run build`. Expected: both pass, `test/payment-failed-log.test.ts` unchanged.
 
 Commit: `feat: pay several invoices with one payment`
 
@@ -256,14 +304,16 @@ Commit: `feat: show paid and open amounts on the invoice page`
 
 Files: change `docs/api.md`, `README.md`, `test/docs.test.ts`.
 
-1. Add to `test/docs.test.ts`: `API` contains `POST /api/payments`, `` `too_much` `` and `` `mixed_customers` ``; `README` does not contain `One payment pays one whole invoice`.
+1. Add to `test/docs.test.ts`: `API` contains `POST /api/payments`, `` `too_much` `` and `` `mixed_customers` ``; `README` does not contain `One payment pays one whole invoice` and contains `one line for each invoice with a share`.
 2. Run `bash scripts/test.sh`. Expected: the new test fails.
 3. `docs/api.md`:
    - Change the sentence about `POST /api/invoices/:id/pay` to say it pays what is open on the invoice.
    - After it, describe `POST /api/payments`: admin and staff; the request and answer example of the spec; field limits; entries in ascending invoice id; the split rule; a share of 0 is listed and not stored; the five refusals in the spec's order with status and code, including when `too_much` and when `already_paid` answers; a declined or failed charge is recorded and changes no invoice; a repeated request charges again while enough is open.
    - Add `POST /api/payments` to the calls of `invalid_input`, `too_large`, `foreign_origin`, `not_found` (marked "(invoice)"), `already_paid`, `payment_declined`, `payment_failed` and `internal_error`. Extend the `already_paid` text: with several invoices, one of them has nothing open.
    - Add rows `too_much` (409, the amount is above what is open on the named invoices; nothing is charged or saved) and `mixed_customers` (409, the invoices belong to more than one customer; nothing is charged or saved), both for `POST /api/payments`.
-4. `README.md`: replace "One payment pays one whole invoice." with "One payment can cover several invoices of one customer and may be less than what is open; it is split in proportion to what is open on each. An invoice is paid when nothing is open." Keep the rest of the bullet.
+4. `README.md`:
+   - Replace "One payment pays one whole invoice." with "One payment can cover several invoices of one customer and may be less than what is open; it is split in proportion to what is open on each. An invoice is paid when nothing is open." Keep the rest of the bullet.
+   - In the bullet about the `payment failed` line, add after the sentence with the example: "A payment over several invoices writes one line for each invoice with a share, with that invoice's number, order and share as `amountCents` and the same reference in each. `amountCents` is what was to be paid on that invoice, which can be less than its total."
 5. Run `bash scripts/test.sh` and `npm run build`. Expected: both pass.
 
 Commit: `docs: describe payments over several invoices`
@@ -284,6 +334,7 @@ Commit: `docs: describe payments over several invoices`
 | 10 single payment of a partly paid invoice | 3 |
 | 11 invoice page | 5 |
 | 12 customer 403, no session 401 | 4 |
+| Revision: `payment failed` lines | 3, 4, 6 |
 
 ## Deploy and rollback notes
 
