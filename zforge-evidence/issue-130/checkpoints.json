@@ -35,10 +35,17 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review on the merged code: all eleven criteria implemented with named tests; tests and build pass; the barcode merge keeps barcode and available in list, scan and add; no clash with the other merged tickets; locking holds; the missing index and test gaps are disclosed. Nothing blocks.",
+    "at": "2026-12-26T09:01:00.791Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "summary": "Evidence complete. No migration or stored counter, so reverting the code rolls back fully. Existing placed orders reserve stock at once, as the spec intends. The missing index on order lines is disclosed and not blocking.",
-    "at": "2026-12-26T08:19:45.724Z",
+    "summary": "Evidence verify is complete and covers the merged code; no migration, data, config or dependency change in this change, rollback is reverting its code. Disclosed, not blocking: placed orders count at once so available may be negative; no index on the product of an order line. zforge reruns the tests on the final code.",
+    "at": "2026-12-26T09:01:16.637Z",
     "verdict": "approve"
   }
 ]
