@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "231f9ef42203d46a6552706c0a4b75dd545315496aa63dffd04f72664ee7fbca",
-  "at": "2026-12-26T09:19:24.566Z",
+  "at": "2026-12-26T09:26:28.773Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -21,12 +21,25 @@
     "passed": 4,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "231f9ef42203d46a6552706c0a4b75dd545315496aa63dffd04f72664ee7fbca",
       "at": "2026-12-26T09:19:24.566Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "231f9ef42203d46a6552706c0a4b75dd545315496aa63dffd04f72664ee7fbca",
+      "at": "2026-12-26T09:26:28.773Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -44,8 +57,7 @@
       "evidence": "Requires name, line 1, line 2, city and postcode, country in order on separate lines. As staff, 200 with &lt;dd>Harbour Hardware&lt;br>1 Quay Street&lt;br>Unit 4&lt;br>Portmouth PM1 2AB&lt;br>UNITED KINGDOM&lt;/dd>.",
       "by": "live",
       "answered": [
-        200,
-        404
+        200
       ]
     },
     {
@@ -60,16 +72,17 @@
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires HTML characters shown as text. With markup in the name and every address part, 200 with all of it escaped, for example Nuts &amp; &lt;Bolts&gt; and &lt;script&gt;alert(1)&lt;/script&gt;; only the &lt;br> elements are markup.",
+      "evidence": "Requires HTML characters shown as text. With markup in the name and address parts, staff get 200 with all of it escaped, for example Nuts &amp; &lt;Bolts&gt; and &lt;script&gt;alert(1)&lt;/script&gt;; only the &lt;br> separators are markup.",
       "by": "live",
       "answered": [
-        200
+        200,
+        404
       ]
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires the address on the customer's own invoice and refusal of another's. As customer 1, /invoices/1 answers 200 with the address; /invoices/2 (customer 2) answers 404 \"Invoice not found\", as the unknown /invoices/999999 does.",
+      "evidence": "Requires the address on the customer's own invoice and refusal of another's. As customer 1, /invoices/1 answers 200 with the address; /invoices/3 (customer 3) answers 404 \"Invoice not found\", as the unknown /invoices/999999 does.",
       "by": "live",
       "answered": [
         200
