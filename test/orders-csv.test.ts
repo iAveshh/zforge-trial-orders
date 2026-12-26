@@ -328,6 +328,13 @@ describe('golden bytes', () => {
     expect(await download()).toBe(HEADER);
   });
 
+  it('starts with the header in its raw bytes, with no byte order mark', async () => {
+    const response = await fetch(`${app.base}/api/orders.csv`, { headers: { cookie: `session=${app.session}` } });
+    const bytes = Buffer.from(await response.arrayBuffer());
+    expect(bytes.subarray(0, 6).toString('latin1')).toBe('order,');
+    expect([...bytes.subarray(0, 3)]).not.toEqual([0xef, 0xbb, 0xbf]);
+  });
+
   it('writes every vector byte for byte, newest order first', async () => {
     const created: number[] = [];
     for (const [name] of VECTORS) {

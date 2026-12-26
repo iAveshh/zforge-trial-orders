@@ -1,0 +1,95 @@
+{
+  "round": 1,
+  "codeSig": "c3deef2c3d95b773e5a57d5e8484a81ae509c9750a00361c4e13872e0de29b35",
+  "at": "2026-12-26T07:44:20.132Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 7,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "c3deef2c3d95b773e5a57d5e8484a81ae509c9750a00361c4e13872e0de29b35",
+      "at": "2026-12-26T07:44:20.132Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires exactly one \"Download CSV\" link for every role. Sent as admin and customer, and page 2 as staff: each answers 200 with one &lt;a class=\"button\" href=\"/api/orders.csv\">Download CSV&lt;/a> (src/orders/pages.ts:101). The test of the new file asserts the same for the three roles.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires a class with border, padding and background. The link has class \"button\" and the page's own stylesheet has a.button { padding: 0.4rem 0.7rem; border: 1px solid #​767f89; background: #f0f2f4; ... } (src/web/layout.ts:11). Checked in the HTML; the signed-in page could not be screenshotted.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires one &lt;form> and one &lt;button> on a customer's page. Sent with the customer session: 200 with only the search form and its Search button; the download stays an &lt;a>. test/access-pages.test.ts asserts both counts.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires the header and every order whatever the page, search or status. With 60 draft orders the file has the header order,customer,status,created,delivery,total and 60 rows; ?page=2, ?status=placed (no order is placed) and ?customer=zzz (no match) also give all 60.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires only the customer's own orders. With 30 orders each for two customers, the customer session gets 30 rows, all of \"Review customer\" and none of the other customer; admin gets 60.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires unchanged headers. The answer is 200 with content-type: text/csv; charset=utf-8 and content-disposition: attachment; filename=\"orders.csv\".",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Requires an unchanged body with no byte order mark. The test reads the raw bytes, expects them to start with \"order,\" and not with EF BB BF, and the trusted run passed. The diff touches neither src/orders/csv.ts nor the route.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "Only a class on one link and one stylesheet rule change; no query, write path, lock or shared resource is touched."
+  }
+}

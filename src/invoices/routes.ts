@@ -1,11 +1,12 @@
 import { assertInvoiceOf, isCustomer } from '../accounts/access.js';
 import { findCustomer } from '../customers/store.js';
-import { readText } from '../http/input.js';
+import { readText, readWhole } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
 import { getOrder } from '../orders/store.js';
 import { Html } from '../web/html.js';
+import { readInvoiceIds } from './input.js';
 import { invoicePage } from './pages.js';
-import { createInvoice, getInvoice, listPayments, payInvoice, printableInvoice } from './store.js';
+import { createInvoice, getInvoice, listPayments, payInvoice, payInvoices, printableInvoice } from './store.js';
 
 const make = ({ pool, id, invoiceServiceUrl }: Context) => createInvoice(pool, invoiceServiceUrl, id);
 const pay = ({ pool, id, fields }: Context) => payInvoice(pool, id, readText(fields, 'cardToken', 'Card token'));
@@ -22,6 +23,18 @@ export const invoiceRoutes: Route[] = [
     handle: async (context) => ({ redirect: `/invoices/${(await make(context)).id}` }),
   },
   { method: 'POST', path: '/api/invoices/:id/pay', handle: async (context) => ({ json: await pay(context) }) },
+  {
+    method: 'POST',
+    path: '/api/payments',
+    handle: async ({ pool, fields }) => ({
+      json: await payInvoices(
+        pool,
+        readText(fields, 'cardToken', 'Card token'),
+        readWhole(fields, 'amountCents', 'Amount', { min: 1, max: Number.MAX_SAFE_INTEGER }),
+        readInvoiceIds(fields),
+      ),
+    }),
+  },
   {
     method: 'POST',
     path: '/invoices/:id/pay',

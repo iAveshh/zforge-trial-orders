@@ -23,3 +23,33 @@ describe('documentation of the shipping', () => {
     expect(API).not.toContain('shipping_cents');
   });
 });
+
+describe('documentation of payments over several invoices', () => {
+  it('describes the route, its error codes and the lines of a failed payment', () => {
+    expect(API).toContain('POST /api/payments');
+    expect(API).toContain('`too_much`');
+    expect(API).toContain('`mixed_customers`');
+    expect(README).not.toContain('One payment pays one whole invoice');
+    expect(README).toContain('one line for each invoice with a share');
+  });
+});
+
+describe('documentation of reading one order', () => {
+  const call = '`GET /api/orders/:id`';
+  const lineStarting = (start: string) => API.split('\n').find((line) => line.startsWith(start)) ?? '';
+
+  it('describes the call, allows it to a customer and names it in the error rows', () => {
+    expect(lineStarting(`| ${call} |`)).not.toBe('');
+    expect(lineStarting('Access rule.')).toContain(call);
+    expect(lineStarting('| `not_found` |')).toContain(call);
+    expect(lineStarting('| `internal_error` |')).toContain(call);
+  });
+});
+
+describe('documentation of the barcodes', () => {
+  it('describes the field, the scan route and the new error code', () => {
+    expect(API).toContain('"barcode": "4006381333931"');
+    expect(API).toContain('`POST /api/products/scan`');
+    expect(API).toContain('`barcode_taken`');
+  });
+});
