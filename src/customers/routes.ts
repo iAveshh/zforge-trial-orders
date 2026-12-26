@@ -6,6 +6,7 @@ import { listPriceListNames } from '../price-lists/store.js';
 import { shortCode } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
+import { countByCountry } from './countries.js';
 import {
   addCustomer,
   findCustomer,
@@ -24,10 +25,34 @@ const addressOf = (customer: Customer) =>
     .filter(Boolean)
     .join(', ');
 
+<<<<<<< b0cbd45ea989ffd0e233a4a5136bddea0c888163
 /** The sort of the list from the query string. One value `city` only; anything else means name. */
 function parseCustomerSort(query: URLSearchParams): CustomerSort {
   const values = query.getAll('sort');
   return values.length === 1 && values[0] === 'city' ? 'city' : 'name';
+=======
+function countryTable(customers: Customer[]): Html | '' {
+  if (customers.length === 0) return '';
+  return html`<h2>Customers per country</h2>
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th class="number">Customers</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${countByCountry(customers).map(
+            (count) => html`<tr>
+              <td class="name">${count.country}</td>
+              <td class="number">${count.customers}</td>
+            </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+>>>>>>> 39e05c6954ad02fe10e46bf385b890691f2450ca
 }
 
 function customersPage(customers: Customer[], lastOrders: Awaited<ReturnType<typeof newestOrderByCustomer>>): Html {
@@ -60,6 +85,7 @@ function customersPage(customers: Customer[], lastOrders: Awaited<ReturnType<typ
           </tbody>
         </table>
       </div>
+      ${countryTable(customers)}
       <h2>Add a customer</h2>
       <form class="fields" method="post" action="/customers">
         <label>Name <input name="name" required maxlength="200" /></label>
