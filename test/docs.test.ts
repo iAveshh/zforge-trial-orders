@@ -18,6 +18,16 @@ describe('documentation of the shipping', () => {
   });
 });
 
+describe('documentation of payments over several invoices', () => {
+  it('describes the route, its error codes and the lines of a failed payment', () => {
+    expect(API).toContain('POST /api/payments');
+    expect(API).toContain('`too_much`');
+    expect(API).toContain('`mixed_customers`');
+    expect(README).not.toContain('One payment pays one whole invoice');
+    expect(README).toContain('one line for each invoice with a share');
+  });
+});
+
 describe('documentation of reading one order', () => {
   const call = '`GET /api/orders/:id`';
   const lineStarting = (start: string) => API.split('\n').find((line) => line.startsWith(start)) ?? '';
