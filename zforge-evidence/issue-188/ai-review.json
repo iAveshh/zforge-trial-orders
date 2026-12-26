@@ -1,0 +1,134 @@
+{
+  "round": 2,
+  "codeSig": "075e78ae8310fd7d991416d23b581aef95c940e06362ec5b95e43be8bc386aa9",
+  "at": "2026-12-26T15:31:20.170Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "e2e-app-start",
+      "severity": "high",
+      "file": "PR description",
+      "title": "the app did not start",
+      "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\nnode:internal/url:907\n      href = bindingUrl.parse(input, base, true);\n                        ^\n\nTypeError: Invalid URL\n    at new URL (node:internal/url:907:25)\n    at [eval]:1:1\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [eval]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_string:71:3 {\n  code: 'ERR_INVALID_URL',\n  input: 'undefined'\n}\n\nNode.js v24.24.0",
+      "status": "fixed",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "trusted"
+    }
+  ],
+  "e2e": {
+    "passed": 7,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "075e78ae8310fd7d991416d23b581aef95c940e06362ec5b95e43be8bc386aa9",
+      "at": "2026-12-26T15:05:25.816Z",
+      "open": [
+        "PR description\u0000the app did not start"
+      ],
+      "serious": [
+        "PR description\u0000the app did not start"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "075e78ae8310fd7d991416d23b581aef95c940e06362ec5b95e43be8bc386aa9",
+      "at": "2026-12-26T15:31:20.170Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires the whole paragraph to be '6 products' between the form and the table. With six products and no search, the signed-in page answers 200 with &lt;p class=\"count\">6 products&lt;/p> directly after the search form and before the table.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires '2 of 6 products' and those two rows. Sent with q=bolt: 200, &lt;p class=\"count\">2 of 6 products&lt;/p>, and the table has exactly the rows Hex bolt and Long bolt.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires '0 of 6 products' when nothing matches. Sent with q=zzz: 200, &lt;p class=\"count\">0 of 6 products&lt;/p> and an empty table body.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires the singular for one product. With only P-1 in the catalogue: no search gave &lt;p class=\"count\">1 product&lt;/p>, and q=bolt gave &lt;p class=\"count\">1 of 1 product&lt;/p>, both 200.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires '0 products' for an empty catalogue. Requested before any product was added: 200 with &lt;p class=\"count\">0 products&lt;/p>.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires an empty or blank q to count as no search. With six products, an empty q and a q of two spaces each gave 200 with &lt;p class=\"count\">6 products&lt;/p> and all six rows.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Requires the overview and the API response to be unchanged. With q=bolt the API answers 200 with only the key products and the two matching products; GET / still shows Products 6. The diff touches neither the overview, the API route nor listProducts.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "Read-only: the change adds one SELECT count(*) on products, only with a search. It writes nothing, takes no explicit lock and opens no transaction; the two reads run one after the other, so a request never holds two pool connections. A product added in between can only raise the total."
+  },
+  "prSha": "ff99e984f03c53d3287576f0958a8465c258e81706accac853f504a49205b68e"
+}

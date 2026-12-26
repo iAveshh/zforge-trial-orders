@@ -1,0 +1,132 @@
+{
+  "round": 2,
+  "codeSig": "d883897e29954f8eaa6de39b186f45f30670e851dc3230199d52f56c846c0318",
+  "at": "2026-12-26T15:44:54.127Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "d3dd1aac83637a2fcb59d293b5eeef07658f898933fa3291b59bec0460172cf7",
+      "at": "2026-12-26T15:16:06.765Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "d883897e29954f8eaa6de39b186f45f30670e851dc3230199d52f56c846c0318",
+      "at": "2026-12-26T15:44:54.127Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /orders/1 as staff had the note form with the textarea holding 'Old'. Posting the form as staff answered 303 to /orders/1; the page as admin then showed the new two-line note, escaped, in the Note entry and in the field. The empty field is asserted by 'holds the present note, escaped and without added whitespace, for admin and staff'.",
+      "by": "live",
+      "answered": [
+        303,
+        403
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "' New note ' on a draft answered 200 with the order carrying note 'New note'; GET /api/orders/1 read the same note back.",
+      "by": "live",
+      "answered": [
+        200,
+        400,
+        403
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "409 not_draft for the placed order 2 and the shipped order 3 (API, staff) and the cancelled order 4 (form, admin); GET /api/orders still gave 'Old' for all three. The other status, route and role combinations are asserted by 'answers 409 not_draft for a placed, shipped or cancelled order, to admin and staff'.",
+      "by": "live",
+      "answered": [
+        409
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "The admin pages of the placed, shipped and cancelled orders (2, 3, 4) and the customer's page of its own draft (1) have no form to /orders/:id/note. The customer's pages of other statuses are asserted by 'is not there for a placed, shipped or cancelled order, or for a customer'.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "A note of three spaces answered 200 with note ''. The empty text is asserted by 'removes the note for an empty text or spaces only'.",
+      "by": "live",
+      "answered": [
+        200,
+        400,
+        403
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "No note, the number 5, a NUL character, and 501 characters counting each CRLF as one were each refused with 400 invalid_input; GET /api/orders/1 afterwards still gave 'New note'.",
+      "by": "live",
+      "answered": [
+        200,
+        400,
+        403
+      ]
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "A note of 500 characters with 9 line breaks sent as CRLF answered 200, and the returned note has LF only.",
+      "by": "live",
+      "answered": [
+        200,
+        400,
+        403
+      ]
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Staff with a valid note to an unknown order: 404 not_found, as the criterion asks. The customer on its own draft 1: 403 not_allowed on both the API and the form route, note unchanged. The form's 404 is asserted by 'answers 404 not_found for an unknown order'.",
+      "by": "live",
+      "answered": [
+        404
+      ]
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "a write to the order row that can meet another note change, a line removal, placing or cancelling at the same moment",
+    "by": "burst",
+    "evidence": "80 note changes by two accounts on one draft: all 200, slowest 224 ms. 90 mixed note, remove-line, place and cancel requests on two drafts: 3 succeeded, 87 answered 409, no 5xx or timeout; the orders read back were consistent. Ready URL at most 58 ms. changeNote takes the order row lock first, as removeLine does (src/orders/store.ts:252)."
+  },
+  "prSha": "f57be3d6087b8dd5d9ba5eff28457fd7b64d13d56202f1dbce19e84396dce9a5"
+}

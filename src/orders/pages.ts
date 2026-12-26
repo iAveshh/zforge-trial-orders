@@ -189,6 +189,14 @@ function addLineForm(order: Order, products: Product[]): Html {
     </form>`;
 }
 
+/** The form to change the note of a draft. No whitespace around the value: it would show in the field. */
+function noteForm(order: Order): Html {
+  return html`<form class="fields" method="post" action="/orders/${order.id}/note">
+    <label>Note <textarea name="note" maxlength="500" rows="3">${order.note}</textarea></label>
+    <button>Save note</button>
+  </form>`;
+}
+
 /** The action buttons. A placed order's cancel button is shown to an admin only: staff cancel drafts. */
 function actions(order: Order, mayCancelPlaced: boolean): Html {
   const button = (action: string, label: string) =>
@@ -334,6 +342,10 @@ export interface StaffParts {
   emails: EmailRow[];
 }
 
+function removeLineForm(orderId: number, lineId: number): Html {
+  return html`<form method="post" action="/orders/${orderId}/remove-line"><input type="hidden" name="lineId" value="${lineId}"><button>Remove</button></form>`;
+}
+
 /**
  * The order page. Without `staff` it is the customer view: no add-line form, no action form, no return or
  * refund control, and no e-mail section. The customer view is built, not hidden with CSS.
@@ -348,6 +360,7 @@ export function orderPage(
   unusual: UnusualQuantity[] = [],
 ): Html {
   const customerView = staff === undefined;
+  const mayRemove = !customerView && order.status === 'draft';
   return layout(
     `Order #${order.id}`,
     html`<dl>
@@ -402,6 +415,7 @@ export function orderPage(
               <th>Product</th>
               <th class="number">Quantity</th>
               <th class="number">Unit price</th>
+              ${mayRemove && html`<th></th>`}
             </tr>
           </thead>
           <tbody>
@@ -411,6 +425,7 @@ export function orderPage(
                 <td class="name">${line.name}</td>
                 <td class="number">${line.quantity}</td>
                 <td class="number">${formatCents(line.unitPriceCents)}</td>
+                ${mayRemove && html`<td>${removeLineForm(order.id, line.id)}</td>`}
               </tr>`,
             )}
           </tbody>
@@ -430,6 +445,7 @@ export function orderPage(
       html`<p><a href="/invoices/${order.invoiceId}">Invoice ${order.invoiceNumber}</a></p>`}
       ${staff && emailsSection(staff.emails)}
       ${order.status === 'shipped' && returnsSection(order, returns, customerView)}
+      ${staff && order.status === 'draft' && noteForm(order)}
       ${staff && actions(order, mayCancelPlaced)} ${staff && order.status === 'draft' && addLineForm(order, staff.products)}`,
   );
 }

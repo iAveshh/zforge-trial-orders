@@ -1,0 +1,49 @@
+{
+  "round": 1,
+  "codeSig": "984bffcda77d6550a599e3624c4bf02425d2f5474d690c2c33f81a4bcd82c318",
+  "at": "2026-12-26T15:06:04.997Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "e2e-app-start",
+      "severity": "high",
+      "file": "PR description",
+      "title": "the app did not start",
+      "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\nnode:internal/url:907\n      href = bindingUrl.parse(input, base, true);\n                        ^\n\nTypeError: Invalid URL\n    at new URL (node:internal/url:907:25)\n    at [eval]:1:1\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [eval]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_string:71:3 {\n  code: 'ERR_INVALID_URL',\n  input: 'undefined'\n}\n\nNode.js v24.24.0",
+      "status": "open",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 0,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "984bffcda77d6550a599e3624c4bf02425d2f5474d690c2c33f81a4bcd82c318",
+      "at": "2026-12-26T15:06:04.997Z",
+      "open": [
+        "PR description\u0000the app did not start"
+      ],
+      "serious": [
+        "PR description\u0000the app did not start"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "prSha": "f79886b332d5cefd9c54553f46312307264e7126403bae64a30783cf1ac74dd0",
+  "load": {
+    "needed": false,
+    "why": "The change only formats an already loaded number as text on GET /products (a pure function, src/shared/text.ts:13); it adds no query, write, lock or shared state. Checked by reading the code."
+  },
+  "dismissReadTo": 8096135255
+}

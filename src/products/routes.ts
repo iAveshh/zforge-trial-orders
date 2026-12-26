@@ -1,12 +1,13 @@
 import type { Route } from '../http/router.js';
 import { formWhole, readText, type Fields } from '../http/input.js';
 import { invalid } from '../http/errors.js';
-import { formatCents, formatListPrice, parseHundredths } from '../shared/text.js';
+import { formatCents, formatListPrice, formatWeight, parseHundredths } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import { readBarcode } from './barcode.js';
 import {
   addProduct,
+  countProducts,
   findByBarcode,
   isLowStock,
   listProducts,
@@ -38,10 +39,14 @@ function searchText(query: URLSearchParams): string {
   return readText({ q: query.get('q') ?? '' }, 'q', 'Search', { max: 200, optional: true });
 }
 
-function productsPage(products: Product[], search: string): Html {
+/** `total` counts all products; `products` are those the search found. */
+function productsPage(products: Product[], search: string, total: number): Html {
+  const noun = total === 1 ? 'product' : 'products';
+  const count = search ? `${products.length} of ${total} ${noun}` : `${total} ${noun}`;
   return layout(
     'Products',
     html`<form method="get" action="/products"><label>Search <input type="search" name="q" value="${search}" /></label> <button>Search</button></form>
+      <p class="count">${count}</p>
       <div class="table">
         <table>
           <thead>
@@ -53,7 +58,7 @@ function productsPage(products: Product[], search: string): Html {
               <th class="number">Stock</th>
               <th class="number">Available</th>
               <th class="number">Reorder level</th>
-              <th class="number">Weight (g)</th>
+              <th class="number">Weight</th>
             </tr>
           </thead>
           <tbody>
@@ -66,7 +71,7 @@ function productsPage(products: Product[], search: string): Html {
                 <td class="number">${product.stock}</td>
                 <td class="number">${product.available}</td>
                 <td class="number">${product.reorderLevel}</td>
-                <td class="number">${product.weightGrams}</td>
+                <td class="number">${formatWeight(product.weightGrams)}</td>
               </tr>`,
             )}
           </tbody>
@@ -125,7 +130,10 @@ export const productRoutes: Route[] = [
     path: '/products',
     handle: async ({ pool, query }) => {
       const search = searchText(query);
-      return { page: productsPage(await listProducts(pool, search), search) };
+      // The list first, then the total: a product added in between can only raise the total.
+      const products = await listProducts(pool, search);
+      const total = search ? await countProducts(pool) : products.length;
+      return { page: productsPage(products, search, total) };
     },
   },
   {
