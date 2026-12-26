@@ -4,7 +4,7 @@ import { lineNetCents } from '../pricing/totals.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
-import type { Invoice, Payment } from './store.js';
+import { customerLines, type Invoice, type Payment } from './store.js';
 
 /** The invoice page. A customer's view has no pay form: a customer pays nothing through this application. */
 export function invoicePage(
@@ -14,11 +14,13 @@ export function invoicePage(
   payments: Payment[],
   customerView = false,
 ): Html {
+  // The carrier asks for the country in capitals. Only this page: the printed papers share customerLines.
+  const address = customerLines({ ...customer, country: customer.country.toUpperCase() });
   return layout(
     `Invoice ${invoice.number}`,
     html`<dl>
         <dt>Customer</dt>
-        <dd>${customer.name}</dd>
+        <dd>${address.map((line, index) => html`${index > 0 && html`<br>`}${line}`)}</dd>
         <dt>Order</dt>
         <dd><a href="/orders/${order.id}">#${order.id}</a></dd>
         <dt>Issued</dt>
