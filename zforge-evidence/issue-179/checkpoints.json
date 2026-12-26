@@ -5,5 +5,12 @@
     "summary": "Advisor approved the design. Changed: tests must use different created and placed days, check absence of the Placed term itself, and cover both cancelled cases. README and repository-type guidance checked: no design change.",
     "at": "2026-12-26T12:36:30.682Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approved the one-task plan. Asked to check that the test session may cancel a placed order (the new test file is outside STAFF_FILES, so it runs as admin) and that no existing test forbids a Placed entry on the order page (none found). Added a note on the admin-only run to the plan.",
+    "at": "2026-12-26T12:59:33.184Z",
+    "verdict": "approve"
   }
 ]
