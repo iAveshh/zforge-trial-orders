@@ -138,6 +138,14 @@ export async function printableInvoice(pool: pg.Pool, serviceUrl: string, id: nu
   return answer.html;
 }
 
+/** The line support searches for. Ids only: never the card token, a name or an address. */
+function logFailedPayment(invoice: Invoice, customerId: number, status: string, reference: string): void {
+  console.log(
+    `payment failed invoice=${invoice.number} order=${invoice.orderId} customer=${customerId}` +
+      ` amountCents=${invoice.totalCents} status=${status} reference=${reference}`,
+  );
+}
+
 /** Pays the whole invoice. Every attempt is recorded, also one that did not succeed. */
 export async function payInvoice(
   pool: pg.Pool,
@@ -150,7 +158,12 @@ export async function payInvoice(
     const invoice: Invoice | undefined = found.rows[0];
     if (!invoice) throw notFound('Invoice');
     if (invoice.status === 'paid') throw conflict('already_paid', 'The invoice is already paid');
+    // Read before the provider is asked, on this transaction's client and without locking the order.
+    const order = await client.query('SELECT customer_id AS "customerId" FROM orders WHERE id = $1', [invoice.orderId]);
+    const customerId: number = order.rows[0].customerId;
     const attempt = await charge(cardToken, invoice.totalCents);
+    // Written before the attempt is recorded, so that it is there even when recording fails.
+    if (attempt.status !== 'succeeded') logFailedPayment(invoice, customerId, attempt.status, attempt.reference);
     const payment = await client.query(
       `INSERT INTO payments (invoice_id, amount_cents, status, provider_reference)
        VALUES ($1, $2, $3, $4) RETURNING ${PAYMENT_COLUMNS}`,
