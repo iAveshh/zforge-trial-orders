@@ -1,3 +1,8 @@
+import type pg from 'pg';
+import { inTransaction } from '../db/pool.js';
+import { AppError } from '../http/errors.js';
+import { addCustomer, readCustomer, type NewCustomer } from './store.js';
+
 const HEADER = 'name,email,addressLine1,addressLine2,city,postcode,country';
 
 /** A file that cannot be imported at all. The message never repeats text of the file. */
@@ -69,4 +74,58 @@ export function readCustomerCsv(bytes: Uint8Array): CsvRow[] {
   const header = (end === -1 ? text : text.slice(0, end)).replace(/\r$/, '');
   if (header !== HEADER) throw new ImportFileError(`The first line must be ${HEADER}`);
   return end === -1 ? [] : rowsOf(text.slice(end + 1));
+}
+
+export interface SkippedRow {
+  line: number;
+  reason: string;
+}
+
+export interface ImportResult {
+  added: number;
+  skipped: SkippedRow[];
+}
+
+const COLUMNS = HEADER.split(',');
+
+/** The email decides who is the same person. */
+const emailKey = (email: string) => email.trim().toLowerCase();
+
+/** The customer of a row, by the rules of the customer form, or why there is none. */
+function customerOf(fields: string[]): NewCustomer | string {
+  if (fields.length !== COLUMNS.length) return 'wrong number of fields';
+  try {
+    return readCustomer(Object.fromEntries(COLUMNS.map((column, index) => [column, fields[index]])));
+  } catch (error) {
+    if (error instanceof AppError) return error.message;
+    throw error;
+  }
+}
+
+/** Adds the new customers of the rows in one transaction. */
+export async function importCustomers(pool: pg.Pool, rows: CsvRow[]): Promise<ImportResult> {
+  return inTransaction(pool, async (client) => {
+    // Other writers of customers wait, so that two imports add nobody twice; reads go on.
+    await client.query('LOCK TABLE customers IN SHARE ROW EXCLUSIVE MODE');
+    const known = await client.query<{ email: string }>('SELECT email FROM customers');
+    const existing = new Set(known.rows.map((customer) => emailKey(customer.email)));
+    const claimed = new Map<string, number>();
+    const skipped: SkippedRow[] = [];
+    for (const { line, fields } of rows) {
+      const customer = customerOf(fields);
+      if (typeof customer === 'string') {
+        skipped.push({ line, reason: customer });
+        continue;
+      }
+      const key = emailKey(customer.email);
+      const earlier = claimed.get(key);
+      if (existing.has(key)) skipped.push({ line, reason: 'a customer with this email already exists' });
+      else if (earlier !== undefined) skipped.push({ line, reason: `same email as line ${earlier}` });
+      else {
+        await addCustomer(client, customer);
+        claimed.set(key, line);
+      }
+    }
+    return { added: claimed.size, skipped };
+  });
 }
