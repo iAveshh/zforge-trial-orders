@@ -10,6 +10,7 @@ import { layout } from '../web/layout.js';
 import type { Order, OrderSummary } from './store.js';
 import type { ListedOrderRow, SortKey } from './sort.js';
 import { STATUSES, type Status } from './status.js';
+import type { UnusualQuantity } from './unusual.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -344,6 +345,7 @@ export function orderPage(
   staff: StaffParts | undefined,
   mayCancelPlaced: boolean,
   zone: Zone,
+  unusual: UnusualQuantity[] = [],
 ): Html {
   const customerView = staff === undefined;
   return layout(
@@ -382,6 +384,10 @@ export function orderPage(
           <dt>Tracking code</dt>
           <dd>${order.shipment.trackingCode}</dd>`}
       </dl>
+      ${unusual.map(
+        ({ code, quantity, largestBefore }) =>
+          html`<p class="warning">Unusually large quantity of ${code}: ${quantity}. The largest quantity this customer ordered before is ${largestBefore}.</p>`,
+      )}
       <div class="table">
         <table>
           <thead>

@@ -22,6 +22,7 @@ import {
   createOrder,
   getOrder,
   invoiceShippingByOrder,
+  largestEarlierQuantity,
   listLinesOf,
   listOrderExport,
   listOrders,
@@ -29,6 +30,7 @@ import {
   shipOrder,
   type Order,
 } from './store.js';
+import { unusualQuantities } from './unusual.js';
 
 /** The status of the invoice of each order that has one, by order id. An order with no invoice is not in the map. */
 async function listInvoiceStates(pool: Context['pool'], orderIds: number[]): Promise<Map<number, 'open' | 'paid'>> {
@@ -182,7 +184,11 @@ export const orderRoutes: Route[] = [
       const mayCancelPlaced = account?.role === 'admin';
       const totals = totalsOf(order.lines, shipping.get(id) ?? null);
       const zone = shippingZone(customer.country, customer.postcode);
-      return { page: orderPage(order, totals, returns, staff, mayCancelPlaced, zone) };
+      const unusual =
+        order.status === 'draft'
+          ? unusualQuantities(order.lines, await largestEarlierQuantity(pool, order.customerId, order.id))
+          : [];
+      return { page: orderPage(order, totals, returns, staff, mayCancelPlaced, zone, unusual) };
     },
   },
   {
