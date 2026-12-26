@@ -1,7 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { formatCents, formatListPrice, parseHundredths, shortCode } from '../src/shared/text.js';
+import { formatCents, formatListPrice, formatWeight, parseHundredths, shortCode } from '../src/shared/text.js';
 
 describe('text helpers', () => {
+  it('writes a weight below 1000 g in grams', () => {
+    expect([0, 900, 999].map(formatWeight)).toEqual(['0 g', '900 g', '999 g']);
+  });
+
+  it('writes a weight of 1000 g and more in kilograms with one decimal, rounded half up', () => {
+    expect([1000, 1150, 1200, 1249, 1250, 1950, 10_000_000].map(formatWeight)).toEqual([
+      '1.0 kg',
+      '1.2 kg',
+      '1.2 kg',
+      '1.2 kg',
+      '1.3 kg',
+      '2.0 kg',
+      '10000.0 kg',
+    ]);
+  });
+
   it('writes cents as an amount', () => {
     expect([0, 5, 750, 123456, -205].map(formatCents)).toEqual(['0.00', '0.05', '7.50', '1234.56', '-2.05']);
   });
