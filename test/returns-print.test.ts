@@ -90,6 +90,7 @@ describe('credit note page', () => {
     const sent = service.requests.at(-1);
     expect(sent).toMatchObject({ title: 'Credit note', show_shipping: false, shipping_cents: 0 });
     expect(sent.number).toBeUndefined();
+    expect(sent.customer.at(-1)).toBe('United Kingdom');
     expect(sent.lines).toEqual([
       {
         description: `${product.code} ${product.name}`,

@@ -1,0 +1,39 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor approved. Applied: a customer-view test for AC4, exact br joining in AC2 and a note to make br with html, delivery note named under Non-goals, risk wording in pr.md no longer reads as a tier claim. README and docs need no change.",
+    "at": "2026-12-26T08:20:37.465Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Plan approved as sound. Took the advice to fold the access test into the one task, so all four tests are written before the implementation and the temporary revert step is gone. Searched the tests for assertions that expect only the name on the invoice page and found none.",
+    "at": "2026-12-26T08:29:35.728Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approved spec AC1-4 are met, tests and build passed, no security findings. Not complete against the current ticket: the criterion that the country is in capital letters was added after the spec and plan and is not built. A person must have the spec revised or overrule this and accept a follow-up.",
+    "at": "2026-12-26T09:00:03.250Z",
+    "verdict": "stop",
+    "subject": "code:16eaed906af9a534379b7d76934a9470cf42d1519a3ac305aeb2b9e4059d2307",
+    "ended": true
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approved as complete and safe for human review. The earlier STOP is resolved: the country in capitals is now built and tested, and the printed papers keep the stored casing. Spec AC1-4 met, tests and build passed on the present code, no security findings. The spec was not revised, so page and print differ in country casing; review.md and pr.md put this to the approver.",
+    "at": "2026-12-26T09:15:27.396Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approved. Verified evidence is complete. Display-only change: no migration, dependency, configuration or API change and no write to stored data; reverting the commits rolls it back. The country column is NOT NULL, so upper-casing it cannot fail on stored customers. The spec was not revised: page and print differ in country casing, which is left to the approver.",
+    "at": "2026-12-26T09:15:45.438Z",
+    "verdict": "approve"
+  }
+]

@@ -10,7 +10,7 @@ import { startInvoiceService, type Running } from './helpers/invoice-service.js'
 import { hashPassword } from '../src/accounts/passwords.js';
 import { createAccount, createSession } from '../src/accounts/store.js';
 import { CUSTOMER } from './helpers/fixtures.js';
-import { mainStockOf, newOrder, newProduct, placedOrder, SHIPMENT, stockOf } from './helpers/orders.js';
+import { mainStockOf, newOrder, newProduct, placedOrder, SHIPMENT, stockOf, warehouseIdNamed } from './helpers/orders.js';
 
 let app: TestApp;
 beforeAll(async () => {
@@ -134,11 +134,13 @@ describe('orders', () => {
 
   it('ships nothing when one product is short', async () => {
     const plenty = await newProduct(app, { stock: 10 });
-    const short = await newProduct(app, { stock: 1 });
+    const short = await newProduct(app, { stock: 2 });
     const order = await newOrder(app);
     await app.post(`/api/orders/${order.id}/lines`, { productId: plenty.id, quantity: 2 });
     await app.post(`/api/orders/${order.id}/lines`, { productId: short.id, quantity: 2 });
     await app.post(`/api/orders/${order.id}/place`);
+    const main = await warehouseIdNamed(app.db.pool, 'Main');
+    await app.post(`/api/products/${short.id}/stock`, { warehouseId: main, quantity: 1 });
     const response = await app.post(`/api/orders/${order.id}/ship`, SHIPMENT);
     expect(response.status).toBe(409);
     expect(response.json.error.code).toBe('not_enough_stock');
@@ -148,8 +150,10 @@ describe('orders', () => {
 
   it('ships only one of two orders for the last item at the same moment', async () => {
     for (let round = 0; round < 5; round += 1) {
-      const product = await newProduct(app, { stock: 1 });
+      const product = await newProduct(app, { stock: 2 });
       const orders = [await placedOrder(app, product.id), await placedOrder(app, product.id)];
+      const main = await warehouseIdNamed(app.db.pool, 'Main');
+      await app.post(`/api/products/${product.id}/stock`, { warehouseId: main, quantity: 1 });
       const responses = await Promise.all(orders.map((order) => app.post(`/api/orders/${order.id}/ship`, SHIPMENT)));
       expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
       expect(await stockOf(app, product.id)).toBe(0);
