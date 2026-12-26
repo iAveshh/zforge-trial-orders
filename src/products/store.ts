@@ -2,11 +2,8 @@ import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { AppError, conflict, notFound } from '../http/errors.js';
 import { MAX_ID, readText, readWhole, type Fields } from '../http/input.js';
-<<<<<<< e929fe31b6ee7fe24f2c733f92738a1dd5208c53
 import { PLACED_LINES } from '../orders/reserved.js';
-=======
 import { readBarcode } from './barcode.js';
->>>>>>> 8cce81790a5748c475df2323cdd372ee2d85cf80
 
 export interface NewProduct {
   code: string;
@@ -21,12 +18,9 @@ export interface NewProduct {
 
 export interface Product extends NewProduct {
   id: number;
-<<<<<<< e929fe31b6ee7fe24f2c733f92738a1dd5208c53
   /** Stock over all warehouses minus the pieces of placed orders; can be negative. */
   available: number;
-=======
   barcode: string | null;
->>>>>>> 8cce81790a5748c475df2323cdd372ee2d85cf80
 }
 
 // The stock of a product is its count summed over all warehouses. The old per-product column is not read.
@@ -67,7 +61,7 @@ export async function listProducts(pool: pg.Pool, search = ''): Promise<Product[
 
 /** The product with the barcode. */
 export async function findByBarcode(pool: pg.Pool, barcode: string): Promise<Product> {
-  const result = await pool.query(`SELECT ${COLUMNS} FROM products WHERE barcode = $1`, [barcode]);
+  const result = await pool.query(`SELECT ${COLUMNS} FROM ${FROM} WHERE barcode = $1`, [barcode]);
   if (!result.rows[0]) throw notFound('Product');
   return result.rows[0];
 }
@@ -151,18 +145,6 @@ function isBarcodeTaken(error: unknown): boolean {
   );
 }
 
-<<<<<<< e929fe31b6ee7fe24f2c733f92738a1dd5208c53
-    const main = await client.query(`SELECT id FROM warehouses WHERE lower(name) = 'main'`);
-    if (!main.rows[0]) throw new Error('There is no warehouse named Main');
-    await client.query('INSERT INTO product_stock (product_id, warehouse_id, quantity) VALUES ($1, $2, $3)', [
-      productId,
-      main.rows[0].id,
-      product.stock,
-    ]);
-    // Read after the Main row exists, so the answer shows the stock that was entered.
-    return (await client.query(`SELECT ${COLUMNS} FROM ${FROM} WHERE id = $1`, [productId])).rows[0];
-  });
-=======
 /** Adds a product. Its stock is counted in Main; a product whose code or barcode is taken adds nothing. */
 export async function addProduct(pool: pg.Pool, product: NewProduct): Promise<Product> {
   try {
@@ -191,11 +173,10 @@ export async function addProduct(pool: pg.Pool, product: NewProduct): Promise<Pr
         product.stock,
       ]);
       // Read after the Main row exists, so the answer shows the stock that was entered.
-      return (await client.query(`SELECT ${COLUMNS} FROM products WHERE id = $1`, [productId])).rows[0];
+      return (await client.query(`SELECT ${COLUMNS} FROM ${FROM} WHERE id = $1`, [productId])).rows[0];
     });
   } catch (error) {
     if (isBarcodeTaken(error)) throw conflict('barcode_taken', `Another product has the barcode ${product.barcode}`);
     throw error;
   }
->>>>>>> 8cce81790a5748c475df2323cdd372ee2d85cf80
 }
