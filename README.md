@@ -24,6 +24,14 @@ bash scripts/start.sh
 
 Then open http://127.0.0.1:3000 and sign in at `/sign-in` with `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Set both on the first start: with no account, nobody can sign in, and the first account is made only from these two settings when no account exists. The seed adds made-up products, customers and orders, and can be run again. Database migrations run when the application starts.
 
+## Import customers
+
+A list of new customers is imported with one command, after `npm run build` and with `DATABASE_URL` set:
+
+    node scripts/import-customers.mjs <file.csv>
+
+The file is UTF-8 and its first line is `name,email,addressLine1,addressLine2,city,postcode,country`. Each row follows the rules of the customer form. A row whose email a customer or an earlier row already has, without regard to upper and lower case, is skipped, so the same list can be imported again. The command prints each skipped line with the reason, then how many customers it added and skipped. A file that cannot be read as such a list adds nobody and ends with a non-zero exit code.
+
 ## Test and deploy
 
 | Command | What it does |
