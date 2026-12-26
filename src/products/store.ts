@@ -2,10 +2,12 @@ import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { AppError, conflict, notFound } from '../http/errors.js';
 import { MAX_ID, readText, readWhole, type Fields } from '../http/input.js';
+import { readBarcode } from './barcode.js';
 
 export interface NewProduct {
   code: string;
   name: string;
+  barcode?: string | null;
   priceCents: number;
   taxRate: number;
   stock: number;
@@ -15,10 +17,11 @@ export interface NewProduct {
 
 export interface Product extends NewProduct {
   id: number;
+  barcode: string | null;
 }
 
 // The stock of a product is its count summed over all warehouses. The old per-product column is not read.
-const COLUMNS = `id, code, name, price_cents AS "priceCents", tax_rate AS "taxRate",
+const COLUMNS = `id, code, name, barcode, price_cents AS "priceCents", tax_rate AS "taxRate",
   coalesce((SELECT sum(ps.quantity) FROM product_stock ps WHERE ps.product_id = products.id), 0) AS stock,
   reorder_level AS "reorderLevel", weight_grams AS "weightGrams"`;
 
@@ -36,6 +39,7 @@ export function readProduct(fields: Fields): NewProduct {
     stock: readWhole(fields, 'stock', 'Stock', { min: 0, max: 1_000_000 }),
     reorderLevel: readWhole(fields, 'reorderLevel', 'Reorder level', { min: 0, max: 1_000_000 }),
     weightGrams: readWhole(fields, 'weightGrams', 'Weight in grams', { min: 0, max: 10_000_000 }),
+    barcode: readBarcode(fields),
   };
 }
 
@@ -115,25 +119,47 @@ export async function setStock(
   }
 }
 
-/** Adds a product. Its stock is counted in Main; a product whose code is taken adds nothing. */
-export function addProduct(pool: pg.Pool, product: NewProduct): Promise<Product> {
-  return inTransaction(pool, async (client) => {
-    const inserted = await client.query(
-      `INSERT INTO products (code, name, price_cents, tax_rate, reorder_level, weight_grams)
-       VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (code) DO NOTHING RETURNING id`,
-      [product.code, product.name, product.priceCents, product.taxRate, product.reorderLevel, product.weightGrams],
-    );
-    if (!inserted.rows[0]) throw conflict('code_taken', `Another product has the code ${product.code}`);
-    const productId: number = inserted.rows[0].id;
+function isBarcodeTaken(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    Reflect.get(error, 'code') === '23505' &&
+    Reflect.get(error, 'constraint') === 'products_barcode_key'
+  );
+}
 
-    const main = await client.query(`SELECT id FROM warehouses WHERE lower(name) = 'main'`);
-    if (!main.rows[0]) throw new Error('There is no warehouse named Main');
-    await client.query('INSERT INTO product_stock (product_id, warehouse_id, quantity) VALUES ($1, $2, $3)', [
-      productId,
-      main.rows[0].id,
-      product.stock,
-    ]);
-    // Read after the Main row exists, so the answer shows the stock that was entered.
-    return (await client.query(`SELECT ${COLUMNS} FROM products WHERE id = $1`, [productId])).rows[0];
-  });
+/** Adds a product. Its stock is counted in Main; a product whose code or barcode is taken adds nothing. */
+export async function addProduct(pool: pg.Pool, product: NewProduct): Promise<Product> {
+  try {
+    return await inTransaction(pool, async (client) => {
+      const inserted = await client.query(
+        `INSERT INTO products (code, name, price_cents, tax_rate, reorder_level, weight_grams, barcode)
+         VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (code) DO NOTHING RETURNING id`,
+        [
+          product.code,
+          product.name,
+          product.priceCents,
+          product.taxRate,
+          product.reorderLevel,
+          product.weightGrams,
+          product.barcode ?? null,
+        ],
+      );
+      if (!inserted.rows[0]) throw conflict('code_taken', `Another product has the code ${product.code}`);
+      const productId: number = inserted.rows[0].id;
+
+      const main = await client.query(`SELECT id FROM warehouses WHERE lower(name) = 'main'`);
+      if (!main.rows[0]) throw new Error('There is no warehouse named Main');
+      await client.query('INSERT INTO product_stock (product_id, warehouse_id, quantity) VALUES ($1, $2, $3)', [
+        productId,
+        main.rows[0].id,
+        product.stock,
+      ]);
+      // Read after the Main row exists, so the answer shows the stock that was entered.
+      return (await client.query(`SELECT ${COLUMNS} FROM products WHERE id = $1`, [productId])).rows[0];
+    });
+  } catch (error) {
+    if (isBarcodeTaken(error)) throw conflict('barcode_taken', `Another product has the barcode ${product.barcode}`);
+    throw error;
+  }
 }
