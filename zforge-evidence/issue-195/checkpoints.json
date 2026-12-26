@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor approved the spec: City column after Address, order by lower(city), name, id, sort chosen from fixed strings, API unchanged. No changes needed after review.",
+    "at": "2026-12-26T14:57:14.482Z",
+    "verdict": "approve"
+  }
+]
