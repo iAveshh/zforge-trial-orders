@@ -45,7 +45,7 @@ An account that is switched off cannot sign in: `POST /api/sign-in` and `POST /s
 
 `GET /api/products` returns `{ "products": [ ... ] }`. The optional `q` query parameter returns only the products whose name or code contains the text, ignoring case; `%` and `_` are matched literally; a `+` in the URL is read as a space (form encoding), so send a literal plus as `%2B`; an empty `q` returns all products. Text longer than 200 characters or containing a zero byte is refused with `invalid_input`.
 
-`POST /api/products` adds a product and returns it. The `stock` of a product in these answers is its count summed over all warehouses (see Stock). The `stock` given here is counted in the warehouse `Main`.
+`POST /api/products` adds a product and returns it. The `stock` of a product in these answers is its count summed over all warehouses (see Stock). The `stock` given here is counted in the warehouse `Main`. Each product also has `available`: its stock over all warehouses minus the pieces of all placed orders. It is a whole number and can be negative.
 
 ```json
 {
@@ -66,7 +66,11 @@ An account that is switched off cannot sign in: `POST /api/sign-in` and `POST /s
 
 ## Stock
 
-Each product is counted in each warehouse (see Warehouses). A shipment takes its stock from the warehouse of the order, the one it was placed from; placing reserves nothing.
+Each product is counted in each warehouse (see Warehouses). A shipment takes its stock from the warehouse of the order, the one it was placed from; placing reserves the pieces there until the order is cancelled or shipped.
+
+The free stock of a warehouse is its count minus the pieces of the placed orders assigned to it.
+
+A count may be set below the reserved pieces. No new order then takes pieces in that warehouse, the shortfall also lowers `available`, and a shipment still fails when the pieces are not there. The warehouse pages, the stock report and the low-stock mark show the counted stock.
 
 `GET /api/products/:id/stock` returns `{ "stock": [ ... ] }` with one entry for every warehouse, in warehouse id order: `{ "warehouseId", "name", "quantity" }`. A warehouse with no count shows `quantity` 0. An unknown product is `not_found`.
 
@@ -160,7 +164,7 @@ The answer is 201 with `{ "productId", "fromWarehouseId", "toWarehouseId", "quan
 
 Failures, and nothing changes on any of them:
 
-- 409 `not_enough_stock` when the source warehouse holds fewer pieces than `quantity`. A warehouse with no count holds 0.
+- 409 `not_enough_stock` when `quantity` is more than the free pieces of the source warehouse. The number left in the message is the free pieces, never below 0.
 - 400 `invalid_input` for a bad field, for equal warehouses, or when the destination would hold more than 1,000,000 pieces. The source check comes first, so a short source answers 409 even when the destination is also full.
 - 404 `not_found` for an unknown product or an unknown warehouse.
 
@@ -177,8 +181,8 @@ The calls below return the order with its `deliveryNote` (`null` when there is n
 | `GET /api/orders/:id` | none | returns one order. A customer may read only its own orders; an unknown id, or for a customer another customer's order, answers 404 `not_found` |
 | `POST /api/orders` | `{ "customerId": 1, "note": "", "deliveryNote": "", "discountCode": "", "source": "phone" }` | starts a draft; `note`, `deliveryNote`, `discountCode` and `source` are optional. `deliveryNote` is at most 200 characters, a note for the driver such as "ring at the back door". `discountCode` is at most 20 characters; a blank value means no code. A code does not change any price, total or invoice. `source` is `phone` when left out or `null`: `phone`, `email` or `web`, and any other value answers 400 `invalid_input` and creates no order |
 | `POST /api/orders/:id/lines` | `{ "productId": 1, "quantity": 5 }` | adds a line to a draft |
-| `POST /api/orders/:id/place` | none | places a draft, sets the delivery date and chooses the warehouse: the first warehouse by name, letter case ignored, that holds every product of the order in the quantity it needs, else the first warehouse by name |
-| `POST /api/orders/:id/cancel` | none | cancels a draft order, or a placed order for an admin; staff cancel drafts only, and a staff cancel of a placed order is refused `403 not_allowed` |
+| `POST /api/orders/:id/place` | none | places a draft, sets the delivery date, reserves the pieces and chooses the warehouse: the first warehouse by name, letter case ignored, whose free stock covers every product of the order. Each need must also be within the product's `available`; else 409 `not_enough_stock` and the order stays a draft |
+| `POST /api/orders/:id/cancel` | none | cancels a draft order, or a placed order for an admin; staff cancel drafts only, and a staff cancel of a placed order is refused `403 not_allowed`; cancelling a placed order frees its pieces |
 | `POST /api/orders/:id/ship` | `{ "carrier": "Northern Freight", "trackingCode": "NF-000123" }` | ships a placed order and takes the stock |
 
 The unit price of a new line is the price of the product on the order customer's price list when the product is on it, else the product's normal price. The tax rate always comes from the product. Later changes to a price list or to a product price do not change existing lines.
@@ -278,7 +282,7 @@ Every failing `/api/` call answers with its HTTP status and this body:
 | `no_warehouse` | 409 | There is no warehouse to ship the order from. Nothing is saved, and the order stays a draft. | `POST /api/orders/:id/place` |
 | `not_draft` | 409 | Lines are added to an order that is not a draft. | `POST /api/orders/:id/lines` |
 | `invoiced` | 409 | The order has an invoice, so it cannot be cancelled. | `POST /api/orders/:id/cancel` |
-| `not_enough_stock` | 409 | Stock of a product in the order's warehouse is less than the order needs, or stock in the source warehouse is less than a transfer moves. The message names the product, the warehouse, the stock left and the amount needed. Nothing is shipped or moved. | `POST /api/orders/:id/ship`, `POST /api/transfers` |
+| `not_enough_stock` | 409 | Placing: a product's need is above what is available, or no one warehouse has enough free stock for the whole order. Shipping: the order's warehouse holds less than the order needs. Transfer: the source warehouse has fewer free pieces than asked. Nothing is saved, shipped or moved. | `POST /api/orders/:id/place`, `POST /api/orders/:id/ship`, `POST /api/transfers` |
 | `return_not_allowed` | 409 | A return that the return rules forbid: the order is not shipped, the return is outside the 30 days after shipping (or before it), it lists no line or a line of another order, a quantity is not above zero, or more pieces than were shipped and not yet returned. Nothing is saved. | `POST /api/orders/:id/returns` |
 | `not_paid` | 409 | The invoice of the return's order is missing or not paid, so the return cannot be refunded. Nothing is saved. | `POST /api/returns/:id/refund` |
 | `already_refunded` | 409 | The return was already refunded. Nothing changes. | `POST /api/returns/:id/refund` |

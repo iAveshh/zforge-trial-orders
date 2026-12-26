@@ -237,7 +237,7 @@ describe('stock of new products, sums and shipments', () => {
     await app.post(`/api/products/${created.json.id}/stock`, { warehouseId: east.json.id, quantity: 5 });
     const order = await placedOrder(app, created.json.id, 5);
     expect(order.warehouseName).toBe('East');
-    // The count in East falls after the order is placed; placing reserved nothing.
+    // The count in East falls after the order is placed; a count may fall below the reserved pieces.
     await app.post(`/api/products/${created.json.id}/stock`, { warehouseId: east.json.id, quantity: 1 });
 
     const refused = await app.post(`/api/orders/${order.id}/ship`, SHIPMENT);

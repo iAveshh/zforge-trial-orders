@@ -7,7 +7,7 @@ import { send } from './helpers/access.js';
 import { adminSession, startApp, type TestApp } from './helpers/app.js';
 import { createTestDatabase } from './helpers/database.js';
 import { CUSTOMER } from './helpers/fixtures.js';
-import { newOrder, newProduct, placedOrder, SHIPMENT } from './helpers/orders.js';
+import { newOrder, newProduct, placedOrder, SHIPMENT, warehouseIdNamed } from './helpers/orders.js';
 
 const ORDER: Order = {
   id: 42,
@@ -102,8 +102,10 @@ describe('the e-mails saved by the other order changes', () => {
   });
 
   it('saves no shipped e-mail when there is not enough stock to ship', async () => {
-    const product = await newProduct(app, { stock: 1 });
+    const product = await newProduct(app, { stock: 2 });
     const order = await placedOrder(app, product.id, 2);
+    const main = await warehouseIdNamed(app.db.pool, 'Main');
+    await app.post(`/api/products/${product.id}/stock`, { warehouseId: main, quantity: 1 });
     const before = await emailCount(order.id);
     const refused = await app.post(`/api/orders/${order.id}/ship`, SHIPMENT);
     expect(refused.status).toBe(409);
