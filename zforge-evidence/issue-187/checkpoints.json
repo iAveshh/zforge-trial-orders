@@ -5,5 +5,12 @@
     "summary": "Advisor approved the design. Applied: acceptance criterion 5 limited to the table column heading; checked that no test or API doc depends on the old cell text or heading; noted no API, migration, flag or logging change; wrote pr.md.",
     "at": "2026-12-26T13:13:43.336Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Approve. Asked for two checks before storing: docs/api.md matches (they describe the API field, barcode weights and shipping, not the products page display) and existing tests reading the products page (none assert the weight cell or the Weight (g) heading). Both clean, so the plan is unchanged.",
+    "at": "2026-12-26T13:30:00.530Z",
+    "verdict": "approve"
   }
 ]
