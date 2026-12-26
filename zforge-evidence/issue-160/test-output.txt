@@ -10,10 +10,10 @@ $ bash scripts/test.sh
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-orders/zforge-trial-orders[39m
 
- [31m❯[39m [30m[45m admin [49m[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 784[2mms[22m[39m
+ [31m❯[39m [30m[45m admin [49m[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 837[2mms[22m[39m
    [31m❯[39m shutdown [2m(2)[22m
-[31m     [31m×[31m ends about 5 seconds after SIGTERM with half-sent headers[39m[32m 150[2mms[22m[39m
-[31m     [31m×[31m ends about 5 seconds after SIGTERM with half-sent body[39m[32m 153[2mms[22m[39m
+[31m     [31m×[31m ends about 5 seconds after SIGTERM with half-sent headers[39m[32m 141[2mms[22m[39m
+[31m     [31m×[31m ends about 5 seconds after SIGTERM with half-sent body[39m[32m 150[2mms[22m[39m
 [90mstdout[2m | test/admin-accounts.test.ts[2m > [22m[2mswitched-off accounts: sign-in and sessions[2m > [22m[2manswers the same wrong_credentials on both sign-in routes for an account that is switched off
 [22m[39mwrong credentials
 
@@ -26,17 +26,17 @@ $ bash scripts/test.sh
 [90mstdout[2m | test/admin-accounts.test.ts[2m > [22m[2mswitched-off accounts: sign-in and sessions[2m > [22m[2manswers the same wrong_credentials on both sign-in routes for an account that is switched off
 [22m[39mwrong credentials
 
- [32m✓[39m [30m[45m admin [49m[39m test/admin-accounts.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 8345[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/admin-accounts.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 8147[2mms[22m[39m
    [32m✓[39m switched-off accounts: sign-in and sessions [2m(6)[22m
-     [33m[2m✓[22m[39m refuses a switched-off account with its correct password, with the same error and log line as a wrong password[33m 921[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses a session of an account that is switched off with 401 sign_in_required on the next request[33m 454[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the same wrong_credentials on both sign-in routes for an account that is switched off[33m 1357[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses a sign-in that waits on a switch-off, and writes no session[33m 579[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a switched-off account with its correct password, with the same error and log line as a wrong password[33m 951[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a session of an account that is switched off with 401 sign_in_required on the next request[33m 517[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the same wrong_credentials on both sign-in routes for an account that is switched off[33m 1361[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a sign-in that waits on a switch-off, and writes no session[33m 513[2mms[22m[39m
    [32m✓[39m admin switches accounts on and off [2m(9)[22m
-     [33m[2m✓[22m[39m creates nothing when the caller is switched off while the password is being hashed[33m 393[2mms[22m[39m
+     [33m[2m✓[22m[39m creates nothing when the caller is switched off while the password is being hashed[33m 403[2mms[22m[39m
    [32m✓[39m the add-account form on the admin accounts page [2m(4)[22m
-     [33m[2m✓[22m[39m answers each refusal the way POST /api/accounts does for the same input, and creates nothing[33m 590[2mms[22m[39m
-     [33m[2m✓[22m[39m creates an account from the form and redirects to the page, for a customer and for a blank customer on staff[33m 576[2mms[22m[39m
+     [33m[2m✓[22m[39m answers each refusal the way POST /api/accounts does for the same input, and creates nothing[33m 568[2mms[22m[39m
+     [33m[2m✓[22m[39m creates an account from the form and redirects to the page, for a customer and for a blank customer on staff[33m 551[2mms[22m[39m
 [90mstdout[2m | test/accounts.test.ts[2m > [22m[2msign-in routes[2m > [22m[2msigns in through the API: 200, the body is exactly { ok: true }, and the token is only in the cookie
 [22m[39msigned in
 
@@ -76,323 +76,335 @@ $ bash scripts/test.sh
 [90mstdout[2m | test/accounts.test.ts[2m > [22m[2msign-in routes[2m > [22m[2msigns out: 204 deletes the session and clears the cookie; with no or an unknown cookie it is still 204
 [22m[39msigned in
 
- [32m✓[39m [30m[45m admin [49m[39m test/returns-print.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 13252[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-print.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 13264[2mms[22m[39m
    [32m✓[39m invoice service disagrees or does not answer [2m(8)[22m
-     [33m[2m✓[22m[39m answers 502 "did not answer" for an error status (AC8)[33m 318[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 502 "did not answer" for a bad answer (AC8)[33m 332[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 502 "did not answer" when the service never answers (AC8)[33m 10251[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/health.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 7844[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 502 with the message and no credit note when its totals differ (AC7)[33m 338[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses an answer whose the total alone differs (AC7)[33m 333[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 502 "did not answer" when the service never answers (AC8)[33m 10211[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/health.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 7601[2mms[22m[39m
    [32m✓[39m health with the database and the invoice service [2m(7)[22m
-     [33m[2m✓[22m[39m answers 503 when the invoice service is stopped[33m 565[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 within 3 seconds when the invoice service never answers[33m 2215[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 within 3 seconds when the database query never answers[33m 2266[2mms[22m[39m
-     [33m[2m✓[22m[39m gives the query a 2 second timeout and waits about that long[33m 2266[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/request-logging.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 4490[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 when the invoice service is stopped[33m 499[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 within 3 seconds when the invoice service never answers[33m 2153[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 within 3 seconds when the database query never answers[33m 2270[2mms[22m[39m
+     [33m[2m✓[22m[39m gives the query a 2 second timeout and waits about that long[33m 2273[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/request-logging.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 4460[2mms[22m[39m
    [32m✓[39m the request log [2m(14)[22m
-     [33m[2m✓[22m[39m writes one line per request with the four fields and no query string[33m 601[2mms[22m[39m
-     [33m[2m✓[22m[39m logs a foreign-origin POST once with its matched path[33m 386[2mms[22m[39m
-     [33m[2m✓[22m[39m logs a client that aborts mid-request exactly once[33m 540[2mms[22m[39m
+     [33m[2m✓[22m[39m writes one line per request with the four fields and no query string[33m 612[2mms[22m[39m
+     [33m[2m✓[22m[39m writes no line for GET /health[33m 301[2mms[22m[39m
+     [33m[2m✓[22m[39m logs an unmatched URL as (unmatched) without its typed text[33m 305[2mms[22m[39m
+     [33m[2m✓[22m[39m logs a client that aborts mid-request exactly once[33m 628[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps the request log of the test helper off standard output[33m 353[2mms[22m[39m
 [90mstdout[2m | test/access-gate.test.ts[2m > [22m[2mwithout a session[2m > [22m[2mkeeps GET /sign-in and POST /sign-in open
 [22m[39mwrong credentials
 
 [90mstdout[2m | test/access-gate.test.ts[2m > [22m[2mwithout a session[2m > [22m[2mkeeps POST /api/sign-in open
 [22m[39mwrong credentials
 
- [32m✓[39m [30m[45m admin [49m[39m test/reservation.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 4851[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/reservation.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 4824[2mms[22m[39m
    [32m✓[39m available stock [2m(3)[22m
-     [33m[2m✓[22m[39m subtracts the lines of placed orders only, in the API and on the page[33m 673[2mms[22m[39m
+     [33m[2m✓[22m[39m subtracts the lines of placed orders only, in the API and on the page[33m 736[2mms[22m[39m
    [32m✓[39m placing reserves stock [2m(9)[22m
-     [33m[2m✓[22m[39m refuses a need above what is available, lines of one product added up[33m 352[2mms[22m[39m
-     [33m[2m✓[22m[39m frees the pieces of a cancelled order for another one[33m 345[2mms[22m[39m
-     [33m[2m✓[22m[39m places only one of two orders for the last pieces at the same moment[33m 303[2mms[22m[39m
-     [33m[2m✓[22m[39m places two orders naming two products in opposite order without a deadlock[33m 823[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a need above what is available, lines of one product added up[33m 370[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a product that no single warehouse covers, though the total does[33m 315[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses an order that no warehouse covers as a whole[33m 335[2mms[22m[39m
+     [33m[2m✓[22m[39m places two orders naming two products in opposite order without a deadlock[33m 733[2mms[22m[39m
    [32m✓[39m transfers move free pieces only [2m(2)[22m
-     [33m[2m✓[22m[39m never leaves reserved pieces uncovered when a transfer races a placing[33m 321[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/access-gate.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 4143[2mms[22m[39m
+     [33m[2m✓[22m[39m never leaves reserved pieces uncovered when a transfer races a placing[33m 366[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/access-gate.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 4445[2mms[22m[39m
    [32m✓[39m without a session [2m(11)[22m
-     [33m[2m✓[22m[39m sends every route of the real route list to sign-in or 401, with every spelling[33m 557[2mms[22m[39m
-     [33m[2m✓[22m[39m keeps GET /sign-in and POST /sign-in open[33m 634[2mms[22m[39m
-     [33m[2m✓[22m[39m keeps POST /api/sign-in open[33m 447[2mms[22m[39m
-     [33m[2m✓[22m[39m answers POST /api/sign-out 204 and deletes the session of a cookie[33m 450[2mms[22m[39m
-     [33m[2m✓[22m[39m answers a request with a session of an expired row like one with no session[33m 363[2mms[22m[39m
+     [33m[2m✓[22m[39m sends every route of the real route list to sign-in or 401, with every spelling[33m 660[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps GET /sign-in and POST /sign-in open[33m 704[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps POST /api/sign-in open[33m 405[2mms[22m[39m
+     [33m[2m✓[22m[39m answers POST /api/sign-out 204 and deletes the session of a cookie[33m 408[2mms[22m[39m
+     [33m[2m✓[22m[39m answers a request with a session of an expired row like one with no session[33m 448[2mms[22m[39m
    [32m✓[39m with a session [2m(4)[22m
-     [33m[2m✓[22m[39m answers GET /health 503 down within 5 s when the database is down, and does no session lookup[33m 474[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/accounts.test.ts [2m([22m[2m69 tests[22m[2m)[22m[33m 24956[2mms[22m[39m
+     [33m[2m✓[22m[39m answers GET /health 503 down within 5 s when the database is down, and does no session lookup[33m 426[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/accounts.test.ts [2m([22m[2m69 tests[22m[2m)[22m[33m 24492[2mms[22m[39m
    [32m✓[39m migration 014: accounts and sessions [2m(5)[22m
-     [33m[2m✓[22m[39m creates accounts with the expected columns[33m 301[2mms[22m[39m
+     [33m[2m✓[22m[39m creates accounts with the expected columns[33m 386[2mms[22m[39m
    [32m✓[39m sign-in service [2m(5)[22m
-     [33m[2m✓[22m[39m returns a token for the correct pair[33m 680[2mms[22m[39m
-     [33m[2m✓[22m[39m gives the same 401 for every malformed or wrong input, without a database lookup[33m 993[2mms[22m[39m
-     [33m[2m✓[22m[39m matches the email ignoring letter case and surrounding spaces[33m 552[2mms[22m[39m
+     [33m[2m✓[22m[39m returns a token for the correct pair[33m 692[2mms[22m[39m
+     [33m[2m✓[22m[39m gives the same 401 for every malformed or wrong input, without a database lookup[33m 995[2mms[22m[39m
+     [33m[2m✓[22m[39m matches the email ignoring letter case and surrounding spaces[33m 558[2mms[22m[39m
      [33m[2m✓[22m[39m uses the password exactly as sent[33m 728[2mms[22m[39m
-     [33m[2m✓[22m[39m logs no email, password or token[33m 811[2mms[22m[39m
+     [33m[2m✓[22m[39m logs no email, password or token[33m 723[2mms[22m[39m
    [32m✓[39m first account bootstrap [2m(8)[22m
-     [33m[2m✓[22m[39m creates one account from both settings, and a second call creates nothing more[33m 560[2mms[22m[39m
-     [33m[2m✓[22m[39m gives the first account the role admin and no customer[33m 348[2mms[22m[39m
-     [33m[2m✓[22m[39m creates exactly one account when two starts run at the same time[33m 373[2mms[22m[39m
-     [33m[2m✓[22m[39m changes nothing when an account already exists[33m 535[2mms[22m[39m
-     [33m[2m✓[22m[39m logs no password or email when the account is created[33m 362[2mms[22m[39m
+     [33m[2m✓[22m[39m creates one account from both settings, and a second call creates nothing more[33m 538[2mms[22m[39m
+     [33m[2m✓[22m[39m gives the first account the role admin and no customer[33m 336[2mms[22m[39m
+     [33m[2m✓[22m[39m creates exactly one account when two starts run at the same time[33m 393[2mms[22m[39m
+     [33m[2m✓[22m[39m changes nothing when an account already exists[33m 558[2mms[22m[39m
    [32m✓[39m sign-in routes [2m(6)[22m
-     [33m[2m✓[22m[39m signs in through the API: 200, the body is exactly { ok: true }, and the token is only in the cookie[33m 749[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the same 401 wrong_credentials for every malformed or wrong input[33m 913[2mms[22m[39m
-     [33m[2m✓[22m[39m shows the sign-in page with the form[33m 406[2mms[22m[39m
-     [33m[2m✓[22m[39m signs in from the form: 303 to /, with the cookie; a wrong pair is a 401 page with no cookie[33m 769[2mms[22m[39m
-     [33m[2m✓[22m[39m signs out: 204 deletes the session and clears the cookie; with no or an unknown cookie it is still 204[33m 643[2mms[22m[39m
-     [33m[2m✓[22m[39m redirects the existing pages to sign-in with no cookie[33m 451[2mms[22m[39m
+     [33m[2m✓[22m[39m signs in through the API: 200, the body is exactly { ok: true }, and the token is only in the cookie[33m 755[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the same 401 wrong_credentials for every malformed or wrong input[33m 938[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the sign-in page with the form[33m 399[2mms[22m[39m
+     [33m[2m✓[22m[39m signs in from the form: 303 to /, with the cookie; a wrong pair is a 401 page with no cookie[33m 779[2mms[22m[39m
+     [33m[2m✓[22m[39m signs out: 204 deletes the session and clears the cookie; with no or an unknown cookie it is still 204[33m 614[2mms[22m[39m
+     [33m[2m✓[22m[39m redirects the existing pages to sign-in with no cookie[33m 474[2mms[22m[39m
    [32m✓[39m account creation over HTTP [2m(9)[22m
-     [33m[2m✓[22m[39m lets an admin add an account: 201 with its id, email, role and customerId[33m 716[2mms[22m[39m
-     [33m[2m✓[22m[39m creates an account that signs in and reads its own role from GET /api/me[33m 693[2mms[22m[39m
-     [33m[2m✓[22m[39m never logs or returns the password or its stored hash, on a 201 or a 409[33m 908[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 403 not_allowed to a staff or customer session and creates nothing[33m 674[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the body checks before the sign-in and admin checks[33m 499[2mms[22m[39m
-     [33m[2m✓[22m[39m lets exactly one of two requests with the same new email through, and makes one row[33m 736[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 400 invalid_input for a customer id that is missing, unknown, or on an admin, and creates nothing[33m 673[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses a customer removed between the check and the insert as 400 invalid_input, not a database error[33m 412[2mms[22m[39m
+     [33m[2m✓[22m[39m lets an admin add an account: 201 with its id, email, role and customerId[33m 657[2mms[22m[39m
+     [33m[2m✓[22m[39m creates an account that signs in and reads its own role from GET /api/me[33m 703[2mms[22m[39m
+     [33m[2m✓[22m[39m never logs or returns the password or its stored hash, on a 201 or a 409[33m 1011[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 403 not_allowed to a staff or customer session and creates nothing[33m 705[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the body checks before the sign-in and admin checks[33m 523[2mms[22m[39m
+     [33m[2m✓[22m[39m lets exactly one of two requests with the same new email through, and makes one row[33m 787[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 400 invalid_input for a customer id that is missing, unknown, or on an admin, and creates nothing[33m 567[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a customer removed between the check and the insert as 400 invalid_input, not a database error[33m 388[2mms[22m[39m
    [32m✓[39m admin account creation rules [2m(9)[22m
-     [33m[2m✓[22m[39m creates an admin or staff account with no customer id, whether the field is left out or null[33m 1084[2mms[22m[39m
-     [33m[2m✓[22m[39m creates a customer account with its customer id and returns it[33m 369[2mms[22m[39m
-     [33m[2m✓[22m[39m stores and returns the email trimmed and lower-cased[33m 389[2mms[22m[39m
+     [33m[2m✓[22m[39m creates an admin or staff account with no customer id, whether the field is left out or null[33m 1139[2mms[22m[39m
+     [33m[2m✓[22m[39m creates a customer account with its customer id and returns it[33m 496[2mms[22m[39m
+     [33m[2m✓[22m[39m stores and returns the email trimmed and lower-cased[33m 382[2mms[22m[39m
    [32m✓[39m password hashing [2m(6)[22m
-     [33m[2m✓[22m[39m verifies the password that was hashed and refuses another[33m 838[2mms[22m[39m
-     [33m[2m✓[22m[39m gives two different hashes for the same password, because the salt is random[33m 567[2mms[22m[39m
-     [33m[2m✓[22m[39m stores the scrypt parameters, the 16-byte salt and the 64-byte key[33m 357[2mms[22m[39m
-     [33m[2m✓[22m[39m computes the dummy hash once and it is a valid stored string[33m 381[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/product-stock.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 3285[2mms[22m[39m
-   [32m✓[39m stock per warehouse API [2m(8)[22m
-     [33m[2m✓[22m[39m lists every warehouse in id order, with 0 where there is no count[33m 636[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders.test.ts [2m([22m[2m84 tests[22m[2m)[22m[33m 3930[2mms[22m[39m
+     [33m[2m✓[22m[39m verifies the password that was hashed and refuses another[33m 887[2mms[22m[39m
+     [33m[2m✓[22m[39m gives two different hashes for the same password, because the salt is random[33m 571[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/payments.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 3718[2mms[22m[39m
+   [32m✓[39m POST /api/payments [2m(13)[22m
+     [33m[2m✓[22m[39m refuses in a fixed order, and charges and saves nothing[33m 409[2mms[22m[39m
+   [32m✓[39m the invoice page [2m(2)[22m
+     [33m[2m✓[22m[39m shows what was paid and what is open, to staff and to the customer[33m 326[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders.test.ts [2m([22m[2m84 tests[22m[2m)[22m[33m 3397[2mms[22m[39m
    [32m✓[39m orders [2m(22)[22m
-     [33m[2m✓[22m[39m ships only one of two orders for the last item at the same moment[33m 458[2mms[22m[39m
+     [33m[2m✓[22m[39m ships only one of two orders for the last item at the same moment[33m 417[2mms[22m[39m
 [90mstdout[2m | test/invoices.test.ts[2m > [22m[2mpayments[2m > [22m[2mrecords a declined and a failed payment and leaves the invoice open
-[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=declined reference=pay_31567dd7-2cb5-419f-abcb-b484f08b8ccb
+[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=declined reference=pay_b388de70-e5f7-4877-aaa5-0798797134b9
 
 [90mstdout[2m | test/invoices.test.ts[2m > [22m[2mpayments[2m > [22m[2mrecords a declined and a failed payment and leaves the invoice open
-[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=error reference=pay_a5f3b469-97d0-468c-9da0-b36d6ff0cd4d
+[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=error reference=pay_597562b8-c6b5-412c-8664-bfa547b4d094
 
 [90mstdout[2m | test/invoices.test.ts[2m > [22m[2minvoice pages[2m > [22m[2mmakes an invoice and pays it through the forms
-[22m[39mpayment failed invoice=INV-2026-00027 order=29 customer=29 amountCents=3750 status=declined reference=pay_f515b8d7-73f1-4246-ab99-58ea424b5fa9
+[22m[39mpayment failed invoice=INV-2026-00027 order=29 customer=29 amountCents=3750 status=declined reference=pay_2d9102fc-25b3-41e2-adbd-79cff39bd9a3
 
- [32m✓[39m [30m[45m admin [49m[39m test/invoices.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 2824[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-paging.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 3566[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/invoices.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 3138[2mms[22m[39m
    [32m✓[39m invoices [2m(5)[22m
-     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[33m 590[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-paging.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 3518[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/payments.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 3682[2mms[22m[39m
-   [32m✓[39m POST /api/payments [2m(13)[22m
-     [33m[2m✓[22m[39m charges once and splits the amount in proportion, in ascending invoice id[33m 331[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses in a fixed order, and charges and saves nothing[33m 342[2mms[22m[39m
-   [32m✓[39m payments at the same moment [2m(3)[22m
-     [33m[2m✓[22m[39m never takes more than is open[33m 320[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/transfers.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 2905[2mms[22m[39m
-   [32m✓[39m transfers API [2m(10)[22m
-     [33m[2m✓[22m[39m moves the pieces and answers 201 with the counts after the move[33m 479[2mms[22m[39m
-   [32m✓[39m transfers concurrency [2m(3)[22m
-     [33m[2m✓[22m[39m lets opposite transfers of one product run at the same time, with rows that exist, without a deadlock[33m 528[2mms[22m[39m
-     [33m[2m✓[22m[39m answers both opposite transfers 409 when neither warehouse has a row yet, without a deadlock[33m 369[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 3181[2mms[22m[39m
-   [32m✓[39m the e-mail and its order change are saved together or not at all [2m(2)[22m
-     [33m[2m✓[22m[39m rolls back the placing when the e-mail cannot be saved[33m 314[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-warehouse.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2691[2mms[22m[39m
+     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[33m 687[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 2756[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/product-stock.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 3744[2mms[22m[39m
+   [32m✓[39m stock per warehouse API [2m(8)[22m
+     [33m[2m✓[22m[39m lists every warehouse in id order, with 0 where there is no count[33m 546[2mms[22m[39m
+     [33m[2m✓[22m[39m writes a new count in one statement that names product_stock[33m 306[2mms[22m[39m
+   [32m✓[39m a count that races a shipment [2m(2)[22m
+     [33m[2m✓[22m[39m ends at the count minus the shipped pieces when the shipment commits last (the absolute count is overwritten)[33m 428[2mms[22m[39m
+     [33m[2m✓[22m[39m ends at the count when the count commits last, and never goes negative[33m 308[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-warehouse.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2854[2mms[22m[39m
    [32m✓[39m placing an order chooses its warehouse [2m(7)[22m
-     [33m[2m✓[22m[39m picks the first warehouse by name, letter case ignored, that holds the whole order (East)[33m 636[2mms[22m[39m
-     [33m[2m✓[22m[39m counts a product with no stock row in a warehouse as 0 there[33m 311[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/staff-session.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2312[2mms[22m[39m
-   [32m✓[39m a staff session answers every route as an admin does (criterion 3) [2m(5)[22m
-     [33m[2m✓[22m[39m answers every GET route, in every spelling, the same for a staff session as for an admin session[33m 786[2mms[22m[39m
-     [33m[2m✓[22m[39m never answers a staff session 401 or 403, on any route, except POST /api/accounts (an admin-only rule)[33m 827[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-invoice-state.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2311[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-api.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 2292[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-overdue.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 2041[2mms[22m[39m
-   [32m✓[39m order list: the Overdue mark on placed orders past their delivery date [2m(7)[22m
-     [33m[2m✓[22m[39m marks a placed order whose delivery date is in the past[33m 580[2mms[22m[39m
-     [33m[2m✓[22m[39m does not mark a cancelled order, even with a past delivery date[33m 336[2mms[22m[39m
-     [33m[2m✓[22m[39m shows the mark to a customer on its own list, and the staff row for the same order matches[33m 489[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-status-filter.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2123[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/access-customer.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2051[2mms[22m[39m
-   [32m✓[39m a customer account changes nothing and reads only its own list (criteria 6 and 7) [2m(5)[22m
-     [33m[2m✓[22m[39m answers 403 not_allowed to every route that changes data, in every spelling, and changes no row[33m 370[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-page-source.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1780[2mms[22m[39m
-   [32m✓[39m order page: the source of the order [2m(3)[22m
-     [33m[2m✓[22m[39m offers phone, email and web in the new-order form, with phone selected[33m 497[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-status-counts.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1865[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/me.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2572[2mms[22m[39m
+     [33m[2m✓[22m[39m picks the first warehouse by name, letter case ignored, that holds the whole order (East)[33m 639[2mms[22m[39m
+     [33m[2m✓[22m[39m picks the first warehouse by name, letter case ignored, that holds the whole order (east)[33m 301[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/transfers.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 3773[2mms[22m[39m
+   [32m✓[39m transfers API [2m(10)[22m
+     [33m[2m✓[22m[39m moves the pieces and answers 201 with the counts after the move[33m 620[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 404 not_found for an unknown toWarehouseId, and changes nothing[33m 337[2mms[22m[39m
+   [32m✓[39m transfers concurrency [2m(3)[22m
+     [33m[2m✓[22m[39m lets opposite transfers of one product run at the same time, with rows that exist, without a deadlock[33m 534[2mms[22m[39m
+     [33m[2m✓[22m[39m answers both opposite transfers 409 when neither warehouse has a row yet, without a deadlock[33m 402[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/me.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2197[2mms[22m[39m
    [32m✓[39m GET /api/me [2m(6)[22m
-     [33m[2m✓[22m[39m answers 401 sign_in_required with no cookie[33m 493[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the admin with email, role and a null customerId[33m 519[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the staff account with role staff and a null customerId[33m 582[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the customer account with its role and customer id[33m 386[2mms[22m[39m
-     [33m[2m✓[22m[39m never returns the password hash or the token[33m 440[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/warehouses-page.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 2365[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-read.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1847[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/account-roles-migration.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1720[2mms[22m[39m
-   [32m✓[39m migration 015 account roles [2m(2)[22m
-     [33m[2m✓[22m[39m makes an account that existed before migration 016 active[33m 301[2mms[22m[39m
-     [33m[2m✓[22m[39m gives an account that existed before the migration the role admin, and it can still sign in[33m 801[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-web.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1743[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-download-button.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1738[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-csv.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 1621[2mms[22m[39m
-   [32m✓[39m order export rows [2m(2)[22m
-     [33m[2m✓[22m[39m has one row per order, newest first, with the totals[33m 304[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/cancel-rights.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1620[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1606[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1723[2mms[22m[39m
-   [32m✓[39m a failing invoice service [2m(5)[22m
-     [33m[2m✓[22m[39m gives 502 and saves nothing when it is down[33m 635[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/warehouses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1783[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 401 sign_in_required with no cookie[33m 520[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the admin with email, role and a null customerId[33m 468[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the staff account with role staff and a null customerId[33m 394[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the customer account with its role and customer id[33m 375[2mms[22m[39m
+     [33m[2m✓[22m[39m never returns the password hash or the token[33m 329[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/staff-session.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2632[2mms[22m[39m
+   [32m✓[39m a staff session answers every route as an admin does (criterion 3) [2m(5)[22m
+     [33m[2m✓[22m[39m answers every GET route, in every spelling, the same for a staff session as for an admin session[33m 945[2mms[22m[39m
+     [33m[2m✓[22m[39m never answers a staff session 401 or 403, on any route, except POST /api/accounts (an admin-only rule)[33m 903[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-invoice-state.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2288[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-overdue.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 2298[2mms[22m[39m
+   [32m✓[39m order list: the Overdue mark on placed orders past their delivery date [2m(7)[22m
+     [33m[2m✓[22m[39m marks a placed order whose delivery date is in the past[33m 601[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the mark to a customer on its own list, and the staff row for the same order matches[33m 601[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-status-counts.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1891[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-status-filter.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2216[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/warehouses-page.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 1875[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-api.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 2361[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/access-customer.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2043[2mms[22m[39m
+   [32m✓[39m a customer account changes nothing and reads only its own list (criteria 6 and 7) [2m(5)[22m
+     [33m[2m✓[22m[39m answers 403 not_allowed to every route that changes data, in every spelling, and changes no row[33m 375[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-read.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1877[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-web.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1912[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/warehouses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1396[2mms[22m[39m
    [32m✓[39m warehouses table [2m(3)[22m
-     [33m[2m✓[22m[39m has the Main warehouse in Millbrook from the start, and only that one[33m 631[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-refund.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1482[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/access-pages.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1633[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/access-ownership.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1598[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/price-list-pages.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1293[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/heavy-shipping.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1343[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-page-warehouse.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1244[2mms[22m[39m
+     [33m[2m✓[22m[39m has the Main warehouse in Millbrook from the start, and only that one[33m 385[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-csv.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 1751[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-page-source.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 2008[2mms[22m[39m
+   [32m✓[39m order page: the source of the order [2m(3)[22m
+     [33m[2m✓[22m[39m offers phone, email and web in the new-order form, with phone selected[33m 520[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/account-roles-migration.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1957[2mms[22m[39m
+   [32m✓[39m migration 015 account roles [2m(2)[22m
+     [33m[2m✓[22m[39m makes an account that existed before migration 016 active[33m 454[2mms[22m[39m
+     [33m[2m✓[22m[39m gives an account that existed before the migration the role admin, and it can still sign in[33m 762[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/cancel-rights.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1701[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-download-button.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1865[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1342[2mms[22m[39m
+   [32m✓[39m returns report from the database [2m(2)[22m
+     [33m[2m✓[22m[39m gives the refunds of a product as the order returns answer them, before and after a refund (AC4)[33m 304[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-refund.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1497[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/access-ownership.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1641[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/access-pages.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1622[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1263[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/heavy-shipping.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1199[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1700[2mms[22m[39m
+   [32m✓[39m a failing invoice service [2m(5)[22m
+     [33m[2m✓[22m[39m gives 502 and saves nothing when it is down[33m 712[2mms[22m[39m
+     [33m[2m✓[22m[39m gives 502 and saves nothing when it answers with an error[33m 311[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/payment-failed-log.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1195[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-page-warehouse.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1171[2mms[22m[39m
    [32m✓[39m order page: the warehouse of the order [2m(3)[22m
-     [33m[2m✓[22m[39m shows the warehouse a placed order ships from, and that none is chosen for a draft[33m 783[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-list-city.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1244[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1059[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/product-barcode.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 1120[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/customer-page.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1035[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/free-shipping.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1042[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/payment-failed-log.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1141[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/payments-open.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1043[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/price-lists.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 1190[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1083[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/discount-code.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 978[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/stock-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1229[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-web-refund-refusals.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 904[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-status-page.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 901[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 852[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/product-stock-migration.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1001[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the warehouse a placed order ships from, and that none is chosen for a draft[33m 658[2mms[22m[39m
+     [33m[2m✓[22m[39m has no warehouse selector or input on a draft or a placed order[33m 376[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/stock-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1132[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1046[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/price-list-pages.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1501[2mms[22m[39m
+   [32m✓[39m price list count with zero or one list [2m(2)[22m
+     [33m[2m✓[22m[39m says there are 0 price lists and shows no table when there are none[33m 314[2mms[22m[39m
+     [33m[2m✓[22m[39m says 1 price list, not 1 price lists, when there is one[33m 312[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/price-lists.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 1068[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-list-city.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1148[2mms[22m[39m
+   [32m✓[39m order list city column [2m(4)[22m
+     [33m[2m✓[22m[39m shows the City header and only the own city to a customer[33m 303[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/product-barcode.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 1095[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/payments-open.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1090[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/customer-page.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 967[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/free-shipping.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1064[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-status-page.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1024[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 801[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/discount-code.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1034[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/products-price-display.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 987[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/product-stock-migration.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 838[2mms[22m[39m
    [32m✓[39m migration 009 product_stock [2m(3)[22m
-     [33m[2m✓[22m[39m refuses to run, and creates nothing, when no warehouse is named Main[33m 344[2mms[22m[39m
-     [33m[2m✓[22m[39m gives each product its stock in Main, and no stock in another warehouse[33m 380[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/delivery-note-migration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 784[2mms[22m[39m
-   [32m✓[39m migration 019 delivery_note [2m(2)[22m
-     [33m[2m✓[22m[39m adds a nullable delivery_note column of at most 200 characters, and leaves existing orders null[33m 429[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses a delivery note of 201 characters and accepts one of 200[33m 353[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-page-discount-code.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 694[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses to run, and creates nothing, when no warehouse is named Main[33m 361[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-web-refund-refusals.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 998[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-page-discount-code.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 939[2mms[22m[39m
    [32m✓[39m order page: the discount code of the order [2m(2)[22m
-     [33m[2m✓[22m[39m shows the discount code of an order that has one[33m 525[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/products-price-display.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 809[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 684[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-rows.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 725[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-warehouse-migration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 646[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the discount code of an order that has one[33m 643[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/delivery-note-migration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 829[2mms[22m[39m
+   [32m✓[39m migration 019 delivery_note [2m(2)[22m
+     [33m[2m✓[22m[39m adds a nullable delivery_note column of at most 200 characters, and leaves existing orders null[33m 472[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a delivery note of 201 characters and accepts one of 200[33m 354[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-warehouse-migration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 731[2mms[22m[39m
    [32m✓[39m migration 012 order_warehouse [2m(2)[22m
-     [33m[2m✓[22m[39m refuses to run, and adds no column, when no warehouse is named Main[33m 380[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 676[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/warehouse-fixtures.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 628[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-line-prices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 675[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-migration.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 408[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses to run, and adds no column, when no warehouse is named Main[33m 357[2mms[22m[39m
+     [33m[2m✓[22m[39m gives each placed order Main, and leaves the drafts without a warehouse[33m 372[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 760[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 634[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-line-prices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 481[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-rows.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 697[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/warehouse-fixtures.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 608[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-migration.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 511[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/payments-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 392[2mms[22m[39m
+   [32m✓[39m migration 022 payments_per_invoice [2m(1)[22m
+     [33m[2m✓[22m[39m allows a second succeeded payment of an invoice and keeps an index on the invoice[33m 390[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/agreed-prices-migration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 391[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-source-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 412[2mms[22m[39m
+   [32m✓[39m migration 020 order_source [2m(1)[22m
+     [33m[2m✓[22m[39m gives an existing order the source phone, and refuses any other spelling[33m 410[2mms[22m[39m
  [32m✓[39m [30m[45m admin [49m[39m test/invoice-shipping-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 381[2mms[22m[39m
    [32m✓[39m invoice shipping migration (018) [2m(1)[22m
      [33m[2m✓[22m[39m stores 750 for an invoice made before the column existed, and the column is then read back[33m 379[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/payments-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 398[2mms[22m[39m
-   [32m✓[39m migration 022 payments_per_invoice [2m(1)[22m
-     [33m[2m✓[22m[39m allows a second succeeded payment of an invoice and keeps an index on the invoice[33m 396[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/price-lists-store.test.ts [2m([22m[2m53 tests[22m[2m)[22m[33m 360[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-source-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 386[2mms[22m[39m
-   [32m✓[39m migration 020 order_source [2m(1)[22m
-     [33m[2m✓[22m[39m gives an existing order the source phone, and refuses any other spelling[33m 385[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/agreed-prices-migration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 379[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/product-barcode-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 400[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/price-lists-store.test.ts [2m([22m[2m53 tests[22m[2m)[22m[33m 495[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 299[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/product-barcode-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 426[2mms[22m[39m
    [32m✓[39m migration 021 product_barcode [2m(1)[22m
-     [33m[2m✓[22m[39m gives existing products no barcode, and keeps a barcode unique[33m 398[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/discount-code-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 373[2mms[22m[39m
+     [33m[2m✓[22m[39m gives existing products no barcode, and keeps a barcode unique[33m 424[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/price-lists-import.test.ts [2m([22m[2m41 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/no-product-stock-writers.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/discount-code-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 350[2mms[22m[39m
    [32m✓[39m migration 017 discount code [2m(1)[22m
-     [33m[2m✓[22m[39m adds a discount_code column that is null for an order made before the migration[33m 371[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-condition-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 355[2mms[22m[39m
+     [33m[2m✓[22m[39m adds a discount_code column that is null for an order made before the migration[33m 348[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-condition-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 353[2mms[22m[39m
    [32m✓[39m migration 013 return_condition [2m(1)[22m
-     [33m[2m✓[22m[39m renames returns.state to condition, keeps each return value, and records the migration[33m 353[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/price-lists-import.test.ts [2m([22m[2m41 tests[22m[2m)[22m[32m 13[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/request-log.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 12[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 249[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/totals.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 11[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-page-links.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 13[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/barcode.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 11[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-input.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-rules.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 17[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/no-product-stock-writers.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 11[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/paging.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 12[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/filter.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/docs.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/text.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/shipping-zone.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+     [33m[2m✓[22m[39m renames returns.state to condition, keeps each return value, and records the migration[33m 351[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/totals.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/paging.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-input.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-page-links.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-rules.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/barcode.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/request-log.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 14[2mms[22m[39m
  [32m✓[39m [30m[45m admin [49m[39m test/sort.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/filter.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/docs.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
  [32m✓[39m [30m[45m admin [49m[39m test/payments-split.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-search.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/shipping-zone.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/text.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-search.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/status.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
  [32m✓[39m [30m[45m admin [49m[39m test/price.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/status.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/product-stock.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 3383[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/product-stock.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 3281[2mms[22m[39m
    [32m✓[39m stock per warehouse API [2m(8)[22m
-     [33m[2m✓[22m[39m lists every warehouse in id order, with 0 where there is no count[33m 613[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/orders.test.ts [2m([22m[2m84 tests[22m[2m)[22m[33m 3746[2mms[22m[39m
+     [33m[2m✓[22m[39m lists every warehouse in id order, with 0 where there is no count[33m 542[2mms[22m[39m
+   [32m✓[39m a count that races a shipment [2m(2)[22m
+     [33m[2m✓[22m[39m ends at the count minus the shipped pieces when the shipment commits last (the absolute count is overwritten)[33m 390[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/orders.test.ts [2m([22m[2m84 tests[22m[2m)[22m[33m 3960[2mms[22m[39m
    [32m✓[39m orders [2m(22)[22m
-     [33m[2m✓[22m[39m ships only one of two orders for the last item at the same moment[33m 439[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/order-warehouse.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2276[2mms[22m[39m
-   [32m✓[39m placing an order chooses its warehouse [2m(7)[22m
-     [33m[2m✓[22m[39m picks the first warehouse by name, letter case ignored, that holds the whole order (East)[33m 603[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/transfers.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 2806[2mms[22m[39m
+     [33m[2m✓[22m[39m ships only one of two orders for the last item at the same moment[33m 486[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 2389[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/transfers.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 2786[2mms[22m[39m
    [32m✓[39m transfers API [2m(10)[22m
-     [33m[2m✓[22m[39m moves the pieces and answers 201 with the counts after the move[33m 463[2mms[22m[39m
+     [33m[2m✓[22m[39m moves the pieces and answers 201 with the counts after the move[33m 489[2mms[22m[39m
    [32m✓[39m transfers concurrency [2m(3)[22m
-     [33m[2m✓[22m[39m lets opposite transfers of one product run at the same time, with rows that exist, without a deadlock[33m 413[2mms[22m[39m
-     [33m[2m✓[22m[39m answers both opposite transfers 409 when neither warehouse has a row yet, without a deadlock[33m 345[2mms[22m[39m
+     [33m[2m✓[22m[39m lets opposite transfers of one product run at the same time, with rows that exist, without a deadlock[33m 365[2mms[22m[39m
+     [33m[2m✓[22m[39m answers both opposite transfers 409 when neither warehouse has a row yet, without a deadlock[33m 346[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/me.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2034[2mms[22m[39m
+   [32m✓[39m GET /api/me [2m(6)[22m
+     [33m[2m✓[22m[39m answers 401 sign_in_required with no cookie[33m 517[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the admin with email, role and a null customerId[33m 366[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the staff account with role staff and a null customerId[33m 320[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the customer account with its role and customer id[33m 341[2mms[22m[39m
+     [33m[2m✓[22m[39m never returns the password hash or the token[33m 316[2mms[22m[39m
 [90mstdout[2m | test/invoices.test.ts[2m > [22m[2mpayments[2m > [22m[2mrecords a declined and a failed payment and leaves the invoice open
-[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=declined reference=pay_183a040c-bb64-4eb2-b39c-5b0dea6b182e
+[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=declined reference=pay_48989feb-083d-4a1d-bc0b-4fc92fa6bfac
 
 [90mstdout[2m | test/invoices.test.ts[2m > [22m[2mpayments[2m > [22m[2mrecords a declined and a failed payment and leaves the invoice open
-[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=error reference=pay_e03421d1-d54a-4f79-ab0d-dfd7136e32a9
+[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=error reference=pay_0e39031a-a543-4785-a062-5b45a408beeb
 
 [90mstdout[2m | test/invoices.test.ts[2m > [22m[2minvoice pages[2m > [22m[2mmakes an invoice and pays it through the forms
-[22m[39mpayment failed invoice=INV-2026-00027 order=29 customer=29 amountCents=3750 status=declined reference=pay_fcf729c1-9959-478d-bb36-0ba2e4fa520d
+[22m[39mpayment failed invoice=INV-2026-00027 order=29 customer=29 amountCents=3750 status=declined reference=pay_4f14a15c-41b2-4b1b-a01d-0c747e92ea9a
 
- [32m✓[39m [30m[42m staff [49m[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 2247[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/invoices.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 2726[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/invoices.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 2435[2mms[22m[39m
    [32m✓[39m invoices [2m(5)[22m
-     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[33m 604[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/warehouses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1283[2mms[22m[39m
-   [32m✓[39m warehouses table [2m(3)[22m
-     [33m[2m✓[22m[39m has the Main warehouse in Millbrook from the start, and only that one[33m 402[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/me.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2250[2mms[22m[39m
-   [32m✓[39m GET /api/me [2m(6)[22m
-     [33m[2m✓[22m[39m answers 401 sign_in_required with no cookie[33m 432[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the admin with email, role and a null customerId[33m 381[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the staff account with role staff and a null customerId[33m 354[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the customer account with its role and customer id[33m 309[2mms[22m[39m
-     [33m[2m✓[22m[39m never returns the password hash or the token[33m 569[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/orders-csv.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 1395[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-print.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 13297[2mms[22m[39m
+     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[33m 486[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-api.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 1892[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/order-warehouse.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2174[2mms[22m[39m
+   [32m✓[39m placing an order chooses its warehouse [2m(7)[22m
+     [33m[2m✓[22m[39m picks the first warehouse by name, letter case ignored, that holds the whole order (East)[33m 487[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/warehouses-page.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 1732[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-print.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 13511[2mms[22m[39m
    [32m✓[39m invoice service disagrees or does not answer [2m(8)[22m
-     [33m[2m✓[22m[39m answers 502 "did not answer" when the service is down (AC8)[33m 361[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 502 "did not answer" when the service never answers (AC8)[33m 10254[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1239[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 502 "did not answer" for a bad answer (AC8)[33m 303[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 502 "did not answer" when the service is down (AC8)[33m 389[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 502 "did not answer" when the service never answers (AC8)[33m 10284[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/orders-csv.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 1444[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-web.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1711[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1621[2mms[22m[39m
    [32m✓[39m a failing invoice service [2m(5)[22m
-     [33m[2m✓[22m[39m gives 502 and saves nothing when it is down[33m 497[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-api.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 2072[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/warehouses-page.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 1956[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-refund.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1505[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-web.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 2028[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/price-list-pages.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1361[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1241[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/stock-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1282[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/order-page-warehouse.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1149[2mms[22m[39m
+     [33m[2m✓[22m[39m gives 502 and saves nothing when it is down[33m 549[2mms[22m[39m
+     [33m[2m✓[22m[39m gives 502 and saves nothing when it answers with an error[33m 309[2mms[22m[39m
+     [33m[2m✓[22m[39m gives 502 and saves nothing when it answers with something else[33m 321[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/price-list-pages.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1463[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/warehouses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1891[2mms[22m[39m
+   [32m✓[39m warehouses table [2m(3)[22m
+     [33m[2m✓[22m[39m has the Main warehouse in Millbrook from the start, and only that one[33m 584[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1591[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/order-page-warehouse.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1030[2mms[22m[39m
    [32m✓[39m order page: the warehouse of the order [2m(3)[22m
-     [33m[2m✓[22m[39m shows the warehouse a placed order ships from, and that none is chosen for a draft[33m 743[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/price-lists.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 1167[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1477[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 893[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/customer-page.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1047[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-web-refund-refusals.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1016[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 627[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 785[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-rows.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 764[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/warehouse-fixtures.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 365[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the warehouse a placed order ships from, and that none is chosen for a draft[33m 738[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-refund.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1631[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/price-lists.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 1200[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/customer-page.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1076[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-web-refund-refusals.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1029[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 896[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1163[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/stock-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1221[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-rows.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 690[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 820[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 747[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/warehouse-fixtures.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 361[2mms[22m[39m
 
 [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m121 passed[39m[22m[90m (122)[39m
 [2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1708 passed[39m[22m[90m (1710)[39m
-[2m   Start at [22m 10:32:25
-[2m   Duration [22m 84.88s[2m (tests 95%, import 5%)[22m
+[2m   Start at [22m 10:38:35
+[2m   Duration [22m 85.73s[2m (tests 95%, import 5%)[22m
 
 
 [stderr]
@@ -416,25 +428,25 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/returns-print.test.ts[2m > [22m[2minvoice service disagrees or does not answer[2m > [22m[2manswers 502 "did not answer" when the service is down (AC8)
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:44947
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:36617
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m44947[39m
+    port: [33m36617[39m
   }
 }
 
 [90mstderr[2m | test/returns-print.test.ts[2m > [22m[2minvoice service disagrees or does not answer[2m > [22m[2manswers 502 "did not answer" when the service is down (AC8)
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:44947
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:36617
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m44947[39m
+    port: [33m36617[39m
   }
 }
 
@@ -443,13 +455,13 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/health.test.ts[2m > [22m[2mhealth with the database and the invoice service[2m > [22m[2manswers 503 when the invoice service is stopped
 [22m[39mhealth: invoice service check failed [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:41869
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:35497
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m41869[39m
+    port: [33m35497[39m
   }
 }
 
@@ -518,25 +530,25 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:33147
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:41043
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m33147[39m
+    port: [33m41043[39m
   }
 }
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:33147
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:41043
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m33147[39m
+    port: [33m41043[39m
   }
 }
 
@@ -594,52 +606,55 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/returns-print.test.ts[2m > [22m[2minvoice service disagrees or does not answer[2m > [22m[2manswers 502 "did not answer" when the service is down (AC8)
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:44829
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:37555
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m44829[39m
+    port: [33m37555[39m
   }
 }
 
 [90mstderr[2m | test/returns-print.test.ts[2m > [22m[2minvoice service disagrees or does not answer[2m > [22m[2manswers 502 "did not answer" when the service is down (AC8)
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:44829
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:37555
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m44829[39m
+    port: [33m37555[39m
   }
 }
 
 [90mstderr[2m | test/returns-print.test.ts[2m > [22m[2minvoice service disagrees or does not answer[2m > [22m[2manswers 502 "did not answer" when the service never answers (AC8)
 [22m[39minvoice service: [DOMException [TimeoutError]: The operation was aborted due to timeout]
 
+[90mstderr[2m | test/returns-print.test.ts[2m > [22m[2minvoice service disagrees or does not answer[2m > [22m[2manswers 502 "did not answer" when the service never answers (AC8)
+[22m[39minvoice service: [DOMException [TimeoutError]: The operation was aborted due to timeout]
+
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:36211
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:43527
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m36211[39m
+    port: [33m43527[39m
   }
 }
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:36211
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:43527
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m36211[39m
+    port: [33m43527[39m
   }
 }
 
@@ -660,9 +675,6 @@ $ bash scripts/test.sh
     at async Object.handle [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/invoices/routes.ts:23:59[90m)[39m
     at async [90m/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:217:11
     at async Server.<anonymous> [90m(/home/runner/work/zforge-trial-orders/zforge-trial-orders/[39msrc/app.ts:214:7[90m)[39m
-
-[90mstderr[2m | test/returns-print.test.ts[2m > [22m[2minvoice service disagrees or does not answer[2m > [22m[2manswers 502 "did not answer" when the service never answers (AC8)
-[22m[39minvoice service: [DOMException [TimeoutError]: The operation was aborted due to timeout]
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it answers with something else
 [22m[39minvoice service: SyntaxError: Unexpected token 'h', "hello" is not valid JSON
@@ -711,10 +723,10 @@ $ bash scripts/test.sh
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-orders/zforge-trial-orders[39m
 
- [31m❯[39m [30m[45m admin [49m[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 791[2mms[22m[39m
+ [31m❯[39m [30m[45m admin [49m[39m test/shutdown.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 746[2mms[22m[39m
    [31m❯[39m shutdown [2m(2)[22m
-[31m     [31m×[31m ends about 5 seconds after SIGTERM with half-sent headers[39m[32m 144[2mms[22m[39m
-[31m     [31m×[31m ends about 5 seconds after SIGTERM with half-sent body[39m[32m 168[2mms[22m[39m
+[31m     [31m×[31m ends about 5 seconds after SIGTERM with half-sent headers[39m[32m 143[2mms[22m[39m
+[31m     [31m×[31m ends about 5 seconds after SIGTERM with half-sent body[39m[32m 150[2mms[22m[39m
 [90mstdout[2m | test/admin-accounts.test.ts[2m > [22m[2mswitched-off accounts: sign-in and sessions[2m > [22m[2manswers the same wrong_credentials on both sign-in routes for an account that is switched off
 [22m[39mwrong credentials
 
@@ -727,20 +739,20 @@ $ bash scripts/test.sh
 [90mstdout[2m | test/admin-accounts.test.ts[2m > [22m[2mswitched-off accounts: sign-in and sessions[2m > [22m[2manswers the same wrong_credentials on both sign-in routes for an account that is switched off
 [22m[39mwrong credentials
 
- [32m✓[39m [30m[45m admin [49m[39m test/admin-accounts.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 8339[2mms[22m[39m
-   [32m✓[39m switched-off accounts: sign-in and sessions [2m(6)[22m
-     [33m[2m✓[22m[39m refuses a switched-off account with its correct password, with the same error and log line as a wrong password[33m 909[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses a session of an account that is switched off with 401 sign_in_required on the next request[33m 558[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the same wrong_credentials on both sign-in routes for an account that is switched off[33m 1371[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses a sign-in that waits on a switch-off, and writes no session[33m 505[2mms[22m[39m
-   [32m✓[39m admin switches accounts on and off [2m(9)[22m
-     [33m[2m✓[22m[39m creates nothing when the caller is switched off while the password is being hashed[33m 411[2mms[22m[39m
-   [32m✓[39m the add-account form on the admin accounts page [2m(4)[22m
-     [33m[2m✓[22m[39m answers each refusal the way POST /api/accounts does for the same input, and creates nothing[33m 554[2mms[22m[39m
-     [33m[2m✓[22m[39m creates an account from the form and redirects to the page, for a customer and for a blank customer on staff[33m 546[2mms[22m[39m
 [90mstdout[2m | test/accounts.test.ts[2m > [22m[2msign-in routes[2m > [22m[2msigns in through the API: 200, the body is exactly { ok: true }, and the token is only in the cookie
 [22m[39msigned in
 
+ [32m✓[39m [30m[45m admin [49m[39m test/admin-accounts.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 8202[2mms[22m[39m
+   [32m✓[39m switched-off accounts: sign-in and sessions [2m(6)[22m
+     [33m[2m✓[22m[39m refuses a switched-off account with its correct password, with the same error and log line as a wrong password[33m 959[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a session of an account that is switched off with 401 sign_in_required on the next request[33m 425[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the same wrong_credentials on both sign-in routes for an account that is switched off[33m 1325[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a sign-in that waits on a switch-off, and writes no session[33m 564[2mms[22m[39m
+   [32m✓[39m admin switches accounts on and off [2m(9)[22m
+     [33m[2m✓[22m[39m creates nothing when the caller is switched off while the password is being hashed[33m 484[2mms[22m[39m
+   [32m✓[39m the add-account form on the admin accounts page [2m(4)[22m
+     [33m[2m✓[22m[39m answers each refusal the way POST /api/accounts does for the same input, and creates nothing[33m 598[2mms[22m[39m
+     [33m[2m✓[22m[39m creates an account from the form and redirects to the page, for a customer and for a blank customer on staff[33m 592[2mms[22m[39m
 [90mstdout[2m | test/accounts.test.ts[2m > [22m[2msign-in routes[2m > [22m[2manswers the same 401 wrong_credentials for every malformed or wrong input
 [22m[39mwrong credentials
 
@@ -777,325 +789,332 @@ $ bash scripts/test.sh
 [90mstdout[2m | test/accounts.test.ts[2m > [22m[2msign-in routes[2m > [22m[2msigns out: 204 deletes the session and clears the cookie; with no or an unknown cookie it is still 204
 [22m[39msigned in
 
- [32m✓[39m [30m[45m admin [49m[39m test/returns-print.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 13287[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-print.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 13229[2mms[22m[39m
    [32m✓[39m invoice service disagrees or does not answer [2m(8)[22m
-     [33m[2m✓[22m[39m refuses an answer whose the total alone differs (AC7)[33m 325[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 502 "did not answer" for an error status (AC8)[33m 413[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 502 "did not answer" when the service never answers (AC8)[33m 10299[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/health.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 7877[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 502 with the message and no credit note when its totals differ (AC7)[33m 304[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 502 "did not answer" when the service never answers (AC8)[33m 10244[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/health.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 7775[2mms[22m[39m
    [32m✓[39m health with the database and the invoice service [2m(7)[22m
-     [33m[2m✓[22m[39m answers 503 when the invoice service is stopped[33m 586[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 within 3 seconds when the invoice service never answers[33m 2201[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 503 within 3 seconds when the database query never answers[33m 2278[2mms[22m[39m
-     [33m[2m✓[22m[39m gives the query a 2 second timeout and waits about that long[33m 2339[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/reservation.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 4051[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 when the invoice service is stopped[33m 481[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 within 3 seconds when the invoice service never answers[33m 2212[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 within 3 seconds when the database query never answers[33m 2269[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 503 when the database query fails[33m 320[2mms[22m[39m
+     [33m[2m✓[22m[39m gives the query a 2 second timeout and waits about that long[33m 2270[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/reservation.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 4067[2mms[22m[39m
    [32m✓[39m available stock [2m(3)[22m
-     [33m[2m✓[22m[39m subtracts the lines of placed orders only, in the API and on the page[33m 642[2mms[22m[39m
+     [33m[2m✓[22m[39m subtracts the lines of placed orders only, in the API and on the page[33m 674[2mms[22m[39m
    [32m✓[39m placing reserves stock [2m(9)[22m
-     [33m[2m✓[22m[39m places two orders naming two products in opposite order without a deadlock[33m 747[2mms[22m[39m
+     [33m[2m✓[22m[39m places two orders naming two products in opposite order without a deadlock[33m 666[2mms[22m[39m
+   [32m✓[39m transfers move free pieces only [2m(2)[22m
+     [33m[2m✓[22m[39m never leaves reserved pieces uncovered when a transfer races a placing[33m 371[2mms[22m[39m
 [90mstdout[2m | test/access-gate.test.ts[2m > [22m[2mwithout a session[2m > [22m[2mkeeps GET /sign-in and POST /sign-in open
 [22m[39mwrong credentials
 
 [90mstdout[2m | test/access-gate.test.ts[2m > [22m[2mwithout a session[2m > [22m[2mkeeps POST /api/sign-in open
 [22m[39mwrong credentials
 
- [32m✓[39m [30m[45m admin [49m[39m test/access-gate.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 4224[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/access-gate.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 4459[2mms[22m[39m
    [32m✓[39m without a session [2m(11)[22m
-     [33m[2m✓[22m[39m sends every route of the real route list to sign-in or 401, with every spelling[33m 596[2mms[22m[39m
-     [33m[2m✓[22m[39m keeps GET /sign-in and POST /sign-in open[33m 659[2mms[22m[39m
-     [33m[2m✓[22m[39m keeps POST /api/sign-in open[33m 405[2mms[22m[39m
-     [33m[2m✓[22m[39m answers POST /api/sign-out 204 and deletes the session of a cookie[33m 453[2mms[22m[39m
-     [33m[2m✓[22m[39m answers a request with a session of an expired row like one with no session[33m 380[2mms[22m[39m
+     [33m[2m✓[22m[39m sends every route of the real route list to sign-in or 401, with every spelling[33m 556[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps GET /sign-in and POST /sign-in open[33m 623[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps POST /api/sign-in open[33m 399[2mms[22m[39m
+     [33m[2m✓[22m[39m answers POST /api/sign-out 204 and deletes the session of a cookie[33m 410[2mms[22m[39m
+     [33m[2m✓[22m[39m answers a request with a session of an expired row like one with no session[33m 349[2mms[22m[39m
    [32m✓[39m with a session [2m(4)[22m
-     [33m[2m✓[22m[39m answers GET /health 503 down within 5 s when the database is down, and does no session lookup[33m 376[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/request-logging.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 4834[2mms[22m[39m
+     [33m[2m✓[22m[39m answers GET /health 503 down within 5 s when the database is down, and does no session lookup[33m 521[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/request-logging.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 4980[2mms[22m[39m
    [32m✓[39m the request log [2m(14)[22m
-     [33m[2m✓[22m[39m writes one line per request with the four fields and no query string[33m 755[2mms[22m[39m
-     [33m[2m✓[22m[39m writes no line for GET /health[33m 306[2mms[22m[39m
-     [33m[2m✓[22m[39m leaves the cookie, a header and the body out of the line[33m 365[2mms[22m[39m
-     [33m[2m✓[22m[39m logs a HEAD request with method HEAD and path (unmatched), also for /health[33m 465[2mms[22m[39m
-     [33m[2m✓[22m[39m logs a client that aborts mid-request exactly once[33m 463[2mms[22m[39m
-     [33m[2m✓[22m[39m keeps the request log of the test helper off standard output[33m 316[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/accounts.test.ts [2m([22m[2m69 tests[22m[2m)[22m[33m 25253[2mms[22m[39m
+     [33m[2m✓[22m[39m writes one line per request with the four fields and no query string[33m 688[2mms[22m[39m
+     [33m[2m✓[22m[39m writes no line for GET /health[33m 312[2mms[22m[39m
+     [33m[2m✓[22m[39m leaves the cookie, a header and the body out of the line[33m 316[2mms[22m[39m
+     [33m[2m✓[22m[39m logs an unmatched URL as (unmatched) without its typed text[33m 325[2mms[22m[39m
+     [33m[2m✓[22m[39m logs an error response once with its status[33m 382[2mms[22m[39m
+     [33m[2m✓[22m[39m logs the real path of a matched route with an :id, not its pattern[33m 329[2mms[22m[39m
+     [33m[2m✓[22m[39m logs an oversized body once with its matched path[33m 352[2mms[22m[39m
+     [33m[2m✓[22m[39m logs a HEAD request with method HEAD and path (unmatched), also for /health[33m 335[2mms[22m[39m
+     [33m[2m✓[22m[39m logs a client that aborts mid-request exactly once[33m 543[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/accounts.test.ts [2m([22m[2m69 tests[22m[2m)[22m[33m 24841[2mms[22m[39m
    [32m✓[39m migration 014: accounts and sessions [2m(5)[22m
-     [33m[2m✓[22m[39m creates accounts with the expected columns[33m 334[2mms[22m[39m
+     [33m[2m✓[22m[39m creates accounts with the expected columns[33m 323[2mms[22m[39m
    [32m✓[39m sign-in service [2m(5)[22m
-     [33m[2m✓[22m[39m returns a token for the correct pair[33m 759[2mms[22m[39m
-     [33m[2m✓[22m[39m gives the same 401 for every malformed or wrong input, without a database lookup[33m 1034[2mms[22m[39m
-     [33m[2m✓[22m[39m matches the email ignoring letter case and surrounding spaces[33m 554[2mms[22m[39m
-     [33m[2m✓[22m[39m uses the password exactly as sent[33m 714[2mms[22m[39m
-     [33m[2m✓[22m[39m logs no email, password or token[33m 787[2mms[22m[39m
+     [33m[2m✓[22m[39m returns a token for the correct pair[33m 610[2mms[22m[39m
+     [33m[2m✓[22m[39m gives the same 401 for every malformed or wrong input, without a database lookup[33m 1070[2mms[22m[39m
+     [33m[2m✓[22m[39m matches the email ignoring letter case and surrounding spaces[33m 493[2mms[22m[39m
+     [33m[2m✓[22m[39m uses the password exactly as sent[33m 742[2mms[22m[39m
+     [33m[2m✓[22m[39m logs no email, password or token[33m 786[2mms[22m[39m
    [32m✓[39m first account bootstrap [2m(8)[22m
-     [33m[2m✓[22m[39m creates one account from both settings, and a second call creates nothing more[33m 581[2mms[22m[39m
-     [33m[2m✓[22m[39m gives the first account the role admin and no customer[33m 334[2mms[22m[39m
-     [33m[2m✓[22m[39m creates exactly one account when two starts run at the same time[33m 385[2mms[22m[39m
-     [33m[2m✓[22m[39m changes nothing when an account already exists[33m 534[2mms[22m[39m
+     [33m[2m✓[22m[39m creates one account from both settings, and a second call creates nothing more[33m 563[2mms[22m[39m
+     [33m[2m✓[22m[39m gives the first account the role admin and no customer[33m 356[2mms[22m[39m
+     [33m[2m✓[22m[39m creates exactly one account when two starts run at the same time[33m 399[2mms[22m[39m
+     [33m[2m✓[22m[39m changes nothing when an account already exists[33m 559[2mms[22m[39m
+     [33m[2m✓[22m[39m logs no password or email when the account is created[33m 365[2mms[22m[39m
    [32m✓[39m sign-in routes [2m(6)[22m
-     [33m[2m✓[22m[39m signs in through the API: 200, the body is exactly { ok: true }, and the token is only in the cookie[33m 844[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the same 401 wrong_credentials for every malformed or wrong input[33m 903[2mms[22m[39m
-     [33m[2m✓[22m[39m shows the sign-in page with the form[33m 404[2mms[22m[39m
-     [33m[2m✓[22m[39m signs in from the form: 303 to /, with the cookie; a wrong pair is a 401 page with no cookie[33m 772[2mms[22m[39m
-     [33m[2m✓[22m[39m signs out: 204 deletes the session and clears the cookie; with no or an unknown cookie it is still 204[33m 681[2mms[22m[39m
-     [33m[2m✓[22m[39m redirects the existing pages to sign-in with no cookie[33m 447[2mms[22m[39m
+     [33m[2m✓[22m[39m signs in through the API: 200, the body is exactly { ok: true }, and the token is only in the cookie[33m 758[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the same 401 wrong_credentials for every malformed or wrong input[33m 947[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the sign-in page with the form[33m 400[2mms[22m[39m
+     [33m[2m✓[22m[39m signs in from the form: 303 to /, with the cookie; a wrong pair is a 401 page with no cookie[33m 784[2mms[22m[39m
+     [33m[2m✓[22m[39m signs out: 204 deletes the session and clears the cookie; with no or an unknown cookie it is still 204[33m 592[2mms[22m[39m
+     [33m[2m✓[22m[39m redirects the existing pages to sign-in with no cookie[33m 484[2mms[22m[39m
    [32m✓[39m account creation over HTTP [2m(9)[22m
-     [33m[2m✓[22m[39m lets an admin add an account: 201 with its id, email, role and customerId[33m 690[2mms[22m[39m
-     [33m[2m✓[22m[39m creates an account that signs in and reads its own role from GET /api/me[33m 777[2mms[22m[39m
-     [33m[2m✓[22m[39m never logs or returns the password or its stored hash, on a 201 or a 409[33m 942[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 403 not_allowed to a staff or customer session and creates nothing[33m 758[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 401 sign_in_required to a request with no cookie and creates nothing[33m 369[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the body checks before the sign-in and admin checks[33m 467[2mms[22m[39m
-     [33m[2m✓[22m[39m lets exactly one of two requests with the same new email through, and makes one row[33m 807[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 400 invalid_input for a customer id that is missing, unknown, or on an admin, and creates nothing[33m 756[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses a customer removed between the check and the insert as 400 invalid_input, not a database error[33m 553[2mms[22m[39m
+     [33m[2m✓[22m[39m lets an admin add an account: 201 with its id, email, role and customerId[33m 599[2mms[22m[39m
+     [33m[2m✓[22m[39m creates an account that signs in and reads its own role from GET /api/me[33m 680[2mms[22m[39m
+     [33m[2m✓[22m[39m never logs or returns the password or its stored hash, on a 201 or a 409[33m 1046[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 403 not_allowed to a staff or customer session and creates nothing[33m 768[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the body checks before the sign-in and admin checks[33m 529[2mms[22m[39m
+     [33m[2m✓[22m[39m lets exactly one of two requests with the same new email through, and makes one row[33m 856[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 400 invalid_input for a customer id that is missing, unknown, or on an admin, and creates nothing[33m 576[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a customer removed between the check and the insert as 400 invalid_input, not a database error[33m 456[2mms[22m[39m
    [32m✓[39m admin account creation rules [2m(9)[22m
-     [33m[2m✓[22m[39m creates an admin or staff account with no customer id, whether the field is left out or null[33m 1137[2mms[22m[39m
-     [33m[2m✓[22m[39m creates a customer account with its customer id and returns it[33m 369[2mms[22m[39m
-     [33m[2m✓[22m[39m stores and returns the email trimmed and lower-cased[33m 361[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a customer account without a real customer id, as 400 invalid_input[32m 300[2mms[22m[39m
+     [33m[2m✓[22m[39m creates an admin or staff account with no customer id, whether the field is left out or null[33m 1027[2mms[22m[39m
+     [33m[2m✓[22m[39m creates a customer account with its customer id and returns it[33m 388[2mms[22m[39m
+     [33m[2m✓[22m[39m stores and returns the email trimmed and lower-cased[33m 436[2mms[22m[39m
    [32m✓[39m password hashing [2m(6)[22m
-     [33m[2m✓[22m[39m verifies the password that was hashed and refuses another[33m 751[2mms[22m[39m
-     [33m[2m✓[22m[39m gives two different hashes for the same password, because the salt is random[33m 513[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders.test.ts [2m([22m[2m84 tests[22m[2m)[22m[33m 3333[2mms[22m[39m
-   [32m✓[39m orders [2m(22)[22m
-     [33m[2m✓[22m[39m ships only one of two orders for the last item at the same moment[33m 433[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/payments.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 3658[2mms[22m[39m
+     [33m[2m✓[22m[39m verifies the password that was hashed and refuses another[33m 957[2mms[22m[39m
+     [33m[2m✓[22m[39m gives two different hashes for the same password, because the salt is random[33m 574[2mms[22m[39m
+     [33m[2m✓[22m[39m stores the scrypt parameters, the 16-byte salt and the 64-byte key[33m 410[2mms[22m[39m
+     [33m[2m✓[22m[39m computes the dummy hash once and it is a valid stored string[33m 420[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/transfers.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 3652[2mms[22m[39m
+   [32m✓[39m transfers API [2m(10)[22m
+     [33m[2m✓[22m[39m moves the pieces and answers 201 with the counts after the move[33m 510[2mms[22m[39m
+   [32m✓[39m transfers concurrency [2m(3)[22m
+     [33m[2m✓[22m[39m lets opposite transfers of one product run at the same time, with rows that exist, without a deadlock[33m 494[2mms[22m[39m
+     [33m[2m✓[22m[39m answers both opposite transfers 409 when neither warehouse has a row yet, without a deadlock[33m 571[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/product-stock.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 3850[2mms[22m[39m
+   [32m✓[39m stock per warehouse API [2m(8)[22m
+     [33m[2m✓[22m[39m lists every warehouse in id order, with 0 where there is no count[33m 638[2mms[22m[39m
+   [32m✓[39m a count that races a shipment [2m(2)[22m
+     [33m[2m✓[22m[39m ends at the count minus the shipped pieces when the shipment commits last (the absolute count is overwritten)[33m 343[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/payments.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 3868[2mms[22m[39m
    [32m✓[39m POST /api/payments [2m(13)[22m
-     [33m[2m✓[22m[39m charges once and splits the amount in proportion, in ascending invoice id[33m 340[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses in a fixed order, and charges and saves nothing[33m 349[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/product-stock.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 3212[2mms[22m[39m
-   [32m✓[39m stock per warehouse API [2m(8)[22m
-     [33m[2m✓[22m[39m lists every warehouse in id order, with 0 where there is no count[33m 600[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-paging.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 3662[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 2972[2mms[22m[39m
-[90mstdout[2m | test/invoices.test.ts[2m > [22m[2mpayments[2m > [22m[2mrecords a declined and a failed payment and leaves the invoice open
-[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=declined reference=pay_b6de798b-1441-472f-ae0b-363366a60115
-
-[90mstdout[2m | test/invoices.test.ts[2m > [22m[2mpayments[2m > [22m[2mrecords a declined and a failed payment and leaves the invoice open
-[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=error reference=pay_7f7b8f24-592c-4715-82bd-95a1dce34e99
-
-[90mstdout[2m | test/invoices.test.ts[2m > [22m[2minvoice pages[2m > [22m[2mmakes an invoice and pays it through the forms
-[22m[39mpayment failed invoice=INV-2026-00027 order=29 customer=29 amountCents=3750 status=declined reference=pay_6aef4c44-b059-40ea-ae93-2bce68f1565e
-
- [32m✓[39m [30m[45m admin [49m[39m test/order-warehouse.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2414[2mms[22m[39m
-   [32m✓[39m placing an order chooses its warehouse [2m(7)[22m
-     [33m[2m✓[22m[39m picks the first warehouse by name, letter case ignored, that holds the whole order (East)[33m 678[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/invoices.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 3147[2mms[22m[39m
-   [32m✓[39m invoices [2m(5)[22m
-     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[33m 698[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/transfers.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 3533[2mms[22m[39m
-   [32m✓[39m transfers API [2m(10)[22m
-     [33m[2m✓[22m[39m moves the pieces and answers 201 with the counts after the move[33m 528[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 400 invalid_input when the destination would pass 1000000 pieces, and changes nothing[33m 333[2mms[22m[39m
-   [32m✓[39m transfers concurrency [2m(3)[22m
-     [33m[2m✓[22m[39m lets opposite transfers of one product run at the same time, with rows that exist, without a deadlock[33m 544[2mms[22m[39m
-     [33m[2m✓[22m[39m answers both opposite transfers 409 when neither warehouse has a row yet, without a deadlock[33m 434[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/me.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2403[2mms[22m[39m
-   [32m✓[39m GET /api/me [2m(6)[22m
-     [33m[2m✓[22m[39m answers 401 sign_in_required with no cookie[33m 473[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the admin with email, role and a null customerId[33m 482[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the staff account with role staff and a null customerId[33m 486[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the customer account with its role and customer id[33m 407[2mms[22m[39m
-     [33m[2m✓[22m[39m never returns the password hash or the token[33m 419[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/warehouses-page.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 2335[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/staff-session.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2348[2mms[22m[39m
-   [32m✓[39m a staff session answers every route as an admin does (criterion 3) [2m(5)[22m
-     [33m[2m✓[22m[39m answers every GET route, in every spelling, the same for a staff session as for an admin session[33m 793[2mms[22m[39m
-     [33m[2m✓[22m[39m never answers a staff session 401 or 403, on any route, except POST /api/accounts (an admin-only rule)[33m 809[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-invoice-state.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2271[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-api.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 2196[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-status-filter.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2100[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/access-customer.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2188[2mms[22m[39m
-   [32m✓[39m a customer account changes nothing and reads only its own list (criteria 6 and 7) [2m(5)[22m
-     [33m[2m✓[22m[39m answers 403 not_allowed to every route that changes data, in every spelling, and changes no row[33m 372[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-overdue.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 2174[2mms[22m[39m
-   [32m✓[39m order list: the Overdue mark on placed orders past their delivery date [2m(7)[22m
-     [33m[2m✓[22m[39m marks a placed order whose delivery date is in the past[33m 601[2mms[22m[39m
-     [33m[2m✓[22m[39m shows the mark to a customer on its own list, and the staff row for the same order matches[33m 414[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-status-counts.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 2115[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/warehouses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1679[2mms[22m[39m
-   [32m✓[39m warehouses table [2m(3)[22m
-     [33m[2m✓[22m[39m has the Main warehouse in Millbrook from the start, and only that one[33m 437[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-read.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1913[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-page-source.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 2072[2mms[22m[39m
-   [32m✓[39m order page: the source of the order [2m(3)[22m
-     [33m[2m✓[22m[39m offers phone, email and web in the new-order form, with phone selected[33m 609[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-download-button.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1647[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-web.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1905[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1352[2mms[22m[39m
-   [32m✓[39m a failing invoice service [2m(5)[22m
-     [33m[2m✓[22m[39m gives 502 and saves nothing when it is down[33m 636[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/account-roles-migration.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1810[2mms[22m[39m
-   [32m✓[39m migration 015 account roles [2m(2)[22m
-     [33m[2m✓[22m[39m gives an account that existed before the migration the role admin, and it can still sign in[33m 895[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/access-pages.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1751[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-csv.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 1691[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1342[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/cancel-rights.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1609[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/access-ownership.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1692[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/heavy-shipping.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1299[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/price-list-pages.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1133[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-refund.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1648[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-list-city.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1090[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-page-warehouse.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1223[2mms[22m[39m
-   [32m✓[39m order page: the warehouse of the order [2m(3)[22m
-     [33m[2m✓[22m[39m shows the warehouse a placed order ships from, and that none is chosen for a draft[33m 708[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/stock-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1275[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/price-lists.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 1221[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/payment-failed-log.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1211[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/product-barcode.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 1104[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1118[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/payments-open.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1035[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1193[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/free-shipping.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1094[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/product-stock-migration.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 910[2mms[22m[39m
-   [32m✓[39m migration 009 product_stock [2m(3)[22m
-     [33m[2m✓[22m[39m refuses to run, and creates nothing, when no warehouse is named Main[33m 338[2mms[22m[39m
-     [33m[2m✓[22m[39m rollback SQL restores products.stock from Main, and the previous schema and code start again[33m 308[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/customer-page.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 965[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/discount-code.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 986[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-web-refund-refusals.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 952[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-status-page.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1025[2mms[22m[39m
-   [32m✓[39m the status links for a customer account [2m(1)[22m
-     [33m[2m✓[22m[39m show the status links, and no New order link[33m 313[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 881[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/delivery-note-migration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 778[2mms[22m[39m
-   [32m✓[39m migration 019 delivery_note [2m(2)[22m
-     [33m[2m✓[22m[39m adds a nullable delivery_note column of at most 200 characters, and leaves existing orders null[33m 355[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses a delivery note of 201 characters and accepts one of 200[33m 421[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/products-price-display.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 889[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-rows.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 747[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 733[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-page-discount-code.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 850[2mms[22m[39m
-   [32m✓[39m order page: the discount code of the order [2m(2)[22m
-     [33m[2m✓[22m[39m shows the discount code of an order that has one[33m 631[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-line-prices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 580[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-warehouse-migration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 683[2mms[22m[39m
-   [32m✓[39m migration 012 order_warehouse [2m(2)[22m
-     [33m[2m✓[22m[39m refuses to run, and adds no column, when no warehouse is named Main[33m 333[2mms[22m[39m
-     [33m[2m✓[22m[39m gives each placed order Main, and leaves the drafts without a warehouse[33m 348[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 686[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/product-barcode-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 336[2mms[22m[39m
-   [32m✓[39m migration 021 product_barcode [2m(1)[22m
-     [33m[2m✓[22m[39m gives existing products no barcode, and keeps a barcode unique[33m 334[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-migration.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 411[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/warehouse-fixtures.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 515[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/payments-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 359[2mms[22m[39m
-   [32m✓[39m migration 022 payments_per_invoice [2m(1)[22m
-     [33m[2m✓[22m[39m allows a second succeeded payment of an invoice and keeps an index on the invoice[33m 357[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/order-source-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 324[2mms[22m[39m
-   [32m✓[39m migration 020 order_source [2m(1)[22m
-     [33m[2m✓[22m[39m gives an existing order the source phone, and refuses any other spelling[33m 322[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/invoice-shipping-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 334[2mms[22m[39m
-   [32m✓[39m invoice shipping migration (018) [2m(1)[22m
-     [33m[2m✓[22m[39m stores 750 for an invoice made before the column existed, and the column is then read back[33m 331[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/discount-code-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 311[2mms[22m[39m
-   [32m✓[39m migration 017 discount code [2m(1)[22m
-     [33m[2m✓[22m[39m adds a discount_code column that is null for an order made before the migration[33m 309[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/agreed-prices-migration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 350[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/price-lists-store.test.ts [2m([22m[2m53 tests[22m[2m)[22m[33m 328[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-rules.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/price-lists-import.test.ts [2m([22m[2m41 tests[22m[2m)[22m[32m 12[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-condition-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 288[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 337[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/paging.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 9[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-page-links.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 11[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/request-log.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/no-product-stock-writers.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/totals.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 13[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/barcode.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 11[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/docs.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/filter.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/returns-input.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 12[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/orders-search.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/payments-split.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/text.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/shipping-zone.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/sort.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/status.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m [30m[45m admin [49m[39m test/price.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/product-stock.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 3335[2mms[22m[39m
-   [32m✓[39m stock per warehouse API [2m(8)[22m
-     [33m[2m✓[22m[39m lists every warehouse in id order, with 0 where there is no count[33m 647[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/orders.test.ts [2m([22m[2m84 tests[22m[2m)[22m[33m 3701[2mms[22m[39m
+     [33m[2m✓[22m[39m charges once and splits the amount in proportion, in ascending invoice id[33m 330[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses in a fixed order, and charges and saves nothing[33m 368[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-paging.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 3475[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders.test.ts [2m([22m[2m84 tests[22m[2m)[22m[33m 3580[2mms[22m[39m
    [32m✓[39m orders [2m(22)[22m
-     [33m[2m✓[22m[39m ships only one of two orders for the last item at the same moment[33m 454[2mms[22m[39m
+     [33m[2m✓[22m[39m ships only one of two orders for the last item at the same moment[33m 385[2mms[22m[39m
 [90mstdout[2m | test/invoices.test.ts[2m > [22m[2mpayments[2m > [22m[2mrecords a declined and a failed payment and leaves the invoice open
-[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=declined reference=pay_1f7d4c68-e7f2-44e5-addc-8b3a57fb1036
+[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=declined reference=pay_f2f67b2f-a1d3-44a9-a197-c827e6c4cb93
 
 [90mstdout[2m | test/invoices.test.ts[2m > [22m[2mpayments[2m > [22m[2mrecords a declined and a failed payment and leaves the invoice open
-[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=error reference=pay_8f5be520-0916-4632-85bd-97931a0cfc36
+[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=error reference=pay_b3a7214c-3ecf-46e8-a8a8-27e6378267d6
 
 [90mstdout[2m | test/invoices.test.ts[2m > [22m[2minvoice pages[2m > [22m[2mmakes an invoice and pays it through the forms
-[22m[39mpayment failed invoice=INV-2026-00027 order=29 customer=29 amountCents=3750 status=declined reference=pay_107bbdb8-d2b7-4201-83a9-fa18ff2589f1
+[22m[39mpayment failed invoice=INV-2026-00027 order=29 customer=29 amountCents=3750 status=declined reference=pay_c0d11d5a-2aaa-478c-89cc-49d4f1a9ef84
 
- [32m✓[39m [30m[42m staff [49m[39m test/transfers.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 2281[2mms[22m[39m
-   [32m✓[39m transfers API [2m(10)[22m
-     [33m[2m✓[22m[39m moves the pieces and answers 201 with the counts after the move[33m 430[2mms[22m[39m
-   [32m✓[39m transfers concurrency [2m(3)[22m
-     [33m[2m✓[22m[39m lets opposite transfers of one product run at the same time, with rows that exist, without a deadlock[33m 302[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/invoices.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 2529[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/invoices.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 3196[2mms[22m[39m
    [32m✓[39m invoices [2m(5)[22m
-     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[33m 503[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/order-warehouse.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2112[2mms[22m[39m
+     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[33m 647[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-warehouse.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2999[2mms[22m[39m
    [32m✓[39m placing an order chooses its warehouse [2m(7)[22m
-     [33m[2m✓[22m[39m picks the first warehouse by name, letter case ignored, that holds the whole order (East)[33m 514[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/me.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2014[2mms[22m[39m
+     [33m[2m✓[22m[39m picks the first warehouse by name, letter case ignored, that holds the whole order (East)[33m 661[2mms[22m[39m
+     [33m[2m✓[22m[39m picks the first warehouse by name, letter case ignored, that holds the whole order (east)[33m 324[2mms[22m[39m
+     [33m[2m✓[22m[39m counts a product with no stock row in a warehouse as 0 there[33m 333[2mms[22m[39m
+   [32m✓[39m shipping takes the stock from the warehouse of the order [2m(3)[22m
+     [33m[2m✓[22m[39m refuses a shipment that the warehouse of the order cannot fill, and changes nothing[33m 328[2mms[22m[39m
+     [33m[2m✓[22m[39m ships two orders at the same moment that take the same two products in opposite order[33m 302[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 3415[2mms[22m[39m
+   [32m✓[39m the e-mail store: list by order and resend [2m(6)[22m
+     [33m[2m✓[22m[39m resends a sent e-mail: it becomes waiting and keeps its subject and body[33m 307[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/staff-session.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2843[2mms[22m[39m
+   [32m✓[39m a staff session answers every route as an admin does (criterion 3) [2m(5)[22m
+     [33m[2m✓[22m[39m answers every GET route, in every spelling, the same for a staff session as for an admin session[33m 1138[2mms[22m[39m
+     [33m[2m✓[22m[39m never answers a staff session 401 or 403, on any route, except POST /api/accounts (an admin-only rule)[33m 966[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-api.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 2387[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-overdue.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 1995[2mms[22m[39m
+   [32m✓[39m order list: the Overdue mark on placed orders past their delivery date [2m(7)[22m
+     [33m[2m✓[22m[39m marks a placed order whose delivery date is in the past[33m 520[2mms[22m[39m
+     [33m[2m✓[22m[39m does not mark a cancelled order, even with a past delivery date[33m 303[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the mark to a customer on its own list, and the staff row for the same order matches[33m 508[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-invoice-state.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2271[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-status-filter.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2095[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/me.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2346[2mms[22m[39m
    [32m✓[39m GET /api/me [2m(6)[22m
-     [33m[2m✓[22m[39m answers 401 sign_in_required with no cookie[33m 420[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the admin with email, role and a null customerId[33m 384[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the staff account with role staff and a null customerId[33m 395[2mms[22m[39m
-     [33m[2m✓[22m[39m answers the customer account with its role and customer id[33m 322[2mms[22m[39m
-     [33m[2m✓[22m[39m never returns the password hash or the token[33m 325[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 2023[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-api.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 1947[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-web.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1672[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/warehouses-page.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 1511[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-print.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 13239[2mms[22m[39m
-   [32m✓[39m invoice service disagrees or does not answer [2m(8)[22m
-     [33m[2m✓[22m[39m answers 502 "did not answer" for an error status (AC8)[33m 323[2mms[22m[39m
-     [33m[2m✓[22m[39m answers 502 "did not answer" when the service never answers (AC8)[33m 10253[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-refund.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 2414[2mms[22m[39m
-   [32m✓[39m refund store [2m(8)[22m
-     [32m✓[39m the provider seam [2m(4)[22m
-       [33m[2m✓[22m[39m refunds once when two calls for one return run at the same time (AC8)[33m 321[2mms[22m[39m
-     [33m[2m✓[22m[39m stores the amount the GET answer shows for a partial return after an earlier one (AC7)[33m 328[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 2536[2mms[22m[39m
-   [32m✓[39m returns report from the database [2m(2)[22m
-     [33m[2m✓[22m[39m gives the refunds of a product as the order returns answer them, before and after a refund (AC4)[33m 354[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/orders-csv.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 2316[2mms[22m[39m
-   [32m✓[39m order export rows [2m(2)[22m
-     [33m[2m✓[22m[39m has one row per order, newest first, with the totals[33m 463[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/price-list-pages.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1273[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/stock-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 2273[2mms[22m[39m
-   [32m✓[39m stock report with no warehouses or no products [2m(2)[22m
-     [33m[2m✓[22m[39m has only Code, Name and Total as headers when there are no warehouses (AC10)[33m 548[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1846[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/warehouses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 3014[2mms[22m[39m
-   [32m✓[39m warehouses table [2m(3)[22m
-     [33m[2m✓[22m[39m has the Main warehouse in Millbrook from the start, and only that one[33m 552[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses a blank name[33m 583[2mms[22m[39m
-   [32m✓[39m warehouses API [2m(5)[22m
-     [33m[2m✓[22m[39m lists the Main warehouse with its id, name and city[33m 623[2mms[22m[39m
-     [33m[2m✓[22m[39m adds a warehouse with 201, and the list shows it after Main[33m 455[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/price-lists.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 1245[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1530[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 401 sign_in_required with no cookie[33m 549[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the admin with email, role and a null customerId[33m 375[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the staff account with role staff and a null customerId[33m 391[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the customer account with its role and customer id[33m 464[2mms[22m[39m
+     [33m[2m✓[22m[39m never returns the password hash or the token[33m 390[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/access-customer.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2058[2mms[22m[39m
+   [32m✓[39m a customer account changes nothing and reads only its own list (criteria 6 and 7) [2m(5)[22m
+     [33m[2m✓[22m[39m answers 403 not_allowed to every route that changes data, in every spelling, and changes no row[33m 416[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-page-source.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1914[2mms[22m[39m
+   [32m✓[39m order page: the source of the order [2m(3)[22m
+     [33m[2m✓[22m[39m offers phone, email and web in the new-order form, with phone selected[33m 513[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/account-roles-migration.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1802[2mms[22m[39m
+   [32m✓[39m migration 015 account roles [2m(2)[22m
+     [33m[2m✓[22m[39m makes an account that existed before migration 016 active[33m 357[2mms[22m[39m
+     [33m[2m✓[22m[39m gives an account that existed before the migration the role admin, and it can still sign in[33m 673[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-web.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1923[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-status-counts.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1802[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-read.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1781[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-download-button.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1852[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/warehouses-page.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 1995[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-csv.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 1682[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1439[2mms[22m[39m
    [32m✓[39m a failing invoice service [2m(5)[22m
-     [33m[2m✓[22m[39m gives 502 and saves nothing when it is down[33m 626[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/order-page-warehouse.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1136[2mms[22m[39m
+     [33m[2m✓[22m[39m gives 502 and saves nothing when it is down[33m 589[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/cancel-rights.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1644[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/access-ownership.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1578[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/price-list-pages.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1225[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/access-pages.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1703[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-refund.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1521[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/warehouses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1768[2mms[22m[39m
+   [32m✓[39m warehouses table [2m(3)[22m
+     [33m[2m✓[22m[39m has the Main warehouse in Millbrook from the start, and only that one[33m 351[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1634[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/migrate.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1273[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/heavy-shipping.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1240[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/payment-failed-log.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1276[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-page-warehouse.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1180[2mms[22m[39m
    [32m✓[39m order page: the warehouse of the order [2m(3)[22m
-     [33m[2m✓[22m[39m shows the warehouse a placed order ships from, and that none is chosen for a draft[33m 718[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-web-refund-refusals.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 999[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/customer-page.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1085[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 917[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 767[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/returns-rows.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 715[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 699[2mms[22m[39m
- [32m✓[39m [30m[42m staff [49m[39m test/warehouse-fixtures.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 352[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the warehouse a placed order ships from, and that none is chosen for a draft[33m 742[2mms[22m[39m
+     [33m[2m✓[22m[39m has no warehouse selector or input on a draft or a placed order[33m 301[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-list-city.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1204[2mms[22m[39m
+   [32m✓[39m order list city column [2m(4)[22m
+     [33m[2m✓[22m[39m shows the City header and only the own city to a customer[33m 305[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/product-barcode.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 1161[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/stock-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1286[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/payments-open.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1085[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/price-lists.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 1126[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/free-shipping.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1186[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1033[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/discount-code.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 926[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-status-page.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 960[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-web-refund-refusals.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 963[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/products-price-display.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 995[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/customer-page.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1041[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-page-discount-code.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 898[2mms[22m[39m
+   [32m✓[39m order page: the discount code of the order [2m(2)[22m
+     [33m[2m✓[22m[39m shows the discount code of an order that has one[33m 593[2mms[22m[39m
+     [33m[2m✓[22m[39m shows no discount code for an order that has none[33m 302[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/product-stock-migration.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 918[2mms[22m[39m
+   [32m✓[39m migration 009 product_stock [2m(3)[22m
+     [33m[2m✓[22m[39m gives each product its stock in Main, and no stock in another warehouse[33m 315[2mms[22m[39m
+     [33m[2m✓[22m[39m rollback SQL restores products.stock from Main, and the previous schema and code start again[33m 307[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/delivery-note-migration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 886[2mms[22m[39m
+   [32m✓[39m migration 019 delivery_note [2m(2)[22m
+     [33m[2m✓[22m[39m adds a nullable delivery_note column of at most 200 characters, and leaves existing orders null[33m 495[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a delivery note of 201 characters and accepts one of 200[33m 388[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 838[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 801[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-warehouse-migration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 772[2mms[22m[39m
+   [32m✓[39m migration 012 order_warehouse [2m(2)[22m
+     [33m[2m✓[22m[39m refuses to run, and adds no column, when no warehouse is named Main[33m 350[2mms[22m[39m
+     [33m[2m✓[22m[39m gives each placed order Main, and leaves the drafts without a warehouse[33m 419[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-rows.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 567[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/warehouse-fixtures.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 654[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 772[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-migration.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 422[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/price-lists-store.test.ts [2m([22m[2m53 tests[22m[2m)[22m[33m 358[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-line-prices.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 483[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/product-barcode-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 343[2mms[22m[39m
+   [32m✓[39m migration 021 product_barcode [2m(1)[22m
+     [33m[2m✓[22m[39m gives existing products no barcode, and keeps a barcode unique[33m 341[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/order-source-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 397[2mms[22m[39m
+   [32m✓[39m migration 020 order_source [2m(1)[22m
+     [33m[2m✓[22m[39m gives an existing order the source phone, and refuses any other spelling[33m 395[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/payments-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 337[2mms[22m[39m
+   [32m✓[39m migration 022 payments_per_invoice [2m(1)[22m
+     [33m[2m✓[22m[39m allows a second succeeded payment of an invoice and keeps an index on the invoice[33m 335[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/agreed-prices-migration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 337[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/invoice-shipping-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 424[2mms[22m[39m
+   [32m✓[39m invoice shipping migration (018) [2m(1)[22m
+     [33m[2m✓[22m[39m stores 750 for an invoice made before the column existed, and the column is then read back[33m 421[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-condition-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 390[2mms[22m[39m
+   [32m✓[39m migration 013 return_condition [2m(1)[22m
+     [33m[2m✓[22m[39m renames returns.state to condition, keeps each return value, and records the migration[33m 388[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/discount-code-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 277[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/price-lists-import.test.ts [2m([22m[2m41 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/request-log.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 250[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/no-product-stock-writers.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/paging.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-rules.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/returns-input.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/barcode.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/totals.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-page-links.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/filter.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/delivery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/sort.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/text.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/shipping-zone.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/docs.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/payments-split.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/status.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/orders-search.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[45m admin [49m[39m test/price.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/product-stock.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 3327[2mms[22m[39m
+   [32m✓[39m stock per warehouse API [2m(8)[22m
+     [33m[2m✓[22m[39m lists every warehouse in id order, with 0 where there is no count[33m 561[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/orders.test.ts [2m([22m[2m84 tests[22m[2m)[22m[33m 3889[2mms[22m[39m
+   [32m✓[39m orders [2m(22)[22m
+     [33m[2m✓[22m[39m ships only one of two orders for the last item at the same moment[33m 439[2mms[22m[39m
+[90mstdout[2m | test/invoices.test.ts[2m > [22m[2mpayments[2m > [22m[2mrecords a declined and a failed payment and leaves the invoice open
+[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=declined reference=pay_6eab6c5c-1da1-4f58-9e2d-c90900f3d8b2
+
+[90mstdout[2m | test/invoices.test.ts[2m > [22m[2mpayments[2m > [22m[2mrecords a declined and a failed payment and leaves the invoice open
+[22m[39mpayment failed invoice=INV-2026-00019 order=21 customer=21 amountCents=3750 status=error reference=pay_2044c036-8e47-4bfa-a356-f90134a64676
+
+[90mstdout[2m | test/invoices.test.ts[2m > [22m[2minvoice pages[2m > [22m[2mmakes an invoice and pays it through the forms
+[22m[39mpayment failed invoice=INV-2026-00027 order=29 customer=29 amountCents=3750 status=declined reference=pay_df99a44f-3d2a-4aff-9337-110ea38768be
+
+ [32m✓[39m [30m[42m staff [49m[39m test/transfers.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 2319[2mms[22m[39m
+   [32m✓[39m transfers API [2m(10)[22m
+     [33m[2m✓[22m[39m moves the pieces and answers 201 with the counts after the move[33m 471[2mms[22m[39m
+   [32m✓[39m transfers concurrency [2m(3)[22m
+     [33m[2m✓[22m[39m lets opposite transfers of one product run at the same time, with rows that exist, without a deadlock[33m 305[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/invoices.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 2467[2mms[22m[39m
+   [32m✓[39m invoices [2m(5)[22m
+     [33m[2m✓[22m[39m numbers invoices made at the same moment without a gap or a repeat[33m 511[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/emails.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 2647[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/order-warehouse.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2264[2mms[22m[39m
+   [32m✓[39m placing an order chooses its warehouse [2m(7)[22m
+     [33m[2m✓[22m[39m picks the first warehouse by name, letter case ignored, that holds the whole order (East)[33m 554[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/me.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1888[2mms[22m[39m
+   [32m✓[39m GET /api/me [2m(6)[22m
+     [33m[2m✓[22m[39m answers 401 sign_in_required with no cookie[33m 422[2mms[22m[39m
+     [33m[2m✓[22m[39m answers the admin with email, role and a null customerId[33m 347[2mms[22m[39m
+     [33m[2m✓[22m[39m never returns the password hash or the token[33m 366[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-api.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 1857[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/warehouses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1541[2mms[22m[39m
+   [32m✓[39m warehouses table [2m(3)[22m
+     [33m[2m✓[22m[39m has the Main warehouse in Millbrook from the start, and only that one[33m 383[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/warehouses-page.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 1834[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-print.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 13484[2mms[22m[39m
+   [32m✓[39m invoice service disagrees or does not answer [2m(8)[22m
+     [33m[2m✓[22m[39m answers 502 with the message and no credit note when its totals differ (AC7)[33m 306[2mms[22m[39m
+     [33m[2m✓[22m[39m answers 502 "did not answer" when the service never answers (AC8)[33m 10360[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-web.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1843[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-refund.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1658[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/invoice-service-down.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1572[2mms[22m[39m
+   [32m✓[39m a failing invoice service [2m(5)[22m
+     [33m[2m✓[22m[39m gives 502 and saves nothing when it is down[33m 652[2mms[22m[39m
+     [33m[2m✓[22m[39m gives 502 and saves nothing when it answers with an error[33m 332[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1819[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/price-list-pages.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1329[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/orders-csv.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 1817[2mms[22m[39m
+   [32m✓[39m order export rows [2m(2)[22m
+     [33m[2m✓[22m[39m has one row per order, newest first, with the totals[33m 319[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/stock-report.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1237[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/price-lists.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 1123[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/products-search.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1235[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/customer-page.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 1091[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/order-page-warehouse.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1281[2mms[22m[39m
+   [32m✓[39m order page: the warehouse of the order [2m(3)[22m
+     [33m[2m✓[22m[39m shows the warehouse a placed order ships from, and that none is chosen for a draft[33m 765[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-web-refund-refusals.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 898[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/catalogue.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 847[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/order-emails.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 739[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/low-stock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 628[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/returns-rows.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 643[2mms[22m[39m
+ [32m✓[39m [30m[42m staff [49m[39m test/warehouse-fixtures.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 458[2mms[22m[39m
 
 [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m121 passed[39m[22m[90m (122)[39m
 [2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1708 passed[39m[22m[90m (1710)[39m
-[2m   Start at [22m 10:33:51
-[2m   Duration [22m 86.41s[2m (tests 95%, import 5%)[22m
+[2m   Start at [22m 10:40:02
+[2m   Duration [22m 86.22s[2m (tests 95%, import 5%)[22m
 
 
 [stderr]
@@ -1119,25 +1138,25 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/returns-print.test.ts[2m > [22m[2minvoice service disagrees or does not answer[2m > [22m[2manswers 502 "did not answer" when the service is down (AC8)
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:45729
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:33639
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m45729[39m
+    port: [33m33639[39m
   }
 }
 
 [90mstderr[2m | test/returns-print.test.ts[2m > [22m[2minvoice service disagrees or does not answer[2m > [22m[2manswers 502 "did not answer" when the service is down (AC8)
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:45729
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:33639
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m45729[39m
+    port: [33m33639[39m
   }
 }
 
@@ -1146,13 +1165,13 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/health.test.ts[2m > [22m[2mhealth with the database and the invoice service[2m > [22m[2manswers 503 when the invoice service is stopped
 [22m[39mhealth: invoice service check failed [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:42967
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:42099
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m42967[39m
+    port: [33m42099[39m
   }
 }
 
@@ -1221,25 +1240,25 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:33179
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:37275
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m33179[39m
+    port: [33m37275[39m
   }
 }
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:33179
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:37275
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m33179[39m
+    port: [33m37275[39m
   }
 }
 
@@ -1297,25 +1316,25 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/returns-print.test.ts[2m > [22m[2minvoice service disagrees or does not answer[2m > [22m[2manswers 502 "did not answer" when the service is down (AC8)
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:41543
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:46201
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m41543[39m
+    port: [33m46201[39m
   }
 }
 
 [90mstderr[2m | test/returns-print.test.ts[2m > [22m[2minvoice service disagrees or does not answer[2m > [22m[2manswers 502 "did not answer" when the service is down (AC8)
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:41543
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:46201
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m41543[39m
+    port: [33m46201[39m
   }
 }
 
@@ -1327,25 +1346,25 @@ $ bash scripts/test.sh
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:40125
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:35367
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m40125[39m
+    port: [33m35367[39m
   }
 }
 
 [90mstderr[2m | test/invoice-service-down.test.ts[2m > [22m[2ma failing invoice service[2m > [22m[2mgives 502 and saves nothing when it is down
 [22m[39minvoice service: [TypeError: fetch failed] {
-  [cause]: Error: connect ECONNREFUSED 127.0.0.1:40125
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:35367
   [90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)[39m {
     errno: [33m-111[39m,
     code: [32m'ECONNREFUSED'[39m,
     syscall: [32m'connect'[39m,
     address: [32m'127.0.0.1'[39m,
-    port: [33m40125[39m
+    port: [33m35367[39m
   }
 }
 

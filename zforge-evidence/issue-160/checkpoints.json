@@ -12,5 +12,13 @@
     "summary": "Advisor approved the two-task plan. Applied its test fix: the exact-price test orders quantity 2 so unit price and line net are separate cells. Checked the catalogue form test, which uses price 0.29 and needs no change.",
     "at": "2026-12-26T09:57:07.849Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "STOP: scripts/test.sh fails on the present code. Both test/shutdown.test.ts cases fail because src/server.ts requires SITE_NAME (commit c990256 on main) and the test does not set it. The invoice service tests did not run; review.md and security.md were not written. No defect seen in the price change. Verify has to pass before this goes to review.",
+    "at": "2026-12-26T10:38:29.406Z",
+    "verdict": "stop",
+    "subject": "code:9abe06c78e03d0d801352f868e5f86760617e7fbb7c0bbb3639a104c9678656e"
   }
 ]
