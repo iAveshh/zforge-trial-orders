@@ -19,5 +19,19 @@
     "summary": "Advisor approved: plan matches spec, expected dates and failing-test list checked. Checked docs/api.md, which states no number of days. Changed: the README test now asserts the whole rule, and a note tells verify how to confirm criterion 4.",
     "at": "2026-12-26T07:30:57.005Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Advisor approved: the code meets the five spec criteria, expected dates are correct, placeOrder is the only writer of the date, no security finding. The recorded test run passed; zforge reruns the tests after this run.",
+    "at": "2026-12-26T07:45:52.618Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Advisor approved: evidence verify is complete; no migration, dependency, configuration or API shape change. A revert is enough; orders placed meanwhile keep their stored date. zforge reruns the tests after this run.",
+    "at": "2026-12-26T07:46:14.551Z",
+    "verdict": "approve"
   }
 ]
