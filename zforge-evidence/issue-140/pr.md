@@ -10,7 +10,7 @@ A new command, `node scripts/import-customers.mjs` followed by the file path, ad
 
 ## How verified
 
-The project test script and the build passed. The tests use temporary databases; one builds into a temporary directory and runs the command.
+The project test script and the build were run again after the default branch was merged in, and passed. The tests use temporary databases; one builds into a temporary directory and runs the command.
 
 - AC1: test/customers-import-command.test.ts "imports the sample file into an empty database, and adds nobody the second time", and test/customers-import.test.ts "adds the good rows of the sample file and skips lines 6, 7 and 9" - passed
 - AC2: test/customers-import.test.ts "prints one line for each skipped row and then the totals" - passed

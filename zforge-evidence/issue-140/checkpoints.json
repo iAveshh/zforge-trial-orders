@@ -19,5 +19,19 @@
     "summary": "Complete and safe for human review: all 8 criteria met, lock and atomicity sound, recorded test and build run passed. Non-blocking: two usability notes in review.md; an unexpected database error is printed by Node and could carry row values in its detail.",
     "at": "2026-12-26T08:09:25.537Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: all 8 criteria have tests of the actual behaviour, lock and atomicity sound, test script and build passed on the present code. Non-blocking: unexpected database errors printed by Node, usage message needs a database, no file size limit.",
+    "at": "2026-12-26T10:35:38.695Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Deploy is a sandbox start and health check with a temporary database; no new migration, dependency, route or startup change, deploying does not run the import, rollback is a revert. The recorded test result is still the old failure from before the merge; tests and build passed on the present code and zforge runs the tests again.",
+    "at": "2026-12-26T10:36:08.426Z",
+    "verdict": "approve"
   }
 ]

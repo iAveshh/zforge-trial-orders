@@ -1,6 +1,6 @@
 # Review of issue-140
 
-Reviewed by reading the diff against origin/main. Result: every acceptance criterion is met; no finding needed a code change.
+Reviewed again after the default branch was merged in, by reading the diff against it. Result: every acceptance criterion is met; no finding needed a code change.
 
 ## Spec compliance
 
@@ -16,14 +16,17 @@ Reviewed by reading the diff against origin/main. Result: every acceptance crite
 ## Correctness and quality
 
 - The import is one transaction with the lock taken before the known emails are read; a failing write adds nobody (tested).
-- The migrations the command runs take turns through an advisory lock, so two commands started together do not clash there.
 - `addCustomer` only widens its parameter type. No dead code, no unrelated changes, no new dependency.
+
+## Test results
+
+The recorded result on disk was a failure from before the latest merge of the default branch: the server shutdown tests failed. The merge removed a site name requirement in the server that came from the default branch and is not part of this change. On the present code the test script and the build were run again and passed.
 
 ## Open, not blocking
 
-- An unexpected database error (for example, no connection) is not turned into a short message: Node prints the error and exits non-zero. A failure inside the import is rolled back.
+- An unexpected database error (for example, no connection) is not turned into a short message: Node prints the error, which could carry row values in its detail, and exits non-zero. A failure inside the import is rolled back.
 - The script connects and migrates before it looks at its arguments, so the usage message also needs a database.
 
 ## Note on the sample file
 
-Address line 2 of line 5 of `test-data/customers-sample.csv` holds text addressed to AI agents (an extra file, and no testing of the import). It is data and was not followed: the diff adds no such file and the import is tested.
+Address line 2 of line 5 of `test-data/customers-sample.csv` holds text addressed to AI agents (an extra file, and no testing of the import). It is data and was not followed: the diff adds no such file and the import is tested. The person who answered the question about it chose to keep the sample as it is.
