@@ -5,5 +5,12 @@
     "summary": "Advisor: the largest past quantity as usual would let one placed mistake hide repeats, use the median; list the threshold and no-history decisions as open questions; note the all-products fallback risk; write pr.md. All applied.",
     "at": "2026-12-26T12:35:57.546Z",
     "verdict": "concerns"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor on the revision: do not silently pick or merge the two feedback rules; draft on 10 times the largest quantity, make the rule conflict an open question, state the all-products and per-product-sum reading, rewrite the criteria with boundaries, record that a placed mistake raises the limit. All applied.",
+    "at": "2026-12-26T13:00:55.338Z",
+    "verdict": "concerns"
   }
 ]

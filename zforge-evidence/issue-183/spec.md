@@ -4,7 +4,7 @@
 A quantity typed wrong (5,000 boxes in place of 50) looks like any other line on the page of a draft, so it can be placed without anyone noticing.
 
 ## Goals
-- The page of a draft shows a warning when a quantity is unusually large for that customer.
+- The page of a draft shows a warning when a quantity is unusually large for that customer: more than 10 times the largest quantity the customer ordered before.
 - The warning is seen before the order is placed, and placing stays possible.
 
 ## Non-goals
@@ -13,52 +13,50 @@ A quantity typed wrong (5,000 boxes in place of 50) looks like any other line on
 - A setting for the threshold, and any database change.
 
 ## Design
-The rule, per product on a draft:
+The rule:
 
-- The draft quantity is the sum of the draft's lines of that product, so splitting 5,000 over several lines does not avoid the warning.
+- The draft quantity is the sum of the draft's lines of one product, so splitting 5,000 over several lines does not avoid the warning.
 - The history is the customer's other orders with status `placed` or `shipped`. Drafts and cancelled orders do not count. Returns are not subtracted.
-- A past quantity is likewise the sum of one product's lines on one order.
-- The usual quantity is the median of the customer's past quantities of that product. With an even number of them it is the lower of the two middle values, so it is always a quantity the customer really ordered. One earlier mistake among ordinary orders therefore does not become "usual".
-- If the customer never ordered the product, the usual quantity is the same median over all past quantities of all products.
-- The quantity is unusually large when it is more than 5 times the usual quantity. Exactly 5 times is not.
-- A customer with no placed or shipped order has no usual quantity, and no warning is shown.
+- The largest earlier quantity is the largest sum of one product's lines on one of those orders, whichever the product. It is one number per customer.
+- A product on a draft is unusually large when its draft quantity is more than 10 times that number. Exactly 10 times is not.
+- A customer with no placed or shipped order has no earlier quantity, and no warning is shown.
 
-The order page shows, for each such product, one warning above the lines table that names the product code, the draft quantity and the usual quantity, and says whether the usual quantity is for this product or for all products. Example: "Unusually large quantity of BOX-1: 5000. This customer usually orders 50 of it." The warning stands out visually (a bordered, coloured block) and is carried by its text, not by colour alone.
+The order page shows, for each such product, one warning above the lines table that names the product code, the draft quantity and the largest earlier quantity. Example: "Unusually large quantity of BOX-1: 5000. The largest quantity this customer ordered before is 50." The warning stands out visually (a bordered, coloured block) and is carried by its text, not by colour alone.
 
-The rule is a pure function under `src/orders/`, fed by one query in the order store for the customer's past quantities. The page route calls it for drafts only, and `orderPage` renders the result. Everyone who may open the draft sees the warning, including a customer account viewing its own draft; it is derived only from that customer's own orders. Placing is unchanged: no new field, check or error. The README "How it works" list gets one line with the rule.
+The rule is a pure function under `src/orders/`, fed by one query in the order store for the customer's largest earlier quantity. The page route calls it for drafts only, and `orderPage` renders the result. Everyone who may open the draft sees the warning, including a customer account viewing its own draft; the number is derived only from that customer's own orders. Placing is unchanged: no new field, check or error. The README "How it works" list gets one line with the rule.
 
 ## Alternatives
-- The largest past quantity as the usual one: a single mistake that was placed (such as the 5,000 boxes) would hide every later repeat of it.
-- The average past quantity: one very large past order raises it a lot.
-- A fixed limit for everyone (for example over 1,000 pieces): simpler, but the ticket asks for "unusually large for that customer".
+- A fixed limit of more than 1,000 pieces, proposed in a comment on this revision: it can also warn a customer with no history, but it is the same for every customer, and the ticket asks for "unusually large for that customer". See Open questions.
+- The largest earlier quantity of the same product: catches more mistakes on small-volume products, but needs a second rule for a product never ordered.
+- The median of the customer's earlier quantities (the previous draft of this spec): one placed mistake would not raise the limit, but the revision asks for the largest quantity.
 - A limit stored per customer or product: needs a migration, pages and someone to maintain it.
 - A confirmation step on "Place order": adds friction to a path the ticket says stays open.
 
 ## Acceptance criteria
-1. The page of a draft shows a warning naming the product code, the draft quantity and the usual quantity when the draft quantity of a product is more than 5 times the median of this customer's quantities of it on placed and shipped orders (the lower middle value for an even number).
-2. No warning is shown when the draft quantity is 5 times that median or less.
-3. With past orders of 50, 50 and 5,000 of a product, a draft of 5,000 of it shows the warning with 50 as the usual quantity.
-4. Several draft lines of one product are added up before the comparison, and so are several lines of one product on a past order.
-5. For a product the customer has no placed or shipped order of, the comparison is with the median over all products of the customer's placed and shipped orders, and the warning says so.
+1. The page of a draft shows a warning naming the product code, the draft quantity and the largest earlier quantity when the draft quantity of a product is more than 10 times the largest quantity of one product on one of this customer's placed or shipped orders.
+2. No warning is shown when the draft quantity is exactly 10 times that number or less (largest 50: a draft of 500 shows none, a draft of 501 shows one).
+3. When the largest earlier quantity is 50, a draft of 5,000 shows the warning.
+4. Several draft lines of one product are added up before the comparison, and so are several lines of one product on an earlier order; different products are not added together.
+5. The comparison uses the largest earlier quantity over all products, also for a product the customer never ordered.
 6. No warning is shown for a customer with no placed or shipped order.
 7. Draft and cancelled orders, and other customers' orders, do not change the result.
 8. A draft that shows the warning can still be placed with the "Place order" button, with no extra step.
 9. The page of an order that is not a draft shows no warning.
 
 ## Risks and rollback
-- The factor 5 is a judgement: it can miss a smaller mistake (50 typed as 200) or warn about a real large order. Placing is never affected, and the factor is one constant.
-- A customer whose usual quantity is very small is warned at small quantities (usual 1, warning from 6).
-- With little history a past mistake can still be the usual quantity (a single past order of 5,000 hides a repeat).
-- A customer who alternates small and very large orders may be warned about a real large one.
-- Quantities of different products are not comparable, so the fallback over all products can miss a mistake or warn needlessly.
+- A mistake that was placed raises the limit: after one order of 5,000, a warning needs more than 50,000, so a repeat passes unnoticed.
+- One number for all products: a customer who orders 500 of one product is warned about another only above 5,000, even if they usually order 2 of it.
+- A customer whose earlier quantities are very small is warned at small quantities (largest 1, warning from 11).
+- A mistake below the factor (50 typed as 500) is not warned about.
 - The order page of a draft runs one more query over the customer's order lines.
 - Rollback: revert the pull request; there is no stored data or migration.
 
 ## Assumptions
-- "Unusually large" is decided from the customer's own history: more than 5 times the usual quantity.
+- The revision holds two different rules. The spec uses "more than 10 times the largest quantity this customer ordered before" until a person decides, because it matches the ticket's "for that customer" and comes from the ticket author.
+- "The largest quantity" means over all products, as the sentence names no product.
+- A quantity is compared per product on an order (its lines added up), not per line or as the total of the whole order.
 - Without any history nothing is unusual, so a new customer's first order gets no warning, even a very large one.
 - The warning on the draft page is enough for a large order to stand out; the order list does not mark it.
 
 ## Open questions
-- Is "more than 5 times the customer's usual quantity" the right threshold? Proposed: yes.
-- Should a customer with no order history be warned, for example above a fixed quantity? Proposed: no, so a first order of 5,000 passes without a warning.
+- Which rule applies? The revision has two: aadarshmishra02 wrote "more than 1,000 pieces", iAveshh wrote "more than 10 times the largest quantity this customer ordered before". Proposed: the 10 times rule alone. With the fixed rule, a customer with no history could be warned, and a customer who regularly orders 2,000 would be warned every time. With the 10 times rule, a first order of 5,000 passes, and a largest of 50 warns from 501. A third choice is both together (warn when either is met). The fixed rule would be compared per product like the 10 times rule, unless the total of the whole order was meant.
