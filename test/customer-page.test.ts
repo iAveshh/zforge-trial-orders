@@ -126,14 +126,9 @@ describe('customers list short codes', () => {
 
   it('shows the header cells Name, Short, Email, Address, City, Last order in that order', async () => {
     const response = await app.get('/customers');
-<<<<<<< b0cbd45ea989ffd0e233a4a5136bddea0c888163
-    const headers = [...response.text.matchAll(/<th>([\s\S]*?)<\/th>/g)].map((match) => match[1]!.replace(/<[^>]*>/g, ''));
-    expect(headers).toEqual(['Name', 'Short', 'Email', 'Address', 'City', 'Last order']);
-=======
     const table = /<table>[\s\S]*?<\/table>/.exec(response.text)![0];
-    const headers = [...table.matchAll(/<th>([^<]*)<\/th>/g)].map((match) => match[1]);
-    expect(headers).toEqual(['Name', 'Short', 'Email', 'Address', 'Last order']);
->>>>>>> 39e05c6954ad02fe10e46bf385b890691f2450ca
+    const headers = [...table.matchAll(/<th>([\s\S]*?)<\/th>/g)].map((match) => match[1]!.replace(/<[^>]*>/g, ''));
+    expect(headers).toEqual(['Name', 'Short', 'Email', 'Address', 'City', 'Last order']);
   });
 
   it('shows HH for Harbour Hardware', async () => {

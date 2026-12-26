@@ -25,12 +25,12 @@ const addressOf = (customer: Customer) =>
     .filter(Boolean)
     .join(', ');
 
-<<<<<<< b0cbd45ea989ffd0e233a4a5136bddea0c888163
 /** The sort of the list from the query string. One value `city` only; anything else means name. */
 function parseCustomerSort(query: URLSearchParams): CustomerSort {
   const values = query.getAll('sort');
   return values.length === 1 && values[0] === 'city' ? 'city' : 'name';
-=======
+}
+
 function countryTable(customers: Customer[]): Html | '' {
   if (customers.length === 0) return '';
   return html`<h2>Customers per country</h2>
@@ -52,7 +52,6 @@ function countryTable(customers: Customer[]): Html | '' {
         </tbody>
       </table>
     </div>`;
->>>>>>> 39e05c6954ad02fe10e46bf385b890691f2450ca
 }
 
 function customersPage(customers: Customer[], lastOrders: Awaited<ReturnType<typeof newestOrderByCustomer>>): Html {
