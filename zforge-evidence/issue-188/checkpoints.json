@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor approved. Applied: acceptance criteria now require the sentence to be the whole text of its own paragraph; the list is read before the total so F never exceeds N; added accessibility, access and no-API-change notes. Checked the README: it does not describe the products page, so no docs change.",
+    "at": "2026-12-26T13:12:18.455Z",
+    "verdict": "approve"
+  }
+]
