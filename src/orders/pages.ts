@@ -364,6 +364,10 @@ export function orderPage(
             : 'No warehouse chosen until the order is placed')}</dd>
         <dt>Created</dt>
         <dd>${day(order.createdAt)}</dd>
+        ${(order.status === 'placed' || order.status === 'shipped') &&
+        order.placedAt &&
+        html`<dt>Placed</dt>
+          <dd>${day(order.placedAt)}</dd>`}
         ${order.deliveryDate &&
         html`<dt>Delivery</dt>
           <dd>${order.deliveryDate}</dd>`}
@@ -377,7 +381,9 @@ export function orderPage(
         html`<dt>Discount code</dt>
           <dd>${order.discountCode}</dd>`}
         ${order.shipment &&
-        html`<dt>Carrier</dt>
+        html`<dt>Shipped</dt>
+          <dd>${day(order.shipment.shippedAt)}</dd>
+          <dt>Carrier</dt>
           <dd>${order.shipment.carrier}</dd>
           <dt>Tracking code</dt>
           <dd>${order.shipment.trackingCode}</dd>`}

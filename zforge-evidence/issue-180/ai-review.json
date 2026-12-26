@@ -1,0 +1,63 @@
+{
+  "round": 1,
+  "codeSig": "c27117bf48bf12a0827fc8c19b3348c0f1178183a0b87d598521667d302cab06",
+  "at": "2026-12-26T13:17:07.118Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 3,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "c27117bf48bf12a0827fc8c19b3348c0f1178183a0b87d598521667d302cab06",
+      "at": "2026-12-26T13:17:07.118Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Signed in as staff, order 1 with stored shippedAt 2026-12-26T13:16:27.406Z answers 200 with &lt;dt>Shipped&lt;/dt>&lt;dd>2026-12-26&lt;/dd> before Carrier (src/orders/pages.ts:380). Live, the creation day is the same day; the passing test \"shows the UTC day of the shipment to staff\" uses a distinct day at 23:30 UTC.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Signed in as the customer of order 1, the page answers 200 in the customer view (no e-mail section, no forms) with the same &lt;dt>Shipped&lt;/dt>&lt;dd>2026-12-26&lt;/dd> entry. The test \"shows the same entry to the customer of the order\" also passes.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Placed order 2 answers 200 with no &lt;dt>Shipped&lt;/dt>; so does order 3, read as a draft and again after cancelling. A shipped order with no shipment row cannot be made through the app; the passing test \"has no entry for a shipped order whose shipment is not recorded\" covers it.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "Prints one already loaded field on a read-only page (src/orders/pages.ts:380); no new query, write, lock or shared state."
+  },
+  "prSha": "9fd1782db481d51c3d9f7b69f7b4adea053364ac5c21919a8ad85df304e247ce"
+}

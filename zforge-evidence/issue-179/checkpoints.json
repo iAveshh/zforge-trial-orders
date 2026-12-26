@@ -1,0 +1,30 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor approved the design. Changed: tests must use different created and placed days, check absence of the Placed term itself, and cover both cancelled cases. README and repository-type guidance checked: no design change.",
+    "at": "2026-12-26T12:36:30.682Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approved the one-task plan. Asked to check that the test session may cancel a placed order (the new test file is outside STAFF_FILES, so it runs as admin) and that no existing test forbids a Placed entry on the order page (none found). Added a note on the admin-only run to the plan.",
+    "at": "2026-12-26T12:59:33.184Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: the diff matches the approved spec and plan, each acceptance criterion has a test, the recorded test and build run passed, and security.md matches the diff. No blocking concern.",
+    "at": "2026-12-26T13:11:22.857Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Evidence is complete and the deploy is low risk and reversible: a display-only addition to the order page with no migration, data, dependency, configuration or permission change. Reverting the commit restores the old page. No blocking concern.",
+    "at": "2026-12-26T13:11:43.068Z",
+    "verdict": "approve"
+  }
+]

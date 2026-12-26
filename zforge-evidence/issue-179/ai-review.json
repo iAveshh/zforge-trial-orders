@@ -1,0 +1,81 @@
+{
+  "round": 1,
+  "codeSig": "12e14fadd55ac474e4277d9468270c3928d35404c184af1b22f1ccb847abca5d",
+  "at": "2026-12-26T13:15:06.277Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 5,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "12e14fadd55ac474e4277d9468270c3928d35404c184af1b22f1ccb847abca5d",
+      "at": "2026-12-26T13:15:06.277Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Placed order 1 (placedAt 2026-12-26T13:14:07Z), as staff: 200 with Created 2026-12-26 followed by Placed 2026-12-26. Both dates fall on the same day live; the test 'shows Placed after Created on a placed order' uses different days (2026-01-02 and 2026-03-04, 23:30 UTC) and passed.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "After shipping order 1: 200, Status shipped, with Created 2026-12-26 followed by Placed 2026-12-26. The test 'shows Placed after Created on a shipped order' checks it with different days and passed.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requested while order 1 was still a draft: 200, Status draft, Created shown and no Placed term in the details list. Also covered by the passing test 'has no Placed entry on a draft'.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Order 3, cancelled after placing (API still returns placedAt 2026-12-26T13:14:08Z): 200, Status cancelled, no Placed term. GET /orders/2, cancelled as a draft: 200, Status cancelled, no Placed term.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Placed order 1 with the session of its own customer: 200, customer view (no e-mails or actions), with Created 2026-12-26 followed by Placed 2026-12-26, the same entry as the staff session got.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "The change only renders a field the order query already reads (src/orders/store.ts:67) in a GET page; it adds no query, write, lock or shared state."
+  },
+  "prSha": "cf8384dd44d8471ca7c5837b8be3f0bab26e3cbc8d1c698eb3d88e52f0d91383"
+}
