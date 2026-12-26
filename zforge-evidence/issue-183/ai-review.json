@@ -1,0 +1,130 @@
+{
+  "round": 1,
+  "codeSig": "a88787ca7c7524cc9e0f8c86da402bf0c974a5520448f004666187ee740a4793",
+  "at": "2026-12-26T13:35:45.773Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-which-rule",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Which rule makes an order unusually large: 10 times the customer's largest, 1,000 pieces, or both?",
+      "body": "The spec's open question has no recorded answer. Two people asked for different rules: aadarshmishra02 wrote \"more than 1,000 pieces\", iAveshh wrote \"more than 10 times the largest quantity this customer ordered before\". The change builds the second rule alone, which the spec lists as an assumption until a person decides.\n\nOptions:\n1. Keep the 10 times rule alone (as built). A customer with no placed or shipped order never gets a warning, so a first order of 5,000 passes. A largest earlier quantity of 50 warns from 501.\n2. Use a f​ixed limit of more than 1,000 pieces. It also covers new customers, but warns every time for a customer who regularly orders 2,000, and does not warn about 501 to 1,000 after a largest of 50.\n3. Use both: warn when either is met.\n\nFor options 2 and 3, also say whether the 1,000 pieces count per product or over the whole order.",
+      "status": "open",
+      "evidence": "spec.md, Open questions: \"Which rule applies? The revision has two\". people.md holds both /zforge revise comments and no later choice. src/orders/unusual.ts:27 `product.quantity > FACTOR * largestBefore` is the only rule. On the app, GET /orders/13 (5,000 pieces, customer with no history) shows no warning.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 9,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "a88787ca7c7524cc9e0f8c86da402bf0c974a5520448f004666187ee740a4793",
+      "at": "2026-12-26T13:35:45.773Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires a warning with code, draft quantity and largest earlier quantity. The draft page answers 200 with \"Unusually large quantity of BOX-1: 5000. The largest quantity this customer ordered before is 50.\" above the lines table. The history tried was placed orders; shipped ones are covered by the passing test \"counts shipped orders\" (test/order-page-unusual.test.ts).",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Largest earlier quantity 50: the draft of 500 (GET /orders/2) shows no warning, the draft of 501 (GET /orders/3) shows one. The code compares with a strict > (src/orders/unusual.ts:27).",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Largest earlier quantity 50, draft of 5,000: the page shows the warning with 5000 and 50.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Draft lines 300 + 201 of BOX-1 warn as 501 (GET /orders/5). The earlier order had BOX-1 30 + 20 and TAPE-1 40, and the page names 50, not 30 or 90. BOX-1 300 with TAPE-1 300 shows no warning (GET /orders/6).",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "NEW-1 was never ordered by the customer; a draft of 501 warns against 50, the largest over all products. A second placed order of 5 pieces did not lower the number.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "The customer has no placed or shipped order; the page of a draft of 5,000 shows no warning.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "The customer also had a draft of 4,000, a cancelled draft of 4,000 and a placed then cancelled order of 4,000, and another customer had a placed order of 4,000. The page still compares with 50 and warns at 501.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "The draft with the warning shows the plain Place order button; its form request answers 303 to /orders/4 and the page then shows status placed. No extra field or step.",
+      "by": "live",
+      "answered": [
+        303
+      ]
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "After placing, the page of the same 5,000 piece order shows status placed and no warning. The cancelled order of 4,000 (GET /orders/9) shows none either. The route calls the rule for drafts only (src/orders/routes.ts:187-190).",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "adds one read query to the page of every draft; it writes nothing and takes no lock",
+    "by": "burst",
+    "evidence": "100 GET requests at once on two draft pages: all 200, slowest 229 ms, ready URL at most 72 ms during the burst. The database held few orders, so this does not measure a long order history."
+  },
+  "prSha": "72197e8adf42052c783db153c2833531cb0fc6f54d77c8071613219c6966e0d2"
+}
