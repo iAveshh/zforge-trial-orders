@@ -12,5 +12,19 @@
     "summary": "Advisor approved the plan: all 8 criteria map to tasks. It asked to check cell styling in layout.ts and that a new test database has no customers. Changed: the country table uses the existing name and number cell classes, and the page test matches them. The test database check needed no change.",
     "at": "2026-12-26T15:03:53.783Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Advisor approved: all 8 criteria implemented and matching the plan, escaped output, no new query, route, dependency or migration; tests and build pass with the spacing fix committed and pushed. Nothing blocks human review.",
+    "at": "2026-12-26T18:11:47.324Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Advisor approved: verified evidence complete; read-only addition to one page with no migration, data, configuration, dependency, route or access change; reverting the pull request is enough to roll back.",
+    "at": "2026-12-26T18:12:09.606Z",
+    "verdict": "approve"
   }
 ]
