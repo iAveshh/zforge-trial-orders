@@ -88,12 +88,13 @@ A count can race a shipment of the same product from the same warehouse. Whichev
 
 `GET /api/customers` returns `{ "customers": [ ... ] }`. Each customer has `priceListId`, the id of its price list, or `null` when it has none.
 
-`POST /api/customers` adds a customer and returns it, with `priceListId` set to `null`. `addressLine2` is optional.
+`POST /api/customers` adds a customer and returns it, with `priceListId` set to `null`. `addressLine2` and `phone` are optional. `phone` is at most 40 characters after trimming, its content is not checked, and a customer without one has `""`.
 
 ```json
 {
   "name": "Harbour Hardware",
   "email": "orders@harbour.example.com",
+  "phone": "01632 960123",
   "addressLine1": "1 Quay Street",
   "addressLine2": "",
   "city": "Portmouth",

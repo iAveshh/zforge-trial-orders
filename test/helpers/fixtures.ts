@@ -11,6 +11,7 @@ export const WIDGET = {
 export const CUSTOMER = {
   name: 'Harbour Hardware',
   email: 'orders@harbour.example.com',
+  phone: '',
   addressLine1: '1 Quay Street',
   addressLine2: '',
   city: 'Portmouth',

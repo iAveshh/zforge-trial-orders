@@ -5,6 +5,7 @@ import { MAX_ID, readText, readWhole, type Fields } from '../http/input.js';
 export interface NewCustomer {
   name: string;
   email: string;
+  phone: string;
   addressLine1: string;
   addressLine2: string;
   city: string;
@@ -18,7 +19,7 @@ export interface Customer extends NewCustomer {
   priceListId: number | null;
 }
 
-const COLUMNS = `id, name, email, address_line1 AS "addressLine1", address_line2 AS "addressLine2",
+const COLUMNS = `id, name, email, phone, address_line1 AS "addressLine1", address_line2 AS "addressLine2",
   city, postcode, country, price_list_id AS "priceListId"`;
 
 /** The price list of a request: null removes it. Only a value that is not a whole number is refused here. */
@@ -58,6 +59,7 @@ export function readCustomer(fields: Fields): NewCustomer {
   return {
     name: readText(fields, 'name', 'Name'),
     email,
+    phone: readText(fields, 'phone', 'Phone', { max: 40, optional: true }),
     addressLine1: readText(fields, 'addressLine1', 'Address line 1'),
     addressLine2: readText(fields, 'addressLine2', 'Address line 2', { optional: true }),
     city: readText(fields, 'city', 'City', { max: 100 }),
@@ -86,8 +88,8 @@ export async function findCustomer(pool: pg.Pool, id: number): Promise<Customer 
 
 export async function addCustomer(db: pg.Pool | pg.PoolClient, customer: NewCustomer): Promise<Customer> {
   const result = await db.query(
-    `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ${COLUMNS}`,
+    `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country, phone)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ${COLUMNS}`,
     [
       customer.name,
       customer.email,
@@ -96,6 +98,7 @@ export async function addCustomer(db: pg.Pool | pg.PoolClient, customer: NewCust
       customer.city,
       customer.postcode,
       customer.country,
+      customer.phone,
     ],
   );
   return result.rows[0];
