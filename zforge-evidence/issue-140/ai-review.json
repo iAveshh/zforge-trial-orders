@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "f08f031d7768f9e4fcdcdb4cccebe87fdbbab92b16eddff2c555449ca799e350",
-  "at": "2026-12-26T08:22:32.882Z",
+  "round": 3,
+  "codeSig": "d652748bd993fbd37e2e25d78904b42b4f4b77ab89ab1ff7f42f56d589061546",
+  "at": "2026-12-26T10:39:25.451Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -30,7 +30,7 @@
     }
   ],
   "e2e": {
-    "passed": 4,
+    "passed": 3,
     "failed": 0
   },
   "green": true,
@@ -60,6 +60,19 @@
         "low": 0,
         "decision": 2
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "d652748bd993fbd37e2e25d78904b42b4f4b77ab89ab1ff7f42f56d589061546",
+      "at": "2026-12-26T10:39:25.451Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
     }
   ],
   "criteria": [
@@ -72,7 +85,7 @@
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires rows without a name or with a wrong email to be left out and their line numbers printed. The test asserts `Line 6 skipped: Name is required` and `Line 7 skipped: Email must be an address...` for the sample. The app's POST /api/customers refused the same two rows with 400 and the same messages (shared readCustomer).",
+      "evidence": "Requires rows without a name or with a wrong email left out and their line numbers printed. The test asserts `Line 6 skipped: Name is required` and `Line 7 skipped: Email must be an address...` for the sample. In the app, POST /api/customers refused the same two rows with 400 and the same messages (shared readCustomer).",
       "by": "test"
     },
     {
@@ -90,7 +103,7 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires quoted commas, doubled quotes, ü and ß stored as they read. The test reads back from the database `Barton, Hill & Sons`, `The \"Nail\" Shop`, `Müller Eisenwaren` and `Hauptstraße 5`. In the app, a customer with the same characters was stored and listed unchanged.",
+      "evidence": "Requires quoted commas, doubled quotes, ü and ß stored as they read. The test reads back from the database `Barton, Hill & Sons`, `The \"Nail\" Shop`, `Müller Eisenwaren` and `Hauptstraße 5`. In the app, a customer with the same characters was stored (201) and listed unchanged.",
       "by": "test"
     },
     {
@@ -116,6 +129,6 @@
     "needed": true,
     "why": "The import writes many customers in one transaction under a table lock. It is a command with no HTTP route, so no burst can reach the import itself; it was checked by reading the code and its tests.",
     "by": "code",
-    "evidence": "src/customers/import.ts:110 locks customers in SHARE ROW EXCLUSIVE mode before reading the emails, and takes no other explicit lock. Tests cover a waiting import and two at once. Other customer writes wait for one import; reads go on. A burst on the shared addCustomer through the app (20 POST and 20 GET /api/customers) gave 20 x 201 and 20 x 200, slowest 86 ms, and all 20 rows were read back."
+    "evidence": "src/customers/import.ts:110 locks customers in SHARE ROW EXCLUSIVE mode before reading the emails, and takes no other explicit lock. Tests cover a waiting import and two at once. Other customer writes wait for one import; reads go on. A burst on the shared addCustomer through the app (20 POST and 20 GET /api/customers) gave 20 x 201 and 20 x 200, slowest 89 ms, and all 20 rows were read back."
   }
 }
