@@ -1,11 +1,11 @@
 # End to end
 
-Signed in as staff, through the API. The server clock was Saturday 2026-12-26, 10:46 UTC, and the app takes the time of placing from it, so only the weekend rule could be tried live. No screenshots were taken.
+Signed in as the try-out admin. The server clock stood on Saturday 2026-12-26, 11:00 UTC, and cannot be set through the API, so the weekday rules could not be tried live. No screenshots were taken; the order page was read as HTML.
 
-- Criterion 1 (working day before 12:00): not tried live, because it was a Saturday. Shown by the passing cases in `test/delivery.test.ts`.
-- Criterion 2 (working day from 12:00): not tried live, for the same reason. Shown by the passing cases in `test/delivery.test.ts`.
-- Criterion 3 (weekend): pass. `POST /api/orders/1/place` answered 200 with `deliveryDate` 2026-12-30, the third working day.
-- Criterion 4 (placed orders keep their date): pass. Order 1 kept 2026-12-30 after it was shipped, read back with `GET /api/orders`. An order placed by the old version was not tried; the code has no migration or job that rewrites the date.
-- Criterion 5 (README): nothing to exercise in the app. Shown by the passing README test and by reading `README.md:53`.
+- AC1 (working day before 12:00): not exercised live; shown by the passing tests in `test/delivery.test.ts`.
+- AC2 (working day from 12:00): not exercised live; shown by the passing tests in `test/delivery.test.ts`.
+- AC3 (weekend): pass. `POST /api/orders/1/place` answered 200 with `deliveryDate` 2026-12-30, the third working day after Saturday.
+- AC4 (a placed order keeps its date): pass. After `POST /api/orders/1/ship`, `GET /api/orders` and `GET /orders/1` still show 2026-12-30. An order placed under the old code was not tried; the code has no other write of a computed date.
+- AC5 (README): not an application check; shown by the README test.
 
-Load: 20 simultaneous requests to place order 2 gave one 200 and nineteen 409, with no 5xx or timeout.
+Load: 20 simultaneous `POST /api/orders/2/place` gave one 200 and nineteen 409, no 5xx and no timeout; order 2 reads back as placed with 2026-12-30.

@@ -1,16 +1,26 @@
 {
-  "round": 2,
-  "codeSig": "1939dc9ef7e3b3f3a35847cf698de3de8c84dface59737fcb2caf0be4ed06d58",
-  "at": "2026-12-26T10:46:45.678Z",
+  "round": 3,
+  "codeSig": "197c7089ab3c731632b06a02c4db46beff201516b362daa5fbd1acc6bf30cdf2",
+  "at": "2026-12-26T11:00:46.433Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
-  "bodyOnly": [],
+  "bodyOnly": [
+    {
+      "id": "criteria-unverified",
+      "severity": "high",
+      "file": "PR description",
+      "title": "Acceptance criteria without a verdict",
+      "status": "open",
+      "body": "The spec lists 5 acceptance criteria. zforge could not confirm met for criteria 1, 2: each met names how it is shown (live, test or code) with proof zforge can check. The next review round clears this when the proof holds. A person can add the label zforge:ai-review-override to accept the review without them. What zforge found:\n\n- Criterion 1: the named test is not in test/delivery.test.ts\n- Criterion 2: the named test is not in test/delivery.test.ts",
+      "raisedRound": 3
+    }
+  ],
   "e2e": {
     "passed": 2,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -37,25 +47,44 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "197c7089ab3c731632b06a02c4db46beff201516b362daa5fbd1acc6bf30cdf2",
+      "at": "2026-12-26T11:00:46.433Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
-      "verdict": "met",
-      "evidence": "Requires the second working day before 12:00:00 UTC on a working day. src/orders/delivery.ts:16 picks 2 days when getUTCHours() &lt; 12 on Monday to Friday. Cases 'Friday morning gives Tuesday' (10:00) and 'the last second before noon' (11:59:59) assert 2026-03-10 and passed. Not tried live: the server clock stood on a Saturday.",
-      "by": "test"
+      "verdict": "unverified",
+      "evidence": "the named test is not in test/delivery.test.ts",
+      "by": "test",
+      "proofFailed": true
     },
     {
       "criterion": 2,
-      "verdict": "met",
-      "evidence": "Requires the third working day at or after 12:00:00 UTC on a working day. Cases 'noon is not before noon' (12:00:00) and 'Friday afternoon gives Wednesday' (15:00) assert 2026-03-11 and passed. Not tried live: the server clock stood on a Saturday.",
-      "by": "test"
+      "verdict": "unverified",
+      "evidence": "the named test is not in test/delivery.test.ts",
+      "by": "test",
+      "proofFailed": true
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires the third working day for a weekend order. Placed Saturday 2026-12-26 at 10:46 UTC: answered 200 with deliveryDate 2026-12-30, the third working day. The spec's example (Saturday 2026-03-07 10:00 gives 2026-03-11) and the Saturday afternoon and Sunday cases passed in test/delivery.test.ts.",
+      "evidence": "Requires the third working day for a weekend order. Placed Saturday 2026-12-26 at 11:00 UTC, before noon: answered 200 with deliveryDate 2026-12-30, the third working day. The spec's example (Saturday 2026-03-07 10:00 gives 2026-03-11) and the Saturday afternoon and Sunday cases passed in test/delivery.test.ts.",
       "by": "live",
       "answered": [
         200
@@ -64,7 +93,7 @@
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires stored dates to stay. Order 1 still read 2026-12-30 after it was shipped. By reading: the only write of delivery_date in src, scripts and db is in placeOrder (src/orders/store.ts:307), which refuses an order that is not a draft; the diff adds no migration or job. An order placed under the old code was not tried.",
+      "evidence": "Requires stored dates to stay. Order 1 still read 2026-12-30 after it was shipped. By reading: the only write of a computed delivery_date is in placeOrder (src/orders/store.ts:307), which refuses an order that is not a draft; the diff adds no migration or job. An order placed under the old code was not tried.",
       "by": "live",
       "answered": [
         200
@@ -73,7 +102,7 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires README.md to state the rule and the 12:00 UTC cut-off. README.md:53 says second working day when placed on a working day before 12:00 UTC, else the third; the test asserts both phrases and passed.",
+      "evidence": "Requires README.md to state the rule and the 12:00 UTC cut-off. README.md:61 says second working day when placed on a working day before 12:00 UTC, else the third; the test asserts both phrases and passed.",
       "by": "test"
     }
   ],
@@ -81,6 +110,6 @@
     "needed": true,
     "why": "the changed function runs inside the write that places an order, which two people can send at once",
     "by": "burst",
-    "evidence": "20 simultaneous POST /api/orders/2/place: one 200, nineteen 409, no 5xx or timeout, slowest 98 ms; read back: order 2 placed once with delivery date 2026-12-30. The changed function is pure and holds no shared state."
+    "evidence": "20 simultaneous POST /api/orders/2/place: one 200, nineteen 409, no 5xx or timeout, slowest 71 ms; read back: order 2 is placed with delivery date 2026-12-30. The changed function is pure and holds no shared state."
   }
 }
