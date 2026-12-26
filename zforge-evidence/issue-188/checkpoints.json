@@ -12,19 +12,5 @@
     "summary": "Approve with one fix, applied: the replacement range in productsPage now includes the table div (lines 41-45), so it is not opened twice. Confirmed: HTTP-only tests, list read before total, count type handled by the INT8 parser, all seven criteria mapped.",
     "at": "2026-12-26T13:30:30.789Z",
     "verdict": "approve"
-  },
-  {
-    "id": "pre-done",
-    "source": "advisor",
-    "summary": "Approve: complete and safe for human review. All seven criteria map to passing tests; the security review found nothing. Row set checked: the list query left-joins one grouped row per product and has no filter without a search, so the separate total counts the same products.",
-    "at": "2026-12-26T14:39:50.353Z",
-    "verdict": "approve"
-  },
-  {
-    "id": "pre-deploy",
-    "source": "advisor",
-    "summary": "Approve: evidence verify reports complete. Read-only change to one page plus one constant count query; no migration, data, dependency, configuration or API change. Rollback is a code revert. The page was not checked in a browser, as the PR description states.",
-    "at": "2026-12-26T14:40:06.340Z",
-    "verdict": "approve"
   }
 ]
