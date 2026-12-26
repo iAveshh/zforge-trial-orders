@@ -4,7 +4,7 @@ Scan performed: manual reading of the diff of `src/` and `test/` against `main`,
 
 | Item | Examined | Result |
 | --- | --- | --- |
-| Injection (SQL) | the new query in `newestOrderByCustomer` | constant SQL, no input in it; no finding |
+| Injection (SQL) | the query in `newestOrderByCustomer` | constant SQL, no input in it; no finding |
 | Injection (HTML) | the new cell, built with the `html` template | values are a numeric order id, a formatted date and the literal `none`; no user text added; no finding |
 | Authorization | `GET /customers` now shows order ids and dates of all customers | route and access rules unchanged; the existing test that answers 403 to a customer account on every read route outside the customer list passes; no finding |
 | Authentication | sessions, open routes | unchanged by this diff; no finding |
