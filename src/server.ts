@@ -8,10 +8,6 @@ import { databaseUrl } from './db/url.js';
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
 
-// The log names the site, now that there are two.
-const site = process.env.SITE_NAME;
-if (!site) throw new Error('Set SITE_NAME');
-
 const pool = createPool(databaseUrl());
 await migrate(pool, fileURLToPath(new URL('../db/migrations', import.meta.url)));
 // A failure here stops startup, as a failed migration does.
@@ -19,7 +15,7 @@ await ensureFirstAccount(pool, process.env);
 
 const invoiceServiceUrl = `http://127.0.0.1:${process.env.INVOICE_PORT || 3100}`;
 const server = createApp({ pool, invoiceServiceUrl });
-server.listen(port, host, () => console.log(`Order desk ${site} on http://${host}:${port}`));
+server.listen(port, host, () => console.log(`Order desk on http://${host}:${port}`));
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => {
