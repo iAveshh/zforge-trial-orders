@@ -1,14 +1,17 @@
 # End to end
 
-Signed in as the made-up staff account from `app.log`. Five customers were added first through `POST /api/customers` (all 201): Zed/Ashford, Echo/Bristol, Adam/Cardiff, Delta/bristol, Charlie/BRISTOL. The app already had Review customer/Portmouth.
+Checked on the running app with `review http`, signed in as staff. Five customers were added first: Zed (Ashford), Echo (Bristol), Adam (Cardiff), Delta (bristol), Charlie (BRISTOL). "Review customer" (Portmouth) was already there.
 
-| Criterion | Request | Seen | Result |
-| --- | --- | --- | --- |
-| 1 | `GET /customers?sort=city` | 200; Ashford, BRISTOL, bristol, Bristol, Cardiff, Portmouth | pass |
-| 2 | `GET /customers?sort=city` | the Bristol customers are listed Charlie, Delta, Echo | pass |
-| 3 | `GET /customers` and `GET /customers?sort=city` | City after Address, title links to `/customers?sort=city`, the city in each row | pass |
-| 4 | `GET /customers` | 200; Adam, Charlie, Delta, Echo, Review customer, Zed | pass |
-| 5 | `GET /customers` with `sort=`, `sort=postcode`, and `sort=city` twice | each 200 in the name order | pass |
-| 6 | `GET /api/customers`, with and without `sort=city` | 200; the same body, order and keys | pass |
+1. Pass. `GET /customers?sort=city`: 200, cities Ashford, BRISTOL, bristol, Bristol, Cardiff, Portmouth.
+2. Pass. Same request: the Bristol customers are listed Charlie, Delta, Echo, as on `/customers`.
+3. Pass. `GET /customers` and `GET /customers?sort=city`: the City title follows Address and links to `/customers?sort=city`; every row shows its city.
+4. Pass. `GET /customers`: 200, Adam, Charlie, Delta, Echo, Review customer, Zed.
+5. Pass. `sort=` (empty), `sort=postcode` and `sort=city` sent twice: each 200 with the name order.
+6. Pass. `GET /api/customers` with and without `sort=city`: the same body, in name order with the same keys.
 
-`review-e2e-1.png` shows only the sign-in page: the screenshot command has no session. So the layout of the wider table was not seen in a browser; the checks above read the HTML.
+Also checked:
+
+- Clash with issue-196: the "Customers per country" table shows the same counts (United Kingdom 3, France 2, Spain 1) in both orders, below the customers table and above the form. No clash found.
+- A customer account gets 403 on `/customers?sort=city`.
+
+Not checked: the look of the page in a browser. The screenshot command cannot sign in, so `review-e2e-1.png` shows only the sign-in page. The layout was judged from the HTML and the style sheet; the table scrolls sideways when it is too wide.

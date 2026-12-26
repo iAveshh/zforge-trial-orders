@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "98df486cdb7c011654c5199f8fefbfa5780d14e4954e4d19f0f4b746120b669d",
-  "at": "2026-12-26T18:38:17.744Z",
+  "round": 2,
+  "codeSig": "f3579a68b39f6e0044cf094ab8d2f63e9d894d9a5a2819319cebe07fccbf9396",
+  "at": "2026-12-26T19:09:12.199Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -24,6 +24,19 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "f3579a68b39f6e0044cf094ab8d2f63e9d894d9a5a2819319cebe07fccbf9396",
+      "at": "2026-12-26T19:09:12.199Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
@@ -33,25 +46,28 @@
       "evidence": "Requires city A to Z ignoring case. As staff: 200, cities in order Ashford, BRISTOL, bristol, Bristol, Cardiff, Portmouth. ORDER BY lower(city), name, id in src/customers/store.ts:74.",
       "by": "live",
       "answered": [
-        200
+        200,
+        403
       ]
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires the same city, in any letter case, by name. The three Bristol customers are listed Charlie (BRISTOL), Delta (bristol), Echo (Bristol), the same relative order as on /customers.",
+      "evidence": "Requires the same city, in any letter case, by name. The Bristol customers are listed Charlie (BRISTOL), Delta (bristol), Echo (Bristol), the same relative order as on /customers, although they were created Echo, Delta, Charlie.",
       "by": "live",
       "answered": [
-        200
+        200,
+        403
       ]
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires a linked City column after Address with each city. The page has &lt;th>Address&lt;/th> then &lt;th>&lt;a href=\"/customers?sort=city\">City&lt;/a>&lt;/th>, and all six rows show the customer's city in that column.",
+      "evidence": "Requires a linked City column after Address with each city. The Address title is followed by the City title, a link to /customers?sort=city, and all six rows show the customer's city in that column (src/customers/routes.ts:68 and :80).",
       "by": "live",
       "answered": [
-        200
+        200,
+        403
       ]
     },
     {
@@ -60,13 +76,14 @@
       "evidence": "Requires the name order as today. 200 with Adam, Charlie, Delta, Echo, Review customer, Zed; the query without a sort is still ORDER BY name, id (src/customers/store.ts:73), as before the change.",
       "by": "live",
       "answered": [
-        200
+        200,
+        403
       ]
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires 200 with the name order for an empty, unknown or repeated sort. sort=, sort=postcode and sort=city twice were each sent: all 200 with Adam, Charlie, Delta, Echo, Review customer, Zed.",
+      "evidence": "Requires 200 with the name order for an empty, unknown or repeated sort. sort= (empty), sort=postcode and sort=city sent twice were each tried: all 200 with Adam, Charlie, Delta, Echo, Review customer, Zed.",
       "by": "live",
       "answered": [
         200
@@ -75,7 +92,7 @@
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires the API unchanged. With and without sort=city the bodies are the same: name order, keys id, name, email, addressLine1, addressLine2, city, postcode, country, priceListId. The handler is not changed (src/customers/routes.ts:141).",
+      "evidence": "Requires the API unchanged. With and without sort=city the bodies are the same: name order, keys id, name, email, addressLine1, addressLine2, city, postcode, country, priceListId. The handler is not changed (src/customers/routes.ts:166).",
       "by": "live",
       "answered": [
         200
@@ -86,5 +103,5 @@
     "needed": false,
     "why": "Read-only: one existing SELECT gets a different f​ixed ORDER BY. No write, lock, transaction, counter or cache is touched, and the page runs the same two queries as before."
   },
-  "prSha": "43c35199f3890e5784aad2bb343a324abe451b8dd197f94bc45539970a2f29a9"
+  "prSha": "ce114d69748147a0397238b8b603693eee351f2d6185d1e4fc70aad5cf6179f8"
 }
