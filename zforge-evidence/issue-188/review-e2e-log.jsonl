@@ -1,0 +1,17 @@
+{"kind":"http","method":"GET","path":"/products","status":200,"time":"2026-12-26T15:25:20.276Z"}
+{"kind":"http","method":"POST","path":"/api/products","status":201,"time":"2026-12-26T15:25:26.685Z"}
+{"kind":"http","method":"GET","path":"/products","status":200,"time":"2026-12-26T15:25:29.072Z"}
+{"kind":"http","method":"GET","path":"/products?q=bolt","status":200,"time":"2026-12-26T15:25:29.358Z"}
+{"kind":"http","method":"POST","path":"/api/products","status":201,"time":"2026-12-26T15:25:31.809Z"}
+{"kind":"http","method":"POST","path":"/api/products","status":201,"time":"2026-12-26T15:25:32.597Z"}
+{"kind":"http","method":"POST","path":"/api/products","status":201,"time":"2026-12-26T15:25:33.814Z"}
+{"kind":"http","method":"POST","path":"/api/products","status":201,"time":"2026-12-26T15:25:34.461Z"}
+{"kind":"http","method":"POST","path":"/api/products","status":201,"time":"2026-12-26T15:25:35.347Z"}
+{"kind":"http","method":"GET","path":"/products","status":200,"time":"2026-12-26T15:25:38.910Z"}
+{"kind":"http","method":"GET","path":"/products?q=bolt","status":200,"time":"2026-12-26T15:25:39.581Z"}
+{"kind":"http","method":"GET","path":"/products?q=zzz","status":200,"time":"2026-12-26T15:25:41.018Z"}
+{"kind":"http","method":"GET","path":"/products?q=","status":200,"time":"2026-12-26T15:25:41.667Z"}
+{"kind":"http","method":"GET","path":"/products?q=%20%20","status":200,"time":"2026-12-26T15:25:42.336Z"}
+{"kind":"http","method":"GET","path":"/","status":200,"time":"2026-12-26T15:25:42.984Z"}
+{"kind":"http","method":"GET","path":"/api/products?q=bolt","status":200,"time":"2026-12-26T15:25:44.482Z"}
+{"kind":"http","method":"GET","path":"/products","status":403,"time":"2026-12-26T15:25:44.727Z"}
