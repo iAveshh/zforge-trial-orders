@@ -155,3 +155,44 @@ describe('changing the note as a customer', () => {
     expect(await noteOf(app, a.draft)).toBe('');
   });
 });
+
+const noteForm = (page: string, id: number) =>
+  page.match(new RegExp(`<form[^>]*action="/orders/${id}/note">[\\s\\S]*?</form>`))?.[0];
+
+describe('the note form on the order page', () => {
+  let world: World;
+  beforeEach(async () => {
+    world = await setupWorld();
+  });
+  afterEach(async () => {
+    await stopWorld(world);
+  });
+
+  it('holds the present note, escaped and without added whitespace, for admin and staff', async () => {
+    const { app, a } = world;
+    const token = await staffSession(app);
+    const empty = noteForm((await app.get(`/orders/${a.draft}`)).text, a.draft);
+    expect(empty).toContain('<textarea name="note" maxlength="500" rows="3"></textarea>');
+
+    await app.form(`/orders/${a.draft}/note`, { note: 'Gate </textarea> & bell\r\nTwice' });
+    for (const page of [await app.get(`/orders/${a.draft}`), await send(app, 'GET', `/orders/${a.draft}`, token)]) {
+      expect(noteForm(page.text, a.draft)).toContain(
+        '<textarea name="note" maxlength="500" rows="3">Gate &lt;/textarea&gt; &amp; bell\nTwice</textarea>',
+      );
+      expect(page.text).toMatch(/<dt>Note<\/dt>\s*<dd>Gate &lt;\/textarea&gt;/);
+    }
+  });
+
+  it('is not there for a placed, shipped or cancelled order, or for a customer', async () => {
+    const { app, a } = world;
+    for (const id of [a.placed, a.shipped]) {
+      expect(noteForm((await app.get(`/orders/${id}`)).text, id)).toBeUndefined();
+    }
+    for (const id of [a.draft, a.placed, a.shipped]) {
+      expect(noteForm((await send(app, 'GET', `/orders/${id}`, a.token)).text, id)).toBeUndefined();
+    }
+    expect((await app.post(`/api/orders/${a.draft}/cancel`)).status).toBe(200);
+    expect(noteForm((await app.get(`/orders/${a.draft}`)).text, a.draft)).toBeUndefined();
+    expect(noteForm((await send(app, 'GET', `/orders/${a.draft}`, a.token)).text, a.draft)).toBeUndefined();
+  });
+});
