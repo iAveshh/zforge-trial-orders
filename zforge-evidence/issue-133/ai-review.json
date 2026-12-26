@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "20501844a34733dbe78ab123d44ef29efe2148afff511a87cabf36462e7d5453",
-  "at": "2026-12-26T07:45:18.616Z",
+  "at": "2026-12-26T07:52:29.046Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -22,12 +22,25 @@
     "passed": 6,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "20501844a34733dbe78ab123d44ef29efe2148afff511a87cabf36462e7d5453",
       "at": "2026-12-26T07:45:18.616Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "20501844a34733dbe78ab123d44ef29efe2148afff511a87cabf36462e7d5453",
+      "at": "2026-12-26T07:52:29.046Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -42,11 +55,12 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires exactly one line per declined payment, API and web form. tok_declined through POST /api/invoices/1/pay and through the form POST /invoices/1/pay each answered 409, and app.log gained exactly one line starting with `payment failed` for each.",
+      "evidence": "Requires exactly one line per declined payment, API and web form. tok_declined through POST /api/invoices/1/pay and the form POST /invoices/1/pay each answered 409 payment_declined, and app.log gained exactly one `payment failed ... status=declined` line for each.",
       "by": "live",
       "answered": [
         409,
-        502
+        502,
+        200
       ]
     },
     {
@@ -56,19 +70,20 @@
       "by": "live",
       "answered": [
         409,
-        502
+        502,
+        200
       ]
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires one line with status=no_answer reference=none, the same 500 and no attempt. The test compares the whole line, sees the same error rethrown and no payments row; 'leaves the caller the same 500 when the provider throws (AC3, AC7)' asserts the 500 body. Both passed. The stand-in cannot throw, so not live.",
+      "evidence": "Requires one line with status=no_answer reference=none, the same 500 and no attempt. The test compares the whole line, sees the same error rethrown and no payments row; 'leaves the caller the same 500 when the provider throws (AC3, AC7)' asserts the 500 body. The test run passed. The stand-in cannot throw, so not live.",
       "by": "test"
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires all six fields, matching the invoice and the attempt. The test compares the whole line with the invoice and the reference, status and amount in the payments row, for declined and error. Live, the line had INV-2026-00001, order=3, customer=1, amountCents=3750, as the invoice does; the recorded reference is not shown by the app.",
+      "evidence": "Requires all six fields, matching the invoice and the attempt. The two 'through the API' tests in this describe compare the whole line with the invoice and the stored status, amount and reference. Live, the line had INV-2026-00001, order=2, customer=1, amountCents=3750, as the invoice and order do; the app does not show the stored reference.",
       "by": "test"
     },
     {
@@ -83,21 +98,23 @@
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires no card token, name, email or address. All 64 lines in app.log match a pattern of only invoice, order, customer id, amount, status and reference; no tok_ text is in the log. src/invoices/store.ts:142-147 receives no token or customer details, and the tests assert the same.",
+      "evidence": "Requires no card token, name, email or address. After the 409 and 502 answers, all 44 `payment failed` lines match a pattern of only invoice, order, customer id, amount, status and reference; no tok_ text is in the log. src/invoices/store.ts:142-147 receives no token or customer details, and the tests assert the same.",
       "by": "live",
       "answered": [
         409,
-        502
+        502,
+        200
       ]
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires unchanged responses and attempts. Live: 409 payment_declined, 502 payment_failed and 200 with invoice and payment, as docs/api.md says; GET /invoices/1 lists the four attempts (2 declined, 2 error). The INSERT and the errors thrown are unchanged, and the payment tests in test/invoices.test.ts passed.",
+      "evidence": "Requires unchanged responses and attempts. Live: 409 payment_declined, 502 payment_failed and 200 with invoice and payment, as docs/api.md says; GET /invoices/1 lists all 45 attempts. The INSERT and the errors thrown are unchanged, and the payment tests in test/invoices.test.ts passed.",
       "by": "live",
       "answered": [
         409,
-        502
+        502,
+        200
       ]
     }
   ],
@@ -105,6 +122,6 @@
     "needed": true,
     "why": "adds a read and a log line inside the payment transaction, while the invoice row is locked",
     "by": "burst",
-    "evidence": "60 declined payments at once on two invoices: all 409, no 5xx or timeout, slowest 156 ms, ready URL at most 68 ms. Read back: 60 new log lines, and all 40 attempts sent to invoice 3 are recorded. The new read uses the transaction's own client and takes no lock (src/invoices/store.ts:163)."
+    "evidence": "40 declined payments at once on one invoice: all 409, slowest 154 ms, ready URL at most 62 ms; 40 new log lines and 40 new attempts read back. Then 10 successful payments at once: one 200, nine 409, one succeeded attempt. No 5xx or timeout. The new read uses the transaction's own client and takes no lock (src/invoices/store.ts:163)."
   }
 }
