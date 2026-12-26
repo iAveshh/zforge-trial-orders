@@ -1,7 +1,7 @@
 import type { Route } from '../http/router.js';
 import { formWhole, readText, type Fields } from '../http/input.js';
 import { invalid } from '../http/errors.js';
-import { formatCents, parseHundredths } from '../shared/text.js';
+import { formatCents, formatListPrice, parseHundredths } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import { readBarcode } from './barcode.js';
@@ -61,7 +61,7 @@ function productsPage(products: Product[], search: string): Html {
               (product) => html`<tr>
                 <td>${product.code}</td>
                 <td class="name">${product.name}${isLowStock(product) ? html` Low stock` : ''}</td>
-                <td class="number">${formatCents(product.priceCents)}</td>
+                <td class="number">${formatListPrice(product.priceCents)}</td>
                 <td class="number">${formatCents(product.taxRate)}%</td>
                 <td class="number">${product.stock}</td>
                 <td class="number">${product.available}</td>
