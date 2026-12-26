@@ -1,1 +1,1 @@
-{"costUsd":0.547208,"runs":[{"stage":"draft-spec","model":"claude-sonnet-5-6","costUsd":0.5472084,"tokens":{"input":48396,"cacheWrite":44244,"cacheRead":599834,"output":10023},"billing":"licence"}]}
+{"costUsd":1.023251,"runs":[{"stage":"draft-spec","model":"claude-sonnet-5-6","costUsd":0.5472084,"tokens":{"input":48396,"cacheWrite":44244,"cacheRead":599834,"output":10023},"billing":"licence"},{"stage":"draft-spec","model":"claude-sonnet-5-6","costUsd":0.476043,"tokens":{"input":69462,"cacheWrite":23444,"cacheRead":289620,"output":5924},"billing":"licence"}]}

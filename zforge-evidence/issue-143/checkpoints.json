@@ -4,5 +4,12 @@
     "source": "advisor",
     "summary": "Advice: treat barcode-ean-reader as unverified, propose a local EAN-13 check and flag it as a departure from ticket criterion 3; cover blank-to-NULL, duplicate barcode 409, customer access and the missing edit route. All applied in the stored spec.",
     "at": "2026-12-26T07:11:22.811Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Revision advice: record the own EAN-13 check and the separate ticket for existing products as the requester's decisions, attribute the registry claim to the requester, keep acceptance criteria unchanged, close open questions and update pr.md. All applied.",
+    "at": "2026-12-26T07:21:25.794Z",
+    "verdict": "approve"
   }
 ]

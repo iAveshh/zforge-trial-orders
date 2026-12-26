@@ -12,17 +12,13 @@ Hand scanners send a product's barcode as 13 digits, but products have no barcod
 ## Non-goals
 
 - Reading barcodes with a camera.
-- Editing products, including giving a barcode to a product that already exists. There is no product edit route today.
+- Setting a barcode on a product that already exists. The requester decided this is a separate ticket.
 - A scan field on any page, or adding order lines by scanning.
 - Barcode formats other than 13 digits (EAN-13), such as 8 or 12 digit codes.
 
 ## Design
 
-**Decision needed (departs from acceptance criterion 3 of the ticket).** The ticket asks for the npm package `barcode-ean-reader` to check the digits. This spec proposes a small check of our own instead. Approving the spec accepts that change. Reasons:
-
-- The package could not be looked up in this run (web access was denied). Whether it exists, what it does, its licence, maintainers and install scripts are all unverified.
-- The build may only run `bash scripts/install.sh` (`npm ci`), `bash scripts/test.sh` and `npm run build`. None of them adds a package to the lockfile, so the build cannot add the dependency properly.
-- The EAN-13 check is a few lines: 13 digits, where the digits weighted 1, 3, 1, 3 and so on, including the last one, sum to a multiple of 10.
+**Barcode check (decided by the requester on 2026-12-26).** We use our own EAN-13 check instead of the npm package `barcode-ean-reader` named in acceptance criterion 3 of the ticket. The requester states that the package is not on the public npm registry. No dependency is added. The rule is: 13 digits, where the digits weighted 1, 3, 1, 3 and so on, including the last one, sum to a multiple of 10.
 
 **Storage.** A new migration `db/migrations/021_product_barcode.sql` adds `barcode text` to `products`, nullable, with a unique constraint. Text keeps leading zeros. Existing products get no barcode.
 
@@ -36,7 +32,7 @@ Hand scanners send a product's barcode as 13 digits, but products have no barcod
 
 ## Alternatives
 
-- **The package `barcode-ean-reader`, as the ticket asks.** Possible if the requester confirms the exact package and version and a person adds it to `package.json` and the lockfile on this branch. The spec would then be revised.
+- **The package `barcode-ean-reader`, as the ticket asks.** Rejected by the requester, who states it is not on the public npm registry.
 - **A database check of the check digit.** Not proposed: one check in the application is enough, as the application is what writes products.
 - **`GET` with the barcode in the query.** Not proposed: the ticket names a `POST` route.
 
@@ -56,17 +52,14 @@ Hand scanners send a product's barcode as 13 digits, but products have no barcod
 ## Risks and rollback
 
 - The migration only adds an empty nullable column, so existing data is not changed. Adding the unique constraint locks `products` briefly.
-- Existing products have no barcode and this change gives no way to add one, so scanning finds only products added afterwards.
+- Existing products have no barcode and this change gives no way to add one, so scanning finds only products added afterwards, until the separate ticket is done.
 - Rollback: revert the code. The column can stay, unused. An applied migration file must not be removed or edited, because the migration runner refuses to start then; keep `021_product_barcode.sql` when reverting, and drop the column with a later migration if wanted.
-- Medium tier fits: a new column, one new signed-in route and no new dependency under this proposal. Adding the package would add third-party code and should be reviewed as such.
+- Medium tier fits: a new column, one new signed-in route and no new dependency.
 
 ## Assumptions
 
-- The product package check is replaced by our own EAN-13 check (see Design).
 - "13 digits" means EAN-13, including its check digit.
-- Setting a barcode only when a product is added is enough for this change.
 
 ## Open questions
 
-- Do you accept our own EAN-13 check instead of `barcode-ean-reader`? If not, please give the package's link and version; a person also needs to add it to the lockfile.
-- Existing products cannot get a barcode with this change. Should a way to set it be a separate ticket, or part of this one?
+None

@@ -10,7 +10,7 @@ Planned, not built yet:
 
 - An optional, unique barcode on products, taken by the API and the product form.
 - A scan route that returns the product for a barcode.
-- Our own EAN-13 check instead of the package the ticket names. The package could not be verified, and this needs approval with the spec.
+- Our own EAN-13 check instead of the package the ticket names, as the requester decided. The requester states that the package is not on the public npm registry.
 
 ## How verified
 
@@ -22,4 +22,4 @@ The migration adds an empty column. To roll back, revert the code and keep the m
 
 ## Out of scope
 
-Camera reading, editing existing products, scanning on pages, and barcode formats other than 13 digits.
+Camera reading, setting a barcode on existing products (a separate ticket, as the requester decided), scanning on pages, and barcode formats other than 13 digits.
