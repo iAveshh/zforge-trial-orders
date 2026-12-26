@@ -218,4 +218,12 @@ export const orderRoutes: Route[] = [
       return { redirect: `/orders/${context.id}` };
     },
   },
+  {
+    method: 'POST',
+    path: '/orders/:id/remove-line',
+    handle: async (context) => {
+      await remove(context, { lineId: formWhole(context.fields.lineId) });
+      return { redirect: `/orders/${context.id}` };
+    },
+  },
 ];

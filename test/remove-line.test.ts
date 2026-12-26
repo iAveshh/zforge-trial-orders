@@ -111,3 +111,55 @@ describe('removing a line over the API', () => {
     }
   });
 });
+
+const button = (orderId: number, lineId: number) =>
+  `<form method="post" action="/orders/${orderId}/remove-line"><input type="hidden" name="lineId" value="${lineId}"><button>Remove</button></form>`;
+const pageOf = async (id: number) => (await app.get(`/orders/${id}`)).text;
+const submit = (orderId: number, lineId: string) => app.form(`/orders/${orderId}/remove-line`, { lineId });
+
+describe('removing a line on the order page', () => {
+  it('has a Remove button on each line of a draft; pressing it removes that line and shows the order', async () => {
+    const { id, keep, drop } = await draftWithTwoLines();
+    const before = await pageOf(id);
+    expect(before).toContain(button(id, keep.id));
+    expect(before).toContain(button(id, drop.id));
+
+    const response = await submit(id, String(drop.id));
+    expect(response.status).toBe(303);
+    expect(response.location).toBe(`/orders/${id}`);
+    expect((await read(id)).lines).toEqual([keep]);
+    const after = await pageOf(id);
+    expect(after).toContain(button(id, keep.id));
+    expect(after).not.toContain(button(id, drop.id));
+    // 20.00 goods, 7.50 shipping, 4.00 tax.
+    expect(after).toMatch(
+      /Net, with shipping<\/dt>\s*<dd>27\.50<\/dd>\s*<dt>Shipping<\/dt>\s*<dd>7\.50<\/dd>\s*<dt>Tax<\/dt>\s*<dd>4\.00<\/dd>\s*<dt>Total<\/dt>\s*<dd>31\.50<\/dd>/,
+    );
+  });
+
+  it.each(['placed', 'shipped', 'cancelled'])('has no button and refuses the form on a %s order', async (status) => {
+    const { id, drop } = await draftWithTwoLines();
+    if (status === 'cancelled') await app.post(`/api/orders/${id}/cancel`);
+    else await app.post(`/api/orders/${id}/place`);
+    if (status === 'shipped') await app.post(`/api/orders/${id}/ship`, SHIPMENT);
+    expect(await pageOf(id)).not.toContain('/remove-line');
+    const response = await submit(id, String(drop.id));
+    expect(response.status).toBe(409);
+    expect(response.text).toContain('data-code="not_draft"');
+    expect((await read(id)).lines).toHaveLength(2);
+  });
+
+  it('refuses a line of another order and a line id that is not a number', async () => {
+    const mine = await draftWithTwoLines();
+    const other = await draftWithTwoLines();
+    for (const lineId of [String(other.drop.id), '999999']) {
+      expect((await submit(mine.id, lineId)).status).toBe(404);
+    }
+    for (const lineId of ['', 'abc', '0', '-1', '1.5', '2147483648']) {
+      expect((await submit(mine.id, lineId)).status, lineId).toBe(400);
+    }
+    expect((await app.form(`/orders/${mine.id}/remove-line`)).status).toBe(400);
+    expect((await read(mine.id)).lines).toHaveLength(2);
+    expect((await read(other.id)).lines).toHaveLength(2);
+  });
+});
