@@ -5,5 +5,12 @@
     "summary": "Advisor approved. Applied: a customer-view test for AC4, exact br joining in AC2 and a note to make br with html, delivery note named under Non-goals, risk wording in pr.md no longer reads as a tier claim. README and docs need no change.",
     "at": "2026-12-26T08:20:37.465Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Plan approved as sound. Took the advice to fold the access test into the one task, so all four tests are written before the implementation and the temporary revert step is gone. Searched the tests for assertions that expect only the name on the invoice page and found none.",
+    "at": "2026-12-26T08:29:35.728Z",
+    "verdict": "approve"
   }
 ]
