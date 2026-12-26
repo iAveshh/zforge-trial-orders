@@ -19,12 +19,5 @@
     "summary": "Approve, nothing blocking. The diff meets all 8 acceptance criteria: ordering with tie-break and no status filter, UTC day, none without link, customer list and API untouched, query count test is real, access unchanged and covered by the 403 test. SQL is constant. The recorded test and build run exits 0.",
     "at": "2026-12-26T08:23:19.875Z",
     "verdict": "approve"
-  },
-  {
-    "id": "pre-deploy",
-    "source": "advisor",
-    "summary": "Approve. Evidence complete; type check, application tests, invoice service tests and build passed in the recorded run. One read-only query and one page column; no migration, dependency, configuration or API change. Rollback is a revert. Load time with about 10,000 customers not measured, not blocking.",
-    "at": "2026-12-26T08:23:43.286Z",
-    "verdict": "approve"
   }
 ]
