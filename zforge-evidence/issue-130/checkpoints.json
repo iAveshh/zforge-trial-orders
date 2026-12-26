@@ -12,5 +12,12 @@
     "summary": "Revision approved. The three requester decisions are recorded (single-warehouse refusal, transfers move free pieces only, page shows the same number as the API including negatives), AC2 extended, open questions closed. Design otherwise unchanged. No further spec changes needed.",
     "at": "2026-12-26T07:22:28.568Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approves after fixes. Applied: added available to the exact product keys in the low-stock test, removed an unused import and moved a test helper, stated the product row lock as a deliberate addition to the spec and limited it to placing and transfers, released held rows in a finally block, and put the documentation text in fenced blocks.",
+    "at": "2026-12-26T07:35:22.637Z",
+    "verdict": "approve"
   }
 ]
