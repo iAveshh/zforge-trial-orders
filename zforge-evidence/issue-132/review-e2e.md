@@ -1,13 +1,15 @@
 # End to end
 
-Exercised through the API on the running app, with the admin, staff and customer review sessions. No screenshots: the change has no page.
+Checked on the running app with `review http`, using the review accounts. No screenshots: the change has no page.
 
-1. Pass. `GET /api/orders/1`: as a draft (admin) 200, equal to the add-line answer, `shipment` and `invoiceId` null; shipped (staff) 200, equal to the ship answer; invoiced (admin) `invoiceId` 1, the created invoice.
-2. Pass. `GET /api/orders/999999` as admin: 404 `not_found`, "Order not found".
-3. Pass. As customer 1: own order 1 answers 200; order 2 of customer 2 answers 404 with the same body as id 999999. Staff read order 2 with 200, so it exists.
+1. Pass. `GET /api/orders/1`: as a draft (admin) 200, equal to the add-line answer, `shipment` and `invoiceId` null; shipped (staff) 200, equal to the ship answer; after invoicing (admin) `invoiceId` 1, the id of the created invoice.
+2. Pass. `GET /api/orders/999999` as admin and as customer: 404 `not_found`.
+3. Pass. As customer 1: `GET /api/orders/1` (own) 200; `GET /api/orders/2` (of customer 2) 404 `not_found`, the same body as for the unknown id. Staff read order 2 with 200.
 4. Pass. `GET /api/orders/1` without a session: 401 `sign_in_required`.
-5. Not run on the app (documentation). Checked by reading `docs/api.md` and by the passing test in `test/docs.test.ts`.
+5. Not exercised on the app (documentation). Shown by the passing test in `test/docs.test.ts` and by reading `docs/api.md`.
 
-Also tried: `GET /api/orders/abc` answers 404 `not_found` to admin and 403 `not_allowed` to a customer, as the spec says.
+Also: `GET /api/orders/abc` as admin answers 404 `not_found`, as the spec says.
 
-Load: 80 simultaneous reads, all 200, slowest 175 ms.
+Load: 80 reads at once (admin and customer), all 200, slowest 189 ms.
+
+Clashes with issue-133 and issue-143: none found. A product with a barcode was ordered, and the order answer keeps its shape.
