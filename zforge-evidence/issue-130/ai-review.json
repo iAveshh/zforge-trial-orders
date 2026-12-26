@@ -1,0 +1,149 @@
+{
+  "round": 1,
+  "codeSig": "2a0e4e3a8c1c49b478730c99e373b22f70f2e2f11ebac6a4230981b5567e9041",
+  "at": "2026-12-26T08:13:02.276Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-available-scan",
+      "severity": "low",
+      "file": "src/products/store.ts",
+      "title": "The available number is summed per product with no index on order_lines.product_id",
+      "body": "The new subquery runs once for every listed product, and nothing indexes order_lines by product, so each run may have to read all order lines ever made, shipped ones included. The cost grows with products times order lines. listProducts also feeds every staff order page (src/orders/routes.ts:165) and the price list page (src/price-lists/routes.ts:61), so those pages are affected too. The pull request names the missing index as a risk for the product list, but not for those pages. No migration is needed to improve it: sum the placed lines once, grouped by product, and LEFT JOIN that result to products in listProducts, instead of one subquery per row. This is from reading the code; it was not measured on a large order history.",
+      "status": "open",
+      "evidence": "src/products/store.ts:27: `- coalesce((SELECT sum(l.quantity) FROM ${PLACED_LINES} WHERE l.product_id = products.id), 0) AS available`. The only index the migrations add to order_lines is db/migrations/002_orders.sql:20: `CREATE INDEX order_lines_order_id ON order_lines (order_id);`.",
+      "line": 27,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 11,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "2a0e4e3a8c1c49b478730c99e373b22f70f2e2f11ebac6a4230981b5567e9041",
+      "at": "2026-12-26T08:13:02.276Z",
+      "open": [
+        "src/products/store.ts\u0000The available number is summed per product with no index on order_lines.product_id"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Stock minus placed lines only. E2E-A with stock 10, placed orders of 2, 3 and 5 and a draft of 1 showed available 0; after shipping the 3, stock 7 and available 0; after cancelling the 2 and the 5 and placing 3, stock 7 and available 4.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "The page has an Available column after Stock with the API's numbers: E2E-A 10 and 0, E2E-B 4 and -1, E2E-C 6 and 2, the same as GET /api/products just before.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "With 0 available and 3 needed (lines of 2 and 1) it answered 409 not_enough_stock, 'Not enough stock of E2E-A: 0 available, 3 needed'. GET /orders/5 then showed draft, no warehouse, no delivery date and 'No e-mails'.",
+      "by": "live",
+      "answered": [
+        409,
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Main 3 and East 3, order of 5: 409 not_enough_stock, 'at most 3 free in one warehouse, 5 needed'. The case of two products held in different warehouses is covered by the passing test 'refuses an order that no warehouse covers as a whole'.",
+      "by": "live",
+      "answered": [
+        409
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Lines of 2 and 1 with 3 free in both East and Main went to East, first by name. The next order of 1 went to Main because East had no free pieces left. Lower-case 'east' is covered by the passing test 'chooses the first warehouse by name whose free stock covers the order'.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "The test holds the stock rows until both placings wait, then asserts one 200, one 409 not_enough_stock and available 0. Live, 10 orders of 1 placed at once for 7 pieces gave 7 times 200 and 3 times 409, and available 0.",
+      "by": "test"
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Order 5 was refused with 409 while E2E-A had 0 available. After the placed orders 2 and 4 were cancelled, POST /api/orders/5/place answered 200.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Shipping 3 pieces from Main answered 200; stock of E2E-A went from 10 to 7 and available stayed 0. GET /api/products/1/stock showed Main 7.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Main held 7 with 5 reserved; moving 3 answered 409 not_enough_stock, 'in Main: 2 left, 3 needed'. The warehouse page form gave the same 409. The counts stayed Main 7, East 0.",
+      "by": "live",
+      "answered": [
+        409,
+        201
+      ]
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Counting Main at 1 with 5 pieces reserved there answered 200, and GET /api/products then showed stock 4 (East 3) and available -1.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Exactly this state: Main 1 with 5 reserved, East 3 free. GET /api/products showed available -1, and placing an order for 2 answered 409 not_enough_stock, '0 available, 2 needed'.",
+      "by": "live",
+      "answered": [
+        409
+      ]
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "Placing and transfers read free stock and then write, and two people can do that at the same time for the same product.",
+    "by": "burst",
+    "evidence": "10 placings for 7 pieces: 7 x 200, 3 x 409. 55 mixed placings (two products, lines in opposite order) and transfers: 8 x 200, 13 x 201, 34 x 409 (by the counts, 32 repeat placings and 2 refused transfers), no 5xx or timeout, slowest 112 ms. Read back: totals still 30 and 30, all 8 orders in Main, which held 28 and 10 against 24 and 8 reserved, so nothing was oversold."
+  }
+}
