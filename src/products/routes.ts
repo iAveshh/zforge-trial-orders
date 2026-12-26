@@ -4,8 +4,10 @@ import { invalid } from '../http/errors.js';
 import { formatCents, parseHundredths } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
+import { readBarcode } from './barcode.js';
 import {
   addProduct,
+  findByBarcode,
   isLowStock,
   listProducts,
   listStock,
@@ -71,6 +73,7 @@ function productsPage(products: Product[], search: string): Html {
       <h2>Add a product</h2>
       <form class="fields" method="post" action="/products">
         <label>Code <input name="code" required maxlength="40" /></label>
+        <label>Barcode <input name="barcode" inputmode="numeric" /></label>
         <label>Name <input name="name" required maxlength="200" /></label>
         <label>Price <input name="price" required inputmode="decimal" /></label>
         <label>Tax rate (%) <input name="taxRate" required inputmode="decimal" value="20" /></label>
@@ -92,6 +95,15 @@ export const productRoutes: Route[] = [
     method: 'POST',
     path: '/api/products',
     handle: async ({ pool, fields }) => ({ status: 201, json: await addProduct(pool, readProduct(fields)) }),
+  },
+  {
+    method: 'POST',
+    path: '/api/products/scan',
+    handle: async ({ pool, fields }) => {
+      const barcode = readBarcode(fields);
+      if (barcode === null) throw invalid('Barcode is required');
+      return { json: await findByBarcode(pool, barcode) };
+    },
   },
   {
     method: 'GET',

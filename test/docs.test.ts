@@ -18,6 +18,7 @@ describe('documentation of the shipping', () => {
   });
 });
 
+<<<<<<< 87f56401455a61ab40183c3e71950a2abfa22f4e
 describe('documentation of reading one order', () => {
   const call = '`GET /api/orders/:id`';
   const lineStarting = (start: string) => API.split('\n').find((line) => line.startsWith(start)) ?? '';
@@ -27,5 +28,12 @@ describe('documentation of reading one order', () => {
     expect(lineStarting('Access rule.')).toContain(call);
     expect(lineStarting('| `not_found` |')).toContain(call);
     expect(lineStarting('| `internal_error` |')).toContain(call);
+=======
+describe('documentation of the barcodes', () => {
+  it('describes the field, the scan route and the new error code', () => {
+    expect(API).toContain('"barcode": "4006381333931"');
+    expect(API).toContain('`POST /api/products/scan`');
+    expect(API).toContain('`barcode_taken`');
+>>>>>>> 731850fac85a8183352b93f144fdbd1a66da2265
   });
 });
