@@ -30,10 +30,17 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: complete and safe for human review. The diff is the four listed files, all four criteria have tests, the test script and build pass on the merged code, and review and security evidence have no open findings.",
+    "at": "2026-12-26T11:25:17.308Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "summary": "Approve: low deploy risk, a display-only change to one column with no migration, data, API or dependency change, undone by reverting the pull request. evidence verify fails only on the test-result.json from before this run; the test script and build pass on the present code, and approval relies on the test rerun by zforge passing.",
-    "at": "2026-12-26T10:50:12.833Z",
+    "summary": "Approve: low deploy risk. A display-only change to one column with no migration, data, API or dependency change, undone by reverting the pull request. evidence verify is complete and the test script and build pass on the present code.",
+    "at": "2026-12-26T11:25:35.118Z",
     "verdict": "approve"
   }
 ]

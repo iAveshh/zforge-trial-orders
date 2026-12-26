@@ -1,6 +1,6 @@
 # Review: issue-160
 
-Reviewed `git diff origin/main` for the four changed files under `src/` and `test/`.
+Reviewed `git diff origin/main...HEAD` for the four changed files under `src/` and `test/`, again after the latest merge of the default branch.
 
 ## Spec compliance
 - AC1 met: `formatListPrice` gives whole units, rounded half up, from 10000 cents. Unit boundaries and page cases cover it.
@@ -13,7 +13,8 @@ Reviewed `git diff origin/main` for the four changed files under `src/` and `tes
 - Product prices are validated as non-negative, so the negative case cannot reach the helper from this page.
 - Only the Price column uses the helper; the Tax column keeps `formatCents`, with a test for a 100.00% rate. Search results use the same page function.
 - No dead code and no unrelated source changes.
+- The work merged in from the default branch (customer import, workflow and configuration changes) does not touch the files of this change. `bash scripts/test.sh` and `npm run build` pass on the merged code.
 
 ## Findings
-- Resolved: the previous verify run found `bash scripts/test.sh` failing in `test/shutdown.test.ts`, caused by a change on the default branch, not by this one. After the branch was updated from the default branch, the test command and the build pass on the present code. No code change was needed here.
+- Resolved: an earlier verify run found `test/shutdown.test.ts` failing because of a change on the default branch. The present code passes; no code change was needed here.
 - Open: none.
