@@ -12,5 +12,19 @@
     "summary": "Advisor approves after fixes, all applied: form route tests now post real forms with app.form and a session cookie instead of JSON; added an end to end test of a 500 character note with a CRLF line break; made the expected failure of task 2 precise. No redesign.",
     "at": "2026-12-26T14:50:39.623Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: row lock then status check then parameterised update, neither route open to customers, form only for staff and admin on a draft, all eight criteria tested, tests and build passed on the final code, no migration or new dependency, rollback is a revert.",
+    "at": "2026-12-26T15:11:02.232Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Evidence complete (evidence verify passed, pre-done recorded). Low deploy risk: no migration, dependency or configuration change; origin, sign-in and customer checks run centrally for the new routes. Rollback is a revert; an overwritten note cannot be recovered, as the spec accepts and pr.md discloses.",
+    "at": "2026-12-26T15:11:30.566Z",
+    "verdict": "approve"
   }
 ]
