@@ -12,5 +12,12 @@
     "summary": "Advisor approved the revised spec. The requester decision, Tuesday 10 March for Friday 6 March 10:00 UTC, is recorded and the open question is closed. docs/api.md mentions that placing sets the delivery date but does not state the rule, so it needs no change.",
     "at": "2026-12-26T07:21:33.182Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approved: plan matches spec, expected dates and failing-test list checked. Checked docs/api.md, which states no number of days. Changed: the README test now asserts the whole rule, and a note tells verify how to confirm criterion 4.",
+    "at": "2026-12-26T07:30:57.005Z",
+    "verdict": "approve"
   }
 ]
