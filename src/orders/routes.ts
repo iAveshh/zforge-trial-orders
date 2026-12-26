@@ -10,7 +10,11 @@ import { listReturnRows } from '../returns/store.js';
 import { shippingZone } from '../shared/shipping-zone.js';
 import { ordersCsv } from './csv.js';
 import { filterByStatus, parseStatusFilter } from './filter.js';
+<<<<<<< 9e51f2a688c82778180e0b9166509d8c2c485b0d
 import { readLine, readNewOrder, readNoteChange, readShipment } from './input.js';
+=======
+import { readLine, readLineId, readNewOrder, readShipment } from './input.js';
+>>>>>>> eae4b0285c99667f9c1dce3e7e1aa704eec9b004
 import { lastPage, pageOf, parsePage } from './paging.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
 import { parseCustomerSearch } from './search.js';
@@ -28,6 +32,7 @@ import {
   listOrderExport,
   listOrders,
   placeOrder,
+  removeLine,
   shipOrder,
   type Order,
 } from './store.js';
@@ -50,6 +55,10 @@ function create({ pool, fields }: Context, read: Fields = fields): Promise<Order
 function add({ pool, id, fields }: Context, read: Fields = fields): Promise<Order> {
   const { productId, quantity } = readLine(read);
   return addLine(pool, id, productId, quantity);
+}
+
+function remove({ pool, id, fields }: Context, read: Fields = fields): Promise<Order> {
+  return removeLine(pool, id, readLineId(read));
 }
 
 function ship({ pool, id, fields }: Context): Promise<Order> {
@@ -114,6 +123,11 @@ export const orderRoutes: Route[] = [
     method: 'POST',
     path: '/api/orders/:id/lines',
     handle: async (context) => ({ status: 201, json: await add(context) }),
+  },
+  {
+    method: 'POST',
+    path: '/api/orders/:id/remove-line',
+    handle: async (context) => ({ json: await remove(context) }),
   },
   ...action('place', ({ pool, id }) => placeOrder(pool, id)),
   ...action('cancel', ({ pool, id, account }) => cancelOrder(pool, id, account?.role)),
@@ -207,6 +221,14 @@ export const orderRoutes: Route[] = [
     handle: async (context) => {
       const { productId, quantity } = context.fields;
       await add(context, { productId: formWhole(productId), quantity: formWhole(quantity) });
+      return { redirect: `/orders/${context.id}` };
+    },
+  },
+  {
+    method: 'POST',
+    path: '/orders/:id/remove-line',
+    handle: async (context) => {
+      await remove(context, { lineId: formWhole(context.fields.lineId) });
       return { redirect: `/orders/${context.id}` };
     },
   },

@@ -246,6 +246,7 @@ export function addLine(pool: pg.Pool, orderId: number, productId: number, quant
   });
 }
 
+<<<<<<< 9e51f2a688c82778180e0b9166509d8c2c485b0d
 /** Changes the note of a draft order. The order row is locked, so it cannot be placed or cancelled meanwhile. */
 export function changeNote(pool: pg.Pool, orderId: number, note: string): Promise<Order> {
   return inTransaction(pool, async (client) => {
@@ -253,6 +254,16 @@ export function changeNote(pool: pg.Pool, orderId: number, note: string): Promis
       throw conflict('not_draft', 'The note can be changed on a draft order only');
     }
     await client.query('UPDATE orders SET note = $2 WHERE id = $1', [orderId, note]);
+=======
+export function removeLine(pool: pg.Pool, orderId: number, lineId: number): Promise<Order> {
+  return inTransaction(pool, async (client) => {
+    if ((await lockOrder(client, orderId)) !== 'draft') {
+      throw conflict('not_draft', 'Lines can be removed from a draft order only');
+    }
+    // Both ids in the condition, so a line of another order is never deleted.
+    const result = await client.query('DELETE FROM order_lines WHERE id = $1 AND order_id = $2', [lineId, orderId]);
+    if (result.rowCount === 0) throw notFound('Line');
+>>>>>>> eae4b0285c99667f9c1dce3e7e1aa704eec9b004
     return getOrder(client, orderId);
   });
 }
