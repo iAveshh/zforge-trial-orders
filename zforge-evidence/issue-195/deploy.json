@@ -1,0 +1,11 @@
+{
+  "adapter": "command",
+  "command": "node scripts/deploy-sandbox.mjs",
+  "startedAt": "2026-12-26T18:53:47.676Z",
+  "finishedAt": "2026-12-26T18:53:48.879Z",
+  "exitCode": 0,
+  "timedOut": false,
+  "output": "\n> order-desk@0.1.0 build\n> tsc -p tsconfig.build.json\n\ndeployed staging on port 36327\n",
+  "success": true,
+  "commit": "46f52efd9ce990e21f98e6f05d2fd23e4566cf44"
+}
