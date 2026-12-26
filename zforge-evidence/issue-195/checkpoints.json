@@ -12,5 +12,19 @@
     "summary": "Advisor approved: all six criteria covered and the fixture proves lower(city). It asked to check whether the test script type-checks; it does, so the expected result of the first failing run in task 1 was corrected to a type error. No design change.",
     "at": "2026-12-26T15:04:04.306Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: diff matches spec and plan; ORDER BY comes from fixed strings; API and other callers keep the name order; each criterion has a test; tests and build passed on the present code; customer accounts still get 403 and the city is escaped.",
+    "at": "2026-12-26T18:34:30.126Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Evidence complete and the deploy is low risk: a read-only page change with no migration, data write, dependency, configuration or API change; reverting the pull request undoes it. zforge re-runs the tests on the final code.",
+    "at": "2026-12-26T18:34:49.222Z",
+    "verdict": "approve"
   }
 ]

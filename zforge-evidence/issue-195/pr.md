@@ -2,19 +2,26 @@
 
 ## Why
 
-For a sales trip the customers of one area are needed together, and the customers page can only be read by name.
+For a sales trip the customers of one area are needed together, and the customers page could only be read by name.
 
 ## What changed
 
-Planned, not built yet: a City column on the customers page whose title links to the list sorted by city (ignoring letter case) and then by name. Without that choice the page stays sorted by name.
+The customers page has a City column after Address. Its title links to the list sorted by city, ignoring letter case, and then by name. Without that choice, or with any other sort value, the page stays sorted by name. The API is unchanged.
 
 ## How verified
 
-Not built yet. Plan: tests for the city order, the name order within a city, the column and its link, the default and invalid sort values and the unchanged API, run with `bash scripts/test.sh`; then `npm run build`.
+The type check, the whole test suite (`bash scripts/test.sh`) and `npm run build` passed. The diff was reviewed against the spec and checked for security. Not verified: the wider table was not looked at in a browser, including on a narrow screen.
+
+- AC1: test/customers-sort.test.ts, "lists by city ignoring letter case, then by name" (store and page) - passed
+- AC2: test/customers-sort.test.ts, "lists by city ignoring letter case, then by name" (same city in different letter case) - passed
+- AC3: test/customers-sort.test.ts, "links the City title and shows each city on" both orders, and test/customer-page.test.ts, "shows the header cells Name, Short, Email, Address, City, Last order in that order" - passed
+- AC4: test/customers-sort.test.ts, "lists by name without a sort" - passed
+- AC5: test/customers-sort.test.ts, "lists by name for" each empty, unknown or repeated sort - passed
+- AC6: test/customers-sort.test.ts, "keeps the order and the keys of the API, also with sort=city" - passed
 
 ## Risk and rollback
 
-Low: a display change with no schema or data change. Revert the pull request to roll back.
+Low: a display change with no schema or data change. The table is one column wider, and the city shows in both Address and City. City spellings that differ in more than letter case sort as different cities. Revert the pull request to roll back.
 
 ## Out of scope
 
