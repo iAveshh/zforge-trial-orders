@@ -1,0 +1,1 @@
+{"runs":[{"stage":"draft-spec","kind":"agent","mode":"report","refused":[{"host":"registry.npmjs.org","count":15},{"host":"http-intake.logs.us5.datadoghq.com","count":5},{"host":"pypi.org","count":1}]}]}
