@@ -369,6 +369,7 @@ TESTED_SIG=""
 TESTS_FAILED=""
 LINKS_BAD=""
 SYNC_FAILED=""
+EV_AT=""
 DISCARDED=""
 PERSIST_VCODE=""
 PERSIST_FORGED=""
@@ -718,6 +719,28 @@ compute_facts() {
 # workspace branch is then moved (mixed reset: work tree untouched) to the pushed commit, so the agent's next
 # next push of the PR branch fast-forwards. Each persisted file is also staged for the evidence artifact.
 FLAT_RE='^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$'
+# A local change: the member pushes evidence while this job works. EV_AT is the commit the workspace's evidence was
+# read from (empty: not a local change). Before a persist, each file this job did not change takes what commit $1 (in
+# $FR) holds, so no older cost.json, review.md, ... is written over a newer one. What only CI writes is never taken.
+ev_follow() {
+  local to="$1" list f was have rec
+  [ -n "$EV_AT" ] || return 0
+  fgit cat-file -e "$EV_AT^{commit}" 2> /dev/null || fgit fetch -q --no-tags "$ORIGIN_URL" "$EV_AT" || return 1
+  list="$(fgit ls-tree --name-only "$EV_AT" -- "$EV/" && fgit ls-tree --name-only "$to" -- "$EV/")" || return 1
+  while IFS= read -r f; do
+    case "${f##*/}" in ticket.md | baseline.json | network.json | ai-review*.json | test-output.txt | test-result.json | deploy.json) continue ;; esac
+    was="$(fgit rev-parse -q --verify "$EV_AT:$f" || true)"
+    have=""
+    [ ! -f "$f" ] || have="$(fgit hash-object --no-filters --stdin < "$f")" || return 1
+    [ "$have" = "$was" ] || continue
+    rec="$(fgit ls-tree "$to" -- "$f")" || return 1
+    case "$rec" in
+      "") rm -f -- "$f" ;;
+      "100644 blob "*) rm -f -- "$f" && fgit cat-file blob "$to:$f" > "$f" || return 1 ;;
+    esac
+  done <<< "$list"
+  EV_AT="$to"
+}
 persist_evidence() {
   local stage="$1" ref="$2" tip base idx tree commit f name blob old changed="" art msg n bsig vcode now
   # A symlinked evidence folder (or zforge-evidence) is refused: its files would come from elsewhere.
@@ -750,6 +773,7 @@ persist_evidence() {
     # BASE_SHA's history: the trailer scans read only this change's own commits (M1).
     base_full || return 1
     base="$tip"
+    ev_follow "$base" || return 1
   else
     fetch_base || return 1
     base="$BASE_SHA"
@@ -886,6 +910,7 @@ persist_evidence() {
 }
 # The trusted commit $1 (in $FR) is on the remote.
 persist_landed() {
+  [ -z "$EV_AT" ] || EV_AT="$1"
   PERSISTED="$1"
   PERSIST_CREATED="$1"
   tgit fetch -q --no-tags "$FR" "$1" || return 1
