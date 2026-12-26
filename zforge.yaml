@@ -37,6 +37,8 @@ deploy:
   approval: environment
 # Asked to review each high-risk change.
 reviewers: ["iAveshh"]
+approvals:
+  reviewersOnly: true   # only a login in reviewers approves a spec or a plan
 tiers:
   default: medium
   rules:
