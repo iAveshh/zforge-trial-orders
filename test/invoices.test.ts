@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { send } from './helpers/access.js';
 import { adminSession, startApp, type TestApp } from './helpers/app.js';
+import { CUSTOMER } from './helpers/fixtures.js';
 import { startInvoiceService, startRecordingService, type Running } from './helpers/invoice-service.js';
 import { newOrder, newProduct, placedOrder, SHIPMENT } from './helpers/orders.js';
 
@@ -328,5 +329,36 @@ describe('agreed prices on the invoice page', () => {
     const olderPrint = (await app.get(`/invoices/${olderInvoice.id}/print`)).text;
     expect(olderPrint).not.toContain('Agreed price');
     expect(olderPrint).toContain('<td>GOLD-1 Blue widget</td><td class="number">2</td><td class="number">12.50</td>');
+  });
+});
+
+describe('the address on the invoice page', () => {
+  /** What the invoice page shows under "Customer", for an invoice of a new customer. */
+  const customerEntry = async (change: Partial<typeof CUSTOMER>) => {
+    const customer = (await app.post('/api/customers', { ...CUSTOMER, ...change })).json;
+    const order = (await app.post('/api/orders', { customerId: customer.id, note: '' })).json;
+    await app.post(`/api/orders/${order.id}/lines`, { productId, quantity: 1 });
+    await app.post(`/api/orders/${order.id}/place`);
+    const invoice = (await invoiceFor(order.id)).json;
+    const page = (await app.get(`/invoices/${invoice.id}`)).text;
+    return /<dt>Customer<\/dt>\s*<dd>([\s\S]*?)<\/dd>/.exec(page)![1];
+  };
+
+  it('shows the name and each part of the address on its own line', async () => {
+    expect(await customerEntry({ addressLine2: 'Unit 4' })).toBe(
+      'Harbour Hardware<br>1 Quay Street<br>Unit 4<br>Portmouth PM1 2AB<br>United Kingdom',
+    );
+  });
+
+  it('leaves no gap for an empty second address line', async () => {
+    expect(await customerEntry({ addressLine2: '' })).toBe(
+      'Harbour Hardware<br>1 Quay Street<br>Portmouth PM1 2AB<br>United Kingdom',
+    );
+  });
+
+  it('shows HTML characters in the name and the address as text', async () => {
+    expect(await customerEntry({ name: 'Nuts & <Bolts>', addressLine1: '<b>1 "Quay"</b>' })).toBe(
+      'Nuts &amp; &lt;Bolts&gt;<br>&lt;b&gt;1 &quot;Quay&quot;&lt;/b&gt;<br>Portmouth PM1 2AB<br>United Kingdom',
+    );
   });
 });
