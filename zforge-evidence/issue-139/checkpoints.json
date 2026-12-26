@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "The advisor is rate-limited.",
+    "summary": "",
+    "at": "2026-12-26T07:02:54.275Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: most of the feature exists; the spec names the two gaps (button, byte order mark) and is testable. Notes: check raw bytes, locale assumption unconfirmed. Changed: criterion 1 now states how the button look is checked; locale stays an open question for the spec gate.",
+    "at": "2026-12-26T07:03:48.420Z",
+    "verdict": "approve"
+  }
+]
