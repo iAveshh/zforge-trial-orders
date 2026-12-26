@@ -12,5 +12,19 @@
     "summary": "Advisor approved the plan: all ten criteria covered, red and green claims honest, only configured commands. One fix applied: the lock test now sets the order to cancelled (a single-column change the app itself makes) instead of placed, with its assertions inside the try, and the plan says why this covers remove versus place.",
     "at": "2026-12-26T14:38:29.932Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: locked, order-scoped delete, no customer access, every criterion tested, tests and build passed. Follow-up checks of false rendering and form nesting found no problem. Minor open point: identical accessible names on the Remove buttons.",
+    "at": "2026-12-26T15:06:48.320Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Evidence complete; no migration, dependency or contract change; reverting the code is a clean rollback. The only irreversible effect is a user removing a draft line, accepted in the spec and disclosed in pr.md.",
+    "at": "2026-12-26T15:07:05.653Z",
+    "verdict": "approve"
   }
 ]
