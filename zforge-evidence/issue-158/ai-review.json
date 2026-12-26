@@ -1,0 +1,83 @@
+{
+  "round": 1,
+  "codeSig": "231f9ef42203d46a6552706c0a4b75dd545315496aa63dffd04f72664ee7fbca",
+  "at": "2026-12-26T09:19:24.566Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-country-casing",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "The page shows the country in capitals, the printed invoice does not: is that intended?",
+      "body": "The approved spec (zforge-evidence/issue-158/spec.md, Design) says \"the page and the print show the same address\", and none of its criteria mention capitals. The ticket gained \"The country is in capital letters, as the carrier asks\" after the spec was approved, and it puts the printed invoice out of scope. The change follows the ticket on the invoice page only, so the two now differ. The spec was not revised, and the pull request description asks for a confirmation.\n\nOptions:\n1. Accept it: capitals on the invoice page only; the printed invoice and the credit note keep the country as stored.\n2. Also use capitals on the printed papers (if the carrier reads those). This widens the scope and needs a revised spec or a new ticket.\n3. Follow the approved spec: show the country as stored on the page too, and drop the ticket criterion.",
+      "status": "open",
+      "evidence": "GET /invoices/2 (staff): \"Portmouth PM1 2AB&lt;br>UNITED KINGDOM&lt;/dd>\". GET /invoices/2/print (staff): \"Portmouth PM1 2AB&lt;br>United Kingdom&lt;/p>\". src/invoices/pages.ts:18: customerLines({ ...customer, country: customer.country.toUpperCase() }).",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "231f9ef42203d46a6552706c0a4b75dd545315496aa63dffd04f72664ee7fbca",
+      "at": "2026-12-26T09:19:24.566Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires name, line 1, line 2, city and postcode, country in order on separate lines. As staff, 200 with &lt;dd>Harbour Hardware&lt;br>1 Quay Street&lt;br>Unit 4&lt;br>Portmouth PM1 2AB&lt;br>UNITED KINGDOM&lt;/dd>.",
+      "by": "live",
+      "answered": [
+        200,
+        404
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires one &lt;br> between parts and none at the ends when line 2 is empty. Customer 1 has no second line: 200 with &lt;dd>Review customer&lt;br>1 Quay Street&lt;br>Portmouth PM1 2AB&lt;br>UNITED KINGDOM&lt;/dd>.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires HTML characters shown as text. With markup in the name and every address part, 200 with all of it escaped, for example Nuts &amp; &lt;Bolts&gt; and &lt;script&gt;alert(1)&lt;/script&gt;; only the &lt;br> elements are markup.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires the address on the customer's own invoice and refusal of another's. As customer 1, /invoices/1 answers 200 with the address; /invoices/2 (customer 2) answers 404 \"Invoice not found\", as the unknown /invoices/999999 does.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "Only changes how a read-only page renders a customer the route already loads: no new query, write, lock, cache or shared state (src/invoices/pages.ts:18-23)."
+  }
+}
