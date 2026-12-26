@@ -21,10 +21,17 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: complete and safe for human review. A second log line that wrote the whole customer record was removed in this run; the declined and error tests now check every log call; tests and build passed after the fix; review and security notes disclose it.",
+    "at": "2026-12-26T08:08:15.708Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "summary": "Approve: evidence verify is complete; three files changed, no migration, configuration or dependency change; one read added before the charge; rollback is reverting the pull request. Log lines already written remain and hold internal ids, invoice number, amount, status and provider reference. Non-blocking: check a real provider's reference stays on one line.",
-    "at": "2026-12-26T07:40:40.752Z",
+    "summary": "Approve: evidence complete and matches the code after the removal of the customer-record log line; no migration, configuration or dependency change; rollback by revert. Before a real provider is connected, check that its reference stays on one line.",
+    "at": "2026-12-26T08:08:37.166Z",
     "verdict": "approve"
   }
 ]

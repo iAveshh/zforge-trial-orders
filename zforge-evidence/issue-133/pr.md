@@ -12,19 +12,21 @@ A provider call that throws writes the same line with `status=no_answer` and `re
 
 `payInvoice` takes an optional charge function so the throwing case can be tested. The README describes the new line.
 
+During verification a second log line, which wrote the whole customer record including name, email and address, was removed. It had been added after the earlier verification.
+
 ## How verified
 
-The configured test script (type check, application tests and invoice service tests) and the build passed in the recorded run. The new tests are in test/payment-failed-log.test.ts.
+The configured test script (type check, application tests and invoice service tests) and the build passed, run again after that removal. The new tests are in test/payment-failed-log.test.ts.
 
 - AC1: test/payment-failed-log.test.ts, "is written once for a declined payment through the API" and "is written once for a declined payment through the web form" - passed
 - AC2: test/payment-failed-log.test.ts, "is written once for a error payment through the API" and "is written once for a error payment through the web form" - passed
 - AC3: test/payment-failed-log.test.ts, "is written once when the injected provider throws, and nothing is recorded" and "leaves the caller the same 500 when the provider throws" - passed
 - AC4: test/payment-failed-log.test.ts, the two "through the API" tests, which compare the whole line with the invoice and the recorded attempt - passed
 - AC5: test/payment-failed-log.test.ts, "is not written for a successful payment" - passed
-- AC6: test/payment-failed-log.test.ts, the "through the API" tests and the injected provider test, plus reading the code that builds the line - passed
+- AC6: test/payment-failed-log.test.ts, the declined and error tests through the API and the web form, which require the line to be the only console log call, and the injected provider test - passed
 - AC7: test/invoices.test.ts, the existing payment tests, and the response checks in test/payment-failed-log.test.ts - passed
 
-Not verified: no manual run of the application, and no real payment provider. The case of a provider call that throws is shown only by tests, since the stand-in provider never throws.
+Not verified: no manual run of the application in this verification, and no real payment provider. The case of a provider call that throws is shown only by tests, since the stand-in provider never throws.
 
 ## Risk and rollback
 
