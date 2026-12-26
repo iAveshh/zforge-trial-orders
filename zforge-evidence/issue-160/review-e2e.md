@@ -1,12 +1,10 @@
-# End to end checks
+# End to end review
 
-Requests were sent with the admin session of the review app. Test data: products of 123450, 123449, 10000, 9999 and 29 cents, and one placed and invoiced order for 2 pieces of the 1234.50 product.
+Checked over HTTP in the running app, signed in as the review staff account, with five products made for the review. No screenshots were taken: the products page needs a session and the screenshot command takes no cookie.
 
-1. Pass. `GET /products` showed `1235`, `1234` and `100`. `GET /products?q=REV-123450` showed `1235`.
-2. Pass. `GET /products` showed `99.99` and `0.29`.
-3. Pass. `GET /api/products` returned `priceCents` 123450.
-4. Pass. `GET /orders/1` and `GET /invoices/1` showed the unit price `1234.50`, net `2469.00`, tax `493.80` and total `2962.80`.
+1. Pass: `GET /products` answered 200 and showed 1234.50 as `1235`, 1234.49 as `1234` and 100.00 as `100`. `GET /products?q=REV-123450` also showed `1235`.
+2. Pass: `GET /products` showed 99.99 as `99.99` and 0.29 as `0.29`.
+3. Pass: `GET /api/products` answered 200 with `priceCents` 123450 for the product priced 1234.50.
+4. Pass: for an order of 2 pieces at 20% tax, `GET /orders/1` and `GET /invoices/1` answered 200 with unit price `1234.50`, net `2469.00`, tax `493.80` and total `2962.80`.
 
-Also checked: a tax rate of 100.00% still shows as `100.00%`.
-
-Not checked visually: the screenshot command has no session, so `review-e2e-1.png` shows the sign-in page, not the products page. The results above come from the HTML of the signed-in responses.
+Also seen: a tax rate of 100.00% still shows as `100.00%` on the products page.
