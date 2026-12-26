@@ -15,7 +15,8 @@ Reviewed the diff against origin/main after the latest merge of main: README.md,
 - The cut-off uses the UTC hour and weekday, so the server's time zone has no effect. The input date is copied, not mutated.
 - The counting loop and the weekend check share `isWorkingDay`. No dead code, no unrelated changes.
 - One existing assertion changes on purpose (Tuesday 00:00 UTC now gives 2026-03-05), as the spec says.
-- The latest merge of main added a customer import. It does not compute or write a delivery date, so it does not clash. Code that reads the date (overdue mark, CSV, e-mail, pages) uses the stored value.
+- The latest merge of main removed the site-name requirement at startup in src/server.ts and changed the zforge workflow and configuration (the client's check is now waited for before a deploy). None of this touches delivery dates, so there is no clash.
+- An earlier deploy attempt failed because the server then required a site name that was not set. That requirement is no longer in the code.
 - The ticket's example says Monday 9 March. The spec records the requester's decision that Tuesday 10 March is right.
 
 ## Tests

@@ -12,9 +12,9 @@ An order placed on a working day (Monday to Friday, UTC) before 12:00 UTC now ge
 
 The test command and the build passed on the code after the latest merge of the default branch; the tests cover both sides of the cut-off, weekends and the year end. The diff was also read for correctness and security. No manual run of the application was done in this verification.
 
-- AC1: test/delivery.test.ts "Friday morning gives Tuesday", "the last second before noon" and "the last millisecond before noon" - passed
-- AC2: test/delivery.test.ts "noon is not before noon" and "Friday afternoon gives Wednesday" - passed
-- AC3: test/delivery.test.ts "Saturday morning still gets three days" and the other Saturday and Sunday cases - passed
+- AC1: test/delivery.test.ts, describe "delivery date": "Friday morning gives Tuesday", "the last second before noon" and "the last millisecond before noon" - passed
+- AC2: test/delivery.test.ts, describe "delivery date": "noon is not before noon" and "Friday afternoon gives Wednesday" - passed
+- AC3: test/delivery.test.ts, describe "delivery date": "Saturday morning still gets three days" and the other Saturday and Sunday cases - passed
 - AC4: manual check by reading the code and the diff: the date is computed only when the order is placed, and there is no migration or job; no dedicated new test - passed
 - AC5: test/delivery.test.ts "is stated in the README with its cut-off" - passed
 

@@ -42,10 +42,17 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Advisor approved: the change meets the five spec criteria, tests and build succeeded on the present code, review and security review have no open findings. The delivery time is taken on the server in placeOrder, not from the request. zforge reruns the tests after this run.",
+    "at": "2026-12-26T11:24:06.903Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "summary": "Advisor approved: evidence verify is complete, tests and build succeeded on the present code. One pure function changes, with no migration, config or API change. Rollback is a revert; orders placed in the meantime keep their date.",
-    "at": "2026-12-26T10:57:55.226Z",
+    "summary": "Advisor approved: evidence verify is complete, tests and build succeeded on the present code. One pure function changes, with no migration, config or API change. The earlier deploy failed on a startup site-name check that a merge of main has removed; no deploy has succeeded since. Rollback is a revert; orders placed in the meantime keep their date.",
+    "at": "2026-12-26T11:24:22.932Z",
     "verdict": "approve"
   }
 ]
