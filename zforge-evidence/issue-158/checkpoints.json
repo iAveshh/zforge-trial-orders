@@ -12,5 +12,13 @@
     "summary": "Plan approved as sound. Took the advice to fold the access test into the one task, so all four tests are written before the implementation and the temporary revert step is gone. Searched the tests for assertions that expect only the name on the invoice page and found none.",
     "at": "2026-12-26T08:29:35.728Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approved spec AC1-4 are met, tests and build passed, no security findings. Not complete against the current ticket: the criterion that the country is in capital letters was added after the spec and plan and is not built. A person must have the spec revised or overrule this and accept a follow-up.",
+    "at": "2026-12-26T09:00:03.250Z",
+    "verdict": "stop",
+    "subject": "code:16eaed906af9a534379b7d76934a9470cf42d1519a3ac305aeb2b9e4059d2307"
   }
 ]
