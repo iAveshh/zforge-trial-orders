@@ -49,6 +49,13 @@ export async function listProducts(pool: pg.Pool, search = ''): Promise<Product[
   return (await pool.query(`SELECT ${COLUMNS} FROM products ${filter} ORDER BY code`, search ? [search] : [])).rows;
 }
 
+/** The product with the barcode. */
+export async function findByBarcode(pool: pg.Pool, barcode: string): Promise<Product> {
+  const result = await pool.query(`SELECT ${COLUMNS} FROM products WHERE barcode = $1`, [barcode]);
+  if (!result.rows[0]) throw notFound('Product');
+  return result.rows[0];
+}
+
 /** One warehouse's count of a product. */
 export interface StockCount {
   warehouseId: number;
