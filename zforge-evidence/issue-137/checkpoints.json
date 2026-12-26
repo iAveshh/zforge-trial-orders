@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor: keep the missing accounting connection as a blocking question; add a count of unsent orders so refusals are visible; give unconfirmed orders a way out; state the invoice-number limit; simplify the restart rule; check rollback against migrate.ts. All applied to the spec: unsent count, It arrived and Send again actions, invoice-number limit and question, restart rule, rollback keeps the migration file.",
+    "at": "2026-12-26T07:03:23.356Z",
+    "verdict": "concerns"
+  }
+]
