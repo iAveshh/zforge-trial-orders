@@ -22,5 +22,5 @@ These show the shared rules, not the import's own handling of a file.
 
 ## Other checks
 
-- Burst of 20 `POST` and 20 `GET /api/customers`: 20 x 201 and 20 x 200, slowest 100 ms, all 20 rows read back.
-- `GET /api/customers`: 200 for admin and staff, 403 for a customer account.
+- Burst of 20 `POST` and 20 `GET /api/customers`: 20 x 201 and 20 x 200, slowest 86 ms, all 20 rows read back.
+- `GET /api/customers`: 200 for staff, 403 for a customer account.
