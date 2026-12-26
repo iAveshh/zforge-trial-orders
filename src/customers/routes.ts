@@ -15,6 +15,7 @@ import {
   readPriceListId,
   setCustomerPriceList,
   type Customer,
+  type CustomerSort,
 } from './store.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
@@ -23,6 +24,12 @@ const addressOf = (customer: Customer) =>
   [customer.addressLine1, customer.addressLine2, customer.city, customer.postcode, customer.country]
     .filter(Boolean)
     .join(', ');
+
+/** The sort of the list from the query string. One value `city` only; anything else means name. */
+function parseCustomerSort(query: URLSearchParams): CustomerSort {
+  const values = query.getAll('sort');
+  return values.length === 1 && values[0] === 'city' ? 'city' : 'name';
+}
 
 function countryTable(customers: Customer[]): Html | '' {
   if (customers.length === 0) return '';
@@ -58,6 +65,7 @@ function customersPage(customers: Customer[], lastOrders: Awaited<ReturnType<typ
               <th>Short</th>
               <th>Email</th>
               <th>Address</th>
+              <th><a href="/customers?sort=city">City</a></th>
               <th>Last order</th>
             </tr>
           </thead>
@@ -69,6 +77,7 @@ function customersPage(customers: Customer[], lastOrders: Awaited<ReturnType<typ
                 <td class="short">${shortCode(customer.name)}</td>
                 <td>${customer.email}</td>
                 <td class="name">${addressOf(customer)}</td>
+                <td class="name city">${customer.city}</td>
                 <td class="last-order">${last ? html`<a href="/orders/${last.id}">${day(last.createdAt)}</a>` : 'none'}</td>
               </tr>`;
             })}
@@ -177,8 +186,11 @@ export const customerRoutes: Route[] = [
   {
     method: 'GET',
     path: '/customers',
-    handle: async ({ pool }) => {
-      const [customers, lastOrders] = await Promise.all([listCustomers(pool), newestOrderByCustomer(pool)]);
+    handle: async ({ pool, query }) => {
+      const [customers, lastOrders] = await Promise.all([
+        listCustomers(pool, parseCustomerSort(query)),
+        newestOrderByCustomer(pool),
+      ]);
       return { page: customersPage(customers, lastOrders) };
     },
   },
