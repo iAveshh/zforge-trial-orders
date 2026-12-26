@@ -49,6 +49,7 @@ function productsPage(products: Product[], search: string): Html {
               <th class="number">Price</th>
               <th class="number">Tax</th>
               <th class="number">Stock</th>
+              <th class="number">Available</th>
               <th class="number">Reorder level</th>
               <th class="number">Weight (g)</th>
             </tr>
@@ -61,6 +62,7 @@ function productsPage(products: Product[], search: string): Html {
                 <td class="number">${formatCents(product.priceCents)}</td>
                 <td class="number">${formatCents(product.taxRate)}%</td>
                 <td class="number">${product.stock}</td>
+                <td class="number">${product.available}</td>
                 <td class="number">${product.reorderLevel}</td>
                 <td class="number">${product.weightGrams}</td>
               </tr>`,

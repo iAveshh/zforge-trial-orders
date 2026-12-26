@@ -2,6 +2,7 @@ import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { AppError, conflict, notFound } from '../http/errors.js';
 import { MAX_ID, readText, readWhole, type Fields } from '../http/input.js';
+import { PLACED_LINES } from '../orders/reserved.js';
 
 export interface NewProduct {
   code: string;
@@ -15,11 +16,15 @@ export interface NewProduct {
 
 export interface Product extends NewProduct {
   id: number;
+  /** Stock over all warehouses minus the pieces of placed orders; can be negative. */
+  available: number;
 }
 
 // The stock of a product is its count summed over all warehouses. The old per-product column is not read.
 const COLUMNS = `id, code, name, price_cents AS "priceCents", tax_rate AS "taxRate",
   coalesce((SELECT sum(ps.quantity) FROM product_stock ps WHERE ps.product_id = products.id), 0) AS stock,
+  coalesce((SELECT sum(ps.quantity) FROM product_stock ps WHERE ps.product_id = products.id), 0)
+    - coalesce((SELECT sum(l.quantity) FROM ${PLACED_LINES} WHERE l.product_id = products.id), 0) AS available,
   reorder_level AS "reorderLevel", weight_grams AS "weightGrams"`;
 
 /** A product is low in stock when its stock is at or below a positive reorder level. */
