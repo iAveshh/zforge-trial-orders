@@ -1,0 +1,37 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Design confirmed. Resolved: AC3 limited to a valid note so it no longer conflicts with the 400 rule; AC8 separates customer 403 from unknown order 404 for staff; docs scope names every error row and the not_draft wording; verified error code, note column and route tests; added line break assumption and textarea whitespace rule.",
+    "at": "2026-12-26T14:28:49.533Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approves after fixes, all applied: form route tests now post real forms with app.form and a session cookie instead of JSON; added an end to end test of a 500 character note with a CRLF line break; made the expected failure of task 2 precise. No redesign.",
+    "at": "2026-12-26T14:50:39.623Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: row lock then status check then parameterised update, neither route open to customers, form only for staff and admin on a draft, all eight criteria tested, tests and build passed on the final code, no migration or new dependency, rollback is a revert.",
+    "at": "2026-12-26T15:11:02.232Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review on the merged code: changeNote and removeLine each lock the order row, require draft and use parameterised SQL; neither note route is open to customers; all eight criteria tested; test script and build passed after the merge; no clash with issue-182 or issue-187; no migration or new dependency, rollback is a revert.",
+    "at": "2026-12-26T15:40:38.920Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Evidence complete and nothing risky or irreversible: test script and build passed on the merged code, sandbox deploy with a temporary database only, no migration, new dependency or configuration change, rollback is a revert, new write routes closed to customers. A changed note keeps no history, as the spec accepts.",
+    "at": "2026-12-26T15:40:59.432Z",
+    "verdict": "approve"
+  }
+]

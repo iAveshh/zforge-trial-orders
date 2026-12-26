@@ -1,0 +1,30 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor approved the design. Applied: acceptance criterion 5 limited to the table column heading; checked that no test or API doc depends on the old cell text or heading; noted no API, migration, flag or logging change; wrote pr.md.",
+    "at": "2026-12-26T13:13:43.336Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Approve. Asked for two checks before storing: docs/api.md matches (they describe the API field, barcode weights and shipping, not the products page display) and existing tests reading the products page (none assert the weight cell or the Weight (g) heading). Both clean, so the plan is unchanged.",
+    "at": "2026-12-26T13:30:00.530Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: complete and safe for human review. All 7 criteria tested, rounding in whole numbers, the one stray comment edit fixed and committed, final code passed the full tests and build, security review consistent with the diff. Earlier failing runs were in untouched areas and point to an unsteady clock on this machine (not proven).",
+    "at": "2026-12-26T14:51:02.967Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve: verified evidence is complete; only one table column's text and heading change, with no data, API, migration, dependency or configuration change, so reverting the PR undoes it. If zforge's rerun hits the clock-related failures it holds the change.",
+    "at": "2026-12-26T14:51:26.762Z",
+    "verdict": "approve"
+  }
+]
