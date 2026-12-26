@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "20501844a34733dbe78ab123d44ef29efe2148afff511a87cabf36462e7d5453",
-  "at": "2026-12-26T07:52:29.046Z",
+  "round": 3,
+  "codeSig": "f7456e70052a17b59153f290bf31859417ef37d0ee7aa24c7db27aff3f132aa7",
+  "at": "2026-12-26T08:11:28.961Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -49,6 +49,19 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "f7456e70052a17b59153f290bf31859417ef37d0ee7aa24c7db27aff3f132aa7",
+      "at": "2026-12-26T08:11:28.961Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
@@ -59,8 +72,7 @@
       "by": "live",
       "answered": [
         409,
-        502,
-        200
+        502
       ]
     },
     {
@@ -70,8 +82,7 @@
       "by": "live",
       "answered": [
         409,
-        502,
-        200
+        502
       ]
     },
     {
@@ -89,7 +100,7 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires no line for a successful payment. tok_ok answered 200 with status paid; app.log holds only the request line for it and no `payment failed` line for INV-2026-00002.",
+      "evidence": "Requires no line for a successful payment. tok_ok answered 200 with status paid; app.log has no `payment failed` line for INV-2026-00002.",
       "by": "live",
       "answered": [
         200
@@ -102,19 +113,17 @@
       "by": "live",
       "answered": [
         409,
-        502,
-        200
+        502
       ]
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires unchanged responses and attempts. Live: 409 payment_declined, 502 payment_failed and 200 with invoice and payment, as docs/api.md says; GET /invoices/1 lists all 45 attempts. The INSERT and the errors thrown are unchanged, and the payment tests in test/invoices.test.ts passed.",
+      "evidence": "Requires unchanged responses and attempts. Live: 409 payment_declined, 502 payment_failed and, on invoice 2, 200 with invoice and payment, as docs/api.md says; GET /invoices/1 lists all 44 attempts. The INSERT and the errors thrown are unchanged, and the payment tests in test/invoices.test.ts passed.",
       "by": "live",
       "answered": [
         409,
-        502,
-        200
+        502
       ]
     }
   ],
@@ -122,6 +131,6 @@
     "needed": true,
     "why": "adds a read and a log line inside the payment transaction, while the invoice row is locked",
     "by": "burst",
-    "evidence": "40 declined payments at once on one invoice: all 409, slowest 154 ms, ready URL at most 62 ms; 40 new log lines and 40 new attempts read back. Then 10 successful payments at once: one 200, nine 409, one succeeded attempt. No 5xx or timeout. The new read uses the transaction's own client and takes no lock (src/invoices/store.ts:163)."
+    "evidence": "40 declined payments at once on one invoice: all 409, slowest 132 ms, ready URL at most 46 ms during the burst; 40 new log lines and 40 new attempts read back. No 5xx or timeout. The new read uses the transaction's own client and takes no lock (src/invoices/store.ts:163)."
   }
 }
