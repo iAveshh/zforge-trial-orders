@@ -12,5 +12,12 @@
     "summary": "APPROVE: most of the feature exists; the spec names the two gaps (button, byte order mark) and is testable. Notes: check raw bytes, locale assumption unconfirmed. Changed: criterion 1 now states how the button look is checked; locale stays an open question for the spec gate.",
     "at": "2026-12-26T07:03:48.420Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "APPROVE on the redraft: button-styled link, file unchanged, no byte order mark. Changed: restored acceptance criteria for the file's columns, rows, access and headers; byte order mark check is on raw bytes; criterion 3 names form and button elements.",
+    "at": "2026-12-26T07:13:26.003Z",
+    "verdict": "approve"
   }
 ]
