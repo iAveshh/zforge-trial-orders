@@ -1,0 +1,71 @@
+{
+  "round": 1,
+  "codeSig": "5537f7d75336d4a4222846c5fe957b81e5067dfddb0caff6a7de64c5e5e6ef42",
+  "at": "2026-12-26T10:53:24.749Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "5537f7d75336d4a4222846c5fe957b81e5067dfddb0caff6a7de64c5e5e6ef42",
+      "at": "2026-12-26T10:53:24.749Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires whole units, half up, from 100.00. The page answered 200 and showed products of 123450, 123449 and 10000 cents as 1235, 1234 and 100; the search results for REV-123450 also showed 1235 (src/products/routes.ts:64, src/shared/text.ts:9).",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires cents below 100.00. The page answered 200 and showed products of 9999 and 29 cents as 99.99 and 0.29.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires the exact price in the API. It answered 200 with priceCents 123450 for the product priced 1234.50.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires exact order and invoice lines and totals. For 2 pieces at 20% tax with no agreed price, GET /orders/1 and GET /invoices/1 both answered 200 with unit price 1234.50, net 2469.00, tax 493.80 and total 2962.80, which is the total of the exact price.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "Only changes how a price is written as text on one page: a pure function with no query, write, lock or shared state (src/shared/text.ts:8)."
+  }
+}
