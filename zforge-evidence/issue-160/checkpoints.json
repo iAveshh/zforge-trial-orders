@@ -5,5 +5,12 @@
     "summary": "Design approved. Changed: removed a dangling reference to open questions, split the unchanged-amounts criterion into API and order or invoice checks, noted that the Tax column keeps the old formatter, and added the add-product redirect risk.",
     "at": "2026-12-26T09:49:58.505Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approved the two-task plan. Applied its test fix: the exact-price test orders quantity 2 so unit price and line net are separate cells. Checked the catalogue form test, which uses price 0.29 and needs no change.",
+    "at": "2026-12-26T09:57:07.849Z",
+    "verdict": "approve"
   }
 ]
