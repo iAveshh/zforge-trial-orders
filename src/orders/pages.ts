@@ -381,7 +381,9 @@ export function orderPage(
         html`<dt>Discount code</dt>
           <dd>${order.discountCode}</dd>`}
         ${order.shipment &&
-        html`<dt>Carrier</dt>
+        html`<dt>Shipped</dt>
+          <dd>${day(order.shipment.shippedAt)}</dd>
+          <dt>Carrier</dt>
           <dd>${order.shipment.carrier}</dd>
           <dt>Tracking code</dt>
           <dd>${order.shipment.trackingCode}</dd>`}

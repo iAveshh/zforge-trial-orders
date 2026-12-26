@@ -1,0 +1,30 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Approved the design. Applied: acceptance criteria now depend on a recorded shipment rather than the status; tests use a fixed ship time on another day than creation, in both views; noted no API, flag or logging change.",
+    "at": "2026-12-26T12:36:08.310Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approved the plan. It asked to check two assumptions: a missing shipments row gives shipment null and no migration references or restricts shipments rows, and no existing test asserts against a Shipped entry on the order page. Both were checked in the code and hold, so the plan is unchanged.",
+    "at": "2026-12-26T13:00:04.753Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: one entry in the existing shipment block, each acceptance criterion has a named test, the recorded run passed, security claims match the diff.",
+    "at": "2026-12-26T13:13:45.655Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Evidence complete; one read-only entry on the order page, no migration, API, dependency or configuration change, and rollback is reverting the commit.",
+    "at": "2026-12-26T13:14:01.900Z",
+    "verdict": "approve"
+  }
+]
