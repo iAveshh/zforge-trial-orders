@@ -35,10 +35,17 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Advisor approved: the expected dates are correct, the five spec criteria are met, placeOrder is the only writer of the date. The test command and the build succeeded on the present code; zforge reruns the tests after this run.",
+    "at": "2026-12-26T10:57:36.369Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "summary": "Advisor approved: one pure function, no migration, dependency or config change; rollback is a revert, and orders placed meanwhile keep the date already stored and e-mailed. Tests and build pass on the present code; the recorded failure predates this run and zforge reruns the tests.",
-    "at": "2026-12-26T10:43:21.174Z",
+    "summary": "Advisor approved: evidence verify is complete, tests and build succeeded on the present code. One pure function changes, with no migration, config or API change. Rollback is a revert; orders placed in the meantime keep their date.",
+    "at": "2026-12-26T10:57:55.226Z",
     "verdict": "approve"
   }
 ]
