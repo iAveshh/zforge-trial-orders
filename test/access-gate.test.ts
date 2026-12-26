@@ -26,6 +26,7 @@ const CUSTOMER_TYPED = [
   'GET /api/me',
   'GET /api/orders',
   'GET /api/orders.csv',
+  'GET /api/orders/:id',
   'GET /api/orders/:id/returns',
 ];
 
@@ -37,7 +38,7 @@ describe('the route lists', () => {
     expect(OPEN_ROUTES.map((route) => key(route.method, route.path)).sort()).toEqual([...OPEN_TYPED].sort());
   });
 
-  it('has exactly the ten customer routes of the spec', () => {
+  it('has exactly the eleven customer routes of the spec', () => {
     const allowed = routePatterns(buildRoutes())
       .filter((route) => route.customerAllowed)
       .map((route) => key(route.method, route.path));

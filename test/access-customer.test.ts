@@ -24,6 +24,7 @@ const CUSTOMER_LIST = new Set([
   'GET /api/me',
   'GET /api/orders',
   'GET /api/orders.csv',
+  'GET /api/orders/:id',
   'GET /api/orders/:id/returns',
 ]);
 

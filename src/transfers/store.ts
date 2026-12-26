@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { AppError, invalid, notFound } from '../http/errors.js';
+import { PLACED_LINES } from '../orders/reserved.js';
 import { MAX_QUANTITY, type Transfer } from './input.js';
 
 /** The count of one warehouse after a transfer. */
@@ -19,15 +20,17 @@ function isForeignKeyViolation(error: unknown): boolean {
 }
 
 /**
- * Moves stock of one product from one warehouse to another in one transaction. Both rows are inserted
- * and locked in ascending warehouse id order, so two opposite transfers cannot deadlock. Nothing changes
- * on any failure.
+ * Moves stock of one product from one warehouse to another in one transaction. Only free pieces (not held
+ * by a placed order) move. Both rows are inserted and locked in ascending warehouse id order, so two
+ * opposite transfers cannot deadlock. Nothing changes on any failure.
  */
 export async function transferStock(pool: pg.Pool, transfer: Transfer): Promise<TransferResult> {
   const { productId, fromWarehouseId, toWarehouseId, quantity } = transfer;
   const [low, high] = [fromWarehouseId, toWarehouseId].sort((a, b) => a - b) as [number, number];
   try {
     return await inTransaction(pool, async (client) => {
+      // The same product lock as placing takes, before the stock rows.
+      await client.query('SELECT id FROM products WHERE id = $1 FOR NO KEY UPDATE', [productId]);
       // Both rows exist, so the lock below has something to wait for; a row that exists already is left alone.
       await client.query(
         `INSERT INTO product_stock (product_id, warehouse_id, quantity) VALUES ($1, $2, 0), ($1, $3, 0)
@@ -43,13 +46,22 @@ export async function transferStock(pool: pg.Pool, transfer: Transfer): Promise<
         locked.rows.find((row) => row.warehouseId === warehouseId)?.quantity ?? 0;
 
       const source = countOf(fromWarehouseId);
-      if (source < quantity) {
+      // A later statement than the lock, so it sees every placing that held the rows before.
+      const reserved: number = (
+        await client.query(
+          `SELECT coalesce(sum(l.quantity), 0) AS reserved FROM ${PLACED_LINES}
+           WHERE l.product_id = $1 AND o.warehouse_id = $2`,
+          [productId, fromWarehouseId],
+        )
+      ).rows[0].reserved;
+      const free = source - reserved;
+      if (free < quantity) {
         const product = (await client.query('SELECT code FROM products WHERE id = $1', [productId])).rows[0];
         const warehouse = (await client.query('SELECT name FROM warehouses WHERE id = $1', [fromWarehouseId])).rows[0];
         throw new AppError(
           409,
           'not_enough_stock',
-          `Not enough stock of ${product.code} in ${warehouse.name}: ${source} left, ${quantity} needed`,
+          `Not enough stock of ${product.code} in ${warehouse.name}: ${Math.max(0, free)} left, ${quantity} needed`,
         );
       }
       if (countOf(toWarehouseId) + quantity > MAX_QUANTITY) {

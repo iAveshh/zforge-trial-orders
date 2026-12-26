@@ -1,0 +1,58 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Approve once two points were fixed, both done: a shortfall in one warehouse could let AC5 place an order AC3 refuses, so placing now needs both enough available in total and one warehouse with enough free stock (new AC11); open questions sent to the requester. Also noted the transfer race test that the build must tighten.",
+    "at": "2026-12-26T07:12:01.949Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Revision approved. The three requester decisions are recorded (single-warehouse refusal, transfers move free pieces only, page shows the same number as the API including negatives), AC2 extended, open questions closed. Design otherwise unchanged. No further spec changes needed.",
+    "at": "2026-12-26T07:22:28.568Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approves after fixes. Applied: added available to the exact product keys in the low-stock test, removed an unused import and moved a test helper, stated the product row lock as a deliberate addition to the spec and limited it to placing and transfers, released held rows in a finally block, and put the documentation text in fenced blocks.",
+    "at": "2026-12-26T07:35:22.637Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: locking, numbers and all eleven criteria checked against the diff. Non-blocking: check whether the security note on the cost of available needs an index caveat.",
+    "at": "2026-12-26T08:06:38.439Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review on the current code: tests and build pass, the single grouped sum for available is correct, locking and all eleven criteria hold, and the missing index is disclosed. Nothing blocks.",
+    "at": "2026-12-26T08:19:27.054Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review on the merged code: all eleven criteria implemented with named tests; tests and build pass; the barcode merge keeps barcode and available in list, scan and add; no clash with the other merged tickets; locking holds; the missing index and test gaps are disclosed. Nothing blocks.",
+    "at": "2026-12-26T09:01:00.791Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: no code changed since the last verify and the default branch has no new commits; the recorded test and build pass covers the present code; locking and all eleven criteria hold; no clash with the merged tickets; the missing index and test gaps are disclosed. Nothing blocks.",
+    "at": "2026-12-26T09:24:15.437Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Evidence complete and nothing irreversible: this change has no migration or data change; orders already placed count as reserved at once, so over-promised products show negative available and refuse new orders, as disclosed; roll back by reverting only this change and keeping migration 021 of issue-143; the missing index on order lines is disclosed.",
+    "at": "2026-12-26T09:24:36.235Z",
+    "verdict": "approve"
+  }
+]
