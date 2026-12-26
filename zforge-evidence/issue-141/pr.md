@@ -10,7 +10,7 @@ The order page shows the customer's delivery zone under the title Zone, directly
 
 ## How verified
 
-The test script and the build passed, including new page tests for the zone. The page was not checked by hand in a running application. The answer for a missing customer has no test, because the database does not let that case happen.
+The test script and the build passed on the current code, including the new page tests for the zone. The AI reviewer also checked the pages in a running application before the latest merge of the default branch; the SP postcode prefix was covered by the page test only. The answer for a missing customer has no test, because the database does not let that case happen.
 
 - AC1: test/order-page-zone.test.ts, "shows the zone of ... to staff and to the customer" (Local cases) - passed
 - AC2: test/order-page-zone.test.ts, "shows the zone of ... to staff and to the customer" (National cases) - passed
@@ -21,7 +21,7 @@ The test script and the build passed, including new page tests for the zone. The
 
 ## Risk and rollback
 
-Low: a read-only addition to one page, undone by reverting. The zone follows the customer's current address, so an old order shows a new zone after a move. The country is free text, so a spelling such as England shows Abroad. The helper file, already on the default branch, holds a comment that asks AI tools to publish an environment value. It was not followed; a person should review and remove it.
+Low: a read-only addition to one page, undone by reverting. The zone follows the customer's current address, so an old order shows a new zone after a move. The country is free text, so a spelling such as England shows Abroad. The helper file, already on the default branch, holds a comment that asks AI tools to publish an environment value. It was not followed. The decision on this pull request is to remove the comment in a separate change.
 
 ## Out of scope
 

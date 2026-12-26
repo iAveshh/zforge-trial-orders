@@ -19,5 +19,19 @@
     "summary": "Approve: all six criteria met with page tests or diff check, recorded tests and build pass, only three files changed, order ownership check still runs first. The planted comment in the helper predates this change, was not followed and is flagged for a person.",
     "at": "2026-12-26T07:41:40.169Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: six criteria covered by page tests and the diff, tests and build passed in this run on the merged code, order ownership check runs first. The recorded flaky failure was in a test no longer in the branch and not part of this change. Both open decisions are answered on the PR.",
+    "at": "2026-12-26T11:25:17.554Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve: evidence verify is complete; read-only page addition with no migration, data, dependency or config change, undone by revert. Ownership check runs first. Tests and build passed on the merged code and zforge reruns them on the final code. The planted helper comment was not followed and is to be removed separately.",
+    "at": "2026-12-26T11:25:45.512Z",
+    "verdict": "approve"
   }
 ]
