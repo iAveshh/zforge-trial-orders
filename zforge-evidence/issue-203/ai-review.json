@@ -1,0 +1,63 @@
+{
+  "round": 1,
+  "codeSig": "7389e1fcd7ed136f66ebcb7c65176ab55ebdd66b37d08eaf036f50a8f8800ebd",
+  "at": "2026-12-26T23:24:27.160Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 3,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "7389e1fcd7ed136f66ebcb7c65176ab55ebdd66b37d08eaf036f50a8f8800ebd",
+      "at": "2026-12-26T23:24:27.160Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires the sum of the table's quantities once, above the table. For an invoice with lines of 5 and 7, staff got 200 with one &lt;p class=\"count\">12 pieces&lt;/p> directly before &lt;div class=\"table\"> (src/invoices/pages.ts:20 and :35).",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires `1 piece` for a sum of one. For an invoice with one line of quantity 1, staff and the customer got 200 with &lt;p class=\"count\">1 piece&lt;/p>.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires the owning customer to see the same line as staff. With the session of customer 1, who owns the invoice, the page answered 200 with the same &lt;p class=\"count\">12 pieces&lt;/p> above the table, and no pay form.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "only adds a sum in memory over order lines the page already loads; no new query, write, lock or shared state"
+  },
+  "prSha": "7dadc913f09828d6eb3e3779d6712c98c765c0c4a80f39c55cc439ae58ce3a9b"
+}

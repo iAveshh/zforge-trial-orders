@@ -1,0 +1,16 @@
+{"kind":"http","method":"POST","path":"/api/products","status":201,"time":"2026-12-26T23:18:54.220Z"}
+{"kind":"http","method":"POST","path":"/api/products","status":201,"time":"2026-12-26T23:18:56.478Z"}
+{"kind":"http","method":"POST","path":"/api/orders","status":201,"time":"2026-12-26T23:18:57.588Z"}
+{"kind":"http","method":"POST","path":"/api/orders","status":201,"time":"2026-12-26T23:18:58.639Z"}
+{"kind":"http","method":"POST","path":"/api/orders/1/lines","status":201,"time":"2026-12-26T23:19:01.512Z"}
+{"kind":"http","method":"POST","path":"/api/orders/1/lines","status":201,"time":"2026-12-26T23:19:02.846Z"}
+{"kind":"http","method":"POST","path":"/api/orders/2/lines","status":201,"time":"2026-12-26T23:19:03.962Z"}
+{"kind":"http","method":"POST","path":"/api/orders/1/place","status":200,"time":"2026-12-26T23:19:04.879Z"}
+{"kind":"http","method":"POST","path":"/api/orders/2/place","status":200,"time":"2026-12-26T23:19:03.146Z"}
+{"kind":"http","method":"POST","path":"/api/orders/1/invoice","status":201,"time":"2026-12-26T23:19:04.107Z"}
+{"kind":"http","method":"POST","path":"/api/orders/2/invoice","status":201,"time":"2026-12-26T23:19:05.008Z"}
+{"kind":"http","method":"GET","path":"/invoices/1","status":200,"time":"2026-12-26T23:19:07.246Z"}
+{"kind":"http","method":"GET","path":"/invoices/2","status":200,"time":"2026-12-26T23:19:08.192Z"}
+{"kind":"http","method":"GET","path":"/invoices/1","status":200,"time":"2026-12-26T23:19:09.330Z"}
+{"kind":"http","method":"GET","path":"/invoices/2","status":200,"time":"2026-12-26T23:19:10.197Z"}
+{"kind":"http","method":"GET","path":"/invoices/1/print","status":200,"time":"2026-12-26T23:19:11.195Z"}

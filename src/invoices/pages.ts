@@ -17,6 +17,7 @@ export function invoicePage(
 ): Html {
   const paid = paidCentsOf(payments);
   const open = openCents(invoice, paid);
+  const pieces = order.lines.reduce((sum, line) => sum + line.quantity, 0);
   // The carrier asks for the country in capitals. Only this page: the printed papers share customerLines.
   const address = customerLines({ ...customer, country: customer.country.toUpperCase() });
   return layout(
@@ -31,6 +32,7 @@ export function invoicePage(
         <dt>Status</dt>
         <dd>${invoice.status}</dd>
       </dl>
+      <p class="count">${pieces === 1 ? '1 piece' : `${pieces} pieces`}</p>
       <div class="table">
         <table>
           <thead>
