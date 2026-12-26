@@ -92,6 +92,15 @@ export const orderRoutes: Route[] = [
     }),
   },
   {
+    method: 'GET',
+    path: '/api/orders/:id',
+    customerAllowed: true,
+    handle: async ({ pool, id, account }) => {
+      await assertOrderOf(pool, account, id);
+      return { json: await getOrder(pool, id) };
+    },
+  },
+  {
     method: 'POST',
     path: '/api/orders',
     handle: async (context) => ({ status: 201, json: await create(context) }),

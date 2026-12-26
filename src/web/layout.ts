@@ -8,6 +8,7 @@ const STYLE = html`
   nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; max-width: 60rem; margin: 0 auto; }
   main { max-width: 60rem; margin: 0 auto; padding: 0 1rem 2rem; overflow-wrap: anywhere; }
   a { color: #0b5cad; }
+  a.button { display: inline-block; padding: 0.4rem 0.7rem; border: 1px solid #767f89; border-radius: 4px; background: #f0f2f4; color: #1d2329; text-decoration: none; }
   .table { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; }
   th, td { text-align: left; padding: 0.4rem 0.6rem 0.4rem 0; border-bottom: 1px solid #e6e9ed; vertical-align: top; }

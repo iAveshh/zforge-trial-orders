@@ -57,5 +57,6 @@ Set them as environment variables.
 - An invoice marks the lines priced from a customer's price list, with the product's normal price on each such line.
 - One payment pays one whole invoice. The payment provider is a stand-in: the card token `tok_ok` succeeds, `tok_declined` is declined and `tok_error` fails. A refund of a return always succeeds at the stand-in: it takes no card token.
 - Each answered request writes one JSON log line to standard output with pino 10.4.0.
+- A payment that is declined, fails at the provider or gets no answer also writes one plain text line to standard output, such as `payment failed invoice=INV-2026-00001 order=12 customer=3 amountCents=12500 status=declined reference=pay_<uuid>`. `status` is `declined`, `error` or `no_answer` (then `reference=none`). The line holds no card token, name, email or address.
 
 The API is described in [docs/api.md](docs/api.md).

@@ -111,7 +111,11 @@ describe('products JSON contract', () => {
     const low = products.find((p: { code: string }) => p.code === 'LOW-A');
     expect(low).toBeDefined();
     expect(Object.keys(low).sort()).toEqual(
+<<<<<<< e929fe31b6ee7fe24f2c733f92738a1dd5208c53
       ['id', 'code', 'name', 'priceCents', 'taxRate', 'stock', 'available', 'reorderLevel', 'weightGrams'].sort(),
+=======
+      ['id', 'code', 'name', 'barcode', 'priceCents', 'taxRate', 'stock', 'reorderLevel', 'weightGrams'].sort(),
+>>>>>>> 8cce81790a5748c475df2323cdd372ee2d85cf80
     );
   });
 });
