@@ -19,5 +19,19 @@
     "summary": "Advisor approved the plan with no code defects. Added a failing README test to task 3. Tried to read the PR comments for an answer to the open threshold question; the call was refused (Forbidden), so the plan follows the approved spec: the 10 times rule only.",
     "at": "2026-12-26T13:14:17.970Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: tests and build passed, each acceptance criterion has a test, query parameterised, access check unchanged, warning values escaped, rule choice stated openly in pr.md.",
+    "at": "2026-12-26T13:31:02.254Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Evidence complete. Deploy is application code only: no migration, stored data, dependency or config change; one parameterised read-only query on draft pages; reverting the change is a full rollback.",
+    "at": "2026-12-26T13:31:18.511Z",
+    "verdict": "approve"
   }
 ]
