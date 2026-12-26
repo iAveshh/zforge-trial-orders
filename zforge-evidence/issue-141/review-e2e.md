@@ -1,14 +1,12 @@
 # End to end checks
 
-Checked on the running app with `review http`, signed in with the made-up staff and customer sessions. Setup: customers 2 (United Kingdom, EF3 4CD) and 3 (Germany, 47533) were added next to customer 1 (United Kingdom, PM1 2AB), with one draft order each.
+The app ran at http://127.0.0.1:3000. The review created three customers and four draft orders through the API with the try-out staff session, then read the pages over HTTP. No screenshot was taken.
 
-- AC1: pass. `GET /orders/1` as staff: 200, Zone is Local. The SP prefix was not tried live; the page test covers it.
-- AC2: pass. `GET /orders/2` as staff: 200, Zone is National.
-- AC3: pass. `GET /orders/3` as staff: 200, Zone is Abroad.
-- AC4: not counted here. Which function works out the zone cannot be seen from outside; shown by the page test and by reading the code.
-- AC5: pass. `GET /orders/1` as the customer: 200, Zone is Local, the same as for staff. `GET /orders/2` as that customer: 404.
-- AC6: pass. `GET /orders` as staff (3 orders) and as the customer (1 order): 200, no zone.
+1. **Pass.** `GET /orders/1` (United Kingdom, PM1 2AB) and `GET /orders/2` (UK, sp2 1aa) as staff: 200, Zone is Local.
+2. **Pass.** `GET /orders/3` (United Kingdom, EF3 4CD) as staff: 200, Zone is National.
+3. **Pass.** `GET /orders/4` (Germany, 47533) as staff: 200, Zone is Abroad.
+4. **Not counted here.** Shown by the page test and by reading the code: the route calls `shippingZone`, and no other file in `src` holds the rules.
+5. **Pass.** `GET /orders/1` with the customer's own session: 200, Zone is Local, the same as for staff. Another customer's order (`GET /orders/3`) answers 404 to that session.
+6. **Pass.** `GET /orders` as staff (4 orders) and as the customer (1 order): 200, no zone on the list.
 
-`review-e2e-1.png` shows only the sign-in page: the screenshot command has no session. It is not evidence for a criterion.
-
-zforge's test run failed once and passed on the retry. The failure was in `test/order-reference.test.ts`, which this change does not touch. `test/order-page-zone.test.ts` passed both times.
+No burst was sent: the change only adds one read by primary key to a page that only reads.
