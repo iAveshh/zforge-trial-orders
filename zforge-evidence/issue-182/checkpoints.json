@@ -5,5 +5,12 @@
     "summary": "Design approved. Fixed AC3: the order answer has no totals field, so totals are checked on the page. Stated that form refusals match the API in AC4 and AC5. Added the other api.md error rows and the customer refusal test to Design.",
     "at": "2026-12-26T14:27:50.492Z",
     "verdict": "concerns"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approved the plan: all ten criteria covered, red and green claims honest, only configured commands. One fix applied: the lock test now sets the order to cancelled (a single-column change the app itself makes) instead of placed, with its assertions inside the try, and the plan says why this covers remove versus place.",
+    "at": "2026-12-26T14:38:29.932Z",
+    "verdict": "approve"
   }
 ]
