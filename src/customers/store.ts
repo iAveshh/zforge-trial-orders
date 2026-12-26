@@ -84,8 +84,8 @@ export async function findCustomer(pool: pg.Pool, id: number): Promise<Customer 
   return (await pool.query(`SELECT ${COLUMNS} FROM customers WHERE id = $1`, [id])).rows[0];
 }
 
-export async function addCustomer(pool: pg.Pool, customer: NewCustomer): Promise<Customer> {
-  const result = await pool.query(
+export async function addCustomer(db: pg.Pool | pg.PoolClient, customer: NewCustomer): Promise<Customer> {
+  const result = await db.query(
     `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country)
      VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ${COLUMNS}`,
     [
