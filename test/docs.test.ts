@@ -4,6 +4,12 @@ import { describe, expect, it } from 'vitest';
 const README = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const API = readFileSync(new URL('../docs/api.md', import.meta.url), 'utf8');
 
+describe('documentation of the customer import', () => {
+  it('says how to run it', () => {
+    expect(README).toContain('node scripts/import-customers.mjs');
+  });
+});
+
 describe('documentation of the shipping', () => {
   it('states the free shipping rule of 100.00 net in the README, and no longer the flat 7.50', () => {
     expect(README).toContain('100.00');
