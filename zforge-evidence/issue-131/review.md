@@ -1,6 +1,6 @@
 # Review of issue-131
 
-Scope: the diff against main (source, migration 022, docs, tests), read against spec.md and plan.md. No other ticket was named as merged since an earlier verification.
+Scope: the diff against main (source, migration 022, docs, tests), read against spec.md and plan.md, and checked again after main was merged in with the changes of issue-130, issue-132 and issue-158.
 
 ## Acceptance criteria
 
@@ -21,7 +21,17 @@ All 12 are met and each has a test.
 - Both payment calls lock the invoice rows before summing payments in a separate statement; the shared call locks in ascending id.
 - The split uses BigInt and cannot give a share above the open amount when the amount is not above the open sum.
 - A declined or failed attempt is committed before the error is thrown.
-- No other code reads the payments table or assumes one succeeded payment per invoice; returns and the overview read only the invoice status.
+- No other code reads the payments table or assumes one succeeded payment per invoice.
+
+## Merge with other tickets
+
+The conflicts were in docs/api.md, src/invoices/pages.ts and test/docs.test.ts. The resolution keeps both sides.
+
+- issue-158: the invoice page shows the full address below the name and also the Paid and Open amounts and the open amount on the button.
+- issue-132: GET /api/orders/:id stays in the not_found and internal_error rows next to POST /api/payments. The new payment call is not open to customer accounts, so the customer access rule is unchanged by it.
+- issue-130: stock reservation touches no payment or invoice rule, adds no migration and no error code used here. No clash of names or numbers found.
+
+The test script (type check, 1700 vitest tests, 44 pytest tests) and the build passed on the merged code in this run.
 
 ## Differences from the spec
 

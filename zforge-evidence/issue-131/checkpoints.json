@@ -35,10 +35,17 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: complete and safe for human review. Merge with the three other changes keeps both sides with no clash; locking, refusal order, split, commit of failed attempts and customer refusal checked; tests and build passed on the merged code in this run.",
+    "at": "2026-12-26T09:49:46.116Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "summary": "Approve: evidence complete and verified. Migration 022 changes no rows but the dropped unique index cannot be restored once an invoice has two succeeded payments. Old instances must be stopped before part payments are used, since old code charges the whole total. Fix forward, keep the 022 file. Risks are disclosed in pr.md.",
-    "at": "2026-12-26T08:57:06.199Z",
+    "summary": "Approve: evidence complete. Migration 022 unchanged since the successful staging deploy; it drops the one-success index, which cannot be restored after a second succeeded payment. Fix forward: a plain revert does not start and a code-only rollback or an old instance could overcharge partly paid invoices. All disclosed in spec and pr.md.",
+    "at": "2026-12-26T09:50:05.003Z",
     "verdict": "approve"
   }
 ]

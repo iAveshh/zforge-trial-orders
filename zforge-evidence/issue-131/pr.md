@@ -16,9 +16,9 @@ Some customers pay all their open invoices at once, often not the full sum. Befo
 
 ## How verified
 
-The test script (type check, vitest and pytest) and the build passed in the run recorded after building. The code and its security points were reviewed by reading the diff; no defect was found.
+The test script (type check, vitest and pytest) and the build passed on the code after the main branch was merged in. The code and its security points were reviewed by reading the diff, including the merge with the order reservation, single-order call and invoice address changes; no defect or clash was found.
 
-Not verified: no manual run of the application, no real payment provider (only the stand-in), and no rehearsal of the deploy or a rollback.
+Not verified: no manual run of the application in this verification (the automated reviewer's live run was before the merge), no real payment provider (only the stand-in), and no rehearsal of the deploy or a rollback.
 
 - AC1: test/payments.test.ts "charges once and splits the amount in proportion, in ascending invoice id" - passed
 - AC2: test/payments-split.test.ts "gives a tied cent to the earlier entry" and "gives the cents left over to the largest remainders", test/payments.test.ts "splits by what is still open after an earlier part payment" - passed
