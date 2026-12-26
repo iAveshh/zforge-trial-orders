@@ -1,7 +1,7 @@
 {
-  "round": 4,
-  "codeSig": "5c576817b335f36a21aafb131ba8668f90c0d9d95f55d13325aaecf700c56070",
-  "at": "2026-12-26T11:28:53.811Z",
+  "round": 5,
+  "codeSig": "560d41f8cf2dc7d64fb432d31d6cbc4dcebb82e5141dcc8e313ff619be96c0b0",
+  "at": "2026-12-26T11:41:43.397Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -96,6 +96,19 @@
         "low": 0,
         "decision": 3
       }
+    },
+    {
+      "round": 5,
+      "codeSig": "560d41f8cf2dc7d64fb432d31d6cbc4dcebb82e5141dcc8e313ff619be96c0b0",
+      "at": "2026-12-26T11:41:43.397Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
     }
   ],
   "criteria": [
@@ -138,7 +151,7 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires that a newest draft or cancelled order counts. Customer 2 was linked to order 3 while it was a draft, and still after POST /api/orders/3/cancel answered 200 with status cancelled.",
+      "evidence": "Requires that a newest draft or cancelled order counts. Customer 2 was linked to order 3 while it was a draft, and still after POST /api/orders/3/cancel answered 200 with status cancelled (page 200, staff session).",
       "by": "live",
       "answered": [
         200,
@@ -175,6 +188,6 @@
     "needed": true,
     "why": "The change only reads and takes no lock or transaction, but each page view now makes two pool queries at once, one of them over all orders",
     "by": "burst",
-    "evidence": "50 GET /customers and 50 POST /api/orders at once: 50 times 200, 50 times 201, no 5xx or timeout, slowest 251 ms; ready URL at most 115 ms during the burst (1 probe). Read back: all 50 orders are there and the page links the newest, /orders/53. This was 3 customers, not 10,000"
+    "evidence": "50 GET /customers and 50 POST /api/orders at once: 50 times 200, 50 times 201, no 5xx or timeout, slowest 232 ms; ready URL at most 99 ms during the burst (1 probe). Read back: all 50 orders are there and the page links the newest, /orders/53. This was 3 customers, not 10,000"
   }
 }
