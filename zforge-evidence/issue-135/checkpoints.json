@@ -1,0 +1,51 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor: corrected the claim that existing tests keep their dates (the 2026-03-03 00:00 UTC assertion changes to 2026-03-05). The ticket rule and morning example conflict; the spec follows the rule, keeps it as an open question and asks the requester.",
+    "at": "2026-12-26T07:11:34.086Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor approved the revised spec. The requester decision, Tuesday 10 March for Friday 6 March 10:00 UTC, is recorded and the open question is closed. docs/api.md mentions that placing sets the delivery date but does not state the rule, so it needs no change.",
+    "at": "2026-12-26T07:21:33.182Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approved: plan matches spec, expected dates and failing-test list checked. Checked docs/api.md, which states no number of days. Changed: the README test now asserts the whole rule, and a note tells verify how to confirm criterion 4.",
+    "at": "2026-12-26T07:30:57.005Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Advisor approved: the code meets the five spec criteria, expected dates are correct, placeOrder is the only writer of the date, no security finding. The recorded test run passed; zforge reruns the tests after this run.",
+    "at": "2026-12-26T07:45:52.618Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Advisor approved: the code meets the five spec criteria and no security finding. The recorded shutdown test failures did not reproduce: the test command and the build succeed on the present code.",
+    "at": "2026-12-26T10:42:39.205Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Advisor approved: the expected dates are correct, the five spec criteria are met, placeOrder is the only writer of the date. The test command and the build succeeded on the present code; zforge reruns the tests after this run.",
+    "at": "2026-12-26T10:57:36.369Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Advisor approved: evidence verify is complete, tests and build succeeded on the present code. One pure function changes, with no migration, config or API change. Rollback is a revert; orders placed in the meantime keep their date.",
+    "at": "2026-12-26T10:57:55.226Z",
+    "verdict": "approve"
+  }
+]
