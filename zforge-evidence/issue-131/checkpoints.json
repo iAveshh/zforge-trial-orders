@@ -12,5 +12,12 @@
     "summary": "Revision reviewed: approve with wording fixes. Applied: criterion 7 and the refusal table now limit the paid-only too_much case to otherwise valid requests of one customer; criterion 5 says one customer; the settled paid-among-open rule names its codes. Requester answers recorded as settled, open questions None, design otherwise unchanged.",
     "at": "2026-12-26T07:38:36.590Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approved the plan: all 12 criteria covered; split examples, refusal order, locking, sum cast and concurrency expectations checked. Applied its two edits: exact seed INSERT columns including provider_reference, and the correct expected failures for the new route tests.",
+    "at": "2026-12-26T08:21:00.536Z",
+    "verdict": "approve"
   }
 ]
