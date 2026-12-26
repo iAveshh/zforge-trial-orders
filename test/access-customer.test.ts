@@ -62,7 +62,10 @@ describe('a customer account changes nothing and reads only its own list (criter
     const before = await rowCounts(app);
     const calls: [string, string, unknown][] = [['POST', '/api/orders', { customerId: a.customerId, note: 'x' }]];
     for (const order of [a.draft, b.draft]) {
+      const { rows } = await app.db.pool.query('SELECT id FROM order_lines WHERE order_id = $1', [order]);
+      const lineId = rows[0].id as number;
       calls.push(
+        ['POST', `/api/orders/${order}/remove-line`, { lineId }],
         ['POST', `/api/orders/${order}/lines`, { productId: product.id, quantity: 1 }],
         ['POST', `/api/orders/${order}/place`, undefined],
         ['POST', `/api/orders/${order}/cancel`, undefined],
@@ -82,6 +85,18 @@ describe('a customer account changes nothing and reads only its own list (criter
       expect(answer.status, `${method} ${path}`).toBe(403);
       expect(answer.json?.error?.code, `${method} ${path}`).toBe('not_allowed');
     }
+    expect(await rowCounts(app)).toEqual(before);
+  });
+
+  it('gives a customer no Remove button, and answers the remove-line form 403', async () => {
+    const { app, a } = world;
+    const before = await rowCounts(app);
+    const page = await send(app, 'GET', `/orders/${a.draft}`, a.token);
+    expect(page.status).toBe(200);
+    expect(page.text).not.toContain('/remove-line');
+    const { rows } = await app.db.pool.query('SELECT id FROM order_lines WHERE order_id = $1', [a.draft]);
+    const answer = await send(app, 'POST', `/orders/${a.draft}/remove-line`, a.token, { lineId: rows[0].id });
+    expect(refusedNotAllowed(answer, 'POST')).toBe(true);
     expect(await rowCounts(app)).toEqual(before);
   });
 

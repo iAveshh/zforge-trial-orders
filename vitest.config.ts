@@ -34,6 +34,7 @@ const STAFF_FILES = [
   'order-warehouse',
   'orders-csv',
   'orders',
+  'remove-line',
   'price-list-pages',
   'price-lists',
   'catalogue',

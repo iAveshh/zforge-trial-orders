@@ -1,0 +1,134 @@
+{
+  "round": 1,
+  "codeSig": "b12a39014c72b43f0bbfb82cbbdc9c90b4579e79a4475d9e141d055d71c472d8",
+  "at": "2026-12-26T15:12:20.959Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 9,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "b12a39014c72b43f0bbfb82cbbdc9c90b4579e79a4475d9e141d055d71c472d8",
+      "at": "2026-12-26T15:12:20.959Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /orders/1 as staff showed a Remove form on both lines (ids 1 and 4). Posting the form for line 4 as admin answered 303 to /orders/1; the page then showed only line 1, still with its Remove button.",
+      "by": "live",
+      "answered": [
+        404,
+        400,
+        403,
+        303
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "As admin, the pages of a placed (2), shipped (3) and cancelled (4) order answered 200 with no Remove button and no extra column. As the customer, the page of draft order 1 answered 200 without either.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Removing line 11 answered 200 with the full order; lines held only line 9, with the same fields as before. On order 1 the page totals went from 32.50 net and 37.50 total to 27.50 net, 4.00 tax and 31.50 total after the removal, which matches 2 x 10.00 plus 7.50 shipping.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "The API and the form both answered 409 not_draft on orders 2 (placed), 3 (shipped) and 4 (cancelled), each with a line id of that order. All lines were still there afterwards. 409 is what the criterion asks for.",
+      "by": "live",
+      "answered": [
+        409
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Line 11 of order 5 sent to draft order 1 answered 404 not_found 'Line not found' over the API and from the form; line 999999 answered 404 over the API. Orders 1 and 5 read back with all lines. 404 is what the criterion asks for.",
+      "by": "live",
+      "answered": [
+        404,
+        400,
+        403
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Answered 404 not_found with 'Order not found'. 404 is what the criterion asks for.",
+      "by": "live",
+      "answered": [
+        404
+      ]
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "A missing lineId answered 400 invalid_input. Ten requests with a missing, text, null, fraction, zero, negative or too large id (seven to the API, three to the form) all answered 400, and order 1 kept both lines. test/remove-line.test.ts asserts the code invalid_input for the API cases. 400 is what the criterion asks for.",
+      "by": "live",
+      "answered": [
+        404,
+        400,
+        403
+      ]
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "With the customer session and the customer's own draft, the API answered 403 not_allowed and the form POST /orders/1/remove-line answered 403 not_allowed; order 1 read back with both lines. 403 is what the criterion asks for.",
+      "by": "live",
+      "answered": [
+        404,
+        400,
+        403
+      ]
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Removing line 9, the last one, answered 200 with status draft and lines []. POST /api/orders/5/place then answered 409 no_lines.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "docs/api.md:184 describes the call, its body and its 409 and 404 answers. The test asserts that row and the rows invalid_input, too_large, foreign_origin, not_found (order or line), not_draft and internal_error.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "a write on order lines that can meet another removal, an added line or a placing of the same order",
+    "by": "burst",
+    "evidence": "40 removals of one line: one 200 and 39 404, the other line kept. 60 mixed removals, adds and placings of one draft: one 201, one 200, 58 409, no 5xx or timeout; the placing won, so every removal in it was refused. The order read back placed with all 3 lines, reserved stock matching. Ready URL at most 41 ms during. removeLine takes the order lock first (src/orders/store.ts:251)."
+  },
+  "prSha": "256d61a78ac9cc05577e8a386879efec591334ae731f79d627d7079857df06a3"
+}
