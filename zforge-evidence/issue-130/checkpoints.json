@@ -19,5 +19,19 @@
     "summary": "Advisor approves after fixes. Applied: added available to the exact product keys in the low-stock test, removed an unused import and moved a test helper, stated the product row lock as a deliberate addition to the spec and limited it to placing and transfers, released held rows in a finally block, and put the documentation text in fenced blocks.",
     "at": "2026-12-26T07:35:22.637Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: locking, numbers and all eleven criteria checked against the diff. Non-blocking: check whether the security note on the cost of available needs an index caveat.",
+    "at": "2026-12-26T08:06:38.439Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Evidence complete; no migration or stored data change, so reverting the code rolls back fully; sandbox deploy only. Existing placed orders reserve stock at once, as the spec intends. Possible product list slowdown without an index is disclosed and not blocking.",
+    "at": "2026-12-26T08:07:10.670Z",
+    "verdict": "approve"
   }
 ]
