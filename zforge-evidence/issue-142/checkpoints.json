@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Approved. The protected ci.yml edit must be made by a maintainer and is stated up front. Added: commit it before the build, the risk of a build with nothing to commit, and how the no-cancel criterion (AC4) is verified.",
+    "at": "2026-12-26T07:03:03.309Z",
+    "verdict": "approve"
+  }
+]
