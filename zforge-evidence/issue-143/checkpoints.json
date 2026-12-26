@@ -18,5 +18,19 @@
     "summary": "Advisor approved, nothing blocking: all ten criteria are covered and the conflict handling is right. Two edits made as advised: the addProduct code in task 3 is now written in full, and the docs error-table row in task 6 is in a fenced block.",
     "at": "2026-12-26T07:32:12.118Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: all ten acceptance criteria have code and tests, including concurrent duplicates and customer refusal, the migration is additive and the recorded tests passed. Nothing blocks; two statements in security.md to be backed by reading the form and router code.",
+    "at": "2026-12-26T08:01:23.811Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve: evidence is complete, the migration is additive and nullable with a brief lock and no data loss. A rollback must revert the code but keep 021_product_barcode.sql, because redeploying the default branch without that file would stop the migration runner.",
+    "at": "2026-12-26T08:01:52.337Z",
+    "verdict": "approve"
   }
 ]
