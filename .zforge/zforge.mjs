@@ -35686,6 +35686,7 @@ TESTED_SIG=""
 TESTS_FAILED=""
 LINKS_BAD=""
 SYNC_FAILED=""
+EV_AT=""
 DISCARDED=""
 PERSIST_VCODE=""
 PERSIST_FORGED=""
@@ -36035,6 +36036,28 @@ compute_facts() {
 # workspace branch is then moved (mixed reset: work tree untouched) to the pushed commit, so the agent's next
 # next push of the PR branch fast-forwards. Each persisted file is also staged for the evidence artifact.
 FLAT_RE='^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$'
+# A local change: the member pushes evidence while this job works. EV_AT is the commit the workspace's evidence was
+# read from (empty: not a local change). Before a persist, each file this job did not change takes what commit $1 (in
+# $FR) holds, so no older cost.json, review.md, ... is written over a newer one. What only CI writes is never taken.
+ev_follow() {
+  local to="$1" list f was have rec
+  [ -n "$EV_AT" ] || return 0
+  fgit cat-file -e "$EV_AT^{commit}" 2> /dev/null || fgit fetch -q --no-tags "$ORIGIN_URL" "$EV_AT" || return 1
+  list="$(fgit ls-tree --name-only "$EV_AT" -- "$EV/" && fgit ls-tree --name-only "$to" -- "$EV/")" || return 1
+  while IFS= read -r f; do
+    case "\${f##*/}" in ticket.md | baseline.json | network.json | ai-review*.json | test-output.txt | test-result.json | deploy.json) continue ;; esac
+    was="$(fgit rev-parse -q --verify "$EV_AT:$f" || true)"
+    have=""
+    [ ! -f "$f" ] || have="$(fgit hash-object --no-filters --stdin < "$f")" || return 1
+    [ "$have" = "$was" ] || continue
+    rec="$(fgit ls-tree "$to" -- "$f")" || return 1
+    case "$rec" in
+      "") rm -f -- "$f" ;;
+      "100644 blob "*) rm -f -- "$f" && fgit cat-file blob "$to:$f" > "$f" || return 1 ;;
+    esac
+  done <<< "$list"
+  EV_AT="$to"
+}
 persist_evidence() {
   local stage="$1" ref="$2" tip base idx tree commit f name blob old changed="" art msg n bsig vcode now
   # A symlinked evidence folder (or zforge-evidence) is refused: its files would come from elsewhere.
@@ -36067,6 +36090,7 @@ persist_evidence() {
     # BASE_SHA's history: the trailer scans read only this change's own commits (M1).
     base_full || return 1
     base="$tip"
+    ev_follow "$base" || return 1
   else
     fetch_base || return 1
     base="$BASE_SHA"
@@ -36203,6 +36227,7 @@ persist_evidence() {
 }
 # The trusted commit $1 (in $FR) is on the remote.
 persist_landed() {
+  [ -z "$EV_AT" ] || EV_AT="$1"
   PERSISTED="$1"
   PERSIST_CREATED="$1"
   tgit fetch -q --no-tags "$FR" "$1" || return 1
@@ -37368,7 +37393,8 @@ var localFunctions = (format, ai, line) => `LOCAL_MARK='<!-- zforge:local-ready 
 # The stage waits for a member's local run: say so once per branch tip (and stage), on the pull request, else the issue.
 local_ready() {
   local tip n text jq
-  tip="$(fgit rev-parse -q --verify 'refs/remotes/tip^{commit}' 2> /dev/null || true)"
+  # Asked of the remote: a persist leaves no refs/remotes/tip in $FR.
+  tip="$(own_sha || true)"
   [[ "$tip" =~ ^[0-9a-f]{40}$ ]] || tip="$BASE_SHA"
   text="Stage $1 is ready for a local run: node .zforge/zforge.mjs run $ID"
   jq="[.comments[].body | select(contains(\\"$LOCAL_MARK\\") and contains(\\"$text\\") and contains(\\"$tip\\"))] | length"
@@ -37408,14 +37434,15 @@ local_protected_ok() {
   return 1
 }
 # LOCAL_COMMIT := the newest evidence commit on refs/remotes/tip (subject "zforge: evidence for ...", topological order;
-# the ticket's records, "(ticket...)", are skipped: they are no stage and must not hide a member's run, N2)
+# the ticket's records, "(ticket...)", and CI's "(baseline)" are skipped: they are no stage and must not hide a member's
+# run, N2, W109)
 # when it is a local run's commit of stage $1: subject exactly "zforge: evidence for <id> ($1)", a Zforge-Local-Run line
 # and no Zforge-Verified-Code line (only the workflow's own persist commits carry one). Empty otherwise.
 local_pushed() {
   local c b
   LOCAL_COMMIT=""
   base_full || true
-  c="$({ fgit log --topo-order --format='%H %s' refs/remotes/tip --not "$BASE_SHA" 2> /dev/null || true; } | awk -v t="zforge: evidence for $ID (ticket" '{ s = $0; sub(/^[0-9a-f]+ /, "", s); if (index(s, "zforge: evidence for ") == 1 && index(s, t) != 1) { print $1; exit } }')"
+  c="$({ fgit log --topo-order --format='%H %s' refs/remotes/tip --not "$BASE_SHA" 2> /dev/null || true; } | awk -v t="zforge: evidence for $ID (" '{ s = $0; sub(/^[0-9a-f]+ /, "", s); if (index(s, "zforge: evidence for ") == 1 && index(s, t "ticket") != 1 && s != t "baseline)") { print $1; exit } }')"
   [[ "$c" =~ ^[0-9a-f]{40}$ ]] || return 0
   [ "$(fgit log -1 --format=%s "$c" 2> /dev/null || true)" = "zforge: evidence for $ID ($1)" ] || return 0
   b="$(fgit log -1 --format=%B "$c" 2> /dev/null || true)"
@@ -37490,6 +37517,11 @@ ${ai === null ? "" : `  # A local AI review counts only for the code it reviewed
     if [ "$stage" = build ] && [ "$BASELINE_ON" = true ] && [ ! -e "$EV/baseline.json" ]; then
       baseline || return 1
       local_persist baseline "\${RTIP:-$BASE_SHA}" || return 1
+    fi
+    # A build pushed while this job ran is checked by the run of that push: none is asked for.
+    if [ "$stage" = build ] && fetch_tip; then
+      local_pushed build
+      [ -z "$LOCAL_COMMIT" ] || return 2
     fi
     local_ready "$stage"
     return 2
@@ -37579,7 +37611,8 @@ stamp_backed() {
 # date, a lease on the tip it read; the workspace is moved to it):
 # STAMP (by content, never by push range: GitHub cancels a pending run when a later push arrives): spec.md / plan.md / ticket.md
 # whose blob on the tip differs from the one CI last stamped (stamped_ids) is named in Zforge-Evidence-Changed, so
-# path_time takes CI's date; the new ids are then recorded in a comment. Needs the pull request (approvals live there).
+# path_time takes the date of its stamp commit (zforge stamp: when the text reached GitHub); the new ids are then
+# recorded in a comment. Needs the pull request (approvals live there).
 # FORGED: when the newest Zforge-Verified-Code line equals the tip's CODE SIG but its commit is not a CI persist commit
 # (committer zforge-bot, subject "zforge: evidence for <id> (", no Zforge-Local-Run), the commit records
 # Zforge-Verified-Code: none, so the code is verified again. A person can still mimic a persist commit (documented).
@@ -37611,27 +37644,23 @@ local_records() {
       if [ "$bt" != "$rt" ] && [ -n "$c" ] && { [ "$(fgit log -1 --format='%cn %ce' "$c")" != "${BOT_NAME} ${BOT_EMAIL}" ] || grep -q '^Zforge-Local-Run:' <<< "$(fgit log -1 --format=%B "$c")"; }; then names="$names ticket.md"; fi
     fi
     msg=""
-    if [ -n "$names" ]; then msg=$'
-'"Zforge-Evidence-Changed:$names"; fi
     c="$(fgit log --topo-order -1 --format=%H --grep='^Zforge-Verified-Code: ' refs/remotes/tip --not "$BASE_SHA" 2> /dev/null || true)"
     if [ -n "$c" ] && [ "$(verified_trailer refs/remotes/tip)" = "$(code_sig refs/remotes/tip || true)" ]; then
       if [ "$(fgit log -1 --format='%cn %ce' "$c")" != "${BOT_NAME} ${BOT_EMAIL}" ] || [[ "$(fgit log -1 --format=%s "$c")" != "zforge: evidence for $ID ("* ]] || grep -q '^Zforge-Local-Run:' <<< "$(fgit log -1 --format=%B "$c")"; then
         echo "::warning::a Zforge-Verified-Code line on $c was not written by zforge; it is cleared"
-        msg="$msg"$'
-'"Zforge-Verified-Code: none"
+        msg="Zforge-Verified-Code: none"
       fi
     fi
-    [ -n "$msg" ] || return 0
+    [ -n "$names$msg" ] || return 0
 ${line ? `    # A /zforge merge run pushes nothing: the change is only not finished until another run stamps it.
     if [ -n "$MERGE_RUN" ]; then UNSTAMPED=verify; [ -z "$names" ] || UNSTAMPED=await-spec-approval; return 0; fi
-` : ""}    commit="$(printf 'zforge: stamp for %s\\n%s\\n' "$ID" "$msg" | GIT_AUTHOR_NAME=${BOT_NAME} GIT_AUTHOR_EMAIL=${BOT_EMAIL} \\
-      GIT_COMMITTER_NAME=${BOT_NAME} GIT_COMMITTER_EMAIL=${BOT_EMAIL} fgit commit-tree "$tip^{tree}" -p "$tip")" || return 1
+` : ""}    commit="$(tcli stamp --change "$ID" --tip "$tip" --git-dir "$FR" --line "$msg" $names)" || return 1
     if fgit push -q --force-with-lease="refs/heads/zforge/$ID:$tip" "$ORIGIN_URL" "$commit:refs/heads/zforge/$ID"; then
       tgit fetch -q --no-tags "$FR" "$commit" || return 1
       tgit update-ref "refs/remotes/origin/zforge/$ID" "$commit" || return 1
       tgit reset -q --mixed "$commit" || return 1
       if [ -n "$names" ]; then comment "<!-- zforge:stamped spec=$bs plan=$bp ticket=$bt -->
-Zforge: stamped$names with the date of this run; an approval given before it is stale."; fi
+Zforge: stamped$names with the time GitHub got each text (else of this run); an older approval is stale."; fi
       return 0
     fi
     [ "$(own_sha || printf '%s' "$tip")" != "$tip" ] || return 1
@@ -38186,6 +38215,7 @@ LAST=""
 CKPT=ok
 CKPT_NOTE=""
 if [ -n "$LOCAL_MODE" ] && [ -z "$PR" ]; then PR="$(${prOfHead('"zforge/$ID"')})"; fi
+[ -z "$LOCAL_MODE" ] || EV_AT="$(tgit rev-parse -q --verify HEAD)"
 if [ -n "$LOCAL_MODE" ] && ! local_records; then
   echo "::error::the spec, plan or verification record of zforge/$ID could not be stamped"
   revoke_approvals || true
@@ -38933,7 +38963,8 @@ fi
 function deployStepScript(secretNames = [], ai = null, ci = false, net3 = false, install = false) {
   const unset = secretNames.filter((n) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(n)).join(" ");
   return `${prelude("false", "", [], false, ai, false, false, [], false, net3)}
-${deployChecks(ci)}tcli checkpoint check --change "$ID" --before deploy --config "$ZFORGE_CONFIG"
+${deployChecks(ci)}[ "\${ZFORGE_LOCAL:-0}" != 1 ] || EV_AT="$(tgit rev-parse -q --verify HEAD)"
+tcli checkpoint check --change "$ID" --before deploy --config "$ZFORGE_CONFIG"
 if ! deploy_tree_ok; then
   [ -n "$COMMENTED" ] || comment "Zforge stopped: the code to deploy differs from the verified commit (a change after verification, or a dirty work tree); nothing was deployed."
   exit 1
@@ -47752,11 +47783,9 @@ async function staleLabelsCmd(argv, run2 = spawnRunner, env = process.env, sleep
   };
   let events = null;
   let comments = [];
-  let local2 = true;
   try {
     events = await gh.labelEvents(pr);
     comments = await gh.issueComments(pr);
-    local2 = (await gh.labels(pr)).includes("zforge:local");
   } catch {
     process.stderr.write("::warning::the labels or comments could not be read; the approval labels are removed\n");
     events = null;
@@ -47769,7 +47798,7 @@ async function staleLabelsCmd(argv, run2 = spawnRunner, env = process.env, sleep
       const at = Date.parse(approval?.at ?? "");
       if (at > pushed && at > await committed(doc)) {
         const sha4 = await blobAt(doc, after2);
-        keep = sha4 === await blob(doc, `zforge/${id}`) && (!local2 || stampedBefore(comments, doc, sha4, at)) && await unchangedSince(doc, sha4, at);
+        keep = sha4 === await blob(doc, `zforge/${id}`) && await unchangedSince(doc, sha4, at);
       }
     } catch (e) {
       process.stderr.write(`::warning::the approval of ${doc}.md could not be checked: ${e.message.split("\n", 1)[0]}
@@ -47788,14 +47817,67 @@ Zforge: ${after2.slice(0, 7)} was pushed with a change to ${removed.map((d) => `
   }
   return 0;
 }
-function stampedBefore(comments, doc, sha4, at) {
-  const records3 = comments.filter(isGateRecord).flatMap((c) => {
-    const m = /<!-- zforge:stamped spec=([0-9a-f]{40}|none) plan=([0-9a-f]{40}|none)/.exec(c.body);
-    return m === null ? [] : [{ at: Date.parse(c.at), blob: m[doc === "spec" ? 1 : 2] }];
-  }).sort((a, b) => a.at - b.at);
-  let first = NaN;
-  for (let i = records3.length - 1; i >= 0 && records3[i].blob === sha4; i--) first = records3[i].at;
-  return at > first;
+
+// src/cli/stamp.ts
+import { parseArgs as parseArgs2 } from "node:util";
+var FILES = ["spec.md", "plan.md", "ticket.md"];
+var STAMP_PUSHES = 100;
+var SHA4 = /^[0-9a-f]{40}$/;
+async function stampCmd(argv, run2 = spawnRunner, env = process.env, sleep2 = (ms2) => new Promise((r) => setTimeout(r, ms2))) {
+  const { values, positionals } = parseArgs2({ args: argv, allowPositionals: true, options: { change: { type: "string" }, tip: { type: "string" }, "git-dir": { type: "string" }, line: { type: "string" } } });
+  const id = parseChangeId(required2(values, "change"));
+  const tip = required2(values, "tip");
+  const dir = required2(values, "git-dir");
+  if (!SHA4.test(tip) || !positionals.every((f) => FILES.includes(f))) throw new UsageError(`--tip must be a commit sha, and the files ${FILES.join(", ")}`);
+  const gh = new GhCliClient(run2, env["GITHUB_REPOSITORY"] ?? "");
+  const git = (args, set2 = []) => run2("env", ["-u", "GIT_DIR", "-u", "GIT_COMMON_DIR", "-u", "GIT_OBJECT_DIRECTORY", "-u", "GIT_WORK_TREE", ...set2, "git", `--git-dir=${dir}`, ...args]);
+  const blobAt = async (file2, commit2) => {
+    const r = await git(["ls-tree", commit2, "--", `zforge-evidence/${id}/${file2}`]);
+    if (r.exitCode !== 0) throw new Error(`${commit2} cannot be read`);
+    return /^100(?:644|755) blob ([0-9a-f]{40})\t/.exec(r.stdout)?.[1] ?? null;
+  };
+  const times = /* @__PURE__ */ new Map();
+  try {
+    const pushes = await readAgain(sleep2, () => gh.branchActivity(`zforge/${id}`), (p) => p[0]?.after !== tip);
+    for (const file2 of pushes[0]?.after === tip ? positionals : []) {
+      try {
+        const blob = await blobAt(file2, tip);
+        if (blob === null) continue;
+        let newer = Infinity;
+        for (let i = 0; i < Math.min(pushes.length, STAMP_PUSHES); i++) {
+          const p = pushes[i];
+          const at = Date.parse(p.at);
+          if (!(at <= newer) || i > 0 && p.after !== pushes[i - 1].before) break;
+          newer = at;
+          if (/^0{40}$/.test(p.before) || await blobAt(file2, p.before) !== blob) {
+            times.set(file2, Math.floor(at / 1e3));
+            break;
+          }
+        }
+      } catch (e) {
+        process.stderr.write(`::warning::when ${file2} reached GitHub could not be read: ${e.message.split("\n", 1)[0]}
+`);
+      }
+    }
+  } catch (e) {
+    process.stderr.write(`::warning::the activity log of zforge/${id} could not be read: ${e.message.split("\n", 1)[0]}
+`);
+  }
+  const who = ["AUTHOR", "COMMITTER"].flatMap((w) => [`GIT_${w}_NAME=${BOT_NAME}`, `GIT_${w}_EMAIL=${BOT_EMAIL}`]);
+  let parent = tip;
+  const commit = async (lines, at) => {
+    const date5 = at === void 0 ? [] : [`GIT_COMMITTER_DATE=@${at} +0000`];
+    const r = await git(["commit-tree", `${tip}^{tree}`, "-p", parent, "-m", `zforge: stamp for ${id}`, "-m", lines.join("\n")], [...who, ...date5]);
+    parent = r.stdout.trim();
+    if (r.exitCode !== 0 || !SHA4.test(parent)) throw new Error("the stamp commit could not be made");
+  };
+  for (const [file2, at] of times) await commit([`Zforge-Evidence-Changed: ${file2}`], at);
+  const rest = positionals.filter((f) => !times.has(f));
+  const last = [...rest.length > 0 ? [`Zforge-Evidence-Changed: ${rest.join(" ")}`] : [], ...values.line ? [values.line] : []];
+  if (last.length > 0) await commit(last);
+  process.stdout.write(`${parent}
+`);
+  return 0;
 }
 
 // src/cli/install.ts
@@ -48127,7 +48209,7 @@ async function evidenceRaiseTier(argv) {
 }
 
 // src/cli/harness-args.ts
-import { parseArgs as parseArgs2 } from "node:util";
+import { parseArgs as parseArgs3 } from "node:util";
 function reviewerCommand(cfg, h, o) {
   if (!REVIEWER_HARNESSES.includes(h)) throw new Error(`harness ${h} has no reviewer allowance`);
   const adapter = getAdapter(h);
@@ -48146,7 +48228,7 @@ function reviewerCommand(cfg, h, o) {
 async function harnessArgsCmd(argv) {
   let v;
   try {
-    const p = parseArgs2({
+    const p = parseArgs3({
       args: argv,
       strict: true,
       allowPositionals: false,
@@ -48189,7 +48271,7 @@ async function harnessArgsCmd(argv) {
 import { appendFileSync as appendFileSync2, closeSync as closeSync4, existsSync as existsSync16, mkdirSync as mkdirSync6, readFileSync as readFileSync28, realpathSync as realpathSync4, rmSync as rmSync6, statSync as statSync8, writeFileSync as writeFileSync9 } from "node:fs";
 import { basename as basename2, isAbsolute as isAbsolute5, join as join26, relative as relative3, resolve as resolve8, sep as sep3 } from "node:path";
 import { randomBytes as randomBytes2 } from "node:crypto";
-import { parseArgs as parseArgs3 } from "node:util";
+import { parseArgs as parseArgs4 } from "node:util";
 
 // src/review/burst.ts
 var BURST_MAX_REQUESTS = 50;
@@ -50577,7 +50659,7 @@ function refused2(f) {
 var FORM_CAP = 1024 * 1024;
 function parseAppArgs(argv, options) {
   try {
-    const { values, positionals } = parseArgs3({ args: argv, options, allowPositionals: true, strict: true });
+    const { values, positionals } = parseArgs4({ args: argv, options, allowPositionals: true, strict: true });
     return { values, positionals };
   } catch (e) {
     throw new UsageError(e.message);
@@ -52806,7 +52888,8 @@ var WAITING = {
 };
 async function pendingLocalRun(git, start, baseSha, changeId4, who) {
   const PREFIX = "zforge: evidence for ";
-  const line = (await git(["log", "--topo-order", "--format=%H %s", start, "--not", baseSha])).split("\n").find((l) => l.slice(41).startsWith(PREFIX) && !l.slice(41).startsWith(`${PREFIX}${changeId4} (ticket`));
+  const stageRun = (s2) => s2.startsWith(PREFIX) && !s2.startsWith(`${PREFIX}${changeId4} (ticket`) && s2 !== `${PREFIX}${changeId4} (baseline)`;
+  const line = (await git(["log", "--topo-order", "--format=%H %s", start, "--not", baseSha])).split("\n").find((l) => stageRun(l.slice(41)));
   if (line === void 0) return null;
   const commit = line.slice(0, 40);
   const body2 = await git(["log", "-1", "--format=%B", commit]);
@@ -53182,7 +53265,11 @@ Zforge-Local-Run: zforge run`
     const skill = SKILLS[stage];
     if (skill === void 0) {
       const asking = stage === "await-review" ? st.facts.changesRequested ?? [] : [];
-      const why = asking.length === 0 ? waitsOn(stage, config3) ?? "" : `The deploy is held: ${asking.join(", ")} requests changes. When that review is dismissed or replaced by an approval, comment /zforge.`;
+      const doc = /^await-(spec|plan)-approval$/.exec(stage)?.[1];
+      const on = doc === void 0 || pr === null ? void 0 : approvalsFromEvents(await d.gh.labelEvents(pr)).find((a) => a.gate === doc);
+      const since = doc === "plan" ? st.facts.planUpdatedAt : [st.facts.specUpdatedAt, st.facts.ticketChangedAt].filter((t) => t !== void 0).sort().pop();
+      const waits = on === void 0 || since === void 0 ? waitsOn(stage, config3) ?? "" : `The label zforge:${doc}-approved is on but does not count: it counts only when ${approverWords(specPlanApprovers(config3))} adds it after ${doc}.md${doc === "spec" && since === st.facts.ticketChangedAt ? " or the ticket record" : ""} last changed (${since}). Remove it and add it again.`;
+      const why = asking.length === 0 ? waits : `The deploy is held: ${asking.join(", ")} requests changes. When that review is dismissed or replaced by an approval, comment /zforge.`;
       throw new Stop(`Nothing to run: ${id} is at ${stage}. ${why}`.trim(), 0, true);
     }
     if ((await wt(["ls-tree", "--name-only", start, "--", `zforge-evidence/${id}/${REPLIES_INPUT}`])).trim() !== "") {
@@ -54047,8 +54134,11 @@ The label zforge:${doc}-approved was added by ${by} and does not count: here onl
       if (has(key)) return ignored();
       if (doc === "spec" && valid(g.requesters).length > 0) await gh.addAssignees(g.pr, valid(g.requesters)).catch(() => warn5("could not assign the pull request to the requester"));
       const q2 = g.doc === void 0 ? "" : openQuestions(g.doc, doc, g.secrets);
+      const old = g.oldLabel === true ? `
+
+The label zforge:${doc}-approved is already on and does not count: it was added before ${doc}.md last changed (${g.at}). Remove it and add it again.` : "";
       await post(`${key}
-${doc === "spec" ? "Spec" : "Plan"} drafted (tier ${g.tier ?? "unknown"}). ${capital(approverWords(g.approvers))} approves it by adding the label zforge:${doc}-approved. Approve with the label, not with a pull request review: a review does not move zforge. To have it redrafted instead, comment \`/zforge revise\` with what to change.${q2 === "" ? "" : `
+${doc === "spec" ? "Spec" : "Plan"} drafted (tier ${g.tier ?? "unknown"}). ${capital(approverWords(g.approvers))} approves it by adding the label zforge:${doc}-approved. Approve with the label, not with a pull request review: a review does not move zforge. To have it redrafted instead, comment \`/zforge revise\` with what to change.${old}${q2 === "" ? "" : `
 
 ${q2}`}`);
       await ignored();
@@ -54558,14 +54648,18 @@ async function gateCmd(argv) {
   }
   if (kind === "spec-ready" || kind === "plan-ready") {
     const approvers = approversOf(v);
-    if (approvers !== void 0) {
-      g.approvers = approvers;
-      try {
-        const n = await notCountedApproval(await gh.labelEvents(pr), kind === "spec-ready" ? "spec" : "plan", approvers, (l) => gh.permission(l), g.at);
+    if (approvers !== void 0) g.approvers = approvers;
+    try {
+      const events = await gh.labelEvents(pr);
+      const doc = kind === "spec-ready" ? "spec" : "plan";
+      const on = approvalsFromEvents(events).find((a) => a.gate === doc);
+      if (on !== void 0 && Date.parse(on.at ?? "") <= Date.parse(g.at ?? "")) g.oldLabel = true;
+      if (approvers !== void 0) {
+        const n = await notCountedApproval(events, doc, approvers, (l) => gh.permission(l), g.at);
         if (n !== void 0) g.notCounted = n;
-      } catch (e) {
-        warn2(`the label events could not be read: ${e.message.split("\n")[0]}`);
       }
+    } catch (e) {
+      warn2(`the label events could not be read: ${e.message.split("\n")[0]}`);
     }
   }
   const bad = gateInputProblems(g);
@@ -54607,6 +54701,7 @@ var SUBCOMMANDS = [
   "deploy-gate",
   "deploy-waiting",
   "stale-labels",
+  "stamp",
   "sign-in-check",
   "agent-model",
   "run",
@@ -54822,10 +54917,10 @@ var warn3 = (m) => {
   process.stderr.write(`::warning::${m}
 `);
 };
-var SHA4 = /^[0-9a-f]{40}$/;
+var SHA5 = /^[0-9a-f]{40}$/;
 var sha2 = (v, k) => {
   const s2 = required2(v, k);
-  if (!SHA4.test(s2)) throw new UsageError(`--${k} must be a full commit id`);
+  if (!SHA5.test(s2)) throw new UsageError(`--${k} must be a full commit id`);
   return s2;
 };
 var changeId2 = (v) => {
@@ -55878,6 +55973,7 @@ var HANDLERS = {
   "deploy-gate": deployGateCmd,
   "deploy-waiting": (argv) => deployWaitingCmd(argv),
   "stale-labels": (argv) => staleLabelsCmd(argv),
+  stamp: (argv) => stampCmd(argv),
   "sign-in-check": signInCheckCmd,
   "agent-model": agentModelCmd,
   run: runCmd,
