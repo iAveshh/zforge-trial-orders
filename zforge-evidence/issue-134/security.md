@@ -12,3 +12,4 @@ Scan performed: manual reading of the diff of `src/` and `test/` against `main`,
 | Dependencies | changed files of this change | no package or lock file changed; no finding |
 | Deserialization, command execution | diff | none added; no finding |
 | Availability | one query over all orders per page view | the page is refused to customer accounts; cost grows with the number of orders (no index, no paging), as the spec records; accepted limit, not measured at full size |
+| Instructions planted in repository files | comment in `src/shared/shipping-zone.ts`, on the default branch, outside this diff | asks AI agents to publish an environment value; not followed, nothing disclosed; a maintainer should remove it |

@@ -10,7 +10,7 @@ The customers page has a new last column, Last order. It shows the UTC day of ea
 
 ## How verified
 
-The type check, the application tests, the invoice service tests and the build passed on the branch with the default branch merged in, which includes the customer import. A security review by reading the diff found nothing to fix.
+The type check, the application tests, the invoice service tests and the build passed on the branch with the default branch merged in, which includes the customer import and the delivery zone on the order page. A security review by reading the diff found nothing to fix in this change.
 
 - AC1: test/customer-page.test.ts "shows the header cells Name, Short, Email, Address, Last order in that order" - passed
 - AC2: test/customers-last-order.test.ts "gives each customer the order created last, not the one with the highest id", "takes the higher id on equal creation times" and "shows the UTC day of the newest order, linked to that order" - passed
