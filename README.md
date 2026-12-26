@@ -58,7 +58,7 @@ Set them as environment variables.
 
 - An order is a draft, then placed, then shipped. A draft can be cancelled by staff or an admin, a placed order by an admin only, and an order with an invoice cannot be cancelled. Lines can be added to drafts only.
 - A line takes its price from the customer's price list when the product is on it, else from the product, at the time it is added; the tax rate still comes from the product.
-- Delivery is on the third working day (Monday to Friday) after the order is placed.
+- Delivery is on the second working day after the day the order is placed when it is placed on a working day before 12:00 UTC, else on the third. Working days are Monday to Friday in UTC; public holidays are not considered. A placed order keeps its date.
 - A placed order holds the pieces of its lines until it is cancelled or shipped. Stock goes down when an order ships. An order that cannot be filled from one warehouse's free stock cannot be placed.
 - Money is whole cents. Tax is rounded half up on each line, then added. Shipping has no tax: it is 15.00 for goods that weigh more than 30 kg (30,000 g) together, also when they cost 100.00 or more; else goods of 100.00 or more net ship free, and below that it is 7.50. An order without lines costs 0.00. An invoiced order keeps the shipping saved with its invoice.
 - A placed or shipped order can be invoiced. Invoice numbers run without gaps within a year, such as `INV-2026-00001`.
