@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor approved. Applied: form-path criteria for empty and over-long phone, checked existing tests (also the shared fixture used with addCustomer), clearer migration wording and number, logging statement verified against request-log.ts, edit limitation kept in pr.md.",
+    "at": "2026-12-26T15:04:20.874Z",
+    "verdict": "approve"
+  }
+]
