@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { deliveryDate } from '../src/orders/delivery.js';
 
@@ -12,6 +13,12 @@ describe('delivery date', () => {
     ['a leap day', '2028-02-28', '2028-03-02'],
   ])('%s', (_name, placed, expected) => {
     expect(deliveryDate(new Date(`${placed}T12:00:00Z`))).toBe(expected);
+  });
+
+  it('is stated in the README with its cut-off', () => {
+    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+    expect(readme).toContain('second working day after the day the order is placed');
+    expect(readme).toContain('before 12:00 UTC, else on the third');
   });
 
   it('uses the day in UTC', () => {
