@@ -5,5 +5,12 @@
     "summary": "Approve with small fixes, all applied: optional chargeFn so the throwing case can be tested; AC4 limited to declined and error answers, AC3 states what a throw leaves; customer id read on the transaction client without locking the order; refunds clearly out of scope and payment defined as paying an invoice.",
     "at": "2026-12-26T07:11:42.024Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Approve. Asked to check that the CUSTOMER fixture values cannot collide with the log line and that inTransaction rethrows the same error after rollback. Both checked and fine, so the plan is unchanged.",
+    "at": "2026-12-26T07:22:12.806Z",
+    "verdict": "approve"
   }
 ]
