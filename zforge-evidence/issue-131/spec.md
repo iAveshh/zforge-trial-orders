@@ -13,10 +13,10 @@ Some customers pay all their open invoices at once, often not the full sum. Toda
 ## Non-goals
 
 - Paying money back (the ticket's out of scope). Refunds of returns stay as they are.
-- A web page or form for picking several invoices; the ticket asks for the API call and the invoice page only.
+- A web screen or form for picking several invoices. Not in this change: the ticket asks for the API call and the invoice page only.
 - Customer accounts paying. They keep being refused with 403 `not_allowed`.
 - Credit balances, overpayment, or choosing the split by hand.
-- Protection against a client sending the same request twice (see Open questions).
+- Recognising a repeated request. That is a separate ticket.
 - Changing the printable invoice made by the invoice service.
 
 ## Design
@@ -38,15 +38,15 @@ Both lists hold one entry for every invoice named, in ascending invoice id.
 - `amountCents`: whole number from 1 to the largest safe integer, so that any amount above the open sum answers `too_much`.
 - `invoiceIds`: list of 1 to 100 different positive whole numbers up to the largest id.
 
-Refusals, checked in this order. Before the card is charged, nothing is charged or saved:
+Refusals are checked in this order and the first case that applies gives the answer. In each of them nothing is charged or saved. The open sum is what is open on all named invoices together.
 
-| Case | Answer |
-|---|---|
-| Bad or missing field, empty or too long list, repeated id | 400 `invalid_input` |
-| An id names no invoice | 404 `not_found` |
-| Invoices of more than one customer | 409 `mixed_customers` |
-| `amountCents` above the open sum | 409 `too_much` |
-| An invoice with nothing open | 409 `already_paid` |
+| Order | Case | Answer |
+|---|---|---|
+| 1 | Bad or missing field, empty or too long list, repeated id | 400 `invalid_input` |
+| 2 | An id names no invoice | 404 `not_found` |
+| 3 | Invoices of more than one customer | 409 `mixed_customers` |
+| 4 | `amountCents` above the open sum. This includes every request that reaches this check and names only fully paid invoices, because their open sum is 0 and the smallest valid amount is 1 | 409 `too_much` |
+| 5 | `amountCents` not above the open sum, and at least one named invoice has nothing open (so the request names paid and open invoices together) | 409 `already_paid` |
 
 A declined card gives 409 `payment_declined` and a provider failure 502 `payment_failed`, as today. The attempt is recorded on each invoice that had a share, and no invoice changes.
 
@@ -67,7 +67,7 @@ A very small amount can give an invoice a share of 0. It is listed with `amountC
 
 ### Existing single payment
 
-`POST /api/invoices/:id/pay` and its form charge the open cents, not the total. For an invoice with no earlier part payment this is the same as today. Its answer keeps its shape.
+`POST /api/invoices/:id/pay` and its form charge the open cents, not the total. For an invoice with no earlier part payment this is the same as today. Its answer keeps its shape, and a paid invoice still answers 409 `already_paid` there.
 
 ### Invoice page
 
@@ -75,7 +75,7 @@ Below the total it shows `Paid` and `Open`, for staff and customers. The pay for
 
 ### Documentation
 
-`docs/api.md` (the new call, the new codes `too_much` and `mixed_customers`, and the new call added to the existing error rows it shares) and `README.md` (the sentence that one payment pays one whole invoice).
+`docs/api.md` (the new call, the new codes `too_much` and `mixed_customers`, the order of the refusals, and the new call added to the existing error rows it shares) and `README.md` (the sentence that one payment pays one whole invoice).
 
 ## Alternatives
 
@@ -89,9 +89,9 @@ Below the total it shows `Paid` and `Open`, for staff and customers. The pay for
 2. The split is proportional to the open cents, with leftover cents by largest remainder and ties to the lower id; earlier part payments are taken into account.
 3. The answer has `payments` (`invoiceId`, `amountCents`) and `invoices` (`id`, `paidCents`, `status`) with one entry for each invoice named.
 4. An invoice becomes `paid` exactly when nothing is open, and stays `open` otherwise.
-5. An amount above the open sum answers 409 `too_much`; nothing is charged or saved.
+5. An amount above the open sum of the named invoices of one customer answers 409 `too_much`; nothing is charged or saved.
 6. Invoices of different customers answer 409 `mixed_customers`; nothing is charged or saved.
-7. A bad field or repeated id answers 400 `invalid_input`, an unknown invoice 404 `not_found`, and a fully paid invoice 409 `already_paid`.
+7. A bad field or repeated id answers 400 `invalid_input` and an unknown invoice 404 `not_found`. An otherwise valid request that names only fully paid invoices of one customer answers 409 `too_much`, for every valid amount (1 or more). A request that names fully paid and open invoices of one customer answers 409 `already_paid` when the amount is not above the open sum, and 409 `too_much` when it is above. In all these cases nothing is charged or saved.
 8. A declined card answers 409 `payment_declined` and a failing one 502 `payment_failed`; the attempt is recorded and no invoice's paid cents or status changes.
 9. Payments sent at the same time for the same invoices, through either payment call or both, never pay more than the open sum.
 10. `POST /api/invoices/:id/pay` on a partly paid invoice charges only the open cents and marks it `paid`.
@@ -100,23 +100,28 @@ Below the total it shows `Paid` and `Open`, for staff and customers. The pay for
 
 ## Risks and rollback
 
-- This changes how money is charged and changes the database. A reviewer may want to treat it as higher than the medium tier.
-- Sending the same part payment twice now charges twice while enough is open. Today the second try is refused as `already_paid`.
+- This changes how money is charged and changes the database. The tier is high.
+- Sending the same part payment twice now charges twice while enough is open. Today the second try is refused as `already_paid`. Recognising a repeated request is left to a separate ticket.
 - The charge happens inside the database transaction, as today. If the commit fails after a successful charge, the charge is not recorded.
 - Rollback: fixing forward is preferred. A plain revert does not work, because the application refuses to start when an applied migration file is missing; a rollback must keep the `021` file and revert only the code.
 - The old code charges the whole total of an open invoice, so after any part payment exists, a code-only rollback would overcharge those invoices. Before it, find open invoices with succeeded payments and settle them or block their payment. The dropped unique index cannot be restored once an invoice has two succeeded payments. An old instance still running during the deploy has the same overcharge risk.
 
 ## Assumptions
 
+Settled by the requester:
+
+- A repeated request (for example a double submit) is handled in a separate ticket, not here.
+- A web screen for paying several invoices is not part of this change.
+- A return on a partly paid invoice does not lower what is open. A refund still works only when the invoice is paid (`docs/api.md`, "Returns"); a partly paid invoice answers `not_paid`.
+- A request that names a fully paid invoice among open ones is refused as a whole: `already_paid`, or `too_much` when the amount is above the open sum.
+
+Assumed by this spec:
+
 - `invoiceIds` of one invoice is allowed, which gives a part payment of a single invoice through the new call.
 - A different-customers request is a conflict (409) with the new code `mixed_customers`; the ticket names no code.
 - Success answers 200, like the existing payment call.
-- A request that names a fully paid invoice among others is refused as a whole (`already_paid`), unless the amount is already above the open sum (`too_much`).
 - The open sum is the invoice totals minus succeeded payments; returns and refunds do not lower it.
-- A partly paid invoice is not `paid`, so its returns still cannot be refunded (`not_paid`).
 
 ## Open questions
 
-- Should a repeated request be recognised (for example with an idempotency key)? Without it a double submit of a part payment charges twice.
-- Is a web screen for paying several invoices wanted later?
-- Should a return on a partly paid invoice lower what is open? Not handled here.
+None

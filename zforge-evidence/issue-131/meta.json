@@ -3,7 +3,7 @@
   "harness": "claude-code",
   "auth": "claude-licence",
   "model": "claude-sonnet-5-6",
-  "tier": "medium",
+  "tier": "high",
   "gates": [
     "spec",
     "plan",

@@ -5,5 +5,12 @@
     "summary": "Advisor: design sound, approve after edits. Applied: rollback must keep migration 021; payment sums read in a separate statement after the row lock, for both payment calls, and the race criterion covers both; too_much checked before already_paid; cardToken limit 200; amountCents up to the largest safe integer; printable invoice unchanged; paid status wins over payment rows; docs error rows. Idempotency stays an open question.",
     "at": "2026-12-26T07:30:44.446Z",
     "verdict": "concerns"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Revision reviewed: approve with wording fixes. Applied: criterion 7 and the refusal table now limit the paid-only too_much case to otherwise valid requests of one customer; criterion 5 says one customer; the settled paid-among-open rule names its codes. Requester answers recorded as settled, open questions None, design otherwise unchanged.",
+    "at": "2026-12-26T07:38:36.590Z",
+    "verdict": "approve"
   }
 ]
