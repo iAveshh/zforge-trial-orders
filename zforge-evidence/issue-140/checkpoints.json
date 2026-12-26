@@ -5,5 +5,12 @@
     "summary": "Advisor approved. Applied: stated how the command is tested (module tests plus a build into a temporary directory, as the shutdown test does), moved output and exit code into the module, named the SHARE ROW EXCLUSIVE lock and the need to insert on the transaction client.",
     "at": "2026-12-26T07:19:30.366Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Plan sound, all 8 criteria covered. Applied: lock-wait test limited to its own database, longer poll, connection discarded on release; command tests for non-UTF-8 and broken quoting check exit code and unchanged customers.",
+    "at": "2026-12-26T07:32:33.335Z",
+    "verdict": "approve"
   }
 ]
