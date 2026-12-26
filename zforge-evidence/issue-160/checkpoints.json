@@ -19,6 +19,21 @@
     "summary": "STOP: scripts/test.sh fails on the present code. Both test/shutdown.test.ts cases fail because src/server.ts requires SITE_NAME (commit c990256 on main) and the test does not set it. The invoice service tests did not run; review.md and security.md were not written. No defect seen in the price change. Verify has to pass before this goes to review.",
     "at": "2026-12-26T10:38:29.406Z",
     "verdict": "stop",
-    "subject": "code:9abe06c78e03d0d801352f868e5f86760617e7fbb7c0bbb3639a104c9678656e"
+    "subject": "code:9abe06c78e03d0d801352f868e5f86760617e7fbb7c0bbb3639a104c9678656e",
+    "ended": true
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: complete and safe for human review. All four criteria have tests, the diff is limited to the four listed files, review and security evidence have no open findings. The cause of the earlier STOP is gone after the update from main; the test script and build pass on the present code.",
+    "at": "2026-12-26T10:49:49.202Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve: low deploy risk, a display-only change to one column with no migration, data, API or dependency change, undone by reverting the pull request. evidence verify fails only on the test-result.json from before this run; the test script and build pass on the present code, and approval relies on the test rerun by zforge passing.",
+    "at": "2026-12-26T10:50:12.833Z",
+    "verdict": "approve"
   }
 ]
