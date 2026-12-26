@@ -1,0 +1,37 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor approved. Applied: stated how the command is tested (module tests plus a build into a temporary directory, as the shutdown test does), moved output and exit code into the module, named the SHARE ROW EXCLUSIVE lock and the need to insert on the transaction client.",
+    "at": "2026-12-26T07:19:30.366Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Plan sound, all 8 criteria covered. Applied: lock-wait test limited to its own database, longer poll, connection discarded on release; command tests for non-UTF-8 and broken quoting check exit code and unchanged customers.",
+    "at": "2026-12-26T07:32:33.335Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: all 8 criteria met, lock and atomicity sound, recorded test and build run passed. Non-blocking: two usability notes in review.md; an unexpected database error is printed by Node and could carry row values in its detail.",
+    "at": "2026-12-26T08:09:25.537Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: all 8 criteria have tests of the actual behaviour, lock and atomicity sound, test script and build passed on the present code. Non-blocking: unexpected database errors printed by Node, usage message needs a database, no file size limit.",
+    "at": "2026-12-26T10:35:38.695Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Deploy is a sandbox start and health check with a temporary database; no new migration, dependency, route or startup change, deploying does not run the import, rollback is a revert. The recorded test result is still the old failure from before the merge; tests and build passed on the present code and zforge runs the tests again.",
+    "at": "2026-12-26T10:36:08.426Z",
+    "verdict": "approve"
+  }
+]
