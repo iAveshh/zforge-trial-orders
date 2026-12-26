@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { importCustomers, readCustomerCsv } from '../src/customers/import.js';
+import { importCustomers, readCustomerCsv, runImport } from '../src/customers/import.js';
 import { listCustomers } from '../src/customers/store.js';
 import { createTestDatabase, type TestDatabase } from './helpers/database.js';
 
@@ -168,5 +169,42 @@ describe('importing customers', () => {
     const results = await Promise.all([importCustomers(db.pool, sample()), importCustomers(db.pool, sample())]);
     expect(results.map((result) => result.added).sort()).toEqual([0, 6]);
     expect(await names()).toHaveLength(6);
+  });
+});
+
+describe('the import run', () => {
+  const run = async (...args: string[]) => {
+    const out: string[] = [];
+    const err: string[] = [];
+    const code = await runImport(db.pool, args, { out: (line) => out.push(line), err: (line) => err.push(line) });
+    return { code, out, err };
+  };
+  const path = (name: string) => fileURLToPath(new URL(name, import.meta.url));
+
+  it('prints one line for each skipped row and then the totals', async () => {
+    expect(await run(path('../test-data/customers-sample.csv'))).toEqual({
+      code: 0,
+      out: [
+        'Line 6 skipped: Name is required',
+        'Line 7 skipped: Email must be an address such as name@example.com',
+        'Line 9 skipped: same email as line 2',
+        'Added 6, skipped 3.',
+      ],
+      err: [],
+    });
+  });
+
+  it.each([
+    ['no argument', [], 'Usage:'],
+    ['two arguments', ['a.csv', 'b.csv'], 'Usage:'],
+    ['a missing file', [path('no-such-file.csv')], 'Cannot read the file'],
+    ['a folder', [path('.')], 'Cannot read the file'],
+    ['a wrong header', [path('../package.json')], 'The first line must be'],
+  ])('ends with a message and adds nobody for %s', async (_what, args, message) => {
+    const result = await run(...args);
+    expect(result.code).toBe(1);
+    expect(result.out).toEqual([]);
+    expect(result.err.join('\n')).toContain(message);
+    expect(await names()).toEqual([]);
   });
 });

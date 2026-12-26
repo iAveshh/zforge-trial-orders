@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
 import { AppError } from '../http/errors.js';
@@ -128,4 +129,37 @@ export async function importCustomers(pool: pg.Pool, rows: CsvRow[]): Promise<Im
     }
     return { added: claimed.size, skipped };
   });
+}
+
+export interface Output {
+  out(line: string): void;
+  err(line: string): void;
+}
+
+/** The command: imports the file named by the only argument and returns the exit code. */
+export async function runImport(pool: pg.Pool, args: string[], output: Output): Promise<number> {
+  const [file, ...rest] = args;
+  if (file === undefined || rest.length > 0) {
+    output.err('Usage: node scripts/import-customers.mjs <file.csv>');
+    return 1;
+  }
+  let bytes: Buffer;
+  try {
+    bytes = await readFile(file);
+  } catch (error) {
+    output.err(`Cannot read the file (${(error as NodeJS.ErrnoException).code}). Nothing was added.`);
+    return 1;
+  }
+  let rows: CsvRow[];
+  try {
+    rows = readCustomerCsv(bytes);
+  } catch (error) {
+    if (!(error instanceof ImportFileError)) throw error;
+    output.err(`${error.message}. Nothing was added.`);
+    return 1;
+  }
+  const { added, skipped } = await importCustomers(pool, rows);
+  for (const { line, reason } of skipped) output.out(`Line ${line} skipped: ${reason}`);
+  output.out(`Added ${added}, skipped ${skipped.length}.`);
+  return 0;
 }
