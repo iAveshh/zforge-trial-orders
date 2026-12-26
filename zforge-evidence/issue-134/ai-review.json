@@ -1,7 +1,7 @@
 {
-  "round": 3,
-  "codeSig": "1a2488bfa5f530ba01638a3c1964e4fea8b81cedda6a89a28de9903c6a898d1f",
-  "at": "2026-12-26T10:21:44.991Z",
+  "round": 4,
+  "codeSig": "5c576817b335f36a21aafb131ba8668f90c0d9d95f55d13325aaecf700c56070",
+  "at": "2026-12-26T11:28:53.811Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -83,6 +83,19 @@
         "low": 0,
         "decision": 3
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "5c576817b335f36a21aafb131ba8668f90c0d9d95f55d13325aaecf700c56070",
+      "at": "2026-12-26T11:28:53.811Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
     }
   ],
   "criteria": [
@@ -115,7 +128,7 @@
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires that no other customer's order appears. Orders 1 and 3 belonged to customer 2 and order 2 to customer 3: their cells linked to /orders/3 and /orders/2, and customer 1 showed none. The lookup is by customer id (src/customers/routes.ts:42).",
+      "evidence": "Requires that no other customer's order appears. Orders 1 and 3 belonged to customer 2 and order 2 to customer 3: their cells linked to /orders/3 and /orders/2, and customer 1 showed none (200, staff session). The lookup is by customer id (src/customers/routes.ts:42).",
       "by": "live",
       "answered": [
         200,
@@ -141,7 +154,7 @@
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires unchanged columns, row order, form and API. The API answered 200 with nine fields per customer and no order data. The page kept Name, Short, Email, Address, the same row order as the API (3, 2, 1) and the add form; the diff does not touch listCustomers or the form.",
+      "evidence": "Requires unchanged columns, row order, form and API. The API answered 200 with nine fields per customer and no order data. The page kept Name, Short, Email, Address, the same row order as the API (3, 1, 2) and the add form; the diff does not touch listCustomers or the form.",
       "by": "live",
       "answered": [
         200
@@ -162,6 +175,6 @@
     "needed": true,
     "why": "The change only reads and takes no lock or transaction, but each page view now makes two pool queries at once, one of them over all orders",
     "by": "burst",
-    "evidence": "50 GET /customers and 50 POST /api/orders at once: 50 times 200, 50 times 201, no 5xx or timeout, slowest 248 ms; ready URL at most 107 ms during the burst (1 probe). Read back: all 50 orders are there and the page links the newest, /orders/53. This was 3 customers, not 10,000"
+    "evidence": "50 GET /customers and 50 POST /api/orders at once: 50 times 200, 50 times 201, no 5xx or timeout, slowest 251 ms; ready URL at most 115 ms during the burst (1 probe). Read back: all 50 orders are there and the page links the newest, /orders/53. This was 3 customers, not 10,000"
   }
 }
