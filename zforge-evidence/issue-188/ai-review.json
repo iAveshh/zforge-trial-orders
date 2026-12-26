@@ -40,9 +40,13 @@
       }
     }
   ],
+  "prSha": "ff99e984f03c53d3287576f0958a8465c258e81706accac853f504a49205b68e",
   "load": {
     "needed": false,
     "why": "The change only adds one read, SELECT count(*) FROM products, on a page with a search. It writes nothing, takes no explicit lock and opens no transaction; the two reads run one after the other, each returning its pool connection. A product added in between can only raise the total."
   },
-  "prSha": "ff99e984f03c53d3287576f0958a8465c258e81706accac853f504a49205b68e"
+  "fixNoop": {
+    "codeSig": "075e78ae8310fd7d991416d23b581aef95c940e06362ec5b95e43be8bc386aa9",
+    "at": "2026-12-26T15:17:30.116Z"
+  }
 }
