@@ -1,0 +1,41 @@
+{
+  "findings": [],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "by": "live",
+      "request": "GET /warehouses/1",
+      "evidence": "Requires the sum once, between heading and table. With rows of 4 and 8 the page answered 200 with one <p class=\"count\">12 pieces</p> after <h1>Main</h1> and before the table (src/warehouses/pages.ts:47 and :69)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "by": "live",
+      "request": "GET /warehouses/2",
+      "evidence": "Requires '1 piece' for a sum of 1. With a single row of quantity 1 the page answered 200 with <p class=\"count\">1 piece</p> (src/warehouses/pages.ts:48)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "by": "live",
+      "request": "GET /warehouses/2",
+      "evidence": "Requires '0 pieces' with no rows and with only rows of 0. East with no product rows (GET /warehouses/2) and Main with two rows of quantity 0 (GET /warehouses/1) both answered 200 with <p class=\"count\">0 pieces</p>."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "by": "live",
+      "request": "POST /warehouses/1/transfers",
+      "evidence": "Requires both sums to change by the moved quantity. Moving 1 piece from Main to East answered 303; then GET /warehouses/1 went from 12 pieces to 11 pieces and GET /warehouses/2 from 0 pieces to 1 piece."
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "Only adds up, in memory, the rows the page already reads with one query (src/warehouses/pages.ts:47); it adds no write, query, lock or shared state, and the transfer code is unchanged."
+  },
+  "zforge": {
+    "reviewerChangedFiles": false,
+    "startFinding": null
+  }
+}

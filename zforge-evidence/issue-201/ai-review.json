@@ -1,0 +1,72 @@
+{
+  "round": 1,
+  "codeSig": "3c58a80e236653f4e54eb0c7013e089786d40e12baeaf98e90e443409092156c",
+  "at": "2026-12-26T19:51:57.742Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "3c58a80e236653f4e54eb0c7013e089786d40e12baeaf98e90e443409092156c",
+      "at": "2026-12-26T19:51:57.742Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires the sum once, between heading and table. With rows of 4 and 8 the page answered 200 with one &lt;p class=\"count\">12 pieces&lt;/p> after &lt;h1>Main&lt;/h1> and before the table (src/warehouses/pages.ts:47 and :69).",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires '1 piece' for a sum of 1. With a single row of quantity 1 the page answered 200 with &lt;p class=\"count\">1 piece&lt;/p> (src/warehouses/pages.ts:48).",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires '0 pieces' with no rows and with only rows of 0. East with no product rows (GET /warehouses/2) and Main with two rows of quantity 0 (GET /warehouses/1) both answered 200 with &lt;p class=\"count\">0 pieces&lt;/p>.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires both sums to change by the moved quantity. Moving 1 piece from Main to East answered 303; then GET /warehouses/1 went from 12 pieces to 11 pieces and GET /warehouses/2 from 0 pieces to 1 piece.",
+      "by": "live",
+      "answered": [
+        303
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "Only adds up, in memory, the rows the page already reads with one query (src/warehouses/pages.ts:47); it adds no write, query, lock or shared state, and the transfer code is unchanged."
+  },
+  "prSha": "17f4e7b04a671db77589abcb08f02fd69c367abe295a1cbd2863b8794c22d235"
+}

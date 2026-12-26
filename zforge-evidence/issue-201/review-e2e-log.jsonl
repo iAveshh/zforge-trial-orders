@@ -1,0 +1,12 @@
+{"kind":"http","method":"GET","path":"/api/warehouses","status":200,"time":"2026-12-26T19:45:47.117Z"}
+{"kind":"http","method":"POST","path":"/api/warehouses","status":201,"time":"2026-12-26T19:45:50.426Z"}
+{"kind":"http","method":"POST","path":"/api/products","status":201,"time":"2026-12-26T19:45:51.613Z"}
+{"kind":"http","method":"POST","path":"/api/products","status":201,"time":"2026-12-26T19:45:52.572Z"}
+{"kind":"http","method":"GET","path":"/warehouses/1","status":200,"time":"2026-12-26T19:45:57.167Z"}
+{"kind":"http","method":"GET","path":"/warehouses/2","status":200,"time":"2026-12-26T19:45:58.108Z"}
+{"kind":"http","method":"POST","path":"/api/products/1/stock","status":200,"time":"2026-12-26T19:46:01.399Z"}
+{"kind":"http","method":"POST","path":"/api/products/2/stock","status":200,"time":"2026-12-26T19:46:02.610Z"}
+{"kind":"http","method":"GET","path":"/warehouses/1","status":200,"time":"2026-12-26T19:46:03.842Z"}
+{"kind":"http","method":"POST","path":"/warehouses/1/transfers","status":303,"time":"2026-12-26T19:46:07.025Z"}
+{"kind":"http","method":"GET","path":"/warehouses/1","status":200,"time":"2026-12-26T19:46:09.288Z"}
+{"kind":"http","method":"GET","path":"/warehouses/2","status":200,"time":"2026-12-26T19:46:07.512Z"}
