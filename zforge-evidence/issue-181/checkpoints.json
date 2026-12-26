@@ -5,5 +5,12 @@
     "summary": "Design confirmed. Resolved: AC3 limited to a valid note so it no longer conflicts with the 400 rule; AC8 separates customer 403 from unknown order 404 for staff; docs scope names every error row and the not_draft wording; verified error code, note column and route tests; added line break assumption and textarea whitespace rule.",
     "at": "2026-12-26T14:28:49.533Z",
     "verdict": "concerns"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approves after fixes, all applied: form route tests now post real forms with app.form and a session cookie instead of JSON; added an end to end test of a 500 character note with a CRLF line break; made the expected failure of task 2 precise. No redesign.",
+    "at": "2026-12-26T14:50:39.623Z",
+    "verdict": "approve"
   }
 ]
