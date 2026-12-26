@@ -64,3 +64,153 @@ describe('available stock', () => {
     expect((await app.get('/products')).text).toContain('<td class="number">-4</td>');
   });
 });
+
+async function warehouse(name: string): Promise<number> {
+  const response = await app.post('/api/warehouses', { name, city: 'Harwick' });
+  expect(response.status).toBe(201);
+  return response.json.id;
+}
+
+/** The order is refused with this message, and nothing of the placing is saved. */
+async function expectRefused(orderId: number, message: string): Promise<void> {
+  const response = await place(orderId);
+  expect(response.status).toBe(409);
+  expect(response.json.error).toEqual({ code: 'not_enough_stock', message });
+  const row = await app.db.pool.query(
+    'SELECT status, placed_at, delivery_date, warehouse_id FROM orders WHERE id = $1',
+    [orderId],
+  );
+  expect(row.rows[0]).toEqual({ status: 'draft', placed_at: null, delivery_date: null, warehouse_id: null });
+  const emails = await app.db.pool.query('SELECT count(*)::int AS n FROM emails WHERE order_id = $1', [orderId]);
+  expect(emails.rows[0].n).toBe(0);
+}
+
+/** Waits until `n` statements of the test database wait for a lock. */
+async function waiting(n: number): Promise<void> {
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const result = await app.db.pool.query(
+      `SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()`,
+    );
+    if (result.rows[0].n >= n) return;
+    await new Promise((done) => setTimeout(done, 10));
+  }
+  throw new Error(`no ${n} statements waited for a lock`);
+}
+
+/** Holds every stock row of the product until the returned function is called. */
+async function holdStock(productId: number) {
+  const holder = await app.db.pool.connect();
+  await holder.query('BEGIN');
+  await holder.query('SELECT 1 FROM product_stock WHERE product_id = $1 FOR UPDATE', [productId]);
+  return async () => {
+    await holder.query('COMMIT');
+    holder.release();
+  };
+}
+
+describe('placing reserves stock', () => {
+  it('refuses a need above what is available, lines of one product added up', async () => {
+    app = await startApp();
+    const product = await newProduct(app, { stock: 5 });
+    await placed([[product.id, 3]]);
+    await expectRefused(
+      await draft([[product.id, 2], [product.id, 1]]),
+      `Not enough stock of ${product.code}: 2 available, 3 needed`,
+    );
+  });
+
+  it('refuses a product that no single warehouse covers, though the total does', async () => {
+    app = await startApp();
+    await warehouse('East');
+    const product = await newProduct(app, { stock: 3 });
+    await count(product.id, 'East', 3);
+    await expectRefused(
+      await draft([[product.id, 5]]),
+      `Not enough stock of ${product.code}: at most 3 free in one warehouse, 5 needed`,
+    );
+  });
+
+  it('refuses an order that no warehouse covers as a whole', async () => {
+    app = await startApp();
+    await warehouse('East');
+    const first = await newProduct(app, { stock: 5 });
+    const second = await newProduct(app, { stock: 0 });
+    await count(second.id, 'East', 5);
+    await expectRefused(
+      await draft([[first.id, 2], [second.id, 2]]),
+      'No warehouse has enough free stock for the whole order',
+    );
+  });
+
+  it('chooses the first warehouse by name whose free stock covers the order', async () => {
+    app = await startApp();
+    await warehouse('east');
+    const product = await newProduct(app, { stock: 10 });
+    await count(product.id, 'east', 5);
+    expect((await placed([[product.id, 4]])).warehouseName).toBe('east');
+    expect((await placed([[product.id, 4]])).warehouseName).toBe('Main');
+  });
+
+  it('frees the pieces of a cancelled order for another one', async () => {
+    app = await startApp();
+    const product = await newProduct(app, { stock: 2 });
+    const first = await placed([[product.id, 2]]);
+    const second = await draft([[product.id, 2]]);
+    await expectRefused(second, `Not enough stock of ${product.code}: 0 available, 2 needed`);
+    expect((await cancel(first.id)).status).toBe(200);
+    expect((await listed(product.id)).available).toBe(2);
+    expect((await place(second)).status).toBe(200);
+  });
+
+  it('lets shipping lower the stock of the warehouse and leave available as it was', async () => {
+    app = await startApp();
+    const product = await newProduct(app, { stock: 5 });
+    const order = await placed([[product.id, 2]]);
+    expect(await listed(product.id)).toMatchObject({ stock: 5, available: 3 });
+    expect((await app.post(`/api/orders/${order.id}/ship`, SHIPMENT)).status).toBe(200);
+    expect(await listed(product.id)).toMatchObject({ stock: 3, available: 3 });
+  });
+
+  it('counts a shortfall in one warehouse against what the others have free', async () => {
+    app = await startApp();
+    await warehouse('East');
+    const product = await newProduct(app, { stock: 5 });
+    expect((await placed([[product.id, 5]])).warehouseName).toBe('Main');
+    await count(product.id, 'East', 3);
+    await count(product.id, 'Main', 1);
+    expect((await listed(product.id)).available).toBe(-1);
+    await expectRefused(
+      await draft([[product.id, 2]]),
+      `Not enough stock of ${product.code}: 0 available, 2 needed`,
+    );
+  });
+
+  it('places only one of two orders for the last pieces at the same moment', async () => {
+    app = await startApp();
+    const product = await newProduct(app, { stock: 1 });
+    const orders = [await draft([[product.id, 1]]), await draft([[product.id, 1]])];
+    const release = await holdStock(product.id);
+    const responses = orders.map((id) => place(id));
+    try {
+      await waiting(2);
+    } finally {
+      await release();
+    }
+    const results = await Promise.all(responses);
+    expect(results.map((response) => response.status).sort()).toEqual([200, 409]);
+    expect(results.find((response) => response.status === 409)!.json.error.code).toBe('not_enough_stock');
+    expect((await listed(product.id)).available).toBe(0);
+  });
+
+  it('places two orders naming two products in opposite order without a deadlock', async () => {
+    app = await startApp();
+    const first = await newProduct(app, { stock: 100 });
+    const second = await newProduct(app, { stock: 100 });
+    for (let round = 0; round < 10; round++) {
+      const a = await draft([[first.id, 1], [second.id, 1]]);
+      const b = await draft([[second.id, 1], [first.id, 1]]);
+      const results = await Promise.all([place(a), place(b)]);
+      expect(results.map((response) => response.status)).toEqual([200, 200]);
+    }
+  });
+});
