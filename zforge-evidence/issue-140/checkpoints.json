@@ -12,5 +12,19 @@
     "summary": "Plan sound, all 8 criteria covered. Applied: lock-wait test limited to its own database, longer poll, connection discarded on release; command tests for non-UTF-8 and broken quoting check exit code and unchanged customers.",
     "at": "2026-12-26T07:32:33.335Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: all 8 criteria met, lock and atomicity sound, recorded test and build run passed. Non-blocking: two usability notes in review.md; an unexpected database error is printed by Node and could carry row values in its detail.",
+    "at": "2026-12-26T08:09:25.537Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Evidence complete. The deploy is a sandbox health check on a temporary database, with no real hosting. No schema change or new dependency. Customers are written only when an operator runs the import, and those rows stay after a revert.",
+    "at": "2026-12-26T08:09:54.148Z",
+    "verdict": "approve"
   }
 ]
