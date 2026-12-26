@@ -7,6 +7,7 @@ import { totalsOf, type WeighedLine } from '../pricing/totals.js';
 import { deliveryDate } from './delivery.js';
 import { placedEmail, shippedEmail } from './emails.js';
 import type { Source } from './input.js';
+import { PLACED_LINES } from './reserved.js';
 import { escapeLike } from './search.js';
 import { canMove, type Status } from './status.js';
 
@@ -234,33 +235,81 @@ async function checkMove(client: pg.PoolClient, id: number, to: Status): Promise
   if (!canMove(from, to)) throw conflict('wrong_status', `An order that is ${from} cannot become ${to}`);
 }
 
+/** One product of an order in one warehouse, at the moment of placing. */
+interface Supply {
+  code: string;
+  needed: number;
+  warehouseId: number;
+  free: number;
+  available: number;
+}
+
 /**
- * The warehouse an order ships from: the first by name, letter case ignored, that holds every product of
- * the order in the quantity the order needs (the lines of one product added up). When none holds it, the
- * first by name. Nothing is reserved here; shipOrder takes the stock.
+ * Locks the products of the order and their stock rows in all warehouses until the transaction ends, so that
+ * two placings cannot take the same pieces. The product lock also covers a product whose stock row in a
+ * warehouse does not exist yet. Product then warehouse order, as shipments and returns take the rows.
  */
-async function chooseWarehouse(client: pg.PoolClient, orderId: number): Promise<number> {
-  const result = await client.query(
-    `WITH needed AS (
-       SELECT product_id, sum(quantity)::integer AS quantity FROM order_lines WHERE order_id = $1 GROUP BY product_id
-     )
-     SELECT w.id, bool_and(coalesce(ps.quantity, 0) >= n.quantity) AS holds
-     FROM warehouses w
-     CROSS JOIN needed n
-     LEFT JOIN product_stock ps ON ps.warehouse_id = w.id AND ps.product_id = n.product_id
-     GROUP BY w.id, w.name
-     ORDER BY holds DESC, lower(w.name), w.id
-     LIMIT 1`,
+async function lockStockOf(client: pg.PoolClient, orderId: number): Promise<void> {
+  const products = 'SELECT product_id FROM order_lines WHERE order_id = $1';
+  await client.query(`SELECT id FROM products WHERE id IN (${products}) ORDER BY id FOR NO KEY UPDATE`, [orderId]);
+  await client.query(
+    `SELECT 1 FROM product_stock WHERE product_id IN (${products}) ORDER BY product_id, warehouse_id FOR UPDATE`,
     [orderId],
   );
-  if (!result.rows[0]) throw conflict('no_warehouse', 'There is no warehouse to ship from');
-  return result.rows[0].id;
+}
+
+/**
+ * The warehouse an order ships from: the first by name, letter case ignored, whose free stock covers every
+ * product of the order (the lines of one product added up). Each need must also be within what is available
+ * over all warehouses. Call after lockStockOf: this is a later statement, so it sees what was committed.
+ */
+async function chooseWarehouse(client: pg.PoolClient, orderId: number): Promise<number> {
+  const result = await client.query<Supply>(
+    `WITH needed AS (
+       SELECT product_id, sum(quantity) AS quantity FROM order_lines WHERE order_id = $1 GROUP BY product_id
+     ), reserved AS (
+       SELECT o.warehouse_id, l.product_id, sum(l.quantity) AS quantity FROM ${PLACED_LINES}
+       WHERE l.product_id IN (SELECT product_id FROM needed) GROUP BY o.warehouse_id, l.product_id
+     )
+     SELECT p.code, n.quantity AS needed, w.id AS "warehouseId",
+       coalesce(ps.quantity, 0) - coalesce(r.quantity, 0) AS free,
+       (coalesce((SELECT sum(s.quantity) FROM product_stock s WHERE s.product_id = p.id), 0)
+         - coalesce((SELECT sum(x.quantity) FROM reserved x WHERE x.product_id = p.id), 0))::bigint AS available
+     FROM needed n
+     JOIN products p ON p.id = n.product_id
+     CROSS JOIN warehouses w
+     LEFT JOIN product_stock ps ON ps.warehouse_id = w.id AND ps.product_id = p.id
+     LEFT JOIN reserved r ON r.warehouse_id = w.id AND r.product_id = p.id
+     ORDER BY p.code, lower(w.name), w.id`,
+    [orderId],
+  );
+  const rows = result.rows;
+  if (rows.length === 0) throw conflict('no_warehouse', 'There is no warehouse to ship from');
+  const refuse = (message: string) => conflict('not_enough_stock', message);
+
+  const over = rows.find((row) => row.needed > row.available);
+  if (over) {
+    throw refuse(`Not enough stock of ${over.code}: ${Math.max(0, over.available)} available, ${over.needed} needed`);
+  }
+  // A Set keeps the order of the rows, so the warehouses stay in name order.
+  const warehouses = new Set(rows.map((row) => row.warehouseId));
+  for (const warehouseId of warehouses) {
+    if (rows.every((row) => row.warehouseId !== warehouseId || row.free >= row.needed)) return warehouseId;
+  }
+  for (const { code, needed } of rows) {
+    const most = Math.max(...rows.filter((row) => row.code === code).map((row) => row.free));
+    if (most < needed) {
+      throw refuse(`Not enough stock of ${code}: at most ${Math.max(0, most)} free in one warehouse, ${needed} needed`);
+    }
+  }
+  throw refuse('No warehouse has enough free stock for the whole order');
 }
 
 export function placeOrder(pool: pg.Pool, id: number): Promise<Order> {
   return inTransaction(pool, async (client) => {
     await checkMove(client, id, 'placed');
     if ((await listLines(client, id)).length === 0) throw conflict('no_lines', 'The order has no lines');
+    await lockStockOf(client, id);
     const warehouseId = await chooseWarehouse(client, id);
     const now = new Date();
     await client.query(

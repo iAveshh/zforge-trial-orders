@@ -1,0 +1,44 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor approved the design with small fixes. Applied: made criterion 1 testable against the ship and invoice answers, said where the docs row goes, stated that customers newly see agreed and normal price on uninvoiced orders. Checked the README, no change needed there. Customer access stays as an assumption and open question.",
+    "at": "2026-12-26T07:13:09.407Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Revision only moves the customer-access question to a settled point citing issue 49 criterion 3; design and acceptance criteria unchanged; no changes requested.",
+    "at": "2026-12-26T07:28:55.489Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Approve: plan covers all five criteria and the handler follows the ownership check of the order page. One correction made: the unknown-id test also fails before the route exists, because an unmatched path answers Page not found, so the expected result of Task 1 step 3 was fixed. Access-gate test checked for other dependencies, none found.",
+    "at": "2026-12-26T07:40:14.656Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: all five criteria are met and tested, the handler checks ownership before reading, changed files match the plan, recorded tests and build passed. Customers newly see agreed and normal price on uninvoiced orders, as the approved spec states; no blocking concern.",
+    "at": "2026-12-26T08:10:19.488Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: all five criteria are met by named tests, tests and build passed on the merged code, the handler checks ownership before reading, and no clash with issue-133 or issue-143. Customers newly see agreed and normal price on uninvoiced orders, as the approved spec accepts.",
+    "at": "2026-12-26T08:43:26.780Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve: verify passes and pre-done is recorded; one read-only route with a tested ownership check, no migration, dependency or config change, rollback is a revert. The merged barcode migration is not part of this change. The customer view of agreed and normal price on uninvoiced orders is accepted in the spec and named in pr.md.",
+    "at": "2026-12-26T08:43:47.850Z",
+    "verdict": "approve"
+  }
+]

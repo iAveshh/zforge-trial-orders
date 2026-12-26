@@ -53,7 +53,7 @@ describe('placing an order chooses its warehouse', () => {
     },
   );
 
-  it('picks the first warehouse by name when none holds the whole order, and reserves nothing', async () => {
+  it('refuses to place when no warehouse holds the whole order', async () => {
     app = await startApp();
     await warehouse(app, 'East');
     const product = await newProduct(app, { stock: 3 });
@@ -61,8 +61,11 @@ describe('placing an order chooses its warehouse', () => {
     const orderId = await draftWith(app, product.id, [5]);
 
     const placed = await app.post(`/api/orders/${orderId}/place`);
-    expect(placed.status).toBe(200);
-    expect(placed.json).toMatchObject({ status: 'placed', warehouseName: 'East' });
+    expect(placed.status).toBe(409);
+    expect(placed.json.error).toEqual({
+      code: 'not_enough_stock',
+      message: `Not enough stock of ${product.code}: 4 available, 5 needed`,
+    });
     expect(await quantitiesOf(app, product.id)).toEqual({ Main: 3, East: 1 });
   });
 
@@ -144,7 +147,7 @@ describe('shipping takes the stock from the warehouse of the order', () => {
     await stockIn(app.db.pool, product.id, 'East', 5);
     const orderId = await draftWith(app, product.id, [5]);
     expect((await app.post(`/api/orders/${orderId}/place`)).json).toMatchObject({ warehouseName: 'East' });
-    // The count in East falls after the order is placed: placing reserved nothing.
+    // The count in East falls after the order is placed: a count may fall below the reserved pieces.
     await app.post(`/api/products/${product.id}/stock`, { warehouseId: await warehouseIdNamed(app.db.pool, 'East'), quantity: 1 });
 
     const refused = await app.post(`/api/orders/${orderId}/ship`, SHIPMENT);

@@ -4,8 +4,10 @@ import { inTransaction } from '../db/pool.js';
 import { AppError, conflict, notFound } from '../http/errors.js';
 import { getOrder, lockOrder, type Order } from '../orders/store.js';
 import type { Status } from '../orders/status.js';
-import { charge, type PaymentStatus } from '../payments/provider.js';
+import { charge, type Charge, type PaymentStatus } from '../payments/provider.js';
+import { splitAmount } from '../payments/split.js';
 import { orderTotals, type OrderTotals, type Totals } from '../pricing/totals.js';
+import { openCents, paidByInvoice } from './open.js';
 import { askInvoiceService, type InvoiceAnswer, type InvoiceRequest } from './service.js';
 
 export interface Invoice extends OrderTotals {
@@ -138,23 +140,57 @@ export async function printableInvoice(pool: pg.Pool, serviceUrl: string, id: nu
   return answer.html;
 }
 
-/** Pays the whole invoice. Every attempt is recorded, also one that did not succeed. */
+/** The line support searches for. Ids only: never the card token, a name or an address. */
+function logFailedPayment(
+  invoice: Pick<Invoice, 'number' | 'orderId'>,
+  customerId: number,
+  amountCents: number,
+  status: string,
+  reference: string,
+): void {
+  console.log(
+    `payment failed invoice=${invoice.number} order=${invoice.orderId} customer=${customerId}` +
+      ` amountCents=${amountCents} status=${status} reference=${reference}`,
+  );
+}
+
+/** Refuses the caller of a charge that did not succeed. */
+function checkCharged(status: PaymentStatus): void {
+  if (status === 'declined') throw conflict('payment_declined', 'The card was declined');
+  if (status === 'error') throw new AppError(502, 'payment_failed', 'The payment provider failed. Nothing was paid');
+}
+
+/** Pays what is open on the invoice. Every attempt is recorded, also one that did not succeed. */
 export async function payInvoice(
   pool: pg.Pool,
   id: number,
   cardToken: string,
+  chargeFn: (cardToken: string, amountCents: number) => Promise<Charge> = charge,
 ): Promise<{ invoice: Invoice; payment: Payment }> {
   const result = await inTransaction(pool, async (client) => {
     // Locked, so that a second payment waits and then finds the invoice paid.
     const found = await client.query(`SELECT ${COLUMNS} FROM invoices WHERE id = $1 FOR UPDATE`, [id]);
     const invoice: Invoice | undefined = found.rows[0];
     if (!invoice) throw notFound('Invoice');
-    if (invoice.status === 'paid') throw conflict('already_paid', 'The invoice is already paid');
-    const attempt = await charge(cardToken, invoice.totalCents);
+    const open = openCents(invoice, (await paidByInvoice(client, [id])).get(id) ?? 0);
+    if (open === 0) throw conflict('already_paid', 'The invoice is already paid');
+    // Read before the provider is asked, on this transaction's client and without locking the order.
+    const order = await client.query('SELECT customer_id AS "customerId" FROM orders WHERE id = $1', [invoice.orderId]);
+    const customerId: number = order.rows[0].customerId;
+    let attempt: Charge;
+    try {
+      attempt = await chargeFn(cardToken, open);
+    } catch (error) {
+      // The error's text stays out of the line: it could hold the card token.
+      logFailedPayment(invoice, customerId, open, 'no_answer', 'none');
+      throw error;
+    }
+    // Written before the attempt is recorded, so that it is there even when recording fails.
+    if (attempt.status !== 'succeeded') logFailedPayment(invoice, customerId, open, attempt.status, attempt.reference);
     const payment = await client.query(
       `INSERT INTO payments (invoice_id, amount_cents, status, provider_reference)
        VALUES ($1, $2, $3, $4) RETURNING ${PAYMENT_COLUMNS}`,
-      [id, invoice.totalCents, attempt.status, attempt.reference],
+      [id, open, attempt.status, attempt.reference],
     );
     if (attempt.status === 'succeeded') {
       await client.query(`UPDATE invoices SET status = 'paid' WHERE id = $1`, [id]);
@@ -163,9 +199,83 @@ export async function payInvoice(
     return { invoice, payment: payment.rows[0] as Payment };
   });
   // Thrown after the commit, so that the attempt stays recorded.
-  if (result.payment.status === 'declined') throw conflict('payment_declined', 'The card was declined');
-  if (result.payment.status === 'error') {
-    throw new AppError(502, 'payment_failed', 'The payment provider failed. Nothing was paid');
-  }
+  checkCharged(result.payment.status);
   return result;
+}
+
+/** One charge over several invoices of one customer, split by what is open. Every attempt is recorded. */
+export async function payInvoices(
+  pool: pg.Pool,
+  cardToken: string,
+  amountCents: number,
+  invoiceIds: number[],
+  chargeFn: (cardToken: string, amountCents: number) => Promise<Charge> = charge,
+) {
+  const ids = [...invoiceIds].sort((a, b) => a - b);
+  const result = await inTransaction(pool, async (client) => {
+    // Locked in ascending id, so that two payments take turns and cannot deadlock.
+    const found = await client.query(
+      `SELECT ${COLUMNS} FROM invoices WHERE id = ANY($1::int[]) ORDER BY id FOR UPDATE`,
+      [ids],
+    );
+    const invoices: Invoice[] = found.rows;
+    if (invoices.length < ids.length) throw notFound('Invoice');
+    // Read before the provider is asked, without locking the orders.
+    const owners = await client.query(
+      `SELECT DISTINCT o.customer_id AS "customerId" FROM invoices i JOIN orders o ON o.id = i.order_id
+       WHERE i.id = ANY($1::int[])`,
+      [ids],
+    );
+    if (owners.rows.length > 1) throw conflict('mixed_customers', 'The invoices belong to more than one customer');
+    const customerId: number = owners.rows[0].customerId;
+    const paid = await paidByInvoice(client, ids);
+    const open = invoices.map((invoice) => openCents(invoice, paid.get(invoice.id) ?? 0));
+    if (amountCents > open.reduce((sum, value) => sum + value, 0)) {
+      throw conflict('too_much', 'The amount is more than is open on these invoices');
+    }
+    if (open.includes(0)) throw conflict('already_paid', 'One of the invoices is already paid');
+    const shares = splitAmount(amountCents, open);
+    const logFailed = (status: string, reference: string) => {
+      for (const [index, invoice] of invoices.entries()) {
+        const share = shares[index]!;
+        if (share > 0) logFailedPayment(invoice, customerId, share, status, reference);
+      }
+    };
+    let attempt: Charge;
+    try {
+      attempt = await chargeFn(cardToken, amountCents);
+    } catch (error) {
+      // The error's text stays out of the line: it could hold the card token.
+      logFailed('no_answer', 'none');
+      throw error;
+    }
+    // Written before the attempts are recorded, so that they are there even when recording fails.
+    if (attempt.status !== 'succeeded') logFailed(attempt.status, attempt.reference);
+    const succeeded = attempt.status === 'succeeded';
+    const answer = {
+      payments: [] as { invoiceId: number; amountCents: number }[],
+      invoices: [] as { id: number; paidCents: number; status: Invoice['status'] }[],
+    };
+    for (const [index, invoice] of invoices.entries()) {
+      const share = shares[index]!;
+      if (share > 0) {
+        await client.query(
+          `INSERT INTO payments (invoice_id, amount_cents, status, provider_reference) VALUES ($1, $2, $3, $4)`,
+          [invoice.id, share, attempt.status, attempt.reference],
+        );
+      }
+      const settled = succeeded && share === open[index];
+      if (settled) await client.query(`UPDATE invoices SET status = 'paid' WHERE id = $1`, [invoice.id]);
+      answer.payments.push({ invoiceId: invoice.id, amountCents: share });
+      answer.invoices.push({
+        id: invoice.id,
+        paidCents: (paid.get(invoice.id) ?? 0) + (succeeded ? share : 0),
+        status: settled ? 'paid' : invoice.status,
+      });
+    }
+    return { status: attempt.status, answer };
+  });
+  // Thrown after the commit, so that the attempt stays recorded.
+  checkCharged(result.status);
+  return result.answer;
 }
