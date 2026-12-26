@@ -21,5 +21,19 @@
     "verdict": "stop",
     "subject": "code:16eaed906af9a534379b7d76934a9470cf42d1519a3ac305aeb2b9e4059d2307",
     "ended": true
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approved as complete and safe for human review. The earlier STOP is resolved: the country in capitals is now built and tested, and the printed papers keep the stored casing. Spec AC1-4 met, tests and build passed on the present code, no security findings. The spec was not revised, so page and print differ in country casing; review.md and pr.md put this to the approver.",
+    "at": "2026-12-26T09:15:27.396Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approved. Verified evidence is complete. Display-only change: no migration, dependency, configuration or API change and no write to stored data; reverting the commits rolls it back. The country column is NOT NULL, so upper-casing it cannot fail on stored customers. The spec was not revised: page and print differ in country casing, which is left to the approver.",
+    "at": "2026-12-26T09:15:45.438Z",
+    "verdict": "approve"
   }
 ]
