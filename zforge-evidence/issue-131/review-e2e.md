@@ -1,6 +1,8 @@
 # End to end checks
 
-Run against the app at http://127.0.0.1:3000 on the code after the merge, with the staff and customer sessions made for the review. Data: eleven invoices of 100.00 each, 1 to 10 of customer 1 and 11 of customer 2.
+Limit of this round: `zforge-work/changed-files.txt` and `zforge-work/review/diff.patch` were both empty, so there was no list of changed lines to review. The cause was not established. The code named in the plan is in this checkout; it was read in full with its main tests and exercised below. Without a diff, this round could not check for work outside the ticket or for tests removed or weakened.
+
+Run against the app at http://127.0.0.1:3000 with the staff and customer sessions made for the review. Data: eleven invoices of 100.00 each, 1 to 10 of customer 1 and 11 of customer 2.
 
 - AC1: pass. `POST /api/payments` with 10000 on invoices 3, 1, 2 answered 200 with shares adding to 10000. The answer does not show the provider reference, so the single charge and the shared reference are shown by the test in `test/payments.test.ts`.
 - AC2: pass. 3334/3333/3333; after a part payment, 5000 over open 4166 and 6667 gave 1923/3077.
@@ -15,6 +17,4 @@ Run against the app at http://127.0.0.1:3000 on the code after the merge, with t
 - AC11: pass. Staff page: Paid 77.57, Open 22.43, button `Pay 22.43`. Customer page: both amounts and no pay form. Checked in the returned HTML.
 - AC12: pass. Customer session 403 `not_allowed`, no session 401 `sign_in_required`.
 
-Merged changes (issue-130, issue-132, issue-158): no clash found. Orders were placed and invoiced under the new stock reservation, and the invoice page shows the customer's address lines together with the paid and open amounts. None of the three specs adds a migration, so number 022 is free of them. `GET /api/orders/:id` was checked only by reading.
-
-No screenshot was taken: the screenshot command sends no session, so it would show only the sign-in page. The layout of the invoice page was therefore not checked visually.
+The screenshot command sends no session, so `review-e2e-1.png` (taken of `/invoices/2`) does not show the invoice page. Its layout was not checked visually.
