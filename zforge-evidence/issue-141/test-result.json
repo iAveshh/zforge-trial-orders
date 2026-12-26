@@ -1,0 +1,11 @@
+{
+  "command": "bash scripts/test.sh && npm run build",
+  "exitCode": 0,
+  "exitCodes": [
+    1,
+    0
+  ],
+  "flaky": true,
+  "durationMs": 112858,
+  "at": "2026-12-26T10:07:50.642Z"
+}
