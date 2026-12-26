@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Approve. Design sound. Changed after advice: followed the issue-201 count markup (p class=count), tightened AC1 and AC2 against substring matches, tests match the whole paragraph and its place before the table; no README or docs change; no shared count helper exists.",
+    "at": "2026-12-26T22:28:06.633Z",
+    "verdict": "approve"
+  }
+]
