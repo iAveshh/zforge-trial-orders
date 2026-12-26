@@ -313,6 +313,47 @@ describe('POST /api/payments', () => {
   });
 });
 
+describe('the invoice page', () => {
+  const amounts = (paid: string, open: string) =>
+    new RegExp(`<dt>Paid</dt>\\s*<dd>${paid}</dd>\\s*<dt>Open</dt>\\s*<dd>${open}</dd>`);
+
+  async function viewerOf(customerId: number) {
+    const hash = await hashPassword('customer-secret');
+    const account = await createAccount(app.db.pool, `viewer-${customerId}@example.com`, hash, 'customer', customerId);
+    return createSession(app.db.pool, account);
+  }
+
+  it('shows what was paid and what is open, to staff and to the customer', async () => {
+    const [invoice] = (await invoices(10000)) as [Made];
+    await payMany([invoice.id], 1000);
+    const token = await viewerOf(invoice.customerId);
+
+    const staff = (await app.get(`/invoices/${invoice.id}`)).text;
+    expect(staff).toMatch(amounts('10\\.00', '90\\.00'));
+    expect(staff).toContain('<button>Pay 90.00</button>');
+    expect(staff).toContain('10.00, succeeded');
+
+    const own = (await send(app, 'GET', `/invoices/${invoice.id}`, token)).text;
+    expect(own).toMatch(amounts('10\\.00', '90\\.00'));
+    expect(own).not.toContain('/pay"');
+
+    await payMany([invoice.id], 9000);
+    const after = (await app.get(`/invoices/${invoice.id}`)).text;
+    expect(after).toMatch(amounts('100\\.00', '0\\.00'));
+    expect(after).not.toContain('/pay"');
+  });
+
+  it('lists only the share of the invoice itself', async () => {
+    const made = await invoices(10000, 20000);
+    await payMany(idsOf(made), 3000);
+    const [first, second] = await Promise.all(made.map(async (one) => (await app.get(`/invoices/${one.id}`)).text));
+    expect(first).toContain('10.00, succeeded');
+    expect(first).not.toContain('20.00, succeeded');
+    expect(second).toContain('20.00, succeeded');
+    expect(second).not.toContain('10.00, succeeded');
+  });
+});
+
 describe('payments at the same moment', () => {
   beforeEach(() => {
     vi.mocked(charge).mockImplementation(async (cardToken, amountCents) => {

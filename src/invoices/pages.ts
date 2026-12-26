@@ -4,6 +4,7 @@ import { lineNetCents } from '../pricing/totals.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
+import { openCents, paidCentsOf } from './open.js';
 import type { Invoice, Payment } from './store.js';
 
 /** The invoice page. A customer's view has no pay form: a customer pays nothing through this application. */
@@ -14,6 +15,8 @@ export function invoicePage(
   payments: Payment[],
   customerView = false,
 ): Html {
+  const paid = paidCentsOf(payments);
+  const open = openCents(invoice, paid);
   return layout(
     `Invoice ${invoice.number}`,
     html`<dl>
@@ -57,12 +60,16 @@ export function invoicePage(
         <dd>${formatCents(invoice.taxCents)}</dd>
         <dt>Total</dt>
         <dd>${formatCents(invoice.totalCents)}</dd>
+        <dt>Paid</dt>
+        <dd>${formatCents(paid)}</dd>
+        <dt>Open</dt>
+        <dd>${formatCents(open)}</dd>
       </dl>
       <p><a href="/invoices/${invoice.id}/print">Printable invoice</a></p>
       ${!customerView && invoice.status === 'open' &&
       html`<form class="fields" method="post" action="/invoices/${invoice.id}/pay">
         <label>Card token <input name="cardToken" required maxlength="100" /></label>
-        <button>Pay ${formatCents(invoice.totalCents)}</button>
+        <button>Pay ${formatCents(open)}</button>
       </form>`}
       ${payments.length > 0 &&
       html`<h2>Payments</h2>
