@@ -1,11 +1,13 @@
 import { assertOrderOf, isCustomer } from '../accounts/access.js';
-import { citiesOf, listCustomers } from '../customers/store.js';
+import { citiesOf, findCustomer, listCustomers } from '../customers/store.js';
 import { listEmailsOfOrder } from '../emails/store.js';
+import { notFound } from '../http/errors.js';
 import { formWhole, type Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
 import { totalsOf } from '../pricing/totals.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
+import { shippingZone } from '../shared/shipping-zone.js';
 import { ordersCsv } from './csv.js';
 import { filterByStatus, parseStatusFilter } from './filter.js';
 import { readLine, readNewOrder, readShipment } from './input.js';
@@ -158,6 +160,9 @@ export const orderRoutes: Route[] = [
     handle: async ({ pool, id, account }) => {
       await assertOrderOf(pool, account, id);
       const order = await getOrder(pool, id);
+      const customer = await findCustomer(pool, order.customerId);
+      // The order query joins the customer, so this does not happen; the page never shows a made-up zone.
+      if (!customer) throw notFound('Customer');
       const returns = await listReturnRows(pool, id);
       // A customer's view has no product list and no e-mail section.
       const staff = isCustomer(account)
@@ -166,7 +171,9 @@ export const orderRoutes: Route[] = [
       // An invoiced order shows the shipping of its invoice, so an invoice made under an older rule keeps it.
       const shipping = await invoiceShippingByOrder(pool, [id]);
       const mayCancelPlaced = account?.role === 'admin';
-      return { page: orderPage(order, totalsOf(order.lines, shipping.get(id) ?? null), returns, staff, mayCancelPlaced) };
+      const totals = totalsOf(order.lines, shipping.get(id) ?? null);
+      const zone = shippingZone(customer.country, customer.postcode);
+      return { page: orderPage(order, totals, returns, staff, mayCancelPlaced, zone) };
     },
   },
   {
