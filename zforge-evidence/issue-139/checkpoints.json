@@ -1,0 +1,44 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "The advisor is rate-limited.",
+    "summary": "",
+    "at": "2026-12-26T07:02:54.275Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: most of the feature exists; the spec names the two gaps (button, byte order mark) and is testable. Notes: check raw bytes, locale assumption unconfirmed. Changed: criterion 1 now states how the button look is checked; locale stays an open question for the spec gate.",
+    "at": "2026-12-26T07:03:48.420Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "APPROVE on the redraft: button-styled link, file unchanged, no byte order mark. Changed: restored acceptance criteria for the file's columns, rows, access and headers; byte order mark check is on raw bytes; criterion 3 names form and button elements.",
+    "at": "2026-12-26T07:13:26.003Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approved the plan. On its earlier advice the plan has a raw bytes test for the byte order mark, a page query check and button tests per role. One wording fix made about repeated role runs.",
+    "at": "2026-12-26T07:22:46.955Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "APPROVE: the diff matches the plan, the assertions behind all seven criteria were read, the recorded test and build run passed, and the security review covers the required items. Formula-like customer names in the CSV are pre-existing and out of scope, noted for the approver.",
+    "at": "2026-12-26T07:40:44.919Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "APPROVE: evidence verify reports complete; only a link class and a CSS rule change in application code, with no migration, dependency, setting, API or data change, and a revert rolls it back. Browser look and opening in Excel are not verified; formula-like names in the CSV are pre-existing.",
+    "at": "2026-12-26T07:41:02.248Z",
+    "verdict": "approve"
+  }
+]
