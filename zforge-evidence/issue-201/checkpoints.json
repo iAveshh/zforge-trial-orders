@@ -12,5 +12,19 @@
     "summary": "Advisor found the plan sound, covering all four criteria. Changes made: confirmed POST /api/warehouses answers 201, added a heading-presence assertion before the position checks, added the attribution line to the commit step.",
     "at": "2026-12-26T18:54:25.316Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: the two changed files meet all four spec criteria with a test each, the sum uses the same rows as the table, review and security notes match the code, and the recorded test and build run passed.",
+    "at": "2026-12-26T19:36:33.457Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve: evidence is complete; the change is display-only with no data, schema, dependency or config change; the sandbox deploy keeps no state and a revert rolls it back.",
+    "at": "2026-12-26T19:36:47.489Z",
+    "verdict": "approve"
   }
 ]
