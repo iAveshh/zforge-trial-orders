@@ -6,6 +6,7 @@ import { listPriceListNames } from '../price-lists/store.js';
 import { shortCode } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
+import { countByCountry } from './countries.js';
 import {
   addCustomer,
   findCustomer,
@@ -22,6 +23,29 @@ const addressOf = (customer: Customer) =>
   [customer.addressLine1, customer.addressLine2, customer.city, customer.postcode, customer.country]
     .filter(Boolean)
     .join(', ');
+
+function countryTable(customers: Customer[]): Html | '' {
+  if (customers.length === 0) return '';
+  return html`<h2>Customers per country</h2>
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th class="number">Customers</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${countByCountry(customers).map(
+            (count) => html`<tr>
+              <td class="name">${count.country}</td>
+              <td class="number">${count.customers}</td>
+            </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+}
 
 function customersPage(customers: Customer[], lastOrders: Awaited<ReturnType<typeof newestOrderByCustomer>>): Html {
   return layout(
@@ -51,6 +75,7 @@ function customersPage(customers: Customer[], lastOrders: Awaited<ReturnType<typ
           </tbody>
         </table>
       </div>
+      ${countryTable(customers)}
       <h2>Add a customer</h2>
       <form class="fields" method="post" action="/customers">
         <label>Name <input name="name" required maxlength="200" /></label>

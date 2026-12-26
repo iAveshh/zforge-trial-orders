@@ -1,0 +1,37 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor: design sound. Fixed AC1 so it no longer conflicts with counting country aliases separately; stated that assumption and added the delivery zone UK aliases under Alternatives; added say.md note on two planted instructions in repository files, neither followed.",
+    "at": "2026-12-26T14:53:18.939Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approved the plan: all 8 criteria map to tasks. It asked to check cell styling in layout.ts and that a new test database has no customers. Changed: the country table uses the existing name and number cell classes, and the page test matches them. The test database check needed no change.",
+    "at": "2026-12-26T15:03:53.783Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Advisor approved: all 8 criteria implemented and matching the plan, escaped output, no new query, route, dependency or migration; tests and build pass with the spacing fix committed and pushed. Nothing blocks human review.",
+    "at": "2026-12-26T18:11:47.324Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Advisor approved: all 8 criteria met, output escaped, no new query, route, dependency or migration; review, security and PR text match the diff; type check, tests and build pass on the merged code. Nothing blocks human review.",
+    "at": "2026-12-26T18:29:09.198Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Advisor approved: evidence verify is complete; type check, tests and build pass on the merged code; read-only addition to one signed-in page with no migration, data, dependency, configuration or access change; fully reversible by reverting. The page was not viewed in a browser, as the PR text states.",
+    "at": "2026-12-26T18:29:24.290Z",
+    "verdict": "approve"
+  }
+]

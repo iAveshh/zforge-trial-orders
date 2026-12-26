@@ -126,7 +126,8 @@ describe('customers list short codes', () => {
 
   it('shows the header cells Name, Short, Email, Address, Last order in that order', async () => {
     const response = await app.get('/customers');
-    const headers = [...response.text.matchAll(/<th>([^<]*)<\/th>/g)].map((match) => match[1]);
+    const table = /<table>[\s\S]*?<\/table>/.exec(response.text)![0];
+    const headers = [...table.matchAll(/<th>([^<]*)<\/th>/g)].map((match) => match[1]);
     expect(headers).toEqual(['Name', 'Short', 'Email', 'Address', 'Last order']);
   });
 
