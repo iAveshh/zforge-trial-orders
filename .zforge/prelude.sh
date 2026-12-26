@@ -311,6 +311,40 @@ ckpt_confirm() {
   if [ -f "$before" ]; then cp -- "$before" "$EV/checkpoints.json" || :; else echo '[]' > "$EV/checkpoints.json" || :; fi
   return 1
 }
+# The agent's own comment: it writes zforge-work/say.md and trusted code posts it. say_take copies it after the agent has
+# ended and before work_close; only a small regular file (no link, no pipe) is read.
+say_take() {
+  local f=zforge-work/say.md copy="$RUNS/say-$ITER.md"
+  SAY=""
+  if [ ! -e "$f" ] && [ ! -L "$f" ]; then return 0; fi
+  rm -f -- "$copy"
+  if [ -L zforge-work ] || [ -L "$f" ] || [ ! -f "$f" ] || [ "$(stat -c %h -- "$f" 2> /dev/null)" != 1 ] \
+    || ! dd if="$f" of="$copy" iflag=nofollow,nonblock bs=512 count=40 status=none 2> /dev/null || [ "$(wc -c < "$copy")" -gt 20000 ]; then
+    echo "::warning::zforge-work/say.md was not posted: it must be a regular file of at most 20,000 bytes"
+    return 0
+  fi
+  SAY="$copy"
+}
+# A person's /zforge fix: the agent's answers, copied as say_take copies (nothing that is not a small regular file).
+answers_take() {
+  local f=zforge-work/review/answers.json
+  rm -f -- "$RUNS/answers-$ITER.json"
+  [ -n "${HUMAN_FIX:-}" ] && [ -z "${CI_FIX_RUN:-}" ] || return 0
+  if [ -L zforge-work ] || [ -L zforge-work/review ] || [ -L "$f" ] || [ ! -f "$f" ] || [ "$(stat -c %h -- "$f" 2> /dev/null)" != 1 ]; then return 0; fi
+  dd if="$f" of="$RUNS/answers-$ITER.json" iflag=nofollow,nonblock bs=512 count=200 status=none 2> /dev/null || rm -f -- "$RUNS/answers-$ITER.json"
+}
+# A trusted commit on the remote tip (its tree, pushed with a lease, as cmd_claim does it) with the trailer lines $2. The
+# first gives a claim back: the claim then does not count.
+give_back() {
+  local tip commit
+  fresh_repo
+  tip="$(own_sha)" || return 1
+  fgit fetch -q --no-tags "$ORIGIN_URL" "+refs/heads/zforge/$ID:refs/remotes/tip" || return 1
+  [ "$(fgit rev-parse refs/remotes/tip)" = "$tip" ] || return 1
+  commit="$(printf 'zforge: %s for %s\n\n%s\n' "$1" "$ID" "$2" | GIT_AUTHOR_NAME=zforge-bot GIT_AUTHOR_EMAIL=zforge-bot@zforge.invalid \
+    GIT_COMMITTER_NAME=zforge-bot GIT_COMMITTER_EMAIL=zforge-bot@zforge.invalid fgit commit-tree "$tip^{tree}" -p "$tip")" || return 1
+  fgit push -q --force-with-lease="refs/heads/zforge/$ID:$tip" "$ORIGIN_URL" "$commit:refs/heads/zforge/$ID" || return 1
+}
 EV="zforge-evidence/$ID"
 RUNS="$RUNNER_TEMP/zforge-runs"
 mkdir -p "$RUNS"
@@ -2138,7 +2172,7 @@ net_acl_tools() {
 }
 net_lock_tools() {
   local -A mount=()
-  local list d r mp type opts me a out n NET_UNDER NET_BAD NET_OPEN
+  local list d r mp type opts me a out n rc i look bad pids t0=$SECONDS t1 t2 t3 NET_UNDER NET_BAD NET_OPEN
   local -A seen=() NET_TO=()
   local skip=("${NET_LOCK_SKIP[@]}" "$RUNNER_TEMP/home-zforge-agent" "$RUNNER_TEMP/home-zforge-code" "$WORKTREE")
   local roots=("${NET_LOCK_ROOTS[@]}") prune=() at=() dirs=()
@@ -2177,18 +2211,38 @@ net_lock_tools() {
   for d in "${skip[@]}"; do prune+=(-path "$d" -o); done
   NET_UNDER="$(printf '%s\n' "${roots[@]}")"
   at=("${roots[@]}" -xdev -ignore_readdir_race \( "${prune[@]}" -false \) -prune -o ! -type l ! -type s ! -type b ! -type c)
+  t1=$SECONDS
   net_lock_acls "${at[@]}" -type d || return 1
+  t2=$SECONDS
   me="$(id -un)"
   # Its exit status says nothing that the three looks below do not.
   sudo -n find -P "${at[@]}" -perm -o=w \( -user "$NET_LOCK_FROM" -exec chown -h -- "$me" {} + -o -true \) -exec chmod o-w -- {} + || true
+  t3=$SECONDS
+  # The three looks only read, so they run at the same time. Their output goes to a folder of the runner's user alone (700).
+  # Each is waited for by its pid, also after one failed; its status and its whole output must be good.
+  look="$(mktemp -d "$RUNNER_TEMP/look.XXXXXX")" || return 1
   # As root: also what an account can reach by name in a folder it cannot list.
-  out="$(sudo -n bash -c "$NET_RUN" sh "$NET_GONE" 5 "$NET_UNDER" find -P "${at[@]}" -perm -o=w -print)" || return 1
-  [ "$out" = FXDONE ] || { echo "::error::still writable by every account: $(tr '\n' ' ' <<< "$out")"; return 1; }
+  sudo -n bash -c "$NET_RUN" sh "$NET_GONE" 5 "$NET_UNDER" find -P "${at[@]}" -perm -o=w -print > "$look/root" &
+  pids=("$!")
   # As each account (-writable asks access(2), so ACLs count), after a check that it is in no other group.
   for a in zforge-code zforge-agent; do
-    out="$(sudo -n -u "$a" -- bash -c 'g="$(id -Gn)"; [ "$g" = "$1" ] || { echo "groups: $g"; exit 0; }; shift; exec bash -c "$@"' sh "$a" "$NET_RUN" sh "$NET_GONE|Permission denied" 5 "$NET_UNDER" find -P "${at[@]}" -writable -print)" || return 1
-    [ "$out" = FXDONE ] || { echo "::error::the account $a is in another group or can still write: $(tr '\n' ' ' <<< "$out")"; return 1; }
+    sudo -n -u "$a" -- bash -c 'g="$(id -Gn)"; [ "$g" = "$1" ] || { echo "groups: $g"; exit 0; }; shift; exec bash -c "$@"' sh "$a" "$NET_RUN" sh "$NET_GONE|Permission denied" 5 "$NET_UNDER" find -P "${at[@]}" -writable -print > "$look/$a" &
+    pids+=("$!")
   done
+  bad="" i=0
+  for a in root zforge-code zforge-agent; do
+    rc=0
+    wait "${pids[i]}" || rc=$?
+    i=$((i + 1))
+    out="$(cat -- "$look/$a")" || rc=1
+    if [ "$rc" -eq 0 ] && [ "$out" = FXDONE ]; then continue; fi
+    bad=1
+    if [ "$a" = root ]; then echo "::error::still writable by every account: $(tr '\n' ' ' <<< "$out")"
+    else echo "::error::the account $a is in another group or can still write: $(tr '\n' ' ' <<< "$out")"; fi
+  done
+  rm -rf -- "$look"
+  echo "network limit, seconds per part: tool folders $((t1 - t0)), default ACLs $((t2 - t1)), repair $((t3 - t2)), the three looks together $((SECONDS - t3))"
+  [ -z "$bad" ]
 }
 net_setup_run() {
   local m="$1" u h hosts
