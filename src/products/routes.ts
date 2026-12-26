@@ -1,7 +1,7 @@
 import type { Route } from '../http/router.js';
 import { formWhole, readText, type Fields } from '../http/input.js';
 import { invalid } from '../http/errors.js';
-import { formatCents, formatListPrice, parseHundredths } from '../shared/text.js';
+import { formatCents, formatListPrice, formatWeight, parseHundredths } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import { readBarcode } from './barcode.js';
@@ -53,7 +53,7 @@ function productsPage(products: Product[], search: string): Html {
               <th class="number">Stock</th>
               <th class="number">Available</th>
               <th class="number">Reorder level</th>
-              <th class="number">Weight (g)</th>
+              <th class="number">Weight</th>
             </tr>
           </thead>
           <tbody>
@@ -66,7 +66,7 @@ function productsPage(products: Product[], search: string): Html {
                 <td class="number">${product.stock}</td>
                 <td class="number">${product.available}</td>
                 <td class="number">${product.reorderLevel}</td>
-                <td class="number">${product.weightGrams}</td>
+                <td class="number">${formatWeight(product.weightGrams)}</td>
               </tr>`,
             )}
           </tbody>
