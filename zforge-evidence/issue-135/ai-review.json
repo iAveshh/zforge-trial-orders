@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "9ca02b960f67a839fef5aadf377457ef75a36f544890081a9911ce5066fb2437",
-  "at": "2026-12-26T07:49:15.908Z",
+  "round": 2,
+  "codeSig": "1939dc9ef7e3b3f3a35847cf698de3de8c84dface59737fcb2caf0be4ed06d58",
+  "at": "2026-12-26T10:46:45.678Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -24,25 +24,38 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "1939dc9ef7e3b3f3a35847cf698de3de8c84dface59737fcb2caf0be4ed06d58",
+      "at": "2026-12-26T10:46:45.678Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires the second working day before 12:00:00 UTC on a working day. src/orders/delivery.ts:16 picks 2 days when getUTCHours() &lt; 12 on Monday to Friday. Cases 'Friday morning gives Tuesday' (10:00) and 'the last second before noon' (11:59:59) assert 2026-03-10 and passed. Not triable live: the server clock stood on a Saturday.",
+      "evidence": "Requires the second working day before 12:00:00 UTC on a working day. src/orders/delivery.ts:16 picks 2 days when getUTCHours() &lt; 12 on Monday to Friday. Cases 'Friday morning gives Tuesday' (10:00) and 'the last second before noon' (11:59:59) assert 2026-03-10 and passed. Not tried live: the server clock stood on a Saturday.",
       "by": "test"
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires the third working day at or after 12:00:00 UTC on a working day. Cases 'noon is not before noon' (12:00:00) and 'Friday afternoon gives Wednesday' (15:00) assert 2026-03-11 and passed. Not triable live: the server clock stood on a Saturday.",
+      "evidence": "Requires the third working day at or after 12:00:00 UTC on a working day. Cases 'noon is not before noon' (12:00:00) and 'Friday afternoon gives Wednesday' (15:00) assert 2026-03-11 and passed. Not tried live: the server clock stood on a Saturday.",
       "by": "test"
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires the third working day for a weekend order. Placed Saturday 2026-12-26 at 07:48 UTC: answered 200 with deliveryDate 2026-12-30, the third working day. The spec's own example, Saturday 2026-03-07 10:00 giving 2026-03-11, and the Saturday afternoon and Sunday cases passed in test/delivery.test.ts.",
+      "evidence": "Requires the third working day for a weekend order. Placed Saturday 2026-12-26 at 10:46 UTC: answered 200 with deliveryDate 2026-12-30, the third working day. The spec's example (Saturday 2026-03-07 10:00 gives 2026-03-11) and the Saturday afternoon and Sunday cases passed in test/delivery.test.ts.",
       "by": "live",
       "answered": [
         200
@@ -51,7 +64,7 @@
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires stored dates to stay. After order 1 was shipped and order 2 was placed 20 times at once, both still read 2026-12-30. By reading: the only write of delivery_date in src, scripts and db is in placeOrder (src/orders/store.ts:258), which refuses an order that is not a draft; the diff adds no migration or job. An order placed under the old code was not tried.",
+      "evidence": "Requires stored dates to stay. Order 1 still read 2026-12-30 after it was shipped. By reading: the only write of delivery_date in src, scripts and db is in placeOrder (src/orders/store.ts:307), which refuses an order that is not a draft; the diff adds no migration or job. An order placed under the old code was not tried.",
       "by": "live",
       "answered": [
         200
@@ -68,6 +81,6 @@
     "needed": true,
     "why": "the changed function runs inside the write that places an order, which two people can send at once",
     "by": "burst",
-    "evidence": "20 simultaneous POST /api/orders/2/place: one 200, nineteen 409, no 5xx or timeout, slowest 74 ms; read back: one delivery date and one placed e-mail. The changed function is pure and holds no shared state."
+    "evidence": "20 simultaneous POST /api/orders/2/place: one 200, nineteen 409, no 5xx or timeout, slowest 98 ms; read back: order 2 placed once with delivery date 2026-12-30. The changed function is pure and holds no shared state."
   }
 }
