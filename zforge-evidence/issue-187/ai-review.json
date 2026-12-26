@@ -40,9 +40,10 @@
       }
     }
   ],
+  "prSha": "f79886b332d5cefd9c54553f46312307264e7126403bae64a30783cf1ac74dd0",
   "load": {
     "needed": false,
     "why": "The change only formats an already loaded number as text on GET /products (a pure function, src/shared/text.ts:13); it adds no query, write, lock or shared state. Checked by reading the code."
   },
-  "prSha": "f79886b332d5cefd9c54553f46312307264e7126403bae64a30783cf1ac74dd0"
+  "dismissReadTo": 8096135255
 }
