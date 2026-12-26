@@ -26,5 +26,19 @@
     "summary": "Revised plan approved after small edits. Redraft fits store.ts on main: payInvoice keeps chargeFn, customer read, try/catch and logs the open cents; payInvoices writes one payment-failed line per share. Applied: 404 cases assert Invoice not found again; console.error spies restored and silenced in the cannot-record case; checked CUSTOMER values do not collide with amounts in the lines.",
     "at": "2026-12-26T08:31:19.473Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: complete and safe for human review. Locking, refusal order, split, commit of failed attempts and all acceptance criteria checked against diff and tests; recorded test and build run passed. Added to security.md that the shared 500 handler logs a thrown provider error, as before.",
+    "at": "2026-12-26T08:56:42.173Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve: evidence complete and verified. Migration 022 changes no rows but the dropped unique index cannot be restored once an invoice has two succeeded payments. Old instances must be stopped before part payments are used, since old code charges the whole total. Fix forward, keep the 022 file. Risks are disclosed in pr.md.",
+    "at": "2026-12-26T08:57:06.199Z",
+    "verdict": "approve"
   }
 ]
