@@ -19,5 +19,19 @@
     "summary": "Approve: plan covers all five criteria and the handler follows the ownership check of the order page. One correction made: the unknown-id test also fails before the route exists, because an unmatched path answers Page not found, so the expected result of Task 1 step 3 was fixed. Access-gate test checked for other dependencies, none found.",
     "at": "2026-12-26T07:40:14.656Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: all five criteria are met and tested, the handler checks ownership before reading, changed files match the plan, recorded tests and build passed. Customers newly see agreed and normal price on uninvoiced orders, as the approved spec states; no blocking concern.",
+    "at": "2026-12-26T08:10:19.488Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve: evidence is complete and verify passes; one read-only route with tested ownership check, no migration, dependency or config change, rollback is a revert. The customer view of agreed and normal price on uninvoiced orders is accepted in the spec and named in pr.md.",
+    "at": "2026-12-26T08:10:39.013Z",
+    "verdict": "approve"
   }
 ]
