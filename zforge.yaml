@@ -61,6 +61,10 @@ aiReview:
   rules:
     - paths: ["src/**"]
       check: "Check each criterion in the running application, signed in. Its log (app.log) lists one made-up account and a ready Cookie header for each role. They exist only for this review, on a database that is thrown away, so they are not secrets: send the Cookie header with review http."
+# Zforge waits for the project's own check before a deploy.
+ci:
+  enabled: true
+  requiredChecks: [test]
 network:
   mode: report
 telemetry:
