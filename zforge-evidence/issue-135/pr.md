@@ -14,7 +14,7 @@ Not built yet. Plan: tests for both sides of the 12:00 UTC cut-off, weekends and
 
 ## Risk and rollback
 
-The ticket's rule and its morning example disagree: for Friday 6 March 2026 at 10:00 UTC the rule gives Tuesday 10 March, the example says Monday 9 March. The plan follows the rule. Rollback is a revert; orders placed in the meantime keep their date.
+The requester decided that the written rule holds: an order placed on Friday 6 March 2026 at 10:00 UTC is delivered on Tuesday 10 March, not on the Monday shown in the ticket's example. Rollback is a revert; orders placed in the meantime keep their date.
 
 ## Out of scope
 

@@ -4,7 +4,7 @@
 
 The carrier now comes twice a day, so an order placed in the morning leaves the same day. The order desk still gives every order the third working day after it is placed, whatever the time.
 
-**The ticket contradicts itself for morning orders.** Its rule says the second working day after the day of placing, which for Friday 6 March 2026 at 10:00 UTC is Tuesday 10 March. Its example says Monday 9 March, which is the first working day after. This spec follows the written rule (Tuesday 10 March). Please confirm before approving; see "Open questions".
+**Decided by the requester (2026-12-26, `/zforge revise`):** the ticket's written rule is right. An order placed on Friday 6 March 2026 at 10:00 UTC is delivered on Tuesday 10 March 2026. The Monday 9 March in the ticket's example was a mistake.
 
 ## Goals
 
@@ -30,7 +30,7 @@ The delivery rule in `README.md` is updated. Tests in `test/delivery.test.ts` co
 
 ## Alternatives
 
-- Follow the example instead of the rule (morning orders get the next working day, Friday to Monday). Not chosen: it contradicts the rule stated first, and it would promise delivery a day earlier. A date that is too late does less harm than a promise the carrier cannot keep. It is a one-number change if the requester wants it.
+- Deliver morning orders on the first working day after (Friday to Monday), as the ticket's example had it. Rejected: the requester decided that the written rule is right.
 - Cut-off in local time. Not chosen: the ticket says UTC.
 
 ## Acceptance criteria
@@ -43,16 +43,15 @@ The delivery rule in `README.md` is updated. Tests in `test/delivery.test.ts` co
 
 ## Risks and rollback
 
-- If the example, not the rule, is what was meant, morning orders would be promised one day later than the carrier can do. This is settled at the spec gate.
 - Orders placed after the change is deployed follow the new rule, including drafts created before it.
 - The cut-off is in UTC, so in local time it moves with daylight saving.
+- The ticket text still shows Monday 9 March in its example. The decision above and the acceptance criteria here replace it.
 - Rollback: revert the commit. Orders placed in the meantime keep the date they were given.
 
 ## Assumptions
 
-- The written rule (criterion 1 of the ticket) is right and the morning example's date, Monday 9 March, is a mistake.
 - Orders already placed means those with a stored delivery date.
 
 ## Open questions
 
-- Should an order placed on Friday 6 March 2026 at 10:00 UTC be delivered on Tuesday 10 March (the rule, assumed here) or on Monday 9 March (the example)? If Monday, the rule becomes "the first working day after" for morning orders.
+None
