@@ -4,12 +4,8 @@ import { lineNetCents } from '../pricing/totals.js';
 import { formatCents } from '../shared/text.js';
 import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
-<<<<<<< 8a18eb1810f91a30b63abfdface72c631fa4d818
 import { openCents, paidCentsOf } from './open.js';
-import type { Invoice, Payment } from './store.js';
-=======
 import { customerLines, type Invoice, type Payment } from './store.js';
->>>>>>> 49823a8ceb67002366a973d78988cd9178305d67
 
 /** The invoice page. A customer's view has no pay form: a customer pays nothing through this application. */
 export function invoicePage(
@@ -19,13 +15,10 @@ export function invoicePage(
   payments: Payment[],
   customerView = false,
 ): Html {
-<<<<<<< 8a18eb1810f91a30b63abfdface72c631fa4d818
   const paid = paidCentsOf(payments);
   const open = openCents(invoice, paid);
-=======
   // The carrier asks for the country in capitals. Only this page: the printed papers share customerLines.
   const address = customerLines({ ...customer, country: customer.country.toUpperCase() });
->>>>>>> 49823a8ceb67002366a973d78988cd9178305d67
   return layout(
     `Invoice ${invoice.number}`,
     html`<dl>
