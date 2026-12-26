@@ -143,7 +143,7 @@ describe('customers page, queries and unchanged parts', () => {
     const shown = [...page.matchAll(/href="\/customers\/(\d+)"/g)].map((match) => Number(match[1]));
     expect(shown).toEqual(listed.map((customer) => customer.id));
     expect(page).toContain('<form class="fields" method="post" action="/customers">');
-    const keys = ['addressLine1', 'addressLine2', 'city', 'country', 'email', 'id', 'name', 'postcode', 'priceListId'];
+    const keys = ['addressLine1', 'addressLine2', 'city', 'country', 'email', 'id', 'name', 'phone', 'postcode', 'priceListId'];
     for (const customer of listed) expect(Object.keys(customer).sort()).toEqual(keys);
   });
 });

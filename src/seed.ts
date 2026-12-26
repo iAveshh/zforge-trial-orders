@@ -26,6 +26,7 @@ const PRODUCTS = [
 const customer = (name: string, email: string, addressLine1: string, city: string, postcode: string) => ({
   name,
   email,
+  phone: '',
   addressLine1,
   addressLine2: '',
   city,

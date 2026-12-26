@@ -1,0 +1,124 @@
+{
+  "round": 2,
+  "codeSig": "dbeb747474cd95240f1a6d267ab5136a43834718bcbdd5ef152553f6b96bc539",
+  "at": "2026-12-26T19:30:44.639Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-phone-personal-data",
+      "severity": "decision",
+      "file": "db/migrations/023_customer_phone.sql",
+      "title": "Is it accepted that customer phone numbers are kept with no end date and no way to remove them?",
+      "body": "This change stores a new piece of personal data. What: a customer's phone number, as free text of up to 40 characters, so staff can type other text in it too. Where: in plain text in `customers.phone`. How long: with no limit; the app has no way to change or delete a customer, so a wrong or withdrawn number can only be removed in the database. Who can read it: every signed-in admin and staff account, on `/customers` and in `GET /api/customers`; customer accounts are refused (403). It does not reach the request log, emails, invoices or the invoice service.\n\nThe spec names the readers under Risks and says that editing is out of scope, but neither the non-goals nor a recorded answer settles how long the number is kept or how it is removed.\n\nOptions:\n1. Accept it as built: the same treatment as the email and address already stored, with removal by hand in the database.\n2. Accept it now and open a follow-up ticket to edit or clear a customer's phone.\n3. Require a way to clear the number, or a retention rule, before this is merged.",
+      "status": "open",
+      "evidence": "db/migrations/023_customer_phone.sql:2 `ALTER TABLE customers ADD COLUMN phone text NOT NULL DEFAULT '';`. In src the only UPDATE of customers sets price_list_id (src/customers/store.ts:44) and there is no DELETE of customers. GET /api/customers answered 200 with the phones to staff and 403 to a customer account.",
+      "line": 2,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 5,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "dbeb747474cd95240f1a6d267ab5136a43834718bcbdd5ef152553f6b96bc539",
+      "at": "2026-12-26T19:23:24.751Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "dbeb747474cd95240f1a6d267ab5136a43834718bcbdd5ef152553f6b96bc539",
+      "at": "2026-12-26T19:30:44.639Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires 201 with the phone, and the list to return it. Sent ' +44 (0)1632 960123 ': 201 with phone '+44 (0)1632 960123'; GET /api/customers then returned the same phone for id 2. The passing test 'stores and returns %j' also covers 1 and 40 characters.",
+      "by": "live",
+      "answered": [
+        201,
+        400
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires 201 with phone \"\" for a missing, empty or blank phone. Without the key: 201, phone \"\" (id 3). With three spaces: 201, phone \"\" (id 4). The empty string is covered by the passing test 'answers an empty phone for %j'.",
+      "by": "live",
+      "answered": [
+        201,
+        400
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires 400 invalid_input above 40 characters after trimming with no customer added, and 40 accepted. 41 characters: 400 invalid_input, and the list has no 'Rev FortyOne'. 40 characters with spaces around them: 201, stored trimmed (id 5).",
+      "by": "live",
+      "answered": [
+        201,
+        400
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "The form on GET /customers has a Phone input with maxlength 40 and no required. POST /customers with 01632 960999: 303 and stored (id 7); with an empty phone: 303 and stored as \"\" (id 8); with 41 characters: 400 and no customer added. A missing phone is covered by the passing test case 'Form Missing'.",
+      "by": "live",
+      "answered": [
+        303,
+        400
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires a Phone column with markup shown as text. The page answers 200 with a Phone header after Email and the phone in each row; the value with a b tag around 1 is sent escaped, with &lt; and &gt;.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "The test inserts a customer at migration 022, runs 023 and asserts phone ''. In test/customer-phone.test.ts, 'gives a customer stored without one an empty phone' and 'shows an empty cell for a customer stored without a phone' assert the API value and the empty cell. All passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "The test imports a CSV with the current header and asserts added 1, skipped none and phone ''. HEADER in src/customers/import.ts:7 has no phone and is not changed. test/customers-import.test.ts and test/customers-import-command.test.ts passed too.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "adds a value to the insert of a customer, a write that several people can send at once",
+    "by": "burst",
+    "evidence": "40 POST /api/customers at once: all 201, slowest 98 ms, ready URL at most 26 ms during the burst; the list then held 40 new rows (ids 9 to 48), each with its phone. It is one INSERT with no read before it and no new lock."
+  },
+  "prSha": "c2611c919b93645319214d5067e7d42f84327f24937881d46754b6389da68595"
+}

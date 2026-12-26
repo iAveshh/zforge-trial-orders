@@ -88,7 +88,7 @@ describe('customers page, sort by city', () => {
     const sorted = (await app.get('/api/customers?sort=city')).json.customers;
     expect(sorted).toEqual(plain);
     expect(onlyOurs(plain.map((customer) => customer.id as number))).toEqual(idsOf(BY_NAME));
-    const keys = ['addressLine1', 'addressLine2', 'city', 'country', 'email', 'id', 'name', 'postcode', 'priceListId'];
+    const keys = ['addressLine1', 'addressLine2', 'city', 'country', 'email', 'id', 'name', 'phone', 'postcode', 'priceListId'];
     for (const customer of plain) expect(Object.keys(customer).sort()).toEqual(keys);
   });
 
