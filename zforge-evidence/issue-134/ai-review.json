@@ -1,0 +1,141 @@
+{
+  "round": 1,
+  "codeSig": "911a8db24444b2776e8099afeea0abcdefa1be74d0033403959db9ab0706f1c8",
+  "at": "2026-12-26T08:27:03.423Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-draft-cancelled",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should draft or cancelled orders be left out of the Last order column?",
+      "body": "Open question 1 of zforge-evidence/issue-134/spec.md. The change counts orders of every status, following the ticket's words \"the newest order\". Sales uses the column to find customers who have not ordered for a while, so a recent draft or cancelled order makes a lapsed customer look active.\n\nOptions:\n- A: keep counting every status (as built, criterion 5).\n- B: leave out cancelled orders only.\n- C: count only placed and shipped orders, so the column shows the last real purchase.\n\nB and C change criterion 5, the query and its tests.",
+      "status": "open",
+      "criterion": 5,
+      "evidence": "src/orders/store.ts:129-130 has no status condition. On the running app, POST /api/orders/3/cancel answered 200 with status cancelled, and GET /customers still showed &lt;a href=\"/orders/3\">2026-12-26&lt;/a> for that customer, whose other order was a draft.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-old-order-history",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Will the old system's order history, or last order dates, be brought over?",
+      "body": "Open question 2 of zforge-evidence/issue-134/spec.md. The spec assumes the old address book brings customers only. About 10,000 imported customers would then all show none, even those who ordered recently in the old system, and Sales could not tell them from customers who never ordered.\n\nOptions:\n- A: accept none for imported customers, and tell Sales what it means.\n- B: import the old order history (a separate ticket).\n- C: import only each customer's last order date (a separate ticket; the column would need to show a date with no order to link to).",
+      "status": "open",
+      "criterion": 3,
+      "evidence": "src/customers/routes.ts:48 shows 'none' for every customer with no row in orders; the spec's assumptions say \"The old system's address book brings customers only, not their orders.\"",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-paging-search",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the customers page get paging or search before about 10,000 customers arrive?",
+      "body": "Open question 3 of zforge-evidence/issue-134/spec.md. The page lists every customer at once, as it did before this change. With about 10,000 customers it will be long, and it now also reads all orders once per view. The load time at that size was not measured, neither by the builder nor in this review.\n\nOptions:\n- A: accept one long page for now (as built).\n- B: open a separate ticket for paging or search, to be done before the import.\n- C: open that ticket, but decide after the import, once the real load time is known.",
+      "status": "open",
+      "evidence": "src/customers/store.ts:70 reads all customers with no LIMIT, and src/orders/store.ts:129-130 reads all orders. The PR description lists \"the load time of the page with about 10,000 customers\" as not verified.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 7,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "911a8db24444b2776e8099afeea0abcdefa1be74d0033403959db9ab0706f1c8",
+      "at": "2026-12-26T08:27:03.423Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires a column headed Last order. The page answers 200 to admin and staff with &lt;th>Last order&lt;/th> as the last header cell.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires the UTC day of the most recently created order, linked, ties by higher id. The test sets 23:30Z on the newest order, which has the lower id, and expects its day and link. \"takes the higher id on equal creation times\" covers ties. Live, a customer with orders 1 and 3 showed 2026-12-26 linked to /orders/3, which answered 200.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires none with no link for a customer without orders. Customer 1, with no orders, showed &lt;td class=\"last-order\">none&lt;/td>.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires that no other customer's order appears. Orders 1 and 3 belonged to customer 2 and order 2 to customer 3: the cells linked to /orders/3 and /orders/2, and customer 1 showed none. The rows are matched by customer id (src/customers/routes.ts:42).",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires that a newest draft or cancelled order counts. Order 3 was shown for customer 2 while it was a draft, and again after POST /api/orders/3/cancel set it to cancelled.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires the same number of queries with one customer as with several. The test counts the pool queries of the page with one and with four customers, expects equal counts and exactly one query on orders. The route makes one call to newestOrderByCustomer (src/customers/routes.ts:156).",
+      "by": "test"
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Requires unchanged columns, row order, form and API. The API answered 200 with the same nine fields per customer and no order data. GET /customers kept Name, Short, Email, Address, the same row order (2, 3, 1, by name) and the add form; the diff does not touch listCustomers or the form.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Requires that a customer account is refused. With the customer session the page answered 403 not_allowed, \"Not allowed for a customer account\", and no customer data, which is what the criterion asks for.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "The change only reads and takes no lock or transaction, but each page view now uses two pool queries at once, one of them over all orders",
+    "by": "burst",
+    "evidence": "50 GET /customers and 50 POST /api/orders at once: 50 times 200, 50 times 201, no 5xx or timeout, slowest 167 ms; ready URL at most 72 ms during the burst (1 probe). This was a small database, not 10,000 customers"
+  }
+}
