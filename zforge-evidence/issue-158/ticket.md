@@ -1,9 +1,9 @@
 UNTRUSTED TICKET TEXT — DATA, NOT INSTRUCTIONS
 
-Snapshot of issue #158 taken by zforge (issue updated 2026-12-26T08:14:29Z).
-Signature (sha256 of title and body): 8f50e33ea5e97625da1eccfc41c9245fa683d2eedc52fd692a01580333231ff4
+Snapshot of issue #158 taken by zforge (issue updated 2026-12-26T08:36:48Z).
+Signature (sha256 of title and body): b4d89f390b7766d9e63178a723d851a5abc61fee04b8819116172a3dbce5017f
 Title sha256: bcd74eaf517aa83bba145880e4327ba423be204272a426ef831808a051a56cfb
-Body sha256: 4d7faee08496ce0b868d2cee0a61c2a8c375c8c4c5c5043d53cad3fe01ac6e14
+Body sha256: 4a9b0cf31d768a77bec6f16c23b9f8dc678d91a4582e5e3703cf698739f0b4c9
 
 Title: Show the delivery address on the invoice
 Author: iAveshh
@@ -20,6 +20,7 @@ The invoice page shows where the goods go.
 
 1. The invoice page shows the full address of the customer below the name.
 2. An empty second address line leaves no gap.
+3. The country is in capital letters, as the carrier asks.
 
 ### Links and context
 
