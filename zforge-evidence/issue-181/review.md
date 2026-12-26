@@ -1,6 +1,6 @@
 # Review of issue-181
 
-Reviewed the diff against the base branch (source, tests, docs, README) against the spec and the plan.
+Reviewed the diff against the base branch (source, tests, docs, README) against the spec and the plan, after the default branch was merged in.
 
 ## Spec compliance
 Each acceptance criterion is met and has a test in `test/order-note.test.ts`:
@@ -19,11 +19,15 @@ Each acceptance criterion is met and has a test in `test/order-note.test.ts`:
 - No dead code and no unrelated changes. No migration.
 - Docs: the endpoint and error rows are updated.
 
+## Merge with the other changes of this turn
+- issue-182 (remove a line from a draft) touches the same files. Its function, route and input names differ from those of this change. Both lock the order row and refuse with `not_draft`. The conflict resolution keeps both store functions, both input readers in the route imports and both calls in the API tables; the `not_draft` meaning now covers lines added or removed and the note. On the draft page the Remove column sits in the line table and the note form is separate. No rule of one spec contradicts the other.
+- issue-187 (weights in kilograms) changes the products page only; no overlap.
+
 ## Findings
 1. Missing space in the `readLine` declaration in `src/orders/input.ts`. Fixed and committed.
 2. Some test names in `test/order-note.test.ts` contained real line breaks from escape sequences. Renamed; fixed and committed.
 
 No open findings.
 
-## Verification of the fixes
-`bash scripts/test.sh` and `npm run build` passed after the fixes.
+## Verification
+`bash scripts/test.sh` and `npm run build` passed on the merged code in this verification.

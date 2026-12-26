@@ -21,10 +21,17 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review on the merged code: changeNote and removeLine each lock the order row, require draft and use parameterised SQL; neither note route is open to customers; all eight criteria tested; test script and build passed after the merge; no clash with issue-182 or issue-187; no migration or new dependency, rollback is a revert.",
+    "at": "2026-12-26T15:40:38.920Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "summary": "Evidence complete (evidence verify passed, pre-done recorded). Low deploy risk: no migration, dependency or configuration change; origin, sign-in and customer checks run centrally for the new routes. Rollback is a revert; an overwritten note cannot be recovered, as the spec accepts and pr.md discloses.",
-    "at": "2026-12-26T15:11:30.566Z",
+    "summary": "Evidence complete and nothing risky or irreversible: test script and build passed on the merged code, sandbox deploy with a temporary database only, no migration, new dependency or configuration change, rollback is a revert, new write routes closed to customers. A changed note keeps no history, as the spec accepts.",
+    "at": "2026-12-26T15:40:59.432Z",
     "verdict": "approve"
   }
 ]

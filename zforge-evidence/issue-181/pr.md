@@ -9,9 +9,10 @@ The note of an order could only be set when the order was made, so a typing erro
 - The note is trimmed and limited to 500 characters, with a browser line break counted as one. An empty note removes it.
 - Placed, shipped and cancelled orders refuse the change. Customers may not make it, also on their own drafts.
 - The API documentation and the README describe it.
+- The default branch, which brought removing a line from a draft, was merged in; both features are kept.
 
 ## How verified
-The test script (type check, vitest and pytest) and the build passed on the final code. The form was exercised through HTTP tests only; it was not tried in a real browser. No test races a note change against placing or cancelling; that relies on the order row lock.
+The test script (type check, vitest and pytest) and the build passed after the default branch was merged in. Live HTTP checks and a burst of simultaneous note, add-line, place and cancel requests ran before that merge and were not repeated; the burst did not include removing a line. The form was not tried in a real browser. No automated test races a note change against placing or cancelling; that relies on the order row lock.
 
 - AC1: test/order-note.test.ts, "holds the present note, escaped and without added whitespace, for admin and staff" and "saves the note of the form and redirects to the order, with CRLF stored as LF" - passed
 - AC2: test/order-note.test.ts, "saves the trimmed note of a draft through the API and answers the order" - passed
