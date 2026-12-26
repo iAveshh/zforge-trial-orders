@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "911a8db24444b2776e8099afeea0abcdefa1be74d0033403959db9ab0706f1c8",
-  "at": "2026-12-26T08:34:37.102Z",
+  "round": 3,
+  "codeSig": "1a2488bfa5f530ba01638a3c1964e4fea8b81cedda6a89a28de9903c6a898d1f",
+  "at": "2026-12-26T10:21:44.991Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -70,13 +70,26 @@
         "low": 0,
         "decision": 3
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "1a2488bfa5f530ba01638a3c1964e4fea8b81cedda6a89a28de9903c6a898d1f",
+      "at": "2026-12-26T10:21:44.991Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires a column headed Last order. The page answers 200 to staff with &lt;th>Last order&lt;/th> as the last header cell.",
+      "evidence": "Requires a column headed Last order. With the staff session the page answers 200 with &lt;th>Last order&lt;/th> as the last header cell.",
       "by": "live",
       "answered": [
         200,
@@ -86,13 +99,13 @@
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires the UTC day of the most recently created order, linked, ties by higher id. The test sets 23:30Z on the newest order, which has the lower id, and expects its day and link. \"takes the higher id on equal creation times\" covers ties. Live, customer 2 with orders 1 and 3 showed 2026-12-26 linked to /orders/3, which answered 200.",
+      "evidence": "Requires the UTC day of the most recently created order, linked, ties by higher id. The test puts 23:30Z on the newest order, which has the lower id, and expects its day and link; \"takes the higher id on equal creation times\" covers ties. Live, customer 2 with orders 1 and 3 showed 2026-12-26 linked to /orders/3, which answered 200.",
       "by": "test"
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires none with no link for a customer without orders. Customer 1, with no orders, showed &lt;td class=\"last-order\">none&lt;/td>.",
+      "evidence": "Requires none with no link for a customer without orders. Customer 1, with no orders, showed &lt;td class=\"last-order\">none&lt;/td> (200, staff session).",
       "by": "live",
       "answered": [
         200,
@@ -102,7 +115,7 @@
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires that no other customer's order appears. Orders 1 and 3 belonged to customer 2 and order 2 to customer 3: the cells linked to /orders/3 and /orders/2, and customer 1 showed none. Orders are looked up by customer id (src/customers/routes.ts:42).",
+      "evidence": "Requires that no other customer's order appears. Orders 1 and 3 belonged to customer 2 and order 2 to customer 3: their cells linked to /orders/3 and /orders/2, and customer 1 showed none. The lookup is by customer id (src/customers/routes.ts:42).",
       "by": "live",
       "answered": [
         200,
@@ -112,7 +125,7 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires that a newest draft or cancelled order counts. Order 3 was shown for customer 2 while it was a draft, and again after POST /api/orders/3/cancel answered 200 with status cancelled.",
+      "evidence": "Requires that a newest draft or cancelled order counts. Customer 2 was linked to order 3 while it was a draft, and still after POST /api/orders/3/cancel answered 200 with status cancelled.",
       "by": "live",
       "answered": [
         200,
@@ -122,13 +135,13 @@
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires the same number of queries with one customer as with several. The test counts the pool queries of the page with one and with four customers, expects equal counts and exactly one query on orders. The route makes one call to newestOrderByCustomer (src/customers/routes.ts:156).",
+      "evidence": "Requires the same number of queries with one customer as with several. The test counts the page's pool queries with one and with four customers, expects equal counts and exactly one query on orders. The route calls newestOrderByCustomer once (src/customers/routes.ts:156).",
       "by": "test"
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires unchanged columns, row order, form and API. The API answered 200 with the same nine fields per customer and no order data. GET /customers kept Name, Short, Email, Address, the same row order as the API (3, 2, 1, by name) and the add form; the diff does not touch listCustomers or the form.",
+      "evidence": "Requires unchanged columns, row order, form and API. The API answered 200 with nine fields per customer and no order data. The page kept Name, Short, Email, Address, the same row order as the API (3, 2, 1) and the add form; the diff does not touch listCustomers or the form.",
       "by": "live",
       "answered": [
         200
@@ -137,7 +150,7 @@
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Requires that a customer account is refused. With the customer session the page answered 403 not_allowed, \"Not allowed for a customer account\", and no customer data, which is what the criterion asks for.",
+      "evidence": "Requires that a customer account is refused. With the customer session the page answered 403 not_allowed, \"Not allowed for a customer account\", with no customer data; that 403 is what the criterion asks for.",
       "by": "live",
       "answered": [
         200,
@@ -147,8 +160,8 @@
   ],
   "load": {
     "needed": true,
-    "why": "The change only reads and takes no lock or transaction, but each page view now uses two pool queries at once, one of them over all orders",
+    "why": "The change only reads and takes no lock or transaction, but each page view now makes two pool queries at once, one of them over all orders",
     "by": "burst",
-    "evidence": "50 GET /customers and 50 POST /api/orders at once: 50 times 200, 50 times 201, no 5xx or timeout, slowest 231 ms; ready URL at most 99 ms during the burst (1 probe). This was a small database, not 10,000 customers"
+    "evidence": "50 GET /customers and 50 POST /api/orders at once: 50 times 200, 50 times 201, no 5xx or timeout, slowest 248 ms; ready URL at most 107 ms during the burst (1 probe). Read back: all 50 orders are there and the page links the newest, /orders/53. This was 3 customers, not 10,000"
   }
 }

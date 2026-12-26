@@ -1,16 +1,16 @@
 # End to end checks
 
-Run against http://127.0.0.1:3000 with the made-up staff and customer sessions. Test data: customer 1 without orders, customer 2 with orders 1 and 3, customer 3 with order 2.
+Requests were sent with the review staff session unless noted. Setup: customer 1 had no orders, customer 2 had orders 1 and 3, customer 3 had order 2.
 
-1. Column `Last order`: pass. `GET /customers` answered 200 to staff, with the header last in the table.
-2. Newest order, date and link: pass for what could be tried. Customer 2 showed `2026-12-26` linked to `/orders/3`, and that page answered 200. Creation times cannot be set through the app, so the UTC day edge, a newest order with a lower id, and equal times rest on the passing tests in `test/customers-last-order.test.ts`.
-3. Customer without orders: pass. Customer 1 showed `none` with no link.
-4. No order of another customer: pass. Customers 2 and 3 each showed their own order.
-5. Draft and cancelled orders count: pass. Order 3 was shown as a draft, and still after it was cancelled.
-6. One query for all customers: not checked on the app, which does not show its queries. Shown by the passing test "reads the last orders with one query, however many customers there are".
-7. Unchanged parts: pass. `GET /api/customers` answered 200 with the same nine fields per customer; the page kept its other columns, the row order and the form.
-8. Customer account refused: pass. `GET /customers` answered 403 `not_allowed`.
+- Criterion 1: pass. `GET /customers` answered 200 with `Last order` as the last header cell.
+- Criterion 2: pass for the date, the link and the newest of two orders. Customer 2 showed `2026-12-26` linked to `/orders/3`, and `GET /orders/3` answered 200. Equal creation times and the UTC day boundary cannot be set through the app; tests cover them.
+- Criterion 3: pass. Customer 1 showed `none` with no link.
+- Criterion 4: pass. Customer 2 linked to `/orders/3`, customer 3 to `/orders/2`, customer 1 to nothing.
+- Criterion 5: pass. Order 3 was shown as a draft, and again after `POST /api/orders/3/cancel` answered 200 with status `cancelled`.
+- Criterion 6: not exercised end to end, because the app does not show its query count. The test "reads the last orders with one query, however many customers there are" covers it.
+- Criterion 7: pass. `GET /api/customers` answered 200 with the same nine fields per customer; the page kept the other columns, the row order of the API and the add form.
+- Criterion 8: pass. `GET /customers` with the customer session answered 403 `not_allowed`.
 
-Load: 50 `GET /customers` and 50 `POST /api/orders` at once gave 50 times 200 and 50 times 201, slowest 231 ms.
+Load: 50 `GET /customers` and 50 `POST /api/orders` sent at once gave 50 times 200 and 50 times 201, slowest 248 ms. Afterwards customer 3 had all 50 new orders and the page linked the newest, `/orders/53`.
 
-Not checked: how the signed-in page looks in a browser. The screenshot command sends no session, so `review-e2e-1.png` shows the sign-in page. The page was also not tried with about 10,000 customers.
+Browser: `review-e2e-1.png` shows the sign-in page, because the screenshot command has no session. The layout of the new column was therefore not checked visually.
