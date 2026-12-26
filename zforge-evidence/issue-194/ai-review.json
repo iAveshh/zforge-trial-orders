@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "dbeb747474cd95240f1a6d267ab5136a43834718bcbdd5ef152553f6b96bc539",
-  "at": "2026-12-26T19:23:24.751Z",
+  "at": "2026-12-26T19:30:44.639Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -22,12 +22,25 @@
     "passed": 5,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "dbeb747474cd95240f1a6d267ab5136a43834718bcbdd5ef152553f6b96bc539",
       "at": "2026-12-26T19:23:24.751Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "dbeb747474cd95240f1a6d267ab5136a43834718bcbdd5ef152553f6b96bc539",
+      "at": "2026-12-26T19:30:44.639Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -42,7 +55,7 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires 201 with the phone, and the list to return it. Sent ' +44 (0)1632 960123 ': 201 with phone '+44 (0)1632 960123'; GET /api/customers then returned the same phone for id 2. The test 'stores and returns %j' also covers 1 and 40 characters.",
+      "evidence": "Requires 201 with the phone, and the list to return it. Sent ' +44 (0)1632 960123 ': 201 with phone '+44 (0)1632 960123'; GET /api/customers then returned the same phone for id 2. The passing test 'stores and returns %j' also covers 1 and 40 characters.",
       "by": "live",
       "answered": [
         201,
@@ -52,7 +65,7 @@
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires 201 with phone \"\" for a missing, empty or blank phone. Without the key: 201, phone \"\" (id 4). With three spaces: 201, phone \"\" (id 5). The empty string and null are covered by the passing test 'answers an empty phone for %j'.",
+      "evidence": "Requires 201 with phone \"\" for a missing, empty or blank phone. Without the key: 201, phone \"\" (id 3). With three spaces: 201, phone \"\" (id 4). The empty string is covered by the passing test 'answers an empty phone for %j'.",
       "by": "live",
       "answered": [
         201,
@@ -62,7 +75,7 @@
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires 400 invalid_input above 40 characters after trimming, with no customer added, and 40 accepted. 41 characters: 400 invalid_input 'Phone is too long (at most 40 characters)', and the list has no 'Rev FortyOne'. 40 characters with spaces around them: 201, stored trimmed (id 3).",
+      "evidence": "Requires 400 invalid_input above 40 characters after trimming with no customer added, and 40 accepted. 41 characters: 400 invalid_input, and the list has no 'Rev FortyOne'. 40 characters with spaces around them: 201, stored trimmed (id 5).",
       "by": "live",
       "answered": [
         201,
@@ -72,7 +85,7 @@
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "The form on GET /customers has &lt;input name=\"phone\" maxlength=\"40\" /> without required. POST /customers with 01632 960999: 303 and stored (id 7); with an empty phone: 303 and stored as \"\" (id 8); with 41 characters: 400 and no customer added. A missing phone is covered by the passing test case 'Form Missing'.",
+      "evidence": "The form on GET /customers has a Phone input with maxlength 40 and no required. POST /customers with 01632 960999: 303 and stored (id 7); with an empty phone: 303 and stored as \"\" (id 8); with 41 characters: 400 and no customer added. A missing phone is covered by the passing test case 'Form Missing'.",
       "by": "live",
       "answered": [
         303,
@@ -82,7 +95,7 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires a Phone column with markup shown as text. The page has &lt;th>Phone&lt;/th> after Email, each row shows its phone, and the value &lt;b>1&lt;/b> is sent as &lt;b&gt;1&lt;/b&gt;.",
+      "evidence": "Requires a Phone column with markup shown as text. The page answers 200 with a Phone header after Email and the phone in each row; the value with a b tag around 1 is sent escaped, with &lt; and &gt;.",
       "by": "live",
       "answered": [
         200
@@ -97,7 +110,7 @@
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "The test imports a CSV with the current header and asserts added 1, skipped none and phone ''. HEADER in src/customers/import.ts:7 is unchanged. test/customers-import.test.ts and test/customers-import-command.test.ts passed too.",
+      "evidence": "The test imports a CSV with the current header and asserts added 1, skipped none and phone ''. HEADER in src/customers/import.ts:7 has no phone and is not changed. test/customers-import.test.ts and test/customers-import-command.test.ts passed too.",
       "by": "test"
     }
   ],
@@ -105,7 +118,7 @@
     "needed": true,
     "why": "adds a value to the insert of a customer, a write that several people can send at once",
     "by": "burst",
-    "evidence": "40 POST /api/customers at once: all 201, slowest 124 ms, ready URL at most 24 ms during the burst; the list then held exactly 40 new rows, each with its phone. It is one INSERT with no read before it and no new lock."
+    "evidence": "40 POST /api/customers at once: all 201, slowest 98 ms, ready URL at most 26 ms during the burst; the list then held 40 new rows (ids 9 to 48), each with its phone. It is one INSERT with no read before it and no new lock."
   },
   "prSha": "c2611c919b93645319214d5067e7d42f84327f24937881d46754b6389da68595"
 }
