@@ -11,4 +11,4 @@ Scan performed: manual reading of the diff of `src/` and `test/` against `main`,
 | Secrets | diff of code and tests | none added; nothing logged; test e-mail addresses are example.com; no finding |
 | Dependencies | changed files of this change | no package or lock file changed; no finding |
 | Deserialization, command execution | diff | none added; no finding |
-| Availability | one query over all orders per page view | the page is refused to customer accounts; cost grows with the number of orders (no index, no paging), as the spec records; accepted limit, not measured |
+| Availability | one query over all orders per page view | the page is refused to customer accounts; cost grows with the number of orders (no index, no paging), as the spec records; accepted limit, not measured at full size |
