@@ -28,7 +28,9 @@ export const readLine = (fields: Fields) => ({
   quantity: readWhole(fields, 'quantity', 'Quantity', { min: 1, max: MAX_QUANTITY }),
 });
 
-export const readShipment = (fields: Fields) => ({
+export const readLineId = (fields: Fields) => readWhole(fields, 'lineId', 'Line', { min: 1, max: MAX_ID });
+
+export const readShipment =(fields: Fields) => ({
   carrier: readText(fields, 'carrier', 'Carrier', { max: 100 }),
   trackingCode: readText(fields, 'trackingCode', 'Tracking code', { max: 100 }),
 });
