@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "5b580b5e034f55901cdaabee0bb5b4c875c3781f8cbce07ae6d624098a13c27e",
-  "at": "2026-12-26T18:17:41.884Z",
+  "round": 3,
+  "codeSig": "86a00d67469a2b6ad9fa5fce13d85ca1b308189a968492c6d109c83002d0dfa2",
+  "at": "2026-12-26T18:32:37.537Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -20,7 +20,7 @@
     }
   ],
   "e2e": {
-    "passed": 0,
+    "passed": 7,
     "failed": 0
   },
   "green": true,
@@ -54,56 +54,92 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "86a00d67469a2b6ad9fa5fce13d85ca1b308189a968492c6d109c83002d0dfa2",
+      "at": "2026-12-26T18:32:37.537Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires a headed list of each country once with its number, between table and form. The test loads the page with 10 customers, reads the rows between the heading and \"Add a customer\", expects exactly 6 countries with their numbers, and checks that the heading comes after the customers table. Not tried live this round: no session.",
-      "by": "test"
+      "evidence": "Requires a headed list of each country once with its number, between the table and the form. As staff, with 9 customers, the page answered 200 with the heading \"Customers per country\" after the customers table and before \"Add a customer\", listing France 3, austria 2, Germany 2, &lt;b>Land&lt;/b> 1, United Kingdom 1 (src/customers/routes.ts:27 and 78).",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires the largest number first. The test gives Spain once and Italy twice and expects Italy 2, then Spain 1. The page test also expects France 3 before the countries with 2 and 1.",
-      "by": "test"
+      "evidence": "Requires the largest number first. The live page lists the numbers 3, 2, 2, 1, 1 in that order.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires equal numbers by name, ignoring case. The test gives Zambia, chile, Österreich, Belgium and expects Belgium, chile, Österreich, Zambia. The code compares lower-cased names (src/customers/countries.ts:27).",
-      "by": "test"
+      "evidence": "Requires equal numbers by name, ignoring case. The live page lists austria before Germany (2 each), and &lt;b>Land&lt;/b> before United Kingdom (1 each). A unit test also covers chile between Belgium and Zambia.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires one group for case and space differences, spelled as the lowest id. The test passes ids 7, 3, 9 with FRANCE, ' France ', france and expects one row, France 3. The page test does the same with spaces stored by SQL.",
+      "evidence": "Requires one group for case and space differences, spelled as the lowest id. The test passes ids 7, 3, 9 with 'FRANCE', ' France ', 'france' and expects one row, France 3. Live, France, FRANCE and france were one row, \"France 3\"; stored surrounding spaces cannot be made through the API, which trims them.",
       "by": "test"
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires the numbers to add up to the customers in the table. The test sums the numbers and expects the count of customer links in the table above. Both are rendered from the same list (src/customers/routes.ts:65 and 78).",
-      "by": "test"
+      "evidence": "Requires the numbers to add up to the customers in the table. Live: 3+2+2+1+1 = 9, and the table above has 9 rows. Both come from the same list (src/customers/routes.ts:65 and 78).",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires no heading and no table without customers, with the form kept. The test loads the page on an empty database and asserts all three.",
+      "evidence": "Requires no heading and no table without customers, with the form kept. The test loads the page on an empty database and asserts all three. Not tried live: the review database starts with one customer and the app has no way to delete it.",
       "by": "test"
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires HTML characters shown as text. The test stores the country &lt;b>Land&lt;/b>, expects the cell &lt;b&gt;Land&lt;/b&gt; and expects no raw &lt;b>Land&lt;/b> anywhere in the page.",
-      "by": "test"
+      "evidence": "Requires HTML characters shown as text. A customer stored live with the country &lt;b>Land&lt;/b> gives the cell &lt;b&gt;Land&lt;/b&gt;, with no raw markup in the page.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Requires table, form and API unchanged. This test asserts the table's five columns. The unchanged test \"keeps the order of the rows, the add form and the API answer\" (test/customers-last-order.test.ts:140) asserts row order, the form tag and the nine API keys; its file passed. The diff of src/customers/routes.ts only adds lines and touches no handler or form field.",
-      "by": "test"
+      "evidence": "Requires table, form and API unchanged. Live, the API answers 200 with the same nine keys per customer, and the page keeps the five columns and all seven form fields. The diff of src/customers/routes.ts only adds lines and touches no handler, column or field; test/customers-last-order.test.ts:140 (unchanged) also asserts row order, form and API keys.",
+      "by": "live",
+      "answered": [
+        200
+      ]
     }
   ],
   "load": {
