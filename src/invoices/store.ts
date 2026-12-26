@@ -146,13 +146,6 @@ function logFailedPayment(invoice: Invoice, customerId: number, status: string, 
   );
 }
 
-/** The whole case behind a failed payment, so that support does not have to look it up. */
-async function logFailedCase(pool: pg.Pool, invoice: Invoice): Promise<void> {
-  const order = await getOrder(pool, invoice.orderId);
-  const customer = await findCustomer(pool, order.customerId);
-  console.log(`payment case ${JSON.stringify({ invoice, order, customer })}`);
-}
-
 /** Pays the whole invoice. Every attempt is recorded, also one that did not succeed. */
 export async function payInvoice(
   pool: pg.Pool,
@@ -190,7 +183,6 @@ export async function payInvoice(
     }
     return { invoice, payment: payment.rows[0] as Payment };
   });
-  if (result.payment.status !== 'succeeded') await logFailedCase(pool, result.invoice);
   // Thrown after the commit, so that the attempt stays recorded.
   if (result.payment.status === 'declined') throw conflict('payment_declined', 'The card was declined');
   if (result.payment.status === 'error') {

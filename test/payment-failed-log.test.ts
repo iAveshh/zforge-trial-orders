@@ -74,7 +74,8 @@ describe('the payment failed line', () => {
 
       const stored = await attempts(invoice.id);
       expect(stored).toEqual([{ status, amount_cents: invoice.total, provider_reference: expect.any(String) }]);
-      expect(failedLines()).toEqual([expectedLine(invoice, status, stored[0].provider_reference)]);
+      // Every call, not only the failed lines: no other message may carry the customer's details.
+      expect(log.mock.calls).toEqual([[expectedLine(invoice, status, stored[0].provider_reference)]]);
       expectNothingPrivate(failedLines()[0]!, cardToken);
     });
 
@@ -84,7 +85,7 @@ describe('the payment failed line', () => {
       expect(response.status).toBe(http);
 
       const stored = await attempts(invoice.id);
-      expect(failedLines()).toEqual([expectedLine(invoice, status, stored[0].provider_reference)]);
+      expect(log.mock.calls).toEqual([[expectedLine(invoice, status, stored[0].provider_reference)]]);
     });
   }
 
