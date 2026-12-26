@@ -7,7 +7,7 @@ import { startApp, type TestApp } from './helpers/app.js';
 import { newOrder, newProduct, SHIPMENT } from './helpers/orders.js';
 
 describe('reading a new note', () => {
-  it('trims the text and turns \r\n into \n', () => {
+  it('trims the text and turns CRLF into LF', () => {
     expect(readNoteChange({ note: '  Side gate\r\nRing twice  ' })).toBe('Side gate\nRing twice');
   });
 
@@ -16,7 +16,7 @@ describe('reading a new note', () => {
     expect(readNoteChange({ note: '   ' })).toBe('');
   });
 
-  it('counts a \r\n as one character for the limit of 500', () => {
+  it('counts a CRLF as one character for the limit of 500', () => {
     const note = `${'a'.repeat(249)}\r\n${'b'.repeat(250)}`;
     expect(readNoteChange({ note })).toBe(`${'a'.repeat(249)}\n${'b'.repeat(250)}`);
     expect(() => readNoteChange({ note: `${'a'.repeat(250)}\r\n${'b'.repeat(250)}` })).toThrow('too long');
@@ -55,7 +55,7 @@ describe('changing the note of an order', () => {
     expect(await noteOf(app, order.id)).toBe('New note');
   });
 
-  it('saves the note of the form and redirects to the order, with \r\n stored as \n', async () => {
+  it('saves the note of the form and redirects to the order, with CRLF stored as LF', async () => {
     const order = await newOrder(app, 'Old');
     const answer = await app.form(`/orders/${order.id}/note`, { note: 'One\r\nTwo' });
     expect(answer.status).toBe(303);
@@ -63,7 +63,7 @@ describe('changing the note of an order', () => {
     expect(await noteOf(app, order.id)).toBe('One\nTwo');
   });
 
-  it('accepts and stores a note of 500 characters whose line break is sent as \r\n', async () => {
+  it('accepts and stores a note of 500 characters whose line break is sent as CRLF', async () => {
     const order = await newOrder(app, 'Old');
     const note = `${'a'.repeat(249)}\r\n${'b'.repeat(250)}`;
     expect((await app.form(`/orders/${order.id}/note`, { note })).status).toBe(303);

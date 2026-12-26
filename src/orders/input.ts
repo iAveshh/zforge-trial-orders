@@ -33,7 +33,7 @@ export function readNoteChange(fields: Fields): string {
   return readText({ note: note.replace(/\r\n/g, '\n') }, 'note', 'Note', { max: 500, optional: true });
 }
 
-export const readLine =(fields: Fields) => ({
+export const readLine = (fields: Fields) => ({
   productId: readWhole(fields, 'productId', 'Product', { min: 1, max: MAX_ID }),
   quantity: readWhole(fields, 'quantity', 'Quantity', { min: 1, max: MAX_QUANTITY }),
 });
