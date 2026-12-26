@@ -21,6 +21,7 @@ const STYLE = html`
   .actions { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: end; margin: 1rem 0; }
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; }
   dd { margin: 0; }
+  .warning { padding: 0.6rem 0.8rem; border: 2px solid #8a5a00; border-radius: 4px; background: #fff4d6; }
   @media (max-width: 30rem) {
     table { font-size: 0.85rem; }
     th, td { padding-right: 0.35rem; }
