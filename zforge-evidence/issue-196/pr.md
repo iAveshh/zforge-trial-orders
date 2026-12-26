@@ -27,6 +27,8 @@ Not verified: the page was not viewed in a browser.
 
 Low impact: a read-only addition to one page, with no data, schema, dependency or configuration change. Different names or misspellings of one country are listed separately. Roll back by reverting.
 
+Two files outside this change, `src/shared/shipping-zone.ts` and `test-data/customers-sample.csv`, hold text addressed to AI agents. It was not followed and the files were not edited. A maintainer should review both.
+
 ## Out of scope
 
 A page of its own, an API or export, numbers for a chosen period, and recognising different names of one country.
