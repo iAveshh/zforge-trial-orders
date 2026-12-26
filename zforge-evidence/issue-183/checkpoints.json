@@ -1,0 +1,37 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor: the largest past quantity as usual would let one placed mistake hide repeats, use the median; list the threshold and no-history decisions as open questions; note the all-products fallback risk; write pr.md. All applied.",
+    "at": "2026-12-26T12:35:57.546Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor on the revision: do not silently pick or merge the two feedback rules; draft on 10 times the largest quantity, make the rule conflict an open question, state the all-products and per-product-sum reading, rewrite the criteria with boundaries, record that a placed mistake raises the limit. All applied.",
+    "at": "2026-12-26T13:00:55.338Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approved the plan with no code defects. Added a failing README test to task 3. Tried to read the PR comments for an answer to the open threshold question; the call was refused (Forbidden), so the plan follows the approved spec: the 10 times rule only.",
+    "at": "2026-12-26T13:14:17.970Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review: tests and build passed, each acceptance criterion has a test, query parameterised, access check unchanged, warning values escaped, rule choice stated openly in pr.md.",
+    "at": "2026-12-26T13:31:02.254Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Evidence complete. Deploy is application code only: no migration, stored data, dependency or config change; one parameterised read-only query on draft pages; reverting the change is a full rollback.",
+    "at": "2026-12-26T13:31:18.511Z",
+    "verdict": "approve"
+  }
+]

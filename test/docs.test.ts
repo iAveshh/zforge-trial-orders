@@ -53,3 +53,9 @@ describe('documentation of the barcodes', () => {
     expect(API).toContain('`barcode_taken`');
   });
 });
+
+describe('documentation of the unusually large orders', () => {
+  it('states the rule of the warning in the README', () => {
+    expect(README).toContain('more than 10 times the largest quantity of one product');
+  });
+});
