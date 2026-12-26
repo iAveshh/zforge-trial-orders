@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor: corrected the claim that existing tests keep their dates (the 2026-03-03 00:00 UTC assertion changes to 2026-03-05). The ticket rule and morning example conflict; the spec follows the rule, keeps it as an open question and asks the requester.",
+    "at": "2026-12-26T07:11:34.086Z",
+    "verdict": "concerns"
+  }
+]
