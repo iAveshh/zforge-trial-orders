@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor: design sound, approve after edits. Applied: rollback must keep migration 021; payment sums read in a separate statement after the row lock, for both payment calls, and the race criterion covers both; too_much checked before already_paid; cardToken limit 200; amountCents up to the largest safe integer; printable invoice unchanged; paid status wins over payment rows; docs error rows. Idempotency stays an open question.",
+    "at": "2026-12-26T07:30:44.446Z",
+    "verdict": "concerns"
+  }
+]
