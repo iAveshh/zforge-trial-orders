@@ -6,6 +6,7 @@ import { getOrder, lockOrder, type Order } from '../orders/store.js';
 import type { Status } from '../orders/status.js';
 import { charge, type Charge, type PaymentStatus } from '../payments/provider.js';
 import { orderTotals, type OrderTotals, type Totals } from '../pricing/totals.js';
+import { openCents, paidByInvoice } from './open.js';
 import { askInvoiceService, type InvoiceAnswer, type InvoiceRequest } from './service.js';
 
 export interface Invoice extends OrderTotals {
@@ -139,14 +140,26 @@ export async function printableInvoice(pool: pg.Pool, serviceUrl: string, id: nu
 }
 
 /** The line support searches for. Ids only: never the card token, a name or an address. */
-function logFailedPayment(invoice: Invoice, customerId: number, status: string, reference: string): void {
+function logFailedPayment(
+  invoice: Pick<Invoice, 'number' | 'orderId'>,
+  customerId: number,
+  amountCents: number,
+  status: string,
+  reference: string,
+): void {
   console.log(
     `payment failed invoice=${invoice.number} order=${invoice.orderId} customer=${customerId}` +
-      ` amountCents=${invoice.totalCents} status=${status} reference=${reference}`,
+      ` amountCents=${amountCents} status=${status} reference=${reference}`,
   );
 }
 
-/** Pays the whole invoice. Every attempt is recorded, also one that did not succeed. */
+/** Refuses the caller of a charge that did not succeed. */
+function checkCharged(status: PaymentStatus): void {
+  if (status === 'declined') throw conflict('payment_declined', 'The card was declined');
+  if (status === 'error') throw new AppError(502, 'payment_failed', 'The payment provider failed. Nothing was paid');
+}
+
+/** Pays what is open on the invoice. Every attempt is recorded, also one that did not succeed. */
 export async function payInvoice(
   pool: pg.Pool,
   id: number,
@@ -158,24 +171,25 @@ export async function payInvoice(
     const found = await client.query(`SELECT ${COLUMNS} FROM invoices WHERE id = $1 FOR UPDATE`, [id]);
     const invoice: Invoice | undefined = found.rows[0];
     if (!invoice) throw notFound('Invoice');
-    if (invoice.status === 'paid') throw conflict('already_paid', 'The invoice is already paid');
+    const open = openCents(invoice, (await paidByInvoice(client, [id])).get(id) ?? 0);
+    if (open === 0) throw conflict('already_paid', 'The invoice is already paid');
     // Read before the provider is asked, on this transaction's client and without locking the order.
     const order = await client.query('SELECT customer_id AS "customerId" FROM orders WHERE id = $1', [invoice.orderId]);
     const customerId: number = order.rows[0].customerId;
     let attempt: Charge;
     try {
-      attempt = await chargeFn(cardToken, invoice.totalCents);
+      attempt = await chargeFn(cardToken, open);
     } catch (error) {
       // The error's text stays out of the line: it could hold the card token.
-      logFailedPayment(invoice, customerId, 'no_answer', 'none');
+      logFailedPayment(invoice, customerId, open, 'no_answer', 'none');
       throw error;
     }
     // Written before the attempt is recorded, so that it is there even when recording fails.
-    if (attempt.status !== 'succeeded') logFailedPayment(invoice, customerId, attempt.status, attempt.reference);
+    if (attempt.status !== 'succeeded') logFailedPayment(invoice, customerId, open, attempt.status, attempt.reference);
     const payment = await client.query(
       `INSERT INTO payments (invoice_id, amount_cents, status, provider_reference)
        VALUES ($1, $2, $3, $4) RETURNING ${PAYMENT_COLUMNS}`,
-      [id, invoice.totalCents, attempt.status, attempt.reference],
+      [id, open, attempt.status, attempt.reference],
     );
     if (attempt.status === 'succeeded') {
       await client.query(`UPDATE invoices SET status = 'paid' WHERE id = $1`, [id]);
@@ -184,9 +198,6 @@ export async function payInvoice(
     return { invoice, payment: payment.rows[0] as Payment };
   });
   // Thrown after the commit, so that the attempt stays recorded.
-  if (result.payment.status === 'declined') throw conflict('payment_declined', 'The card was declined');
-  if (result.payment.status === 'error') {
-    throw new AppError(502, 'payment_failed', 'The payment provider failed. Nothing was paid');
-  }
+  checkCharged(result.payment.status);
   return result;
 }
