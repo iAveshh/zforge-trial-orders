@@ -47,7 +47,7 @@ function countryTable(customers: Customer[]): Html | '' {
     </div>`;
 }
 
-function customersPage(customers: Customer[],lastOrders: Awaited<ReturnType<typeof newestOrderByCustomer>>): Html {
+function customersPage(customers: Customer[], lastOrders: Awaited<ReturnType<typeof newestOrderByCustomer>>): Html {
   return layout(
     'Customers',
     html`<div class="table">
