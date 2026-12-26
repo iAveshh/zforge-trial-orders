@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Approve. Corrected the assumption and risk wording to name the issue-89 criterion that this change extends for sorted lists, and extended criterion 2 to cover the other status links on a filtered sorted page.",
+    "at": "2026-12-26T07:02:59.476Z",
+    "verdict": "approve"
+  }
+]
