@@ -5,6 +5,7 @@ import { AppError, conflict, notFound } from '../http/errors.js';
 import { getOrder, lockOrder, type Order } from '../orders/store.js';
 import type { Status } from '../orders/status.js';
 import { charge, type Charge, type PaymentStatus } from '../payments/provider.js';
+import { splitAmount } from '../payments/split.js';
 import { orderTotals, type OrderTotals, type Totals } from '../pricing/totals.js';
 import { openCents, paidByInvoice } from './open.js';
 import { askInvoiceService, type InvoiceAnswer, type InvoiceRequest } from './service.js';
@@ -200,4 +201,81 @@ export async function payInvoice(
   // Thrown after the commit, so that the attempt stays recorded.
   checkCharged(result.payment.status);
   return result;
+}
+
+/** One charge over several invoices of one customer, split by what is open. Every attempt is recorded. */
+export async function payInvoices(
+  pool: pg.Pool,
+  cardToken: string,
+  amountCents: number,
+  invoiceIds: number[],
+  chargeFn: (cardToken: string, amountCents: number) => Promise<Charge> = charge,
+) {
+  const ids = [...invoiceIds].sort((a, b) => a - b);
+  const result = await inTransaction(pool, async (client) => {
+    // Locked in ascending id, so that two payments take turns and cannot deadlock.
+    const found = await client.query(
+      `SELECT ${COLUMNS} FROM invoices WHERE id = ANY($1::int[]) ORDER BY id FOR UPDATE`,
+      [ids],
+    );
+    const invoices: Invoice[] = found.rows;
+    if (invoices.length < ids.length) throw notFound('Invoice');
+    // Read before the provider is asked, without locking the orders.
+    const owners = await client.query(
+      `SELECT DISTINCT o.customer_id AS "customerId" FROM invoices i JOIN orders o ON o.id = i.order_id
+       WHERE i.id = ANY($1::int[])`,
+      [ids],
+    );
+    if (owners.rows.length > 1) throw conflict('mixed_customers', 'The invoices belong to more than one customer');
+    const customerId: number = owners.rows[0].customerId;
+    const paid = await paidByInvoice(client, ids);
+    const open = invoices.map((invoice) => openCents(invoice, paid.get(invoice.id) ?? 0));
+    if (amountCents > open.reduce((sum, value) => sum + value, 0)) {
+      throw conflict('too_much', 'The amount is more than is open on these invoices');
+    }
+    if (open.includes(0)) throw conflict('already_paid', 'One of the invoices is already paid');
+    const shares = splitAmount(amountCents, open);
+    const logFailed = (status: string, reference: string) => {
+      for (const [index, invoice] of invoices.entries()) {
+        const share = shares[index]!;
+        if (share > 0) logFailedPayment(invoice, customerId, share, status, reference);
+      }
+    };
+    let attempt: Charge;
+    try {
+      attempt = await chargeFn(cardToken, amountCents);
+    } catch (error) {
+      // The error's text stays out of the line: it could hold the card token.
+      logFailed('no_answer', 'none');
+      throw error;
+    }
+    // Written before the attempts are recorded, so that they are there even when recording fails.
+    if (attempt.status !== 'succeeded') logFailed(attempt.status, attempt.reference);
+    const succeeded = attempt.status === 'succeeded';
+    const answer = {
+      payments: [] as { invoiceId: number; amountCents: number }[],
+      invoices: [] as { id: number; paidCents: number; status: Invoice['status'] }[],
+    };
+    for (const [index, invoice] of invoices.entries()) {
+      const share = shares[index]!;
+      if (share > 0) {
+        await client.query(
+          `INSERT INTO payments (invoice_id, amount_cents, status, provider_reference) VALUES ($1, $2, $3, $4)`,
+          [invoice.id, share, attempt.status, attempt.reference],
+        );
+      }
+      const settled = succeeded && share === open[index];
+      if (settled) await client.query(`UPDATE invoices SET status = 'paid' WHERE id = $1`, [invoice.id]);
+      answer.payments.push({ invoiceId: invoice.id, amountCents: share });
+      answer.invoices.push({
+        id: invoice.id,
+        paidCents: (paid.get(invoice.id) ?? 0) + (succeeded ? share : 0),
+        status: settled ? 'paid' : invoice.status,
+      });
+    }
+    return { status: attempt.status, answer };
+  });
+  // Thrown after the commit, so that the attempt stays recorded.
+  checkCharged(result.status);
+  return result.answer;
 }
