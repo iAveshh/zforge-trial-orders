@@ -136,4 +136,14 @@ describe('customers page, queries and unchanged parts', () => {
     expect(withSeveral).toHaveLength(withOne.length);
     expect(withSeveral.filter((sql) => /\bFROM orders\b/.test(sql))).toHaveLength(1);
   });
+
+  it('keeps the order of the rows, the add form and the API answer', async () => {
+    const page = (await app.get('/customers')).text;
+    const listed = (await app.get('/api/customers')).json.customers as Record<string, unknown>[];
+    const shown = [...page.matchAll(/href="\/customers\/(\d+)"/g)].map((match) => Number(match[1]));
+    expect(shown).toEqual(listed.map((customer) => customer.id));
+    expect(page).toContain('<form class="fields" method="post" action="/customers">');
+    const keys = ['addressLine1', 'addressLine2', 'city', 'country', 'email', 'id', 'name', 'postcode', 'priceListId'];
+    for (const customer of listed) expect(Object.keys(customer).sort()).toEqual(keys);
+  });
 });
