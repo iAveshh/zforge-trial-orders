@@ -5,5 +5,12 @@
     "summary": "Advisor approved the design with small fixes. Applied: made criterion 1 testable against the ship and invoice answers, said where the docs row goes, stated that customers newly see agreed and normal price on uninvoiced orders. Checked the README, no change needed there. Customer access stays as an assumption and open question.",
     "at": "2026-12-26T07:13:09.407Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Revision only moves the customer-access question to a settled point citing issue 49 criterion 3; design and acceptance criteria unchanged; no changes requested.",
+    "at": "2026-12-26T07:28:55.489Z",
+    "verdict": "approve"
   }
 ]

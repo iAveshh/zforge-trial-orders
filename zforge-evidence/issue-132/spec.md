@@ -21,6 +21,8 @@ Add `GET /api/orders/:id` to `orderRoutes` in `src/orders/routes.ts`. It answers
 
 Who may call it: every signed-in role, by the rule that already covers reading orders.
 
+Settled: a customer account may call this, for its own orders only. The requester confirmed it on the revision of this spec, and it follows criterion 3 of issue #49: "A customer sees their own orders and invoices, in the API and on the pages, and nothing else. An order or invoice of somebody else answers 404, as if it did not exist."
+
 - `admin` and `staff` read any order.
 - `customer` reads only its own orders. The route is marked `customerAllowed` and checks `assertOrderOf` before reading, as the order page `GET /orders/:id` does. Another customer's order answers 404 `not_found` with the same body as an unknown id.
 - Without a session the answer is 401 `sign_in_required`, from the existing gate.
@@ -33,7 +35,7 @@ Tests: new API tests for the criteria below. The typed lists of customer routes 
 
 ## Alternatives
 
-- Admin and staff only. Smaller access change, but a customer can already read the list and the page of its own orders, so refusing this call would be the odd one out. Kept as an open question.
+- Admin and staff only. Smaller access change, but a customer can already read the list and the page of its own orders, and issue #49 gives a customer its own orders in the API. Rejected.
 - Put lines into the list answers. It changes existing answers, still makes a tool load every order, and is not what the ticket asks.
 - Wrap the answer as `{ "order": ... }`. The other order calls return the order unwrapped.
 
@@ -53,9 +55,8 @@ Tests: new API tests for the criteria below. The typed lists of customer routes 
 
 ## Assumptions
 
-- A customer account may read its own orders through this call. The ticket does not say who may call it.
 - "As the other order calls do" means the same unwrapped order object.
 
 ## Open questions
 
-- Should a customer account be able to call this, or admin and staff only? The spec assumes customers may, for their own orders.
+None
