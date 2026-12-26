@@ -1,0 +1,82 @@
+{
+  "round": 1,
+  "codeSig": "880508d321d375e69e89d208c3de1ad4397d2e1b01f568f56874c084140d9dba",
+  "at": "2026-12-26T08:13:40.858Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "880508d321d375e69e89d208c3de1ad4397d2e1b01f568f56874c084140d9dba",
+      "at": "2026-12-26T08:13:40.858Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires 200 with the order for admin and staff. Draft (admin): 200, equal to the add-line answer, one line, shipment and invoiceId null. Shipped (staff): 200, body equal to the ship call's answer. After invoicing (admin): invoiceId 1, the id the invoice call returned.",
+      "by": "live",
+      "answered": [
+        200,
+        401
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires 404 not_found for an unknown id. As admin and as customer: 404 with code not_found, message 'Order not found'.",
+      "by": "live",
+      "answered": [
+        404
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires 200 for a customer's own order and the unknown-id 404 for another's. As customer 1: own order 1 answers 200; order 2 of customer 2, which staff read with 200, answers 404 not_found with the same body as id 999999. src/orders/routes.ts:99 checks assertOrderOf before reading.",
+      "by": "live",
+      "answered": [
+        404,
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires 401 sign_in_required without a session. Sent with no Cookie header: 401 with code sign_in_required, which is the answer the criterion asks for.",
+      "by": "live",
+      "answered": [
+        200,
+        401
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires the call in the Orders description, the customer access rule and the not_found and internal_error rows. The test asserts all four places and zforge's test run passed; read in docs/api.md lines 10, 172 and the two error rows.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "A read-only call that makes several pool queries per request; it takes no lock or transaction and writes nothing",
+    "by": "burst",
+    "evidence": "80 GET /api/orders/1 at once, half as admin and half as customer: all 200, slowest 175 ms; ready URL at most 62 ms during the burst (31 ms before)"
+  }
+}
