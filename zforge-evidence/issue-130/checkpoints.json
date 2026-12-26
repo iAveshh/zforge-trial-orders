@@ -28,10 +28,17 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Complete and safe for human review on the current code: tests and build pass, the single grouped sum for available is correct, locking and all eleven criteria hold, and the missing index is disclosed. Nothing blocks.",
+    "at": "2026-12-26T08:19:27.054Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "summary": "Evidence complete; no migration or stored data change, so reverting the code rolls back fully; sandbox deploy only. Existing placed orders reserve stock at once, as the spec intends. Possible product list slowdown without an index is disclosed and not blocking.",
-    "at": "2026-12-26T08:07:10.670Z",
+    "summary": "Evidence complete. No migration or stored counter, so reverting the code rolls back fully. Existing placed orders reserve stock at once, as the spec intends. The missing index on order lines is disclosed and not blocking.",
+    "at": "2026-12-26T08:19:45.724Z",
     "verdict": "approve"
   }
 ]

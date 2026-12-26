@@ -9,7 +9,7 @@ Placing an order held no stock, so two orders could be promised the same pieces 
 - A placed order now holds the pieces of its lines in the warehouse it ships from, until it is cancelled or shipped. The reserved pieces are computed from the orders; there is no schema change.
 - Placing is refused with `not_enough_stock`, and the order stays a draft, when a product's need is above what is available or no single warehouse has enough free stock for the whole order. The fallback to the first warehouse by name is gone.
 - Transfers move free pieces only, from the API and from the warehouse page form.
-- The products API and page show `available`, which can be negative.
+- The products API and page show `available`, which can be negative. The product list adds up the placed lines once for all products.
 - Placing and transfers lock the product rows before the stock rows, so that concurrent requests take turns.
 - README and the API document describe the new behaviour. Existing tests that placed orders beyond stock were changed on purpose.
 
@@ -29,13 +29,13 @@ The type check, all tests including the invoice service tests, and the build pas
 - AC10: test/reservation.test.ts, "accepts a count below the reserved pieces and shows a negative number" - passed
 - AC11: test/reservation.test.ts, "counts a shortfall in one warehouse against what the others have free" - passed
 
-Not verified: no manual check in a browser, no test of the warehouse page's transfer form against reserved pieces, and no load test.
+Not verified: the speed of the product list on a large order history was not measured, and no test in the repository runs the warehouse page's transfer form against reserved pieces.
 
 ## Risk and rollback
 
 - Some orders that were accepted before are now refused, also when the stock is split over warehouses; a transfer of free pieces solves that case.
 - Orders already placed count at once. Where they need more than the stock, `available` is negative and new orders for those products are refused.
-- There is no index on the product of an order line, so the product list may slow as the order history grows.
+- There is no index on the product of an order line, so the product list, the staff order pages and the price list page may slow as the order history grows.
 - Rollback: revert the code. No data or schema change.
 
 ## Out of scope
