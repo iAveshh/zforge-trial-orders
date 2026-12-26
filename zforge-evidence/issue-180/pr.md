@@ -6,11 +6,15 @@ The order page shows the carrier and the tracking code of a shipment, but not th
 
 ## What changed
 
-Planned: the order page of an order with a shipment gets an entry titled Shipped with the UTC date of the stored ship time, in the staff view and the customer view. No database, query or API change.
+The order page of an order with a recorded shipment now has an entry titled Shipped, before Carrier, with the UTC date of the stored ship time. Staff and the customer of the order both see it. No database, query or API change.
 
 ## How verified
 
-Not built yet. Plan: tests for the staff view, the customer view and an order without a shipment, run with bash scripts/test.sh, then npm run build.
+The workflow ran bash scripts/test.sh and npm run build after the build; both passed. The new tests are in test/order-page-ship-date.test.ts. No manual check in a browser was done.
+
+- AC1: test/order-page-ship-date.test.ts, "shows the UTC day of the shipment to staff" - passed
+- AC2: test/order-page-ship-date.test.ts, "shows the same entry to the customer of the order" - passed
+- AC3: test/order-page-ship-date.test.ts, "has no entry for a draft", "has no entry for a placed order", "has no entry for a cancelled order", "has no entry for a shipped order whose shipment is not recorded" - passed
 
 ## Risk and rollback
 
