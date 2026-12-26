@@ -1,0 +1,34 @@
+{
+  "findings": [],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "by": "live",
+      "request": "GET /invoices/1",
+      "evidence": "Requires the sum of the table's quantities once, above the table. For an invoice with lines of 5 and 7, staff got 200 with one <p class=\"count\">12 pieces</p> directly before <div class=\"table\"> (src/invoices/pages.ts:20 and :35)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "by": "live",
+      "request": "GET /invoices/2",
+      "evidence": "Requires `1 piece` for a sum of one. For an invoice with one line of quantity 1, staff and the customer got 200 with <p class=\"count\">1 piece</p>."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "by": "live",
+      "request": "GET /invoices/1",
+      "evidence": "Requires the owning customer to see the same line as staff. With the session of customer 1, who owns the invoice, the page answered 200 with the same <p class=\"count\">12 pieces</p> above the table, and no pay form."
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "only adds a sum in memory over order lines the page already loads; no new query, write, lock or shared state"
+  },
+  "zforge": {
+    "reviewerChangedFiles": false,
+    "startFinding": null
+  }
+}
