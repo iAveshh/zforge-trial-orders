@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "6034ec985b73252c9554dbbac98503af9767b1d894355bbfcd4d4db5ae168e0a",
-  "at": "2026-12-26T09:12:18.387Z",
+  "round": 3,
+  "codeSig": "84eb7384af94120804d51badcacd7822097b90cc06ca47bca39725612b74afdf",
+  "at": "2026-12-26T09:54:46.664Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -49,19 +49,32 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "84eb7384af94120804d51badcacd7822097b90cc06ca47bca39725612b74afdf",
+      "at": "2026-12-26T09:54:46.664Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires one charge with one shared reference and rows adding to 10000. The test asserts charge called once with ('tok_ok', 10000), 3 stored rows, 1 distinct provider_reference and a sum of 10000. Live, the same amount on invoices 3, 1, 2 answered 200 with 3334, 3333, 3333.",
+      "evidence": "Requires one charge, one shared reference and rows adding to 10000. The test asserts charge called once with ('tok_ok', 10000), 3 stored rows, 1 distinct provider_reference and a sum of 10000. Live, 10000 on invoices 3, 1, 2 answered 200 with 3334, 3333, 3333.",
       "by": "test"
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires a split by open cents, leftover by largest remainder, ties to the lower id. 10000 over three equal invoices gave 3334/3333/3333; then 5000 over open 6666 and 6667 gave 2500/2500 (floors 2499 and 2500, leftover cent to the larger remainder). test/payments-split.test.ts covers further cases.",
+      "evidence": "Requires a split by open cents, leftover by largest remainder, ties to the lower id. 10000 over three equal invoices gave 3334/3333/3333. After a part payment, 5000 over open 4166 and 6667 gave 1923/3077 (floors 1922 and 3077, leftover cent to the larger remainder). test/payments-split.test.ts covers further cases.",
       "by": "live",
       "answered": [
         200,
@@ -76,7 +89,7 @@
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires payments and invoices with one entry per named invoice. The 200 answer held payments [{invoiceId, amountCents}] and invoices [{id, paidCents, status}] for ids 1, 2 and 3, in ascending order.",
+      "evidence": "Requires payments and invoices with one entry per named invoice. The 200 answer held payments [{invoiceId, amountCents}] and invoices [{id, paidCents, status}] for ids 1, 2 and 3, in ascending order although sent as 3, 1, 2.",
       "by": "live",
       "answered": [
         200,
@@ -91,7 +104,7 @@
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires paid exactly when nothing is open. Paying 10000 of 10000 on invoice 4 answered status paid; part payments on 1, 2 and 3 stayed open. After the burst, invoices 7 to 10 each showed Paid 100.00, Open 0.00 and status paid.",
+      "evidence": "Requires paid exactly when nothing is open. Invoices 1, 2 and 3 stayed open while partly paid. Shared payments then brought invoices 7 to 10 to Paid 100.00, Open 0.00, and each page showed status paid.",
       "by": "live",
       "answered": [
         200,
@@ -106,7 +119,7 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires 409 too_much above the open sum, with nothing charged or saved. 8334 against an open sum of 8333 answered 409 too_much, and the page of invoice 1 then listed only its two earlier payments. The test 'refuses in a f​ixed order, and charges and saves nothing' asserts no charge and unchanged rows.",
+      "evidence": "Requires 409 too_much above the open sum, nothing charged or saved. 10258 against an open sum of 10257 (invoices 2 and 3) answered 409 too_much, and the page of invoice 3 then listed only its first payment. The test 'refuses in a f​ixed order, and charges and saves nothing' asserts no charge and unchanged rows.",
       "by": "live",
       "answered": [
         200,
@@ -121,7 +134,7 @@
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires 409 mixed_customers, with nothing charged or saved. Invoices 1 (customer 1) and 11 (customer 2) answered 409 mixed_customers; neither page showed a new payment. The test 'refuses in a f​ixed order, and charges and saves nothing' asserts no charge and unchanged rows.",
+      "evidence": "Requires 409 mixed_customers, nothing charged or saved. Invoices 3 (customer 1) and 11 (customer 2) answered 409 mixed_customers; the pages of both showed no new payment. The test 'refuses in a f​ixed order, and charges and saves nothing' asserts no charge and unchanged rows.",
       "by": "live",
       "answered": [
         200,
@@ -136,7 +149,7 @@
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Repeated id: 400 invalid_input. Unknown id: 404 not_found. Only paid invoice 4, amount 1: 409 too_much. Paid 4 with open 5: 10000 gave 409 already_paid, 10001 gave 409 too_much. Invoice 5 showed no payment from these calls. Two tests cover the other bad fields and assert no charge and no saved rows.",
+      "evidence": "Repeated id and amount 0: 400 invalid_input. Unknown id: 404 not_found. Only paid invoice 1, amount 1: 409 too_much. Paid 1 with open 3 (6667 open): 6667 gave 409 already_paid, 6668 gave 409 too_much. Invoice 3 showed no payment from these calls. Two tests cover the other bad fields and assert no charge and no saved rows.",
       "by": "live",
       "answered": [
         200,
@@ -151,7 +164,7 @@
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "tok_declined answered 409 payment_declined and tok_error 502 payment_failed for invoices 5 and 6. The page of invoice 5 then listed '5.00, declined' and '5.00, error', with status open, Paid 0.00 and Open 100.00.",
+      "evidence": "tok_declined answered 409 payment_declined and tok_error 502 payment_failed for invoices 4 and 5, as asked. The page of invoice 4 then listed '5.00, declined' and '5.00, error', with status open, Paid 0.00 and Open 100.00.",
       "by": "live",
       "answered": [
         200,
@@ -166,7 +179,7 @@
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "80 overlapping shared payments of 1000 on invoices with 40000 open: 40 x 200, 40 x 409, no 5xx. 45 mixing both payment calls on invoices 5 and 6: 3 x 200, 42 x 409. Read back: invoices 5 to 10 each show exactly Paid 100.00 of 100.00, so nothing was overpaid or lost.",
+      "evidence": "80 shared payments of 2000 at once on 40000 open: 20 x 200, 60 x 409. 60 mixing both payment calls on invoices 5 and 6: 2 x 200 (both single payments), 58 x 409. Read back: invoices 5 to 10 each show exactly Paid 100.00 of 100.00. Tests with a 50 ms charge also cover both calls racing.",
       "by": "live",
       "answered": [
         200,
@@ -181,7 +194,7 @@
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "Requires the single payment to charge only the open cents. Invoice 1 had 5834 of 10000 paid; the call answered 200 with payment.amountCents 4166 and invoice.status paid.",
+      "evidence": "Requires the single payment to charge only the open cents. Invoice 1 had 7757 of 10000 paid; the call answered 200 with payment.amountCents 2243 and invoice.status paid.",
       "by": "live",
       "answered": [
         200
@@ -190,7 +203,7 @@
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "Requires paid, open and the open amount on the button. The staff page showed Paid 58.34, Open 41.66 and the button 'Pay 41.66'. The customer's view of invoice 2 showed Paid 58.33 and Open 41.67, with no pay form.",
+      "evidence": "Requires paid, open and the open amount on the button. The staff page showed Paid 77.57, Open 22.43 and the button 'Pay 22.43'. The customer's view of invoice 2 showed Paid 64.10 and Open 35.90, with no pay form.",
       "by": "live",
       "answered": [
         200
@@ -216,6 +229,6 @@
     "needed": true,
     "why": "One request locks several invoices, charges the card and writes several rows, and two people can pay the same invoices at once.",
     "by": "burst",
-    "evidence": "80 overlapping shared payments with ids in different orders: 40 x 200, 40 x 409, slowest 214 ms. 45 shared and single payments mixed: 3 x 200, 42 x 409, slowest 105 ms. No 5xx or timeout; ready URL at most 37 ms. Read back: no invoice overpaid, no lost write. Locks are taken in ascending id (src/invoices/store.ts:218). Limit: the stand-in provider answers at once, so a slow one was not tried; the charge holds the locks and a connection, as before this change."
+    "evidence": "80 shared payments with ids in four orders: 20 x 200, 60 x 409, slowest 199 ms. 60 shared and single payments mixed: 2 x 200 (both single payments), 58 x 409, slowest 111 ms. No 5xx or timeout; ready URL at most 58 ms. Read back: no invoice overpaid, no lost write. Locks are taken in ascending id (src/invoices/store.ts:218). Limit: the stand-in provider answers at once, so a slow one was not tried; the charge holds the locks and a connection, as before this change."
   }
 }
