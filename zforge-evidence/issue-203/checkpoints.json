@@ -12,5 +12,19 @@
     "summary": "Plan is sound and covers all three criteria. Applied two edits: the AC3 test also checks the staff view of the same invoice, and the red step now says the script stops before the Python tests.",
     "at": "2026-12-26T22:29:37.739Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: the diff matches the plan (one integer sum over order.lines, one paragraph above the table, outside the customerView condition). Each criterion has a test on the whole paragraph and its place. Test and build command exited 0. Owner check unchanged; no dependency, schema or API change. Nothing blocks.",
+    "at": "2026-12-26T23:10:11.748Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve: evidence verify answered complete and the table rows map the same order.lines that are summed. Read-only line on one page; no migration, stored data, dependency, configuration or API change; owner check unchanged. A revert undoes it fully. zforge reruns the tests on the final code.",
+    "at": "2026-12-26T23:10:32.300Z",
+    "verdict": "approve"
   }
 ]
