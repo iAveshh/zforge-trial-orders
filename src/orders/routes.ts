@@ -10,7 +10,7 @@ import { listReturnRows } from '../returns/store.js';
 import { shippingZone } from '../shared/shipping-zone.js';
 import { ordersCsv } from './csv.js';
 import { filterByStatus, parseStatusFilter } from './filter.js';
-import { readLine, readLineId, readNewOrder, readShipment } from './input.js';
+import { readLine, readLineId, readNewOrder, readNoteChange, readShipment } from './input.js';
 import { lastPage, pageOf, parsePage } from './paging.js';
 import { newOrderPage, orderPage, ordersPage } from './pages.js';
 import { parseCustomerSearch } from './search.js';
@@ -19,6 +19,7 @@ import { countByStatus } from './status.js';
 import {
   addLine,
   cancelOrder,
+  changeNote,
   createOrder,
   getOrder,
   invoiceShippingByOrder,
@@ -127,6 +128,7 @@ export const orderRoutes: Route[] = [
   ...action('place', ({ pool, id }) => placeOrder(pool, id)),
   ...action('cancel', ({ pool, id, account }) => cancelOrder(pool, id, account?.role)),
   ...action('ship', ship),
+  ...action('note', async ({ pool, id, fields }) => changeNote(pool, id, readNoteChange(fields))),
   {
     method: 'GET',
     path: '/orders',

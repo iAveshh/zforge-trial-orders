@@ -23,6 +23,16 @@ export const readNewOrder = (fields: Fields) => ({
   source: readSource(fields),
 });
 
+/**
+ * The new note of an order: it must be sent, and it may be empty. A browser sends the line breaks of a textarea
+ * as \r\n but counts each as one character for maxlength, so they become \n before the limit is applied.
+ */
+export function readNoteChange(fields: Fields): string {
+  const { note } = fields;
+  if (typeof note !== 'string') throw invalid('Note must be text');
+  return readText({ note: note.replace(/\r\n/g, '\n') }, 'note', 'Note', { max: 500, optional: true });
+}
+
 export const readLine = (fields: Fields) => ({
   productId: readWhole(fields, 'productId', 'Product', { min: 1, max: MAX_ID }),
   quantity: readWhole(fields, 'quantity', 'Quantity', { min: 1, max: MAX_QUANTITY }),

@@ -189,6 +189,14 @@ function addLineForm(order: Order, products: Product[]): Html {
     </form>`;
 }
 
+/** The form to change the note of a draft. No whitespace around the value: it would show in the field. */
+function noteForm(order: Order): Html {
+  return html`<form class="fields" method="post" action="/orders/${order.id}/note">
+    <label>Note <textarea name="note" maxlength="500" rows="3">${order.note}</textarea></label>
+    <button>Save note</button>
+  </form>`;
+}
+
 /** The action buttons. A placed order's cancel button is shown to an admin only: staff cancel drafts. */
 function actions(order: Order, mayCancelPlaced: boolean): Html {
   const button = (action: string, label: string) =>
@@ -437,6 +445,7 @@ export function orderPage(
       html`<p><a href="/invoices/${order.invoiceId}">Invoice ${order.invoiceNumber}</a></p>`}
       ${staff && emailsSection(staff.emails)}
       ${order.status === 'shipped' && returnsSection(order, returns, customerView)}
+      ${staff && order.status === 'draft' && noteForm(order)}
       ${staff && actions(order, mayCancelPlaced)} ${staff && order.status === 'draft' && addLineForm(order, staff.products)}`,
   );
 }
