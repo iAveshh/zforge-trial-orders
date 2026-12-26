@@ -346,19 +346,26 @@ describe('the address on the invoice page', () => {
 
   it('shows the name and each part of the address on its own line', async () => {
     expect(await customerEntry({ addressLine2: 'Unit 4' })).toBe(
-      'Harbour Hardware<br>1 Quay Street<br>Unit 4<br>Portmouth PM1 2AB<br>United Kingdom',
+      'Harbour Hardware<br>1 Quay Street<br>Unit 4<br>Portmouth PM1 2AB<br>UNITED KINGDOM',
     );
   });
 
   it('leaves no gap for an empty second address line', async () => {
     expect(await customerEntry({ addressLine2: '' })).toBe(
-      'Harbour Hardware<br>1 Quay Street<br>Portmouth PM1 2AB<br>United Kingdom',
+      'Harbour Hardware<br>1 Quay Street<br>Portmouth PM1 2AB<br>UNITED KINGDOM',
     );
+  });
+
+  it('leaves the country of the printed invoice as it is stored', async () => {
+    const invoice = await newInvoice();
+    const print = (await app.get(`/invoices/${invoice.id}/print`)).text;
+    expect(print).toContain(CUSTOMER.country);
+    expect(print).not.toContain(CUSTOMER.country.toUpperCase());
   });
 
   it('shows HTML characters in the name and the address as text', async () => {
     expect(await customerEntry({ name: 'Nuts & <Bolts>', addressLine1: '<b>1 "Quay"</b>' })).toBe(
-      'Nuts &amp; &lt;Bolts&gt;<br>&lt;b&gt;1 &quot;Quay&quot;&lt;/b&gt;<br>Portmouth PM1 2AB<br>United Kingdom',
+      'Nuts &amp; &lt;Bolts&gt;<br>&lt;b&gt;1 &quot;Quay&quot;&lt;/b&gt;<br>Portmouth PM1 2AB<br>UNITED KINGDOM',
     );
   });
 });

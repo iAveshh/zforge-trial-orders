@@ -85,7 +85,7 @@ describe('the customer view of the pages (criteria 5 and 8)', () => {
     const answer = await send(app, 'GET', `/invoices/${a.invoice}`, a.token);
     expect(answer.status).toBe(200);
     expectNoActions(answer.text, 'invoice');
-    expect(answer.text).toContain('<dd>Harbour Hardware<br>1 Quay Street<br>Portmouth PM1 2AB<br>United Kingdom</dd>');
+    expect(answer.text).toContain('<dd>Harbour Hardware<br>1 Quay Street<br>Portmouth PM1 2AB<br>UNITED KINGDOM</dd>');
     expect(answer.text).not.toContain('Card token');
     expect(answer.text).not.toMatch(/<button>Pay/);
     expect(answer.text).toContain(CUSTOMER_NAV);

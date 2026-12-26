@@ -14,11 +14,13 @@ export function invoicePage(
   payments: Payment[],
   customerView = false,
 ): Html {
+  // The carrier asks for the country in capitals. Only this page: the printed papers share customerLines.
+  const address = customerLines({ ...customer, country: customer.country.toUpperCase() });
   return layout(
     `Invoice ${invoice.number}`,
     html`<dl>
         <dt>Customer</dt>
-        <dd>${customerLines(customer).map((line, index) => html`${index > 0 && html`<br>`}${line}`)}</dd>
+        <dd>${address.map((line, index) => html`${index > 0 && html`<br>`}${line}`)}</dd>
         <dt>Order</dt>
         <dd><a href="/orders/${order.id}">#${order.id}</a></dd>
         <dt>Issued</dt>
