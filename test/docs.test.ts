@@ -18,6 +18,18 @@ describe('documentation of the shipping', () => {
   });
 });
 
+describe('documentation of reading one order', () => {
+  const call = '`GET /api/orders/:id`';
+  const lineStarting = (start: string) => API.split('\n').find((line) => line.startsWith(start)) ?? '';
+
+  it('describes the call, allows it to a customer and names it in the error rows', () => {
+    expect(lineStarting(`| ${call} |`)).not.toBe('');
+    expect(lineStarting('Access rule.')).toContain(call);
+    expect(lineStarting('| `not_found` |')).toContain(call);
+    expect(lineStarting('| `internal_error` |')).toContain(call);
+  });
+});
+
 describe('documentation of the barcodes', () => {
   it('describes the field, the scan route and the new error code', () => {
     expect(API).toContain('"barcode": "4006381333931"');
