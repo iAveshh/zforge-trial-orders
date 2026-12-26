@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "c84edbc6c88dde51846d3510338efc7e334351d5c3da8bbb1ac204c50042232d",
-  "at": "2026-12-26T07:48:42.276Z",
+  "round": 3,
+  "codeSig": "9f8310061d176e027d3c8c3d46a025e3324a320c9071ae3ebacd3f917980ca9a",
+  "at": "2026-12-26T10:09:56.621Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -47,7 +47,7 @@
     }
   ],
   "e2e": {
-    "passed": 0,
+    "passed": 5,
     "failed": 0
   },
   "green": true,
@@ -81,44 +81,73 @@
         "low": 0,
         "decision": 2
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "9f8310061d176e027d3c8c3d46a025e3324a320c9071ae3ebacd3f917980ca9a",
+      "at": "2026-12-26T10:09:56.621Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires Zone with Local for a UK postcode starting PM or SP and a digit. The cases United Kingdom PM1 2AB and UK sp2 1aa request the order page and assert the value under Zone is Local (lines 25-26, 35-37); the test run passed. Not shown live this round: no session was available.",
-      "by": "test"
+      "evidence": "Requires Zone with Local for a UK postcode starting PM or SP and a digit. The order of a customer in United Kingdom, PM1 2AB answers 200 with &lt;dt>Zone&lt;/dt>&lt;dd>Local&lt;/dd>. The SP prefix was not tried live; the passing case UK, sp2 1aa in test/order-page-zone.test.ts covers it.",
+      "by": "live",
+      "answered": [
+        200
+      ]
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires Zone with National for another UK postcode. The cases United Kingdom EF3 4CD and GB PMX 1AB assert the value under Zone is National (lines 27-28, 35-37); the test run passed.",
-      "by": "test"
+      "evidence": "Requires Zone with National for another UK postcode. The order of a customer in United Kingdom, EF3 4CD answers 200 with &lt;dt>Zone&lt;/dt>&lt;dd>National&lt;/dd>.",
+      "by": "live",
+      "answered": [
+        200,
+        404
+      ]
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires Zone with Abroad for another country. The case Germany 47533 asserts the value under Zone is Abroad (lines 29, 35-37); the test run passed.",
-      "by": "test"
+      "evidence": "Requires Zone with Abroad for another country. The order of a customer in Germany, 47533 answers 200 with &lt;dt>Zone&lt;/dt>&lt;dd>Abroad&lt;/dd>.",
+      "by": "live",
+      "answered": [
+        200
+      ]
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires the zone to be the result of shippingZone, with no repeated rules. Each case asserts that shippingZone and the page give the same zone (lines 33, 37). In the code, src/orders/routes.ts:175 calls shippingZone and src/orders/pages.ts:355 prints the result; a search of src finds the PM/SP rule only in src/shared/shipping-zone.ts:9.",
+      "evidence": "Requires the zone to be the result of shippingZone, with no repeated rules. Each case asserts that shippingZone and the page give the same zone. src/orders/routes.ts:184 calls shippingZone and src/orders/pages.ts:355 prints the result; a search of src finds the PM/SP rule only in src/shared/shipping-zone.ts:9.",
       "by": "test"
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires the same zone in the customer view as in the staff view. Each of the five cases requests the same order with the customer's own session and asserts 200 and the same zone as for staff (lines 40-42); the test run passed.",
-      "by": "test"
+      "evidence": "Requires the same zone in the customer view as in the staff view. Order 1 was requested with the staff session and with the customer's own session: both answer 200 with Zone, Local. The test cases also assert this for National and Abroad.",
+      "by": "live",
+      "answered": [
+        200
+      ]
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires no zone on the order list. The test requests /orders as staff and as the customer and asserts 200, the order's link and no text Zone (lines 45-52); the test run passed. ordersPage in src/orders/pages.ts has no zone column.",
-      "by": "test"
+      "evidence": "Requires no zone on the order list. The list answers 200 to staff (3 orders, one per zone) and to the customer (1 order); the columns are Order, Customer, City, Status, Invoice, Created, Delivery, Lines and Total, with no zone.",
+      "by": "live",
+      "answered": [
+        200
+      ]
     }
   ],
   "load": {
