@@ -12,5 +12,19 @@
     "summary": "Approve. Asked to check that the CUSTOMER fixture values cannot collide with the log line and that inTransaction rethrows the same error after rollback. Both checked and fine, so the plan is unchanged.",
     "at": "2026-12-26T07:22:12.806Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: complete and safe for human review. The code logs exactly once on each failure path and not on success, tests assert the acceptance criteria, the recorded tests and build exit 0 (zforge reruns them), and the security review found nothing blocking. Non-blocking: check that a real provider reference stays on one line; src/app.ts printing unexpected errors predates this change.",
+    "at": "2026-12-26T07:40:24.163Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve: evidence verify is complete; three files changed, no migration, configuration or dependency change; one read added before the charge; rollback is reverting the pull request. Log lines already written remain and hold internal ids, invoice number, amount, status and provider reference. Non-blocking: check a real provider's reference stays on one line.",
+    "at": "2026-12-26T07:40:40.752Z",
+    "verdict": "approve"
   }
 ]

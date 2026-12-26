@@ -6,16 +6,32 @@ When a payment fails, support finds nothing in the log and has to ask the custom
 
 ## What changed
 
-Planned: each declined or failed payment writes one plain line starting with `payment failed`, with the invoice number, order id, customer id, amount in cents, the provider's status and reference. Successful payments write nothing, and the card token is never logged.
+Each payment that the provider declines or answers with an error writes one plain line to standard output, starting with `payment failed`. It holds the invoice number, order id, customer id, amount in cents, the provider's status and the provider's reference.
+
+A provider call that throws writes the same line with `status=no_answer` and `reference=none`, and the error continues as before. Successful payments write nothing. The line never holds the card token, a name, an email or an address.
+
+`payInvoice` takes an optional charge function so the throwing case can be tested. The README describes the new line.
 
 ## How verified
 
-Not built yet. Plan: tests for declined, error, a provider call that throws (with an injected provider) and success, checking the line's content and count; then the full test script and build.
+The configured test script (type check, application tests and invoice service tests) and the build passed in the recorded run. The new tests are in test/payment-failed-log.test.ts.
+
+- AC1: test/payment-failed-log.test.ts, "is written once for a declined payment through the API" and "is written once for a declined payment through the web form" - passed
+- AC2: test/payment-failed-log.test.ts, "is written once for a error payment through the API" and "is written once for a error payment through the web form" - passed
+- AC3: test/payment-failed-log.test.ts, "is written once when the injected provider throws, and nothing is recorded" and "leaves the caller the same 500 when the provider throws" - passed
+- AC4: test/payment-failed-log.test.ts, the two "through the API" tests, which compare the whole line with the invoice and the recorded attempt - passed
+- AC5: test/payment-failed-log.test.ts, "is not written for a successful payment" - passed
+- AC6: test/payment-failed-log.test.ts, the "through the API" tests and the injected provider test, plus reading the code that builds the line - passed
+- AC7: test/invoices.test.ts, the existing payment tests, and the response checks in test/payment-failed-log.test.ts - passed
+
+Not verified: no manual run of the application, and no real payment provider. The case of a provider call that throws is shown only by tests, since the stand-in provider never throws.
 
 ## Risk and rollback
 
-Adds logging and one read to the payment path. No migration or configuration change. Revert the pull request to roll back.
+This touches the payment path: it adds logging and one read of the order's customer id. Whoever reads the log can now see internal ids, invoice numbers, amounts and provider references. A real provider's reference should be checked to stay on one line. A database failure after a successful charge writes no such line.
+
+No migration or configuration change. Revert the pull request to roll back.
 
 ## Out of scope
 
-A page for support, logging of refunds or successful payments, and log storage or alerting.
+A page for support, logging of refunds or successful payments, and log storage, retention or alerting.
