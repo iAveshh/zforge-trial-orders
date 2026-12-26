@@ -24,8 +24,13 @@ export interface Product extends NewProduct {
 const COLUMNS = `id, code, name, price_cents AS "priceCents", tax_rate AS "taxRate",
   coalesce((SELECT sum(ps.quantity) FROM product_stock ps WHERE ps.product_id = products.id), 0) AS stock,
   coalesce((SELECT sum(ps.quantity) FROM product_stock ps WHERE ps.product_id = products.id), 0)
-    - coalesce((SELECT sum(l.quantity) FROM ${PLACED_LINES} WHERE l.product_id = products.id), 0) AS available,
+    - coalesce(placed.reserved, 0) AS available,
   reorder_level AS "reorderLevel", weight_grams AS "weightGrams"`;
+
+// The placed lines are added up once, grouped by product, not once for each product listed.
+const FROM = `products LEFT JOIN (
+  SELECT l.product_id, sum(l.quantity) AS reserved FROM ${PLACED_LINES} GROUP BY l.product_id
+) placed ON placed.product_id = products.id`;
 
 /** A product is low in stock when its stock is at or below a positive reorder level. */
 export function isLowStock(product: Pick<Product, 'stock' | 'reorderLevel'>): boolean {
@@ -47,7 +52,7 @@ export function readProduct(fields: Fields): NewProduct {
 /** The products whose name or code contains the text, ignoring case. An empty text returns all. */
 export async function listProducts(pool: pg.Pool, search = ''): Promise<Product[]> {
   const filter = search ? 'WHERE strpos(lower(name), lower($1)) > 0 OR strpos(lower(code), lower($1)) > 0' : '';
-  return (await pool.query(`SELECT ${COLUMNS} FROM products ${filter} ORDER BY code`, search ? [search] : [])).rows;
+  return (await pool.query(`SELECT ${COLUMNS} FROM ${FROM} ${filter} ORDER BY code`, search ? [search] : [])).rows;
 }
 
 /** One warehouse's count of a product. */
@@ -139,6 +144,6 @@ export function addProduct(pool: pg.Pool, product: NewProduct): Promise<Product>
       product.stock,
     ]);
     // Read after the Main row exists, so the answer shows the stock that was entered.
-    return (await client.query(`SELECT ${COLUMNS} FROM products WHERE id = $1`, [productId])).rows[0];
+    return (await client.query(`SELECT ${COLUMNS} FROM ${FROM} WHERE id = $1`, [productId])).rows[0];
   });
 }

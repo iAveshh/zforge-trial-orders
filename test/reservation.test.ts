@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { listProducts } from '../src/products/store.js';
 import { send } from './helpers/access.js';
 import { adminSession, startApp, type TestApp } from './helpers/app.js';
 import { newOrder, newProduct, SHIPMENT, warehouseIdNamed } from './helpers/orders.js';
@@ -63,7 +64,33 @@ describe('available stock', () => {
     expect(await listed(product.id)).toMatchObject({ stock: 1, available: -4 });
     expect((await app.get('/products')).text).toContain('<td class="number">-4</td>');
   });
+
+  it('adds up the placed lines once for the whole list, not once per product', async () => {
+    app = await startApp();
+    const product = await newProduct(app, { stock: 5 });
+    await placed([[product.id, 2]]);
+    const query = vi.spyOn(app.db.pool, 'query');
+    await listProducts(app.db.pool);
+    const sql = String(query.mock.calls[0]![0]);
+    query.mockRestore();
+
+    const [{ 'QUERY PLAN': plan }] = (await app.db.pool.query(`EXPLAIN (FORMAT JSON) ${sql}`)).rows;
+    expect(tablesReadPerRow(plan[0].Plan)).not.toContain('order_lines');
+  });
 });
+
+interface PlanNode {
+  'Relation Name'?: string;
+  'Parent Relationship'?: string;
+  Plans?: PlanNode[];
+}
+
+/** The tables read inside a subquery that runs once for each row of the query around it. */
+function tablesReadPerRow(node: PlanNode, perRow = false): string[] {
+  const inside = perRow || node['Parent Relationship'] === 'SubPlan';
+  const own = inside && node['Relation Name'] ? [node['Relation Name']] : [];
+  return [...own, ...(node.Plans ?? []).flatMap((child) => tablesReadPerRow(child, inside))];
+}
 
 async function warehouse(name: string): Promise<number> {
   const response = await app.post('/api/warehouses', { name, city: 'Harwick' });
