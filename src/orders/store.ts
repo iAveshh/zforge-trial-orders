@@ -145,6 +145,22 @@ export async function listLines(db: Queryable, orderId: number): Promise<OrderLi
   return result.rows;
 }
 
+/**
+ * The largest quantity of one product (its lines added up) on one placed or shipped order of the customer, the
+ * given order left out; null when the customer has no such order.
+ */
+export async function largestEarlierQuantity(db: Queryable, customerId: number, orderId: number): Promise<number | null> {
+  const result = await db.query(
+    `SELECT max(quantity) AS quantity FROM (
+       SELECT sum(l.quantity) AS quantity FROM order_lines l JOIN orders o ON o.id = l.order_id
+       WHERE o.customer_id = $1 AND o.id <> $2 AND o.status IN ('placed', 'shipped')
+       GROUP BY o.id, l.product_id
+     ) earlier`,
+    [customerId, orderId],
+  );
+  return result.rows[0].quantity;
+}
+
 /** The priced lines of many orders in one query. An order with no lines has no entry. */
 export async function listLinesOf(db: Queryable, orderIds: number[]): Promise<Map<number, WeighedLine[]>> {
   const lines = new Map<number, WeighedLine[]>();
