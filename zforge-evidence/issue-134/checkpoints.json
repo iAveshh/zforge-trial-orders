@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Approve, nothing blocking. Keep newest by creation time with every status, no paging, index or migration. Changed the spec: full ordering with the tie-break in Design and AC2, a note that orders.customer_id has no index and none is added, and a checkable query-count criterion.",
+    "at": "2026-12-26T07:20:08.211Z",
+    "verdict": "approve"
+  }
+]
