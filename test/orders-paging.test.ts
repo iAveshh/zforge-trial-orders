@@ -102,6 +102,7 @@ describe('order list paging', () => {
     expect(orders.map((order: { id: number }) => order.id)).toEqual(byDate());
     const csv = (await app.get('/api/orders.csv')).text;
     expect(csv.trim().split('\n')).toHaveLength(121);
+    expect((await app.get('/api/orders.csv?page=2')).text).toBe(csv);
   });
 });
 
