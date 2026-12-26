@@ -1,6 +1,6 @@
 # Security review of issue-196
 
-Security scan performed by reading the diff against `origin/main`.
+Security scan performed by reading the diff against `origin/main`, again after the merge of the default branch.
 
 | Examined | Result |
 | --- | --- |

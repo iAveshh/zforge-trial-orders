@@ -21,10 +21,17 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Advisor approved: all 8 criteria met, output escaped, no new query, route, dependency or migration; review, security and PR text match the diff; type check, tests and build pass on the merged code. Nothing blocks human review.",
+    "at": "2026-12-26T18:29:09.198Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "summary": "Advisor approved: verified evidence complete; read-only addition to one page with no migration, data, configuration, dependency, route or access change; reverting the pull request is enough to roll back.",
-    "at": "2026-12-26T18:12:09.606Z",
+    "summary": "Advisor approved: evidence verify is complete; type check, tests and build pass on the merged code; read-only addition to one signed-in page with no migration, data, dependency, configuration or access change; fully reversible by reverting. The page was not viewed in a browser, as the PR text states.",
+    "at": "2026-12-26T18:29:24.290Z",
     "verdict": "approve"
   }
 ]
