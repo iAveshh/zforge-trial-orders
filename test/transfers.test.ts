@@ -314,7 +314,7 @@ describe('transfers concurrency', () => {
     expect(await countOf(productId, beta)).toBe(0);
   });
 
-  it('lets a shipment and a transfer race for the same stock in Main: one wins and the totals agree', async () => {
+  it('ships the reserved pieces and refuses a transfer of them at the same moment', async () => {
     app = await startApp();
     const sold = (await app.post('/api/products', product('RS-1', 5))).json;
     const other = (await app.post('/api/products', product('RS-2', 10))).json;
@@ -334,18 +334,11 @@ describe('transfers concurrency', () => {
       move({ productId: sold.id, fromWarehouseId: main, toWarehouseId: north, quantity: 5 }),
     ]);
 
-    // Main holds 5 for two claims of 5, so exactly one of them can succeed.
-    expect([[200, 409], [409, 201]]).toContainEqual([shipment.status, transfer.status]);
-    if (shipment.status === 200) {
-      expect(transfer.json.error.code).toBe('not_enough_stock');
-      expect(await total(sold.id)).toBe(before - 5);
-      expect(await countOf(sold.id, north)).toBe(0);
-    } else {
-      expect(shipment.json.error.code).toBe('not_enough_stock');
-      expect(await total(sold.id)).toBe(before);
-      expect(await countOf(sold.id, main)).toBe(0);
-      expect(await countOf(sold.id, north)).toBe(5);
-    }
+    // The order holds all 5 pieces of Main, so the transfer finds none free, before or after the shipment.
+    expect([shipment.status, transfer.status]).toEqual([200, 409]);
+    expect(transfer.json.error.code).toBe('not_enough_stock');
+    expect(await total(sold.id)).toBe(before - 5);
+    expect(await countOf(sold.id, north)).toBe(0);
     expect(await negativeRows()).toBe(0);
   });
 });

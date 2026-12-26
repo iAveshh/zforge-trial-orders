@@ -1,0 +1,51 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor: design sound, approve after edits. Applied: rollback must keep migration 021; payment sums read in a separate statement after the row lock, for both payment calls, and the race criterion covers both; too_much checked before already_paid; cardToken limit 200; amountCents up to the largest safe integer; printable invoice unchanged; paid status wins over payment rows; docs error rows. Idempotency stays an open question.",
+    "at": "2026-12-26T07:30:44.446Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Revision reviewed: approve with wording fixes. Applied: criterion 7 and the refusal table now limit the paid-only too_much case to otherwise valid requests of one customer; criterion 5 says one customer; the settled paid-among-open rule names its codes. Requester answers recorded as settled, open questions None, design otherwise unchanged.",
+    "at": "2026-12-26T07:38:36.590Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor approved the plan: all 12 criteria covered; split examples, refusal order, locking, sum cast and concurrency expectations checked. Applied its two edits: exact seed INSERT columns including provider_reference, and the correct expected failures for the new route tests.",
+    "at": "2026-12-26T08:21:00.536Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Revised plan approved after small edits. Redraft fits store.ts on main: payInvoice keeps chargeFn, customer read, try/catch and logs the open cents; payInvoices writes one payment-failed line per share. Applied: 404 cases assert Invoice not found again; console.error spies restored and silenced in the cannot-record case; checked CUSTOMER values do not collide with amounts in the lines.",
+    "at": "2026-12-26T08:31:19.473Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: complete and safe for human review. Locking, refusal order, split, commit of failed attempts and all acceptance criteria checked against diff and tests; recorded test and build run passed. Added to security.md that the shared 500 handler logs a thrown provider error, as before.",
+    "at": "2026-12-26T08:56:42.173Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: complete and safe for human review. Merge with the three other changes keeps both sides with no clash; locking, refusal order, split, commit of failed attempts and customer refusal checked; tests and build passed on the merged code in this run.",
+    "at": "2026-12-26T09:49:46.116Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve: evidence complete. Migration 022 unchanged since the successful staging deploy; it drops the one-success index, which cannot be restored after a second succeeded payment. Fix forward: a plain revert does not start and a code-only rollback or an old instance could overcharge partly paid invoices. All disclosed in spec and pr.md.",
+    "at": "2026-12-26T09:50:05.003Z",
+    "verdict": "approve"
+  }
+]

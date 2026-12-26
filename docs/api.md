@@ -20,7 +20,7 @@ Every wrong or malformed pair answers 401 `wrong_credentials` with the same mess
 
 `GET /sign-in` is the sign-in form. A form post to `POST /sign-in` answers 303 to `/` with the cookie, or the error page with `wrong_credentials`.
 
-Access rule. The open routes need no session: `GET /health`, `GET /sign-in`, `POST /sign-in`, `POST /api/sign-in` and `POST /api/sign-out`. Every other route needs a session. Without a live session a page answers 303 to `/sign-in`, and an API call, an unknown `/api/` path included, answers 401 `sign_in_required`. Only the spellings above are open: `HEAD /health` and `/health/` are not. A `customer` account sees only its own orders, their invoices and their returns, and changes nothing: it may call `GET /`, which redirects to `/orders`, `GET /orders`, `GET /orders/:id`, `GET /invoices/:id`, `GET /invoices/:id/print`, `GET /returns/:id/print`, `GET /api/me`, `GET /api/orders`, `GET /api/orders.csv` and `GET /api/orders/:id/returns`. Any other call by a customer answers 403 `not_allowed`. An order, invoice or return of another customer answers 404 `not_found`, the same as an unknown id of that kind.
+Access rule. The open routes need no session: `GET /health`, `GET /sign-in`, `POST /sign-in`, `POST /api/sign-in` and `POST /api/sign-out`. Every other route needs a session. Without a live session a page answers 303 to `/sign-in`, and an API call, an unknown `/api/` path included, answers 401 `sign_in_required`. Only the spellings above are open: `HEAD /health` and `/health/` are not. A `customer` account sees only its own orders, their invoices and their returns, and changes nothing: it may call `GET /`, which redirects to `/orders`, `GET /orders`, `GET /orders/:id`, `GET /invoices/:id`, `GET /invoices/:id/print`, `GET /returns/:id/print`, `GET /api/me`, `GET /api/orders`, `GET /api/orders.csv`, `GET /api/orders/:id` and `GET /api/orders/:id/returns`. Any other call by a customer answers 403 `not_allowed`. An order, invoice or return of another customer answers 404 `not_found`, the same as an unknown id of that kind.
 
 `GET /api/me` answers the signed-in account: `{ "email", "role", "customerId" }`. `role` is `admin`, `staff` or `customer`, and `customerId` is the id of the customer that a `customer` account belongs to, or `null` for the other roles. Without a live session it answers 401 `sign_in_required`. Any role may call it.
 
@@ -45,12 +45,13 @@ An account that is switched off cannot sign in: `POST /api/sign-in` and `POST /s
 
 `GET /api/products` returns `{ "products": [ ... ] }`. The optional `q` query parameter returns only the products whose name or code contains the text, ignoring case; `%` and `_` are matched literally; a `+` in the URL is read as a space (form encoding), so send a literal plus as `%2B`; an empty `q` returns all products. Text longer than 200 characters or containing a zero byte is refused with `invalid_input`.
 
-`POST /api/products` adds a product and returns it. The `stock` of a product in these answers is its count summed over all warehouses (see Stock). The `stock` given here is counted in the warehouse `Main`.
+`POST /api/products` adds a product and returns it. The `stock` of a product in these answers is its count summed over all warehouses (see Stock). The `stock` given here is counted in the warehouse `Main`. Each product also has `available`: its stock over all warehouses minus the pieces of all placed orders. It is a whole number and can be negative.
 
 ```json
 {
   "code": "BOLT-M6",
   "name": "Hex bolt M6, box of 100",
+  "barcode": "4006381333931",
   "priceCents": 640,
   "taxRate": 2000,
   "stock": 120,
@@ -59,9 +60,17 @@ An account that is switched off cannot sign in: `POST /api/sign-in` and `POST /s
 }
 ```
 
+`barcode` is optional: the EAN-13 barcode of the product, as text of 13 digits whose sum, weighted 1, 3, 1, 3 and so on (the last digit included), is a multiple of 10. Surrounding spaces are trimmed. A missing, `null` or blank value adds the product with no barcode; any other value that is not a valid EAN-13, a JSON number included, is `invalid_input`. A barcode another product has is `barcode_taken` and nothing is added. Every product answer has `barcode`, which is text or `null`. A barcode cannot be set on a product that already exists.
+
+`POST /api/products/scan` finds a product by its barcode. The body is `{ "barcode": "4006381333931" }` and the answer is 200 with the product, in the same shape as the other product answers. A valid barcode that no product has is `not_found`; a missing, blank or wrong one is `invalid_input`. A customer account may not call it.
+
 ## Stock
 
-Each product is counted in each warehouse (see Warehouses). A shipment takes its stock from the warehouse of the order, the one it was placed from; placing reserves nothing.
+Each product is counted in each warehouse (see Warehouses). A shipment takes its stock from the warehouse of the order, the one it was placed from; placing reserves the pieces there until the order is cancelled or shipped.
+
+The free stock of a warehouse is its count minus the pieces of the placed orders assigned to it.
+
+A count may be set below the reserved pieces. No new order then takes pieces in that warehouse, the shortfall also lowers `available`, and a shipment still fails when the pieces are not there. The warehouse pages, the stock report and the low-stock mark show the counted stock.
 
 `GET /api/products/:id/stock` returns `{ "stock": [ ... ] }` with one entry for every warehouse, in warehouse id order: `{ "warehouseId", "name", "quantity" }`. A warehouse with no count shows `quantity` 0. An unknown product is `not_found`.
 
@@ -155,7 +164,7 @@ The answer is 201 with `{ "productId", "fromWarehouseId", "toWarehouseId", "quan
 
 Failures, and nothing changes on any of them:
 
-- 409 `not_enough_stock` when the source warehouse holds fewer pieces than `quantity`. A warehouse with no count holds 0.
+- 409 `not_enough_stock` when `quantity` is more than the free pieces of the source warehouse. The number left in the message is the free pieces, never below 0.
 - 400 `invalid_input` for a bad field, for equal warehouses, or when the destination would hold more than 1,000,000 pieces. The source check comes first, so a short source answers 409 even when the destination is also full.
 - 404 `not_found` for an unknown product or an unknown warehouse.
 
@@ -169,10 +178,11 @@ The calls below return the order with its `deliveryNote` (`null` when there is n
 
 | Call | Body | What it does |
 |---|---|---|
+| `GET /api/orders/:id` | none | returns one order. A customer may read only its own orders; an unknown id, or for a customer another customer's order, answers 404 `not_found` |
 | `POST /api/orders` | `{ "customerId": 1, "note": "", "deliveryNote": "", "discountCode": "", "source": "phone" }` | starts a draft; `note`, `deliveryNote`, `discountCode` and `source` are optional. `deliveryNote` is at most 200 characters, a note for the driver such as "ring at the back door". `discountCode` is at most 20 characters; a blank value means no code. A code does not change any price, total or invoice. `source` is `phone` when left out or `null`: `phone`, `email` or `web`, and any other value answers 400 `invalid_input` and creates no order |
 | `POST /api/orders/:id/lines` | `{ "productId": 1, "quantity": 5 }` | adds a line to a draft |
-| `POST /api/orders/:id/place` | none | places a draft, sets the delivery date and chooses the warehouse: the first warehouse by name, letter case ignored, that holds every product of the order in the quantity it needs, else the first warehouse by name |
-| `POST /api/orders/:id/cancel` | none | cancels a draft order, or a placed order for an admin; staff cancel drafts only, and a staff cancel of a placed order is refused `403 not_allowed` |
+| `POST /api/orders/:id/place` | none | places a draft, sets the delivery date, reserves the pieces and chooses the warehouse: the first warehouse by name, letter case ignored, whose free stock covers every product of the order. Each need must also be within the product's `available`; else 409 `not_enough_stock` and the order stays a draft |
+| `POST /api/orders/:id/cancel` | none | cancels a draft order, or a placed order for an admin; staff cancel drafts only, and a staff cancel of a placed order is refused `403 not_allowed`; cancelling a placed order frees its pieces |
 | `POST /api/orders/:id/ship` | `{ "carrier": "Northern Freight", "trackingCode": "NF-000123" }` | ships a placed order and takes the stock |
 
 The unit price of a new line is the price of the product on the order customer's price list when the product is on it, else the product's normal price. The tax rate always comes from the product. Later changes to a price list or to a product price do not change existing lines.
@@ -238,7 +248,42 @@ Printing changes no stock, refund or order status.
 
 A line with `agreedPrice` true shows a second line of text in the product cell of the invoice page and the printable invoice: `Agreed price, normal price {amount}`, for example `Agreed price, normal price 12.50`. Other lines look as they did before.
 
-`POST /api/invoices/:id/pay` with `{ "cardToken": "tok_ok" }` pays the invoice and returns `{ "invoice": { ... }, "payment": { ... } }`.
+`POST /api/invoices/:id/pay` with `{ "cardToken": "tok_ok" }` pays what is open on the invoice and returns `{ "invoice": { ... }, "payment": { ... } }`.
+
+`POST /api/payments` makes one card charge that pays several invoices of one customer, in full or in part. Admin and staff may call it.
+
+```json
+{ "cardToken": "tok_ok", "amountCents": 10000, "invoiceIds": [1, 2, 3] }
+```
+
+`cardToken` is required text of at most 200 characters. `amountCents` is a whole number from 1 to 9007199254740991. `invoiceIds` is a list of 1 to 100 different positive whole numbers, at most 2147483647. The answer is 200 with one entry in each list for every invoice named, in ascending invoice id:
+
+```json
+{
+  "payments": [
+    { "invoiceId": 1, "amountCents": 3334 },
+    { "invoiceId": 2, "amountCents": 3333 },
+    { "invoiceId": 3, "amountCents": 3333 }
+  ],
+  "invoices": [
+    { "id": 1, "paidCents": 3334, "status": "open" },
+    { "id": 2, "paidCents": 3333, "status": "open" },
+    { "id": 3, "paidCents": 3333, "status": "open" }
+  ]
+}
+```
+
+The amount is split in proportion to what is open on each invoice. Each share is rounded down, and the cents left over go one each to the invoices with the largest remainders, a tie to the lower id. A share of 0 is listed in the answer and not stored as a payment. An invoice is `paid` when nothing is open.
+
+Refusals are checked in this order, and the first that applies gives the answer. In each of them nothing is charged or saved. The open sum is what is open on all named invoices together.
+
+1. 400 `invalid_input`: a bad or missing field, an empty or too long list, or a repeated id.
+2. 404 `not_found`: an id names no invoice.
+3. 409 `mixed_customers`: the invoices belong to more than one customer.
+4. 409 `too_much`: the amount is above the open sum. This includes every request that names only paid invoices.
+5. 409 `already_paid`: the amount is not above the open sum, and at least one named invoice has nothing open.
+
+A declined charge (409 `payment_declined`) or a failed one (502 `payment_failed`) is recorded on each invoice with a share and changes no invoice. A repeated request charges again while enough is open.
 
 ## E-mails
 
@@ -256,31 +301,34 @@ Every failing `/api/` call answers with its HTTP status and this body:
 
 | Code | Status | When it happens | Calls |
 |---|---|---|---|
-| `invalid_input` | 400 | A body that is not JSON or not a JSON object (an empty body counts as no fields), or a field that is missing, not of the right type, too long or out of range. Customer email must look like an address. | `GET /api/products` (the `q` query parameter), `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund`, `POST /api/transfers`, `POST /api/sign-in`, `POST /api/sign-out`, `POST /api/accounts` |
-| `too_large` | 413 | The body is over 102,400 bytes (100 × 1024). | `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund`, `POST /api/sign-in`, `POST /api/sign-out`, `POST /api/accounts` |
-| `foreign_origin` | 403 | The `Origin` header names another site, or is not a valid URL. | `POST /api/products`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund`, `POST /api/sign-in`, `POST /api/sign-out`, `POST /api/accounts` |
-| `not_found` | 404 | The customer, product, price list, order, invoice, return or e-mail named does not exist. A customer's order, invoice or return of another customer answers the same way as an unknown one, with the same text (`Order not found`, `Invoice not found` or `Return not found`). Also when the path does not exist, the method is wrong, or the `:id` is not a positive whole number without a leading zero, at most 10 digits, and at most 2147483647. For a `POST`, the origin and body checks run first, so the answer can be `foreign_origin`, `too_large` or `invalid_input` instead. | `POST /api/orders` (customer), `POST /api/orders/:id/lines` (order or product), `POST /api/orders/:id/place` (order), `POST /api/orders/:id/cancel` (order), `POST /api/orders/:id/ship` (order), `POST /api/orders/:id/invoice` (order), `POST /api/invoices/:id/pay` (invoice), `POST /api/price-lists/:id/prices` (price list or product), `POST /api/customers/:id/price-list` (customer or price list), `POST /api/emails/:id/resend` (e-mail), `POST /api/orders/:id/returns` (order), `GET /api/orders/:id/returns` (order), `POST /api/price-lists/:id/import` (price list), `GET /api/products/:id/stock` (product), `POST /api/products/:id/stock` (product, or the warehouse named by `warehouseId`), `POST /api/returns/:id/refund` (return), `POST /api/transfers` (product, or the warehouse named by `fromWarehouseId` or `toWarehouseId`), `GET /returns/:id/print` (return) |
+| `invalid_input` | 400 | A body that is not JSON or not a JSON object (an empty body counts as no fields), or a field that is missing, not of the right type, too long or out of range. Customer email must look like an address. | `GET /api/products` (the `q` query parameter), `POST /api/products`, `POST /api/products/scan`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/payments`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund`, `POST /api/transfers`, `POST /api/sign-in`, `POST /api/sign-out`, `POST /api/accounts` |
+| `too_large` | 413 | The body is over 102,400 bytes (100 × 1024). | `POST /api/products`, `POST /api/products/scan`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/payments`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund`, `POST /api/sign-in`, `POST /api/sign-out`, `POST /api/accounts` |
+| `foreign_origin` | 403 | The `Origin` header names another site, or is not a valid URL. | `POST /api/products`, `POST /api/products/scan`, `POST /api/customers`, `POST /api/warehouses`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/payments`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund`, `POST /api/sign-in`, `POST /api/sign-out`, `POST /api/accounts` |
+| `not_found` | 404 | The customer, product, price list, order, invoice, return or e-mail named does not exist. A customer's order, invoice or return of another customer answers the same way as an unknown one, with the same text (`Order not found`, `Invoice not found` or `Return not found`). Also when the path does not exist, the method is wrong, or the `:id` is not a positive whole number without a leading zero, at most 10 digits, and at most 2147483647. For a `POST`, the origin and body checks run first, so the answer can be `foreign_origin`, `too_large` or `invalid_input` instead. | `POST /api/orders` (customer), `GET /api/orders/:id` (order), `POST /api/orders/:id/lines` (order or product), `POST /api/orders/:id/place` (order), `POST /api/orders/:id/cancel` (order), `POST /api/orders/:id/ship` (order), `POST /api/orders/:id/invoice` (order), `POST /api/invoices/:id/pay` (invoice), `POST /api/payments` (invoice), `POST /api/price-lists/:id/prices` (price list or product), `POST /api/customers/:id/price-list` (customer or price list), `POST /api/emails/:id/resend` (e-mail), `POST /api/orders/:id/returns` (order), `GET /api/orders/:id/returns` (order), `POST /api/price-lists/:id/import` (price list), `GET /api/products/:id/stock` (product), `POST /api/products/:id/stock` (product, or the warehouse named by `warehouseId`), `POST /api/returns/:id/refund` (return), `POST /api/transfers` (product, or the warehouse named by `fromWarehouseId` or `toWarehouseId`), `GET /returns/:id/print` (return), `POST /api/products/scan` (product) |
 | `wrong_credentials` | 401 | The email or password is wrong on sign-in. The same answer for an unknown email, a wrong password, a malformed field and an account that is switched off. | `POST /api/sign-in` |
 | `sign_in_required` | 401 | The request has no live session. Every route needs one except the open routes (`GET /health`, `GET /sign-in`, `POST /sign-in`, `POST /api/sign-in`, `POST /api/sign-out`). An API path answers 401; a page answers 303 to `/sign-in`. | every route, for example `GET /api/me`, `POST /api/accounts` |
 | `not_allowed` | 403 | The signed-in account may not make the call. A staff or customer account may not add an account, and a customer account may call only the routes of the access rule. | `POST /api/accounts`, and every route a customer may not call, for example `POST /api/orders` and `GET /api/products` |
 | `email_taken` | 409 | Another account already has the email, in any letter case. Nothing is created. | `POST /api/accounts` |
 | `code_taken` | 409 | Another product already has the code. | `POST /api/products` |
+| `barcode_taken` | 409 | Another product already has the barcode. Nothing is added. | `POST /api/products` |
 | `name_taken` | 409 | Another warehouse or price list already has the name, in any letter case. | `POST /api/warehouses`, `POST /api/price-lists` |
 | `wrong_status` | 409 | The order cannot move to the new status, or the order is not placed or shipped when it is invoiced. An e-mail that is waiting cannot be resent. | `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/emails/:id/resend` |
 | `no_lines` | 409 | The order has no lines. | `POST /api/orders/:id/place` |
 | `no_warehouse` | 409 | There is no warehouse to ship the order from. Nothing is saved, and the order stays a draft. | `POST /api/orders/:id/place` |
 | `not_draft` | 409 | Lines are added to an order that is not a draft. | `POST /api/orders/:id/lines` |
 | `invoiced` | 409 | The order has an invoice, so it cannot be cancelled. | `POST /api/orders/:id/cancel` |
-| `not_enough_stock` | 409 | Stock of a product in the order's warehouse is less than the order needs, or stock in the source warehouse is less than a transfer moves. The message names the product, the warehouse, the stock left and the amount needed. Nothing is shipped or moved. | `POST /api/orders/:id/ship`, `POST /api/transfers` |
+| `not_enough_stock` | 409 | Placing: a product's need is above what is available, or no one warehouse has enough free stock for the whole order. Shipping: the order's warehouse holds less than the order needs. Transfer: the source warehouse has fewer free pieces than asked. Nothing is saved, shipped or moved. | `POST /api/orders/:id/place`, `POST /api/orders/:id/ship`, `POST /api/transfers` |
 | `return_not_allowed` | 409 | A return that the return rules forbid: the order is not shipped, the return is outside the 30 days after shipping (or before it), it lists no line or a line of another order, a quantity is not above zero, or more pieces than were shipped and not yet returned. Nothing is saved. | `POST /api/orders/:id/returns` |
 | `not_paid` | 409 | The invoice of the return's order is missing or not paid, so the return cannot be refunded. Nothing is saved. | `POST /api/returns/:id/refund` |
 | `already_refunded` | 409 | The return was already refunded. Nothing changes. | `POST /api/returns/:id/refund` |
 | `refund_declined` | 409 | The payment provider declined the refund. Nothing is saved, and `refundedAt` stays `null`. | `POST /api/returns/:id/refund` |
 | `refund_failed` | 502 | The payment provider failed the refund. Nothing is saved, and `refundedAt` stays `null`. | `POST /api/returns/:id/refund` |
 | `already_invoiced` | 409 | The order already has an invoice. | `POST /api/orders/:id/invoice` |
-| `already_paid` | 409 | The invoice is already paid. | `POST /api/invoices/:id/pay` |
-| `payment_declined` | 409 | The card was declined. The attempt is still recorded as declined. | `POST /api/invoices/:id/pay` |
+| `already_paid` | 409 | The invoice is already paid. With several invoices, one of them has nothing open. | `POST /api/invoices/:id/pay`, `POST /api/payments` |
+| `too_much` | 409 | The amount is above what is open on the named invoices. Nothing is charged or saved. | `POST /api/payments` |
+| `mixed_customers` | 409 | The invoices belong to more than one customer. Nothing is charged or saved. | `POST /api/payments` |
+| `payment_declined` | 409 | The card was declined. The attempt is still recorded as declined. | `POST /api/invoices/:id/pay`, `POST /api/payments` |
 | `invoice_service_unavailable` | 502 | The invoice service did not answer within 5 seconds, answered with an error, or sent an answer that cannot be read. Nothing is saved. | `POST /api/orders/:id/invoice`, `GET /returns/:id/print` (a page, with the message and `data-code`) |
 | `totals_differ` | 502 | The invoice service computed other totals. Nothing is saved. | `POST /api/orders/:id/invoice`, `GET /returns/:id/print` (a page, with the message and `data-code`) |
-| `payment_failed` | 502 | The payment provider failed. Nothing is paid. The attempt is still recorded with status `error`. | `POST /api/invoices/:id/pay` |
-| `internal_error` | 500 | Any other failure. | `GET /api/me`, `POST /api/accounts`, `GET /api/products`, `POST /api/products`, `GET /api/customers`, `POST /api/customers`, `GET /api/warehouses`, `POST /api/warehouses`, `GET /api/price-lists`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `GET /api/orders`, `GET /api/orders.csv`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `GET /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `GET /api/products/:id/stock`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund`, `POST /api/sign-in`, `POST /api/sign-out` |
+| `payment_failed` | 502 | The payment provider failed. Nothing is paid. The attempt is still recorded with status `error`. | `POST /api/invoices/:id/pay`, `POST /api/payments` |
+| `internal_error` | 500 | Any other failure. | `GET /api/me`, `POST /api/accounts`, `GET /api/products`, `POST /api/products`, `POST /api/products/scan`, `GET /api/customers`, `POST /api/customers`, `GET /api/warehouses`, `POST /api/warehouses`, `GET /api/price-lists`, `POST /api/price-lists`, `POST /api/price-lists/:id/prices`, `POST /api/customers/:id/price-list`, `GET /api/orders`, `GET /api/orders.csv`, `GET /api/orders/:id`, `POST /api/orders`, `POST /api/orders/:id/lines`, `POST /api/orders/:id/place`, `POST /api/orders/:id/cancel`, `POST /api/orders/:id/ship`, `POST /api/orders/:id/invoice`, `POST /api/invoices/:id/pay`, `POST /api/payments`, `POST /api/emails/:id/resend`, `POST /api/orders/:id/returns`, `GET /api/orders/:id/returns`, `POST /api/price-lists/:id/import`, `GET /api/products/:id/stock`, `POST /api/products/:id/stock`, `POST /api/returns/:id/refund`, `POST /api/sign-in`, `POST /api/sign-out` |

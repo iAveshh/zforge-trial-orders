@@ -99,7 +99,7 @@ export function ordersPage(
   const shown = paging === undefined || (paging.page !== null && paging.page <= paging.lastPage) ? orders : [];
   return layout(
     'Orders',
-    html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a href="/api/orders.csv">Download CSV</a></p>
+    html`<p>${!customerView && html`<a href="/orders/new">New order</a> `}<a class="button" href="/api/orders.csv">Download CSV</a></p>
       <form method="get" action="/orders">
         ${status !== undefined && html`<input type="hidden" name="status" value="${status}">`}
         <label>Customer <input name="customer" maxlength="100" value="${search}"></label>
