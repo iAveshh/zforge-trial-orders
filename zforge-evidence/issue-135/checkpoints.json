@@ -26,5 +26,19 @@
     "summary": "Advisor approved: the code meets the five spec criteria, expected dates are correct, placeOrder is the only writer of the date, no security finding. The recorded test run passed; zforge reruns the tests after this run.",
     "at": "2026-12-26T07:45:52.618Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Advisor approved: the code meets the five spec criteria and no security finding. The recorded shutdown test failures did not reproduce: the test command and the build succeed on the present code.",
+    "at": "2026-12-26T10:42:39.205Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Advisor approved: one pure function, no migration, dependency or config change; rollback is a revert, and orders placed meanwhile keep the date already stored and e-mailed. Tests and build pass on the present code; the recorded failure predates this run and zforge reruns the tests.",
+    "at": "2026-12-26T10:43:21.174Z",
+    "verdict": "approve"
   }
 ]
