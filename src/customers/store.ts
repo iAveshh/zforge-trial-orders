@@ -66,8 +66,16 @@ export function readCustomer(fields: Fields): NewCustomer {
   };
 }
 
-export async function listCustomers(pool: pg.Pool): Promise<Customer[]> {
-  return (await pool.query(`SELECT ${COLUMNS} FROM customers ORDER BY name, id`)).rows;
+export type CustomerSort = 'name' | 'city';
+
+/** Fixed ORDER BY texts: nothing of a request ever becomes part of the SQL. */
+const ORDER_BY: Record<CustomerSort, string> = {
+  name: 'name, id',
+  city: 'lower(city), name, id',
+};
+
+export async function listCustomers(pool: pg.Pool, sort: CustomerSort = 'name'): Promise<Customer[]> {
+  return (await pool.query(`SELECT ${COLUMNS} FROM customers ORDER BY ${ORDER_BY[sort]}`)).rows;
 }
 
 /** The city of each customer of the ids; a customer that does not exist has no entry. */
