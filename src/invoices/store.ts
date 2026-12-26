@@ -4,7 +4,7 @@ import { inTransaction } from '../db/pool.js';
 import { AppError, conflict, notFound } from '../http/errors.js';
 import { getOrder, lockOrder, type Order } from '../orders/store.js';
 import type { Status } from '../orders/status.js';
-import { charge, type PaymentStatus } from '../payments/provider.js';
+import { charge, type Charge, type PaymentStatus } from '../payments/provider.js';
 import { orderTotals, type OrderTotals, type Totals } from '../pricing/totals.js';
 import { askInvoiceService, type InvoiceAnswer, type InvoiceRequest } from './service.js';
 
@@ -151,6 +151,7 @@ export async function payInvoice(
   pool: pg.Pool,
   id: number,
   cardToken: string,
+  chargeFn: (cardToken: string, amountCents: number) => Promise<Charge> = charge,
 ): Promise<{ invoice: Invoice; payment: Payment }> {
   const result = await inTransaction(pool, async (client) => {
     // Locked, so that a second payment waits and then finds the invoice paid.
@@ -161,7 +162,14 @@ export async function payInvoice(
     // Read before the provider is asked, on this transaction's client and without locking the order.
     const order = await client.query('SELECT customer_id AS "customerId" FROM orders WHERE id = $1', [invoice.orderId]);
     const customerId: number = order.rows[0].customerId;
-    const attempt = await charge(cardToken, invoice.totalCents);
+    let attempt: Charge;
+    try {
+      attempt = await chargeFn(cardToken, invoice.totalCents);
+    } catch (error) {
+      // The error's text stays out of the line: it could hold the card token.
+      logFailedPayment(invoice, customerId, 'no_answer', 'none');
+      throw error;
+    }
     // Written before the attempt is recorded, so that it is there even when recording fails.
     if (attempt.status !== 'succeeded') logFailedPayment(invoice, customerId, attempt.status, attempt.reference);
     const payment = await client.query(

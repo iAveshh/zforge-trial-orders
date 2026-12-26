@@ -3,6 +3,13 @@ import { startApp, type TestApp } from './helpers/app.js';
 import { CUSTOMER } from './helpers/fixtures.js';
 import { startInvoiceService, type Running } from './helpers/invoice-service.js';
 import { newProduct, placedOrder } from './helpers/orders.js';
+import { payInvoice } from '../src/invoices/store.js';
+import { charge } from '../src/payments/provider.js';
+
+vi.mock('../src/payments/provider.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/payments/provider.js')>();
+  return { ...actual, charge: vi.fn(actual.charge) };
+});
 
 let service: Running;
 let app: TestApp;
@@ -98,6 +105,34 @@ describe('the payment failed line', () => {
       await app.db.pool.query('ALTER TABLE payments DROP CONSTRAINT refuse_new');
     }
     expect(failedLines()).toEqual([expect.stringContaining(`invoice=${invoice.number} `)]);
+    expect(await attempts(invoice.id)).toEqual([]);
+  });
+
+  it('is written once when the injected provider throws, and nothing is recorded (AC3, AC6)', async () => {
+    const invoice = await newInvoice();
+    const thrown = new Error('no answer for tok_secret');
+    const provider = vi.fn(async (): Promise<never> => {
+      throw thrown;
+    });
+
+    await expect(payInvoice(app.db.pool, invoice.id, 'tok_secret', provider)).rejects.toBe(thrown);
+
+    expect(provider).toHaveBeenCalledExactlyOnceWith('tok_secret', invoice.total);
+    expect(failedLines()).toEqual([expectedLine(invoice, 'no_answer', 'none')]);
+    expectNothingPrivate(failedLines()[0]!, 'tok_secret');
+    expect(await attempts(invoice.id)).toEqual([]);
+  });
+
+  it('leaves the caller the same 500 when the provider throws (AC3, AC7)', async () => {
+    const invoice = await newInvoice();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(charge).mockRejectedValueOnce(new Error('no answer'));
+
+    const response = await app.post(`/api/invoices/${invoice.id}/pay`, { cardToken: 'tok_ok' });
+
+    expect(response.status).toBe(500);
+    expect(response.json).toEqual({ error: { code: 'internal_error', message: 'Something went wrong' } });
+    expect(failedLines()).toEqual([expectedLine(invoice, 'no_answer', 'none')]);
     expect(await attempts(invoice.id)).toEqual([]);
   });
 });
