@@ -2,19 +2,34 @@
 
 ## Why
 
-Sales wants to call customers who have not ordered for a while, and the customers page says nothing about orders. About 10,000 customers from the old system arrive next month, too many to open one by one.
+Sales wants to call customers who have not ordered for a while, and the customers page said nothing about orders. About 10,000 customers from the old system arrive next month, too many to open one by one.
 
 ## What changed
 
-Planned: the customers page gets a column `Last order` with the date of each customer's most recently created order, linked to that order, or `none` for a customer without orders. Orders of every status count. The last orders are read with one query for the whole page. No schema, API or configuration change.
+The customers page has a new last column, Last order. It shows the UTC day of each customer's most recently created order, linked to that order, or none for a customer without orders. On equal creation times the higher order id wins. Orders of every status count, including draft and cancelled ones. One query reads the newest order of all customers for the whole page. There is no schema, API, dependency or configuration change.
 
 ## How verified
 
-Not built yet. The plan is to run `bash scripts/test.sh` and `npm run build`, with tests for the newest of several orders, a customer without orders, no mix-up between customers, draft and cancelled orders, a query count that does not grow with the number of customers, and a customer account still being refused.
+The type check, the application tests, the invoice service tests and the build passed in the recorded run. A security review by reading the diff found nothing to fix.
+
+- AC1: test/customer-page.test.ts "shows the header cells Name, Short, Email, Address, Last order in that order" - passed
+- AC2: test/customers-last-order.test.ts "gives each customer the order created last, not the one with the highest id", "takes the higher id on equal creation times" and "shows the UTC day of the newest order, linked to that order" - passed
+- AC3: test/customers-last-order.test.ts "shows none, without a link, for a customer without orders" - passed
+- AC4: test/customers-last-order.test.ts "never shows the order of another customer" - passed
+- AC5: test/customers-last-order.test.ts "counts a draft order when it is the newest" and "counts a cancelled order when it is the newest" - passed
+- AC6: test/customers-last-order.test.ts "reads the last orders with one query, however many customers there are" - passed
+- AC7: test/customers-last-order.test.ts "keeps the order of the rows, the add form and the API answer", with the existing tests in test/customer-page.test.ts - passed
+- AC8: test/access-customer.test.ts "answers 403 not_allowed to every read route that is not in the customer list, in every spelling" - passed
+
+Not verified: the load time of the page with about 10,000 customers, and how the page looks in a browser.
 
 ## Risk and rollback
 
-The page already lists every customer on one page and will be long with about 10,000 of them. Imported customers without their order history will show `none` even if they ordered in the old system. Rollback is a revert of the change; no data is touched.
+Decision for the approver: a recent draft or cancelled order makes a customer look active, which affects whom Sales calls. The column follows the ticket's wording and counts every status.
+
+Customers imported from the old system without their order history will show none, even if they ordered there recently. The page already lists every customer on one page and will be long with about 10,000 of them. The new query reads all orders once per page view.
+
+Rollback is a revert of the change. No data is touched.
 
 ## Out of scope
 
