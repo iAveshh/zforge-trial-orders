@@ -1,12 +1,21 @@
 # End to end checks
 
-Checked with `review http` on the running app, with the try-out staff and customer sessions. Test data: three made-up customers were added, and one draft order for each of the four customers. No screenshots were taken; the evidence is the HTML of the answers.
+The app was running, but no signed-in session was available: `zforge-work/e2e/app.log` ends with "No try-out sessions: sign in is not possible in this run", after its session script got a 401. The order pages need a session, so the zone itself **could not be seen live in this round**. No criterion is counted as passed or failed here.
 
-1. **Pass.** `GET /orders/1` (United Kingdom, PM1 2AB) and `GET /orders/4` (United Kingdom, SP2 1AA) as staff: 200, Zone is Local.
-2. **Pass.** `GET /orders/2` (United Kingdom, EF3 4CD) as staff: 200, Zone is National.
-3. **Pass.** `GET /orders/3` (Germany, 47533) as staff: 200, Zone is Abroad.
-4. **Pass.** The pages show what the helper gives for each address. Read in the code: the route calls `shippingZone`, and the rule is not repeated elsewhere in `src`.
-5. **Pass.** `GET /orders/1` as the customer: 200, Zone is Local, the same as for staff.
-6. **Pass.** `GET /orders` as staff and as the customer: 200, no zone on the list.
+What was sent, all without a session:
 
-Also checked: `GET /orders/2` as a customer who does not own that order still answers 404.
+- `GET /health`: 200, database and invoice service ok.
+- `GET /orders/1`, `GET /orders/2`, `GET /orders/3`: 303 to `/sign-in`, so nothing of an order is shown when signed out.
+- `GET /orders`: 303 to `/sign-in`.
+- Screenshot of `/orders/1` without a session: `review-e2e-1.png`.
+
+Criterion by criterion:
+
+1. Local: not exercised live (`GET /orders/1` answers 303). Shown by `test/order-page-zone.test.ts`.
+2. National: not exercised live (`GET /orders/2` answers 303). Shown by the same test file.
+3. Abroad: not exercised live (`GET /orders/3` answers 303). Shown by the same test file.
+4. Helper decides: not exercised live. Shown by the same test file and by reading the code.
+5. Customer view: not exercised live, no customer session. Shown by the same test file.
+6. No zone on the list: not exercised live (`GET /orders` answers 303). Shown by the same test file.
+
+zforge's own test run passed (`test-result.json`, exit code 0). Round 1 did see all six criteria live, with sessions.
