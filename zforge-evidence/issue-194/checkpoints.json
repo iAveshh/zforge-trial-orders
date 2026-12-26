@@ -12,5 +12,19 @@
     "summary": "Approve: all seven criteria covered, each task leaves the tree green. Changed: the renumbering note now lists every place to change if migration 023 is taken. Checked that order, invoice and return pages and the invoice service print only named customer fields, so the phone does not reach them; noted this in the plan.",
     "at": "2026-12-26T18:25:48.643Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: all seven acceptance criteria are implemented and tested. The one failure, a key list in test/customers-sort.test.ts that came from main and missed phone, is fixed, committed and pushed; test/customers-sort.test.ts is thereby part of the change. Type check, vitest, invoice service tests and build passed afterwards. Main's City column and sort are kept. Parameterized insert, escaped output, no access or logging change; the migration only adds a column with an empty default.",
+    "at": "2026-12-26T19:19:19.102Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve: evidence verify returned complete and the tests and build passed on the final code; zforge reruns them. The migration is one additive column with an empty default, no backfill or data loss, a short lock on customers. It must be applied before the new code serves requests. Rollback is a revert with the column left in place. test/customers-sort.test.ts is part of the change although the changed-files list predates that fix.",
+    "at": "2026-12-26T19:19:44.302Z",
+    "verdict": "approve"
   }
 ]
