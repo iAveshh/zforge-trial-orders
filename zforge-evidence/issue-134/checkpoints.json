@@ -1,0 +1,37 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Approve, nothing blocking. Keep newest by creation time with every status, no paging, index or migration. Changed the spec: full ordering with the tie-break in Design and AC2, a note that orders.customer_id has no index and none is added, and a checkable query-count criterion.",
+    "at": "2026-12-26T07:20:08.211Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Approve with small fixes. Checked other tests reading the customers page, docs/api.md, the created_at column (timestamptz NOT NULL) and the PR comments. Changed the plan: query-count test now written first in Task 2, API check asserts the exact key set, coverage table updated.",
+    "at": "2026-12-26T07:34:09.200Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve, nothing blocking. The diff meets all 8 acceptance criteria: ordering with tie-break and no status filter, UTC day, none without link, customer list and API untouched, query count test is real, access unchanged and covered by the 403 test. SQL is constant. The recorded test and build run exits 0.",
+    "at": "2026-12-26T08:23:19.875Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve, nothing blocks. The diff meets all 8 acceptance criteria; the query is constant SQL with the id tie-break and no status filter; access rules and the customer list are unchanged. The recorded failure came from a test the default branch added and reverted; on the present code tests and build pass. Load time at 10,000 customers is unmeasured, disclosed.",
+    "at": "2026-12-26T10:17:15.786Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve, nothing blocks. Read-only query and one staff page column; no migration, data write, dependency, configuration or access change, so a revert rolls it back. Evidence verify exits 1 only on the test result from before this run, whose failing test was reverted; tests and build pass on present code and zforge reruns them. Page load time at about 10,000 customers is unmeasured, disclosed.",
+    "at": "2026-12-26T10:18:00.749Z",
+    "verdict": "approve"
+  }
+]

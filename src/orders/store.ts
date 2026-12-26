@@ -124,6 +124,15 @@ export async function listOrdersOfCustomer(pool: pg.Pool, customerId: number): P
     .rows;
 }
 
+/** The newest order of every customer that has one, read in one query; on equal times the higher id. Every status. */
+export async function newestOrderByCustomer(db: Queryable): Promise<Map<number, { id: number; createdAt: Date }>> {
+  const result = await db.query(
+    `SELECT DISTINCT ON (customer_id) customer_id AS "customerId", id, created_at AS "createdAt"
+     FROM orders ORDER BY customer_id, created_at DESC, id DESC`,
+  );
+  return new Map(result.rows.map(({ customerId, id, createdAt }) => [customerId, { id, createdAt }]));
+}
+
 export async function listLines(db: Queryable, orderId: number): Promise<OrderLine[]> {
   const result = await db.query(
     `SELECT l.id, l.product_id AS "productId", p.code, p.name, l.quantity,
