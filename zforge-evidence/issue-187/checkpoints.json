@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor approved the design. Applied: acceptance criterion 5 limited to the table column heading; checked that no test or API doc depends on the old cell text or heading; noted no API, migration, flag or logging change; wrote pr.md.",
+    "at": "2026-12-26T13:13:43.336Z",
+    "verdict": "approve"
+  }
+]
