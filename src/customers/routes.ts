@@ -33,6 +33,7 @@ function customersPage(customers: Customer[], lastOrders: Awaited<ReturnType<typ
               <th>Name</th>
               <th>Short</th>
               <th>Email</th>
+              <th>Phone</th>
               <th>Address</th>
               <th>Last order</th>
             </tr>
@@ -44,6 +45,7 @@ function customersPage(customers: Customer[], lastOrders: Awaited<ReturnType<typ
                 <td class="name"><a href="/customers/${customer.id}">${customer.name}</a></td>
                 <td class="short">${shortCode(customer.name)}</td>
                 <td>${customer.email}</td>
+                <td class="phone">${customer.phone}</td>
                 <td class="name">${addressOf(customer)}</td>
                 <td class="last-order">${last ? html`<a href="/orders/${last.id}">${day(last.createdAt)}</a>` : 'none'}</td>
               </tr>`;
@@ -55,6 +57,7 @@ function customersPage(customers: Customer[], lastOrders: Awaited<ReturnType<typ
       <form class="fields" method="post" action="/customers">
         <label>Name <input name="name" required maxlength="200" /></label>
         <label>Email <input name="email" type="email" required maxlength="200" /></label>
+        <label>Phone <input name="phone" maxlength="40" /></label>
         <label>Address line 1 <input name="addressLine1" required maxlength="200" /></label>
         <label>Address line 2 <input name="addressLine2" maxlength="200" /></label>
         <label>City <input name="city" required maxlength="100" /></label>
