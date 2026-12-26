@@ -1,0 +1,90 @@
+{
+  "findings": [],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "by": "test",
+      "test": {
+        "file": "test/products-count.test.ts",
+        "name": "says the number with no search (AC1)"
+      },
+      "evidence": "Requires a paragraph with only `6 products` between the search form and the table. src/products/routes.ts:49 renders it there; the test asserts that everything between the form and the table is exactly that paragraph."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "by": "test",
+      "test": {
+        "file": "test/products-count.test.ts",
+        "name": "says how many were found, with those rows in the table (AC2)"
+      },
+      "evidence": "Requires `2 of 6 products` and the two matching rows. src/products/routes.ts:45 uses the list length and countProducts; the test asserts the exact paragraph and the row names Hex bolt and Long bolt for q=bolt."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "by": "test",
+      "test": {
+        "file": "test/products-count.test.ts",
+        "name": "says 0 of the total when nothing matches (AC3)"
+      },
+      "evidence": "Requires `0 of 6 products` when nothing matches. The total comes from its own count (src/products/store.ts:65), so an empty list still has it; the test asserts the exact paragraph for q=zzz."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "by": "test",
+      "test": {
+        "file": "test/products-count.test.ts",
+        "name": "says 0 products, then uses the singular for one (AC4, AC5)"
+      },
+      "evidence": "Requires `1 product`, and `1 of 1 product` with a matching search. src/products/routes.ts:44 picks the noun from the total; the test asserts both exact paragraphs with one product."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "by": "test",
+      "test": {
+        "file": "test/products-count.test.ts",
+        "name": "says 0 products, then uses the singular for one (AC4, AC5)"
+      },
+      "evidence": "Requires `0 products` for an empty catalogue. The test asserts the exact paragraph on a new database before it adds a product."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "by": "test",
+      "test": {
+        "file": "test/products-count.test.ts",
+        "name": "treats an empty q or spaces only as no search (AC6)"
+      },
+      "evidence": "Requires `6 products` for an empty or blank q. searchText trims q through readText (src/http/input.ts:17), so both are an empty search; the test asserts the exact paragraph for q= and q=%20%20."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "by": "test",
+      "test": {
+        "file": "test/products-count.test.ts",
+        "name": "leaves the overview and the API unchanged (AC7)"
+      },
+      "evidence": "Requires the overview and GET /api/products to be unchanged. The diff touches neither src/web/overview.ts, the API route nor listProducts; the test asserts the overview still shows 6 and the API body has only the key products, with the two matches."
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "The change only adds one read, SELECT count(*) FROM products, on a page with a search. It writes nothing, takes no explicit lock and opens no transaction; the two reads run one after the other, each returning its pool connection. A product added in between can only raise the total."
+  },
+  "zforge": {
+    "reviewerChangedFiles": false,
+    "startFinding": {
+      "id": "e2e-app-start",
+      "severity": "high",
+      "file": "PR description",
+      "title": "the app did not start",
+      "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\nnode:internal/url:907\n      href = bindingUrl.parse(input, base, true);\n                        ^\n\nTypeError: Invalid URL\n    at new URL (node:internal/url:907:25)\n    at [eval]:1:1\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [eval]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_string:71:3 {\n  code: 'ERR_INVALID_URL',\n  input: 'undefined'\n}\n\nNode.js v24.24.0",
+      "status": "open"
+    }
+  }
+}
