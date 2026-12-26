@@ -499,3 +499,87 @@ describe('warehouse transfer form', () => {
     expect(await count(north)).toBe(5);
   });
 });
+
+describe('warehouse page sum of pieces', () => {
+  let app: TestApp;
+  let main: number;
+  let single: number;
+  let empty: number;
+  let zero: number;
+  let big: number;
+  let east: number;
+  let west: number;
+  let apple: number;
+
+  async function addWarehouse(name: string): Promise<number> {
+    const response = await app.post('/api/warehouses', { name, city: 'Town' });
+    expect(response.status).toBe(201);
+    return response.json.id;
+  }
+
+  /** Checks that the page says the sum exactly once, between its heading and its table. */
+  async function expectSum(warehouseId: number, name: string, text: string): Promise<void> {
+    const page = (await app.get(`/warehouses/${warehouseId}`)).text;
+    const paragraph = `<p class="count">${text}</p>`;
+    expect(page.split('class="count"').length - 1).toBe(1);
+    expect(page).toContain(paragraph);
+    expect(page).toContain(`<h1>${name}</h1>`);
+    expect(page.indexOf(paragraph)).toBeGreaterThan(page.indexOf(`<h1>${name}</h1>`));
+    expect(page.indexOf(paragraph)).toBeLessThan(page.indexOf('<div class="table">'));
+  }
+
+  beforeAll(async () => {
+    app = await startApp();
+    main = await mainId(app);
+    single = await addWarehouse('Single');
+    empty = await addWarehouse('Empty');
+    zero = await addWarehouse('Zero');
+    big = await addWarehouse('Big');
+    east = await addWarehouse('East');
+    west = await addWarehouse('West');
+
+    apple = await addProduct(app, 'PS-A', 'Apple');
+    const bolt = await addProduct(app, 'PS-B', 'Bolt');
+    await setStock(app, apple, main, 4);
+    await setStock(app, bolt, main, 8);
+    await setStock(app, apple, single, 1);
+    await setStock(app, bolt, single, 0);
+    await setStock(app, bolt, zero, 0);
+    await setStock(app, apple, big, 700);
+    await setStock(app, bolt, big, 800);
+    await setStock(app, apple, east, 4);
+    await setStock(app, bolt, east, 6);
+    await setStock(app, apple, west, 2);
+  });
+  afterAll(() => app.stop());
+
+  it('says the sum of all quantities in the table (AC1)', async () => {
+    await expectSum(main, 'Main', '12 pieces');
+  });
+
+  it('writes a large sum as plain digits (AC1)', async () => {
+    await expectSum(big, 'Big', '1500 pieces');
+  });
+
+  it('says 1 piece for a sum of one (AC2)', async () => {
+    await expectSum(single, 'Single', '1 piece');
+  });
+
+  it('says 0 pieces with no product rows and with only rows of quantity 0 (AC3)', async () => {
+    await expectSum(empty, 'Empty', '0 pieces');
+    await expectSum(zero, 'Zero', '0 pieces');
+  });
+
+  it('shows the new sums of source and destination after a move (AC4)', async () => {
+    await expectSum(east, 'East', '10 pieces');
+    await expectSum(west, 'West', '2 pieces');
+    const response = await app.form(`/warehouses/${east}/transfers`, {
+      productId: String(apple),
+      toWarehouseId: String(west),
+      quantity: '3',
+    });
+    expect(response.status).toBe(303);
+    await expectSum(east, 'East', '7 pieces');
+    await expectSum(west, 'West', '5 pieces');
+  });
+});

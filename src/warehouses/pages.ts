@@ -44,6 +44,8 @@ export function fromTransferForm(warehouseId: number, fields: Fields): Fields {
 
 export function warehousePage(warehouse: Warehouse, products: WarehouseProduct[], others: Warehouse[]): Html {
   const movable = products.filter((p) => p.quantity > 0);
+  const total = products.reduce((sum, p) => sum + p.quantity, 0);
+  const count = total === 1 ? '1 piece' : `${total} pieces`;
   let move: Html;
   if (movable.length === 0) {
     move = html`<p>No product can be moved from this warehouse: none has a quantity above 0.</p>`;
@@ -64,7 +66,8 @@ export function warehousePage(warehouse: Warehouse, products: WarehouseProduct[]
   }
   return layout(
     warehouse.name,
-    html`<div class="table">
+    html`<p class="count">${count}</p>
+      <div class="table">
         <table>
           <thead><tr><th>Code</th><th>Name</th><th class="number">Quantity</th></tr></thead>
           <tbody>
