@@ -4,7 +4,7 @@ client: "Order desk"
 agents:
   - harness: claude-code
     auth: claude-licence
-model: "claude-haiku-5-5"   # the model every agent uses
+model: "claude-sonnet-5-6"   # the model of every agent but the reviewer
 localHarnesses: [claude-code]   # a developer may run a ticket on their own computer (label zforge:local)
 stack:
   language: typescript
@@ -48,11 +48,12 @@ tiers:
       labels:
         - "risk:low"
 advisor:
-  enabled: false
-  model: "claude-haiku-5-5"
+  enabled: true
+  model: "claude-opus-5-6"
 # The AI reviewer reviews each change after verify.
 aiReview:
   enabled: true
+  model: "claude-opus-5-6"
   e2e:
     start: "bash scripts/start-review.sh"   # with one signed-in session for each role, printed in its log
     ready: http://127.0.0.1:3000/health
