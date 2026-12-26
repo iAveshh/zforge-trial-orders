@@ -5,5 +5,12 @@
     "summary": "Approve. Design sound. Changed after advice: followed the issue-201 count markup (p class=count), tightened AC1 and AC2 against substring matches, tests match the whole paragraph and its place before the table; no README or docs change; no shared count helper exists.",
     "at": "2026-12-26T22:28:06.633Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Plan is sound and covers all three criteria. Applied two edits: the AC3 test also checks the staff view of the same invoice, and the red step now says the script stops before the Python tests.",
+    "at": "2026-12-26T22:29:37.739Z",
+    "verdict": "approve"
   }
 ]
