@@ -2,7 +2,7 @@ import { stringify } from 'csv-stringify/sync';
 import { formatCents } from '../shared/text.js';
 import type { OrderExportRow } from './store.js';
 
-const COLUMNS = ['order', 'customer', 'status', 'created', 'delivery', 'pieces', 'total'] as const;
+const COLUMNS = ['order', 'customer', 'status', 'created', 'delivery', 'total', 'pieces'] as const;
 
 /** The orders export: a header, then one row per order, in the order given. */
 export function ordersCsv(rows: OrderExportRow[]): string {
