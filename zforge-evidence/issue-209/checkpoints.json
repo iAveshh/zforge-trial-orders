@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor approved: out of stock means report Total 0, counted from the rows on the page. It asked to check for an existing count line to reuse and for a README mention. Added to Design that the line uses the same count paragraph markup as the products and warehouses pages. No shared plural helper and no README change needed.",
+    "at": "2026-12-28T06:22:15.057Z",
+    "verdict": "approve"
+  }
+]
