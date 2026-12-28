@@ -39,7 +39,8 @@ jobs:
   gate:
     if: (github.event_name == 'issues' && github.event.label.name == 'zforge' && github.event.sender.type != 'Bot') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.sender.type != 'Bot' && (github.event.action == 'synchronize' || startsWith(github.event.label.name, 'zforge:'))) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.sender.type != 'Bot' && startsWith(github.event.comment.body, '/zforge') && (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'COLLABORATOR')) || (github.event_name == 'pull_request_review_comment' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'zforge/') && github.event.sender.type != 'Bot' && github.event.comment.in_reply_to_id && (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'COLLABORATOR')) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.sender.type != 'Bot' && startsWith(github.event.comment.body, '/decide ') && (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'COLLABORATOR')) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.sender.type != 'Bot' && startsWith(github.event.comment.body, '/dismiss ') && (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'COLLABORATOR')) || (github.event_name == 'workflow_dispatch')
     permissions:
-      pull-requests: read
+      issues: write
+      pull-requests: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -51,6 +52,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          COMMENT_ID: ${{ github.event.comment.id }}
           GH_TOKEN: ${{ github.token }}
           DISPATCH_CHANGE: ${{ github.event.inputs.change }}
         run: |
@@ -77,6 +79,10 @@ jobs:
           esac
           if [[ "$REF" =~ $BRANCH_RE ]]; then
             echo "change=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+            if [[ "$EVENT_NAME" == *_comment && "${COMMENT_ID:-}" =~ $NUM_RE ]]; then
+              C=pulls; [ "$EVENT_NAME" != issue_comment ] || C=issues
+              timeout 20 gh api -X POST "repos/$GITHUB_REPOSITORY/$C/comments/$COMMENT_ID/reactions" -f content=eyes > /dev/null || echo "::warning::no reaction on the comment"
+            fi
           else
             echo "::notice::this event belongs to no zforge change; nothing is run"
           fi
@@ -147,7 +153,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           ZFORGE_COMMANDS: c62befae53d659bbd591d1e7d41bf5b0aa9c0ad707e4c9772bb8da97dfa2bc75
-          ZFORGE_PRELUDE: 43e9cfb1fdb74f31365c6fe4fc32d51d2c936fbc94867ad7b95edb5b9b611c79
+          ZFORGE_PRELUDE: da47f34a7e6a05d81f5d0058ec2145e70b32be843a1f65a684ed7ff212b98d65
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -272,9 +278,16 @@ jobs:
               N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
               if [ "${N:-0}" = 0 ]; then
                 gh pr comment "$PR_NUMBER" --body "$MARK
-          Zforge stopped: zforge was installed again on $DEFAULT_BRANCH with other commands or another zforge version, and this run still had the workflow from before that. Nothing was run. A person with write access comments /zforge to go on (such a run takes the workflow of $DEFAULT_BRANCH). If this stop comes back, merge $DEFAULT_BRANCH into this branch once: \`gh pr update-branch $PR_NUMBER\`; on a branch that is up to date, run the zforge install again.
+          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
 
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**" > /dev/null || echo "::warning::could not post the comment"
+          **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
+
+          > [!WARNING]
+          > **What to do:** a person with write access comments \`/zforge\`. Such a run takes the workflow of \`$DEFAULT_BRANCH\`.
+
+          zforge was installed again with other commands or another zforge version. Nothing was run.
+
+          If this stop comes back, merge \`$DEFAULT_BRANCH\` into this branch once: \`gh pr update-branch $PR_NUMBER\`. On a branch that is up to date, run the zforge install again. [Run log](${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-})" > /dev/null || echo "::warning::could not post the comment"
               fi
             fi
             exit 1
@@ -403,14 +416,24 @@ jobs:
           gh auth setup-git
           PR=""
           COMMENTED=""
+          RUN_URL="${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-}"
+          sign() {
+            local head="" rest="$1" line
+            while [[ "$rest" == '<!--'* ]]; do
+              line="${rest%%$'\n'*}"
+              line="${line%$'\r'}"
+              [[ "$line" == *'-->' && "${line%%-->*}-->" == "$line" ]] || break
+              line="${rest%%$'\n'*}"
+              head+="$line"$'\n'
+              if [[ "$rest" == *$'\n'* ]]; then rest="${rest#*$'\n'}"; else rest=""; fi
+            done
+            printf '%s%s' "$head" '<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**'
+            [ -z "$rest" ] || printf '\n\n%s' "$rest"
+          }
           post_why() {
-            if [ -n "${PR:-}" ]; then gh pr comment "$PR" --body "$1
-
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**"
-            elif [ -n "${ISSUE:-}" ]; then gh issue comment "$ISSUE" --body "<!-- zforge:stopped -->
-          $1
-
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**"; fi
+            if [ -n "${PR:-}" ]; then gh pr comment "$PR" --body "$(sign "$1")"
+            elif [ -n "${ISSUE:-}" ]; then gh issue comment "$ISSUE" --body "$(sign "<!-- zforge:stopped -->
+          $1")"; fi
           }
           LOCKED=""
           REWIND_PENDING=""
@@ -425,11 +448,16 @@ jobs:
                 echo "::error::the run failed before its evidence was persisted; the branch was rewound"
               else
                 echo "::error::REWIND FAILED"
-                ( revoke_approvals; revoke_comment "the run failed before its evidence was persisted and the automatic rewind FAILED (nothing was forced)" ) > /dev/null 2>&1 || true
+                ( revoke_approvals; revoke_comment "the run failed before its records were saved, and putting the branch back FAILED" "" "Nothing was forced." ) > /dev/null 2>&1 || true
               fi
             fi
             if [ "$rc" -ne 0 ] && [ -z "$COMMENTED" ]; then
-              post_why "Zforge run failed; see workflow logs." > /dev/null 2>&1 || true
+              post_why "**zforge stopped: the run failed.**
+
+          > [!WARNING]
+          > **What to do:** open the [run log]($RUN_URL) to see why, then try again.
+
+          To try again, comment \`/zforge\` on the pull request. Before there is one, remove the label \`zforge\` from the issue and add it again." > /dev/null 2>&1 || true
             fi
             exit "$rc"
           }
@@ -486,14 +514,18 @@ jobs:
             case "$K" in merge | merge-off) echo "ZFORGE_MERGE_RUN=1" >> "$GITHUB_ENV" ;; esac
           fi
           if [ "$EVENT_NAME" = issues ]; then
-            G="$(mktemp -d "$RUNNER_TEMP/guard.XXXXXX")"
+            G="$(mktemp -d "$RUNNER_TEMP/guard.XXXXXX")" ZL='<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**'
             ST="$(node $RUNNER_TEMP/zforge-trusted.mjs ticket starter --repo "$GITHUB_REPOSITORY" --login "${SENDER_LOGIN:-}" --out "$G/s")" || ST=failed
             if [ "$ST" != go ]; then
               if [ "$ST" != stop ] || [ ! -s "$G/s" ]; then
                 printf '%s
-          ' '<!-- zforge:stopped -->' 'Zforge stopped: the `zforge` label was added by someone, who does not have write access to this repository, or the check could not be made. The agent was not run. A person with write access removes the label and adds it again.' > "$G/s"
+          ' '<!-- zforge:stopped -->' "$ZL" '' "**zforge stopped: it could not confirm that the person who added the label \`zforge\` may start it.**
+
+          > [!WARNING]
+          > **What to do:** a person with write access removes the label \`zforge\` and adds it again.
+
+          They do not have write access to this repository, or the check failed. The agent was not run." > "$G/s"
               fi
-              printf '\n\n%s\n' '<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**' >> "$G/s"
               gh issue comment "$ISSUE_NUMBER" --body-file "$G/s" > /dev/null || echo "::warning::could not post the comment"
               skip "the zforge label on #$ISSUE_NUMBER was not added by a person with write access"
             fi
@@ -503,10 +535,14 @@ jobs:
             if [ "$GR" = failed ] && [ "$EVD" = yes ]; then
               GR=stop
               printf '%s
-          ' '<!-- zforge:stopped -->' "Zforge stopped: this ticket was already delivered (zforge-evidence/$ID/ is on $DEFAULT_BRANCH). Adding the zforge label again does not run it again, and the agent was not run. For more work, open a follow-up ticket (it can be a sub-issue of the same parent)." > "$G/c"
+          ' '<!-- zforge:stopped -->' "$ZL" '' "**zforge stopped: this ticket was already delivered.**
+
+          > [!WARNING]
+          > **What to do:** for more work, open a follow-up ticket (it can be a sub-issue of the same parent).
+
+          How zforge knows: zforge-evidence/$ID/ is on $DEFAULT_BRANCH. Adding the label \`zforge\` again does not run it again, and the agent was not run." > "$G/c"
             fi
             if [ "$GR" = stop ]; then
-              printf '\n\n%s\n' '<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**' >> "$G/c"
               gh issue comment "$ISSUE_NUMBER" --body-file "$G/c" > /dev/null || echo "::warning::could not post the comment"
               skip "ticket #$ISSUE_NUMBER was already delivered or its pull request was closed"
             fi
@@ -567,9 +603,14 @@ jobs:
           [ -n "$N" ] || N="$(gh pr list --head "zforge/$GATE_CHANGE" --json number,isCrossRepository --jq 'map(select(.isCrossRepository|not))[0].number')"
           if [[ "$N" =~ ^[0-9]+$ ]]; then
             gh issue comment "$N" --body "<!-- zforge:stopped -->
-          Zforge stopped before it reached this change: a step that prepares the job failed ($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID). This job started no agent and no deploy. Comment /zforge to try again (no pull request yet: add the label zforge to the ticket again).
+          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
 
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**"
+          **zforge stopped: a step that prepares the job failed, before zforge reached this change.**
+
+          > [!WARNING]
+          > **What to do:** comment \`/zforge\` to try again. With no pull request yet, remove the label \`zforge\` from the ticket and add it again.
+
+          This job started no agent and no deploy. If it stops again, open the [run log]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID)."
           fi
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
       - id: ticket
@@ -692,14 +733,24 @@ jobs:
           PR="$ZFORGE_PR"
           export GH_REPO="$GITHUB_REPOSITORY"
           COMMENTED=""
+          RUN_URL="${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-}"
+          sign() {
+            local head="" rest="$1" line
+            while [[ "$rest" == '<!--'* ]]; do
+              line="${rest%%$'\n'*}"
+              line="${line%$'\r'}"
+              [[ "$line" == *'-->' && "${line%%-->*}-->" == "$line" ]] || break
+              line="${rest%%$'\n'*}"
+              head+="$line"$'\n'
+              if [[ "$rest" == *$'\n'* ]]; then rest="${rest#*$'\n'}"; else rest=""; fi
+            done
+            printf '%s%s' "$head" '<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**'
+            [ -z "$rest" ] || printf '\n\n%s' "$rest"
+          }
           post_why() {
-            if [ -n "${PR:-}" ]; then gh pr comment "$PR" --body "$1
-
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**"
-            elif [ -n "${ISSUE:-}" ]; then gh issue comment "$ISSUE" --body "<!-- zforge:stopped -->
-          $1
-
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**"; fi
+            if [ -n "${PR:-}" ]; then gh pr comment "$PR" --body "$(sign "$1")"
+            elif [ -n "${ISSUE:-}" ]; then gh issue comment "$ISSUE" --body "$(sign "<!-- zforge:stopped -->
+          $1")"; fi
           }
           LOCKED=""
           REWIND_PENDING=""
@@ -714,11 +765,16 @@ jobs:
                 echo "::error::the run failed before its evidence was persisted; the branch was rewound"
               else
                 echo "::error::REWIND FAILED"
-                ( revoke_approvals; revoke_comment "the run failed before its evidence was persisted and the automatic rewind FAILED (nothing was forced)" ) > /dev/null 2>&1 || true
+                ( revoke_approvals; revoke_comment "the run failed before its records were saved, and putting the branch back FAILED" "" "Nothing was forced." ) > /dev/null 2>&1 || true
               fi
             fi
             if [ "$rc" -ne 0 ] && [ -z "$COMMENTED" ]; then
-              post_why "Zforge run failed; see workflow logs." > /dev/null 2>&1 || true
+              post_why "**zforge stopped: the run failed.**
+
+          > [!WARNING]
+          > **What to do:** open the [run log]($RUN_URL) to see why, then try again.
+
+          To try again, comment \`/zforge\` on the pull request. Before there is one, remove the label \`zforge\` from the issue and add it again." > /dev/null 2>&1 || true
             fi
             exit "$rc"
           }
@@ -804,7 +860,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "43e9cfb1fdb74f31365c6fe4fc32d51d2c936fbc94867ad7b95edb5b9b611c79" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "da47f34a7e6a05d81f5d0058ec2145e70b32be843a1f65a684ed7ff212b98d65" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -872,7 +928,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "43e9cfb1fdb74f31365c6fe4fc32d51d2c936fbc94867ad7b95edb5b9b611c79" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "da47f34a7e6a05d81f5d0058ec2145e70b32be843a1f65a684ed7ff212b98d65" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -980,7 +1036,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "43e9cfb1fdb74f31365c6fe4fc32d51d2c936fbc94867ad7b95edb5b9b611c79" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "da47f34a7e6a05d81f5d0058ec2145e70b32be843a1f65a684ed7ff212b98d65" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -992,25 +1048,6 @@ jobs:
             AGENT=("$p")
             IFS= read -r -n 128 l < "$p" 2> /dev/null || true
             case "$l" in '#!'*node*) tool_ok NODE; AGENT=("$ZFORGE_NODE" "$p") ;; esac
-          }
-          work_close() {
-            if [ -d zforge-work ] && [ ! -L zforge-work ]; then find zforge-work -type d -exec chmod u+rwx {} \; 2> /dev/null || true; fi
-            rm -rf -- zforge-work
-          }
-          work_open() {
-            if [ -n "$(tgit ls-tree --name-only HEAD -- zforge-work)" ]; then
-              comment "Zforge stopped: zforge-work/ is tracked by git. It is reserved for a run's temporary files; remove it from zforge/$ID (and from $DEFAULT_BRANCH). The agent was not run."
-              return 1
-            fi
-            if ! { work_close && mkdir zforge-work && printf '*\n' > zforge-work/.gitignore && cp -- "$ZFORGE_TICKET" zforge-work/ticket.md \
-              && { [ ! -f "$RUNNER_TEMP/feature.md" ] || cp -- "$RUNNER_TEMP/feature.md" zforge-work/feature.md; }; }; then
-              comment "Zforge stopped: could not prepare zforge-work/. The agent was not run."
-              return 1
-            fi
-            if ! tgit diff --name-only --no-renames "$BASE_SHA...HEAD" -- . ':(exclude)zforge-evidence' > zforge-work/changed-files.txt; then
-              comment "Zforge stopped: could not list the files this change touches. The agent was not run."
-              return 1
-            fi
           }
           say_post() {
             [ -n "$SAY" ] || return 0
@@ -1027,6 +1064,15 @@ jobs:
           limit_comment() {
             tcli usage-limit --from "$result" --stage "$stage" ${PR:+--pr "$PR"} --run-id "$GITHUB_RUN_ID" --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --config "$ZFORGE_CONFIG" "$@"
           }
+          discarded_note() {
+            printf '%s' "**Some files were left out of the tests.**
+
+          Before testing step \`$stage\`, zforge brought its work folder to the code pushed to \`zforge/$ID\`. These uncommitted, unpushed or untracked files were discarded. Push them if they were meant to be part of the change.
+
+          \`\`\`
+          $DISCARDED
+          \`\`\`"
+          }
           side_comment() {
             if [ -z "$LIMIT_TEXT" ]; then comment "$1"; else echo "zforge: not posted, the run stopped at a usage limit: ${1//::/ }"; fi
           }
@@ -1042,23 +1088,6 @@ jobs:
             fi
             give_back "usage limit" "Zforge-Usage-Limit: $line" || return 1
             LIMIT_FREED=1
-          }
-          REC_HOLD=""
-          records_save() {
-            local n
-            REC_HOLD="$(mktemp -d "$RUNNER_TEMP/rechold.XXXXXX")" || return 1
-            for n in "${TRUSTED_RECORDS[@]}"; do
-              if [ -f "$EV/$n" ] && [ ! -L "$EV/$n" ]; then cp -- "$EV/$n" "$REC_HOLD/$n" || return 1; fi
-            done
-          }
-          records_restore() {
-            local n
-            [ -n "$REC_HOLD" ] || return 0
-            if [ -L "$EV" ] || [ ! -d "$EV" ]; then return 0; fi
-            for n in "${TRUSTED_RECORDS[@]}"; do
-              rm -rf -- "${EV:?}/$n"
-              if [ -f "$REC_HOLD/$n" ]; then cp -- "$REC_HOLD/$n" "$EV/$n" || return 1; fi
-            done
           }
           REVIEW_TREE=""
           REVIEW_TAMPER=""
@@ -1097,7 +1126,7 @@ jobs:
           review_open() {
             local j rc=0
             if ! sync_to_pushed; then
-              comment "Zforge stopped: the work tree could not be brought to the code pushed to zforge/$ID before the AI review. The reviewer was not run."
+              stopped "it could not get the code of \`zforge/$ID\` ready for the AI review" "$(try_again)" "The work folder could not be brought to the code pushed to \`zforge/$ID\`. The reviewer was not run."
               return 1
             fi
             if [ -n "$DISCARDED" ]; then echo "::warning::before the AI review these files not pushed to zforge/$ID were discarded: $DISCARDED"; fi
@@ -1107,7 +1136,7 @@ jobs:
             export ZFORGE_REVIEW_LOG="$RD/review-log.jsonl"
             rm -f -- zforge-work/review/replies.json zforge-work/review/findings.json zforge-work/review/e2e.json zforge-work/review/e2e.md zforge-work/review/e2e-start-findings.json
             review_diff || rc=$?
-            if [ "$rc" -eq 2 ]; then comment "Zforge stopped: zforge/$ID has no common history with $DEFAULT_BRANCH, so the AI review has no diff. The reviewer was not run."; fi
+            if [ "$rc" -eq 2 ]; then stopped "\`zforge/$ID\` has no common history with \`$DEFAULT_BRANCH\`" "bring \`zforge/$ID\` back onto the history of \`$DEFAULT_BRANCH\`, then comment \`/zforge\`." "So the AI review has no changes to read. The reviewer was not run. [run log]($RUN_URL)"; fi
             [ "$rc" -eq 0 ] || return 1
             cp -- "$RD/diff.patch" zforge-work/review/diff.patch || return 1
             cp -- "$RD/changed-files.txt" zforge-work/changed-files.txt || return 1
@@ -1215,39 +1244,6 @@ jobs:
             tcli review replies --change "$ID" --from "$RD/replies.json" --config "$ZFORGE_CONFIG" || echo "::warning::the builder's replies could not be recorded"
             rm -f -- "$RD/replies.json"
           }
-          FIX_LOST=""
-          replay_on() {
-            local c new="$2" parent="$1"
-            while IFS= read -r c; do
-              [ "$(fgit rev-list --parents -n 1 "$c")" = "$c $parent" ] || return 1
-              new="$(fgit cat-file commit "$c" | sed '1,/^$/d' \
-                | GIT_AUTHOR_NAME="$(fgit log -1 --format=%an "$c")" GIT_AUTHOR_EMAIL="$(fgit log -1 --format=%ae "$c")" GIT_AUTHOR_DATE="$(fgit log -1 --format=%aI "$c")" \
-                GIT_COMMITTER_NAME="$(fgit log -1 --format=%cn "$c")" GIT_COMMITTER_EMAIL="$(fgit log -1 --format=%ce "$c")" fgit commit-tree "$c^{tree}" -p "$new")" || return 1
-              parent="$c"
-            done < <(fgit rev-list --reverse --topo-order "$1..$3")
-            [ "$new" != "$2" ] || return 1
-            printf '%s' "$new"
-          }
-          keep_unpushed() {
-            local head tip="" fork new
-            head="$(tgit rev-parse -q --verify 'HEAD^{commit}' 2> /dev/null)" || return 0
-            [ "$head" != "$PRE_HEAD" ] || return 0
-            fresh_repo
-            if tip="$(own_sha)" && fgit fetch -q --no-tags "$ORIGIN_URL" "$tip" 2> /dev/null && fgit fetch -q --no-tags "$GITDIR" "$head" 2> /dev/null; then
-              if fgit merge-base --is-ancestor "$head" "$tip"; then return 0; fi
-              fork="$(fgit merge-base "$head" "$tip" || true)"
-              if [ "$1" -eq 0 ] && [ -n "$fork" ] && [ "$fork" != "$tip" ] && fgit merge-base --is-ancestor "$PRE_REMOTE_TIP" "$fork" \
-                && [ "$(fgit rev-parse "$fork^{tree}")" = "$(fgit rev-parse "$tip^{tree}")" ] && new="$(replay_on "$fork" "$tip" "$head")" \
-                && fgit diff --quiet "$tip" "$new" -- "${PROTECTED[@]}" zforge-work \
-                && fgit push -q --force-with-lease="refs/heads/zforge/$ID:$tip" "$ORIGIN_URL" "$new:refs/heads/zforge/$ID"; then
-                echo "::notice::an empty commit was pushed during the fix run; the fix was put on top of it"
-                post_why "Zforge: a commit that changed no file was pushed during the fix run, and zforge put the fix on top of it. The fix is on zforge/$ID: an earlier comment here that says it was not pushed is out of date." || echo "::warning::could not post the comment"
-                return 0
-              fi
-            fi
-            FIX_LOST=1
-            comment "Zforge: the fix run made commits that are not on zforge/$ID (its push was refused or did not happen, for example because someone pushed while it ran), so they were not kept. If the fix is still wanted, comment /zforge fix."
-          }
           run_harness() {
             local stage="$1" skill="$2" result rc=0 bad=0 viol=0 pid pok attempt why built raced tell again began ran
             FIX_LOST=""
@@ -1261,15 +1257,10 @@ jobs:
               echo "::error::no agent runs for a locally run change"
               return 1
             fi
-            local AGENT_MODEL=""
-            if ! { extract_trusted && AGENT_MODEL="$(tcli agent-model --config "$ZFORGE_CONFIG")" \
-              && case "$AGENT_MODEL" in *$'\n'*) false ;; model=*) ;; *) false ;; esac; }; then
-              echo "::error::the agent's model could not be read from zforge.yaml on the default branch; check agents in zforge.yaml there, then comment /zforge"
-              return 1
-            fi
-            AGENT_MODEL="${AGENT_MODEL#model=}"
+            local AGENT_MODEL AGENT_EFFORT
+            read_agent || return 1
             if [ "$stage" = verify ] && [ -e "$EV/checkpoints.json" ] && ! tcli checkpoint drop --change "$ID" --id pre-deploy --config "$ZFORGE_CONFIG" > /dev/null; then
-              comment "Zforge stopped: $EV/checkpoints.json on zforge/$ID cannot be read as a list of checkpoints (it was changed by hand or by the agent). The agent was not run. Restore the file from an earlier commit of the branch, or delete it, and comment /zforge."
+              stopped "\`$EV/checkpoints.json\` on \`zforge/$ID\` cannot be read" "restore the file from an earlier commit of the branch, or delete it, and comment \`/zforge\`." "zforge reads it as a list of checkpoints (its own checks of the work), and it is not one: it was changed by hand or by the agent. The agent was not run. [run log]($RUN_URL)"
               return 1
             fi
             if grep -q '"stop"' "$EV/checkpoints.json" 2> /dev/null; then
@@ -1303,6 +1294,8 @@ jobs:
             if [ "$stage" = build ] && fetch_tip && branch_has_code; then RUN_NOTE="$RUN_NOTE Earlier work: this branch already has code outside zforge-evidence/. It can be unfinished work of this plan: read git log and the files it changed, check each task of the plan against it, go on with what is missing and do not start again."; fi
             ZFORGE_PROMPT="Run the $skill skill for change $ID. Stage: $stage. Do this stage, then end. Never wait, poll or schedule anything: a person's approval starts a new run. Pull request: ${PR:-none}. Tier: $TIER. Ticket file: zforge-work/ticket.md. Put temporary and draft files in zforge-work/ (removed after the run). Facts: $FACTS. Shell rules: only listed commands are allowed. Run one command per shell call, as the skill writes it, with no ; && || or pipes, and read files with your file tools. A denied call means that command line is not allowed; it does not mean the shell is unavailable, so run the allowed commands one at a time. Apart from the git, gh and zforge CLI commands the skill writes, the only project commands you may run are: $PROJECT_COMMANDS. The plan and the build must not rely on any other project command, such as another package script or tool.$FORMAT_NOTE${CMD_NOTE:-}${RUN_NOTE:-}$PNOTE"
             if [ "$stage" = verify ]; then ZFORGE_PROMPT="$ZFORGE_PROMPT Test results: test-output.txt and test-result.json on disk are from before this run. After this run zforge runs the tests again on the final code, overwrites both files and holds the change when they fail. So their age, or that they are from before a merge of the default branch, is no reason to say STOP or to raise concerns; a failing result that is still true of the present code is. Tell this to whoever you ask at a checkpoint."; fi
+            road_prompt "$stage" || return 1
+            [ "$stage/$ZFORGE_ROAD" != ai-review/short ] || TURN_NOTE=""
             if [ -n "${TURN_ON:-}" ] && { [ "$stage" = verify ] || [ "$stage" = ai-review ]; }; then ZFORGE_PROMPT="$ZFORGE_PROMPT${TURN_NOTE:-}"; fi
             net_prompt
             if [ "$stage" = ai-review ] || [ "$stage" = ai-fix ]; then
@@ -1326,7 +1319,7 @@ jobs:
             if [ "$stage" = ai-review ]; then
               setsid timeout -k 30 "$HARNESS_TIMEOUT" env -u GH_TOKEN -u GITHUB_TOKEN GIT_CONFIG_GLOBAL=/dev/null "${REVIEW_ENV[@]}" "${REVIEW_CMD[@]}" > "$result" &
             else
-              "${AGENT_CMD[@]}" setsid -w timeout -k 30 "$HARNESS_TIMEOUT" env PATH="${ZFORGE_STACK_PATH:-$PATH}" "${AGENT[@]}" -p "$ZFORGE_PROMPT" --output-format stream-json --verbose --permission-mode dontAsk --allowedTools 'Read,Edit,Write,Glob,Grep,Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git add *),Bash(git commit *),Bash(git checkout *),Bash(git switch *),Bash(git branch *),Bash(git push origin HEAD),Bash(gh pr view *),Bash(gh pr checks *),Bash(node .zforge/zforge.mjs evidence write *),Bash(node .zforge/zforge.mjs evidence verify *),Bash(node .zforge/zforge.mjs checkpoint record *),Bash(node .zforge/zforge.mjs checkpoint check *),Bash(bash scripts/test.sh *),Bash(npm run build *),Bash(bash scripts/install.sh *)' --disallowedTools 'Edit(.git/**),Edit(./.claude/**),Edit(./.zforge/**),Edit(./zforge-packs/**),Edit(./.github/workflows/**),Edit(./zforge.yaml),Edit(./CODEOWNERS),Edit(./.github/CODEOWNERS),Edit(./.npmrc),Edit(./.gitattributes),Edit(./.gitmodules),Edit(~/.gitconfig),Edit(~/.config/git/**),Edit(~/.npmrc),Edit(~/.config/gh/**),Edit(~/.config/npm/**),Edit(~/.bashrc),Edit(~/.profile),Edit(~/.bash_profile),Edit(~/.zshrc),Read(~/.ssh/**),Read(~/.config/gh/**),Read(//proc/**),Bash(git show *--output*),Bash(git diff *--output*),Bash(git log *--output*),Bash(gh pr comment *--edit-last*),Bash(gh pr comment *--delete-last*),Bash(git branch -D *),Bash(git branch -d *),Bash(git branch -m *),Bash(git branch --delete *),Bash(git commit --amend *),Bash(git checkout -- *),Bash(git push --delete *),Bash(git switch -c *),Bash(git checkout -b *),Bash(git switch --create *),Bash(git push --force *),Bash(git reset *),Bash(git config *),Bash(gh pr merge *),Bash(gh api *),Bash(gh secret *),Bash(git worktree *),ScheduleWakeup,CronCreate,CronDelete,CronList,Monitor' --max-turns 120 --max-budget-usd 10 ${AGENT_MODEL:+--model "$AGENT_MODEL"} > "$result" &
+              "${AGENT_CMD[@]}" setsid -w timeout -k 30 "$HARNESS_TIMEOUT" env PATH="${ZFORGE_STACK_PATH:-$PATH}" "${AGENT[@]}" -p "$ZFORGE_PROMPT" --output-format stream-json --verbose --permission-mode dontAsk --allowedTools 'Read,Edit,Write,Glob,Grep,Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git add *),Bash(git commit *),Bash(git checkout *),Bash(git switch *),Bash(git branch *),Bash(git push origin HEAD),Bash(gh pr view *),Bash(gh pr checks *),Bash(node .zforge/zforge.mjs evidence write *),Bash(node .zforge/zforge.mjs evidence verify *),Bash(node .zforge/zforge.mjs checkpoint record *),Bash(node .zforge/zforge.mjs checkpoint check *),Bash(bash scripts/test.sh *),Bash(npm run build *),Bash(bash scripts/install.sh *)' --disallowedTools 'Edit(.git/**),Edit(./.claude/**),Edit(./.zforge/**),Edit(./zforge-packs/**),Edit(./.github/workflows/**),Edit(./zforge.yaml),Edit(./CODEOWNERS),Edit(./.github/CODEOWNERS),Edit(./.npmrc),Edit(./.gitattributes),Edit(./.gitmodules),Edit(~/.gitconfig),Edit(~/.config/git/**),Edit(~/.npmrc),Edit(~/.config/gh/**),Edit(~/.config/npm/**),Edit(~/.bashrc),Edit(~/.profile),Edit(~/.bash_profile),Edit(~/.zshrc),Read(~/.ssh/**),Read(~/.config/gh/**),Read(//proc/**),Bash(git show *--output*),Bash(git diff *--output*),Bash(git log *--output*),Bash(gh pr comment *--edit-last*),Bash(gh pr comment *--delete-last*),Bash(git branch -D *),Bash(git branch -d *),Bash(git branch -m *),Bash(git branch --delete *),Bash(git commit --amend *),Bash(git checkout -- *),Bash(git push --delete *),Bash(git switch -c *),Bash(git checkout -b *),Bash(git switch --create *),Bash(git push --force *),Bash(git reset *),Bash(git config *),Bash(gh pr merge *),Bash(gh api *),Bash(gh secret *),Bash(git worktree *),ScheduleWakeup,CronCreate,CronDelete,CronList,Monitor' --max-turns 120 --max-budget-usd 10 ${AGENT_MODEL:+--model "$AGENT_MODEL"} ${AGENT_EFFORT:+--effort "$AGENT_EFFORT"} > "$result" &
             fi
             pid=$!
             wait "$pid"
@@ -1399,7 +1392,7 @@ jobs:
                 SYNC_FAILED=1
                 echo "::warning::the work tree could not be brought to the pushed code"
               elif [ -n "$DISCARDED" ]; then
-                side_comment "Zforge: before the trusted tests of stage $stage the work tree was brought to the code pushed to zforge/$ID. These uncommitted, unpushed or untracked files were discarded (push them if they were meant to be part of the change): $DISCARDED"
+                side_comment "$(discarded_note)"
               fi
               built=1
               if [ "$stage" = build ] && { [ "$bad" -ne 0 ] || ! branch_has_code; }; then built=""; fi
@@ -1420,7 +1413,7 @@ jobs:
             fi
             if [ -n "$REVIEW_SUM" ] && [ "$( { sha256sum < "$EV/ai-review.json"; } 2> /dev/null || echo missing)" != "$REVIEW_SUM" ]; then
               echo "::error::ai-review.json changed after review record wrote it; it is not persisted"
-              rewind_unpersisted "the review record changed after it was recorded"
+              rewind_unpersisted "the review record changed after it was written"
               return 1
             fi
             pok=0
@@ -1450,56 +1443,63 @@ jobs:
               if [ -n "$PERSIST_LEASE_FAIL" ]; then
                 concurrent_push_stop "$stage"
               elif [ -n "${PERSIST_HANDLED:-}" ]; then
-                rewind_unpersisted "a commit pushed during the run carries a Zforge-Command-Handled, Zforge-Ticket-Sig, Zforge-Usage-Limit, Zforge-Fix-Unanswered or Zforge-Fix-Answer line, which only zforge's own commits may carry"
+                rewind_unpersisted "$HANDLED_WHY"
               else
-                rewind_unpersisted "could not persist the evidence of stage $stage"
+                rewind_unpersisted "the records of step $stage could not be saved"
               fi
               return 1
             fi
             if ! remote_settled; then
-              rewind_unpersisted "the remote branch is not covered by a trusted evidence commit after stage $stage"
+              rewind_unpersisted "the branch holds changes that zforge did not record"
               return 1
             fi
             REWIND_PENDING=""
             [ "$stage" != verify ] || own_verified
-            FORGED_WHY="a commit pushed during the run carries a Zforge-Verified-Code line, which only zforge's own evidence commits may carry (or the commits pushed during the run could not be read); it was not trusted and the code is verified again by a later run"
+            FORGED_WHY="a commit pushed during the run carries a \`Zforge-Verified-Code\` line, which only zforge's own record commits may carry (or the commits pushed during the run could not be read). zforge did not trust it, and a later run verifies the code again"
             if [ "$stage" != verify ] && [ -n "${PERSIST_FORGED:-}" ]; then
-              comment "Zforge: the verification record of stage $stage was cleared: $FORGED_WHY."
+              comment "**An earlier verification no longer counts.**
+
+          zforge cleared the verification record at step \`$stage\`: $FORGED_WHY."
             fi
             if [ "$stage" = verify ] && [ "${PERSIST_VCODE:-none}" = none ] && { [ "$CKPT" != unconfirmed ] || [ "$bad" -ne 0 ] || [ -n "$TESTS_FAILED" ]; }; then
               tell=comment
+              act=""
               if [ -n "${DEPS_STALE:-}" ]; then why="$DEFAULT_BRANCH was merged in this job and stack.installCommand failed afterwards, so the tests ran on the dependencies of the earlier code"
               elif [ -n "${PERSIST_FORGED:-}" ]; then why="$FORGED_WHY"
-              elif [ -n "${LINKS_BAD:-}" ]; then why="the tree has a symlink that resolves into zforge-evidence/, or a symlink inside it ($LINKS_BAD); remove it (code must not reach the evidence folder) and push again"
+              elif [ -n "${LINKS_BAD:-}" ]; then why="the code has a symlink that resolves into zforge-evidence/, or a symlink inside it ($LINKS_BAD), and code must not reach that folder"; act='Remove the symlink, push, and comment `/zforge`.'
               elif [ -n "$TESTS_FAILED" ]; then why="the trusted tests failed (see zforge-evidence/$ID/test-output.txt)"
               elif [ -z "$SYNC_FAILED" ] && [ "$bad" -ne 0 ]; then why="the verify agent run did not finish"; tell=side_comment
-              elif [ -n "$SYNC_FAILED" ] || [ -z "$TESTED_SIG" ]; then why="the work tree could not be brought to, or compared with, the code pushed to zforge/$ID"
-              else why="code was pushed during the verify run, so the tested code is no longer the code on zforge/$ID; comment /zforge to verify the new code"; fi
-              [ "$bad" -ne 0 ] || SAID="$(tcli verify-note --change "$ID" --why "$why" --base "$BASE_SHA" --config "$ZFORGE_CONFIG")" || :
-              "$tell" "${SAID:-Zforge: the verification of stage verify was not recorded: $why.}"
+              elif [ -n "$SYNC_FAILED" ] || [ -z "$TESTED_SIG" ]; then why="the work folder could not be brought to, or compared with, the code pushed to zforge/$ID"
+              else why="code was pushed during the verify run, so the tested code is no longer the code on zforge/$ID"; act='Comment `/zforge` to verify the new code.'; fi
+              [ "$bad" -ne 0 ] || SAID="$(tcli verify-note --change "$ID" --why "$why" --act "$act" --base "$BASE_SHA" --config "$ZFORGE_CONFIG")" || :
+              text="**Not marked as verified yet.**"
+              [ -z "$act" ] || text+=$'\n\n''> [!IMPORTANT]'$'\n'"> $act"
+              text+=$'\n\n'"The verification was not recorded: ${why//[$'\r\n']/ }."
+              "$tell" "${SAID:-$text}"
             fi
             if [ "$bad" -ne 0 ]; then
               if [ -z "$LIMIT_TEXT" ]; then
-                why="."
+                why="the run failed while $(step_words "$stage")" known=""
                 if [ "$stopped" = steps ]; then
-                  why=": the agent reached its limit of steps before it finished."
-                  [ -n "$TESTS_FAILED" ] || [ "$stage" = ai-fix ] || why="$why As far as zforge knows, nothing is wrong with the change itself."
+                  why="$why: the agent reached its limit of steps before it finished"
+                  [ -n "$TESTS_FAILED" ] || [ "$stage" = ai-fix ] || known=" As far as zforge knows, nothing is wrong with the change itself."
                 elif [ "$stopped" = time ]; then
-                  why=": the agent was stopped after $((HARNESS_TIMEOUT / 60)) minutes, before it finished."
+                  why="$why: the agent was stopped after $((HARNESS_TIMEOUT / 60)) minutes, before it finished"
                 fi
                 again="$(try_again)"
+                again="${again/to try again/to try this step again}"
                 if [ "$stage" = ai-fix ] && [ -n "$stopped" ] && [ -n "${HUMAN_FIX:-}" ] && [ -z "${CI_FIX_RUN:-}" ] && { [ "$PERSIST_CODE" != "$TIP_CODE" ] || [ "$CMD_GIVEN" -gt 0 ]; }; then
-                  again=""
                   fix_stopped
-                elif [ "$stage" = ai-fix ] && [[ "$SAVED_NOTE" == *"is on zforge/"* ]]; then
-                  again=""
-                  SAVED_NOTE="$SAVED_NOTE Comment /zforge to go on from it."
+                  again="$FIX_TODO"
+                elif [ "$stage" = ai-fix ] && [[ "$SAVED_NOTE" == *"is on \`zforge/"* ]]; then
+                  again="comment \`/zforge\` to go on from the saved work."
                 fi
-                comment "Zforge run failed at stage $stage (iteration $ITER)$why$SAVED_NOTE$again See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+                [[ "$again" == *"$RUN_URL"* ]] || known="$known [Run log]($RUN_URL)."
+                stopped "$why" "$again" "Step \`$stage\`, round $ITER of this run.$known${SAVED_NOTE:+$'\n\n'${SAVED_NOTE# }}"
               else
                 if ! limit_free; then
                   echo "::warning::the stop could not be left uncounted (the branch moved or the push was refused)"
-                  LIMIT_TEXT="$(limit_comment --counted 2> /dev/null)" || LIMIT_TEXT="Zforge paused at stage $stage: the usage limit was reached. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+                  LIMIT_TEXT="$(limit_comment --counted 2> /dev/null)" || { stop_text "the usage limit was reached" "after the limit resets, $(retry_how). The [run log]($RUN_URL) has more." "The run paused at step \`$stage\`."; LIMIT_TEXT="$STOP_BODY"; }
                 fi
                 comment "$LIMIT_TEXT"
               fi
@@ -1515,17 +1515,22 @@ jobs:
           fi
           LOCAL_MARK='<!-- zforge:local-ready -->'
           local_ready() {
-            local tip n text jq
+            local tip n text STEP_MARK body jq
             tip="$(own_sha || true)"
             [[ "$tip" =~ ^[0-9a-f]{40}$ ]] || tip="$BASE_SHA"
             text="Stage $1 is ready for a local run: node .zforge/zforge.mjs run $ID"
-            jq="[.comments[].body | select(contains(\"$LOCAL_MARK\") and contains(\"$text\") and contains(\"$tip\"))] | length"
+            STEP_MARK="<!-- zforge:local-step $1 -->"
+            body="> [!IMPORTANT]
+          > **Your turn: run the next step on your computer.** Run \`node .zforge/zforge.mjs run $ID\` there.
+
+          The next step is $(step_words $1). It is for commit \`$tip\` of the branch."
+            jq="[.comments[].body | select(contains(\"$LOCAL_MARK\") and contains(\"$tip\") and (contains(\"$STEP_MARK\") or contains(\"$text\")))] | length"
             if [ -n "$PR" ]; then
               n="$(gh pr view "$PR" --json comments --jq "$jq" || echo 0)"
               if [ "${n:-0}" = "0" ]; then
                 comment "$LOCAL_MARK
-          $text
-          Branch tip: $tip."
+          $STEP_MARK
+          $body"
               fi
             else
               printf 'zforge: %s\n' "$text"
@@ -1534,10 +1539,10 @@ jobs:
                 if [ "${n:-0}" = "0" ]; then
                   COMMENTED=1
                   gh issue comment "$ISSUE" --body "$LOCAL_MARK
-          $text
-          Branch tip: $tip.
+          $STEP_MARK
+          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
 
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**" > /dev/null || echo "::warning::could not post the issue comment"
+          $body" > /dev/null || echo "::warning::could not post the issue comment"
                 fi
               fi
             fi
@@ -1550,14 +1555,18 @@ jobs:
             list="${list//[^A-Za-z0-9._/ -]/?}"
             list="${list% }"
             echo "::error::protected paths on zforge/$ID differ from the default branch: ${list:-unreadable}"
-            comment "Zforge stopped: the protected files on zforge/$ID (${list:-unreadable}) differ from the default branch ($DEFAULT_BRANCH). Nothing was run, and the branch was not changed (a person's push is never rewound). Revert them on zforge/$ID, or, if $DEFAULT_BRANCH changed them after the branch was cut, merge $DEFAULT_BRANCH into zforge/$ID; then push again."
+            stopped "protected files on \`zforge/$ID\` differ from \`$DEFAULT_BRANCH\`" "revert them on \`zforge/$ID\` and push again." "Or, if \`$DEFAULT_BRANCH\` changed them after the branch was cut, merge \`$DEFAULT_BRANCH\` into \`zforge/$ID\`, then push again. Nothing was run, and the branch was not changed (a person's push is never put back). [run log]($RUN_URL) The files:
+
+          \`\`\`
+          ${list:-unreadable}
+          \`\`\`"
             return 1
           }
           local_pushed() {
             local c b
             LOCAL_COMMIT=""
             base_full || true
-            c="$({ fgit log --topo-order --format='%H %s' refs/remotes/tip --not "$BASE_SHA" 2> /dev/null || true; } | awk -v t="zforge: evidence for $ID (" '{ s = $0; sub(/^[0-9a-f]+ /, "", s); if (index(s, "zforge: evidence for ") == 1 && index(s, t "ticket") != 1 && s != t "baseline)") { print $1; exit } }')"
+            c="$({ fgit log --topo-order --format='%H %s' refs/remotes/tip --not "$BASE_SHA" 2> /dev/null || true; } | awk -v t="zforge: evidence for $ID (" '{ s = $0; sub(/^[0-9a-f]+ /, "", s); if (index(s, "zforge: evidence for ") == 1 && index(s, t "ticket") != 1 && s != t "baseline)" && s != t "await-decision)") { print $1; exit } }')"
             [[ "$c" =~ ^[0-9a-f]{40}$ ]] || return 0
             [ "$(fgit log -1 --format=%s "$c" 2> /dev/null || true)" = "zforge: evidence for $ID ($1)" ] || return 0
             b="$(fgit log -1 --format=%B "$c" 2> /dev/null || true)"
@@ -1591,7 +1600,7 @@ jobs:
               if [ -n "$PERSIST_LEASE_FAIL" ]; then
                 concurrent_push_stop "$stage"
               else
-                comment "Zforge stopped: the trusted results of the local $stage run could not be persisted (see the workflow logs). Nothing was rewound. Comment /zforge to try again."
+                stopped "the test results of your local run could not be saved" "$(try_again)" "The trusted results of the local \`$stage\` run were not saved. Nothing was put back."
               fi
               return 1
             fi
@@ -1644,19 +1653,19 @@ jobs:
               return 2
             fi
             if ! local_blob review-findings.json "$RD/findings.json"; then
-              comment "Zforge stopped: the local ai-review run carries no zforge-evidence/$ID/review-findings.json (a regular file of at most 5 MiB). Run the stage locally again: node .zforge/zforge.mjs run $ID"
+              stopped "your local AI review has no findings file" "run \`node .zforge/zforge.mjs run $ID\` on your computer again." "The run carries no \`zforge-evidence/$ID/review-findings.json\` (a regular file of at most 5 MiB). [run log]($RUN_URL)"
               return 1
             fi
             local_blob review-e2e.json "$RD/e2e.json" || rm -f -- "$RD/e2e.json"
             local_blob review-e2e-log.jsonl "$RD/review-log.jsonl" || : > "$RD/review-log.jsonl"
             review_diff || rc=$?
             if [ "$rc" -ne 0 ]; then
-              comment "Zforge stopped: the diff of zforge/$ID against $DEFAULT_BRANCH could not be computed, so the local AI review was not recorded."
+              stopped "the changes of \`zforge/$ID\` against \`$DEFAULT_BRANCH\` could not be worked out" "$(try_again)" "So the local AI review was not recorded."
               return 1
             fi
             REVIEW_TAMPER=""
             if ! review_record local; then
-              comment "Zforge stopped: the findings of the local ai-review run could not be recorded (see the workflow logs). Run the stage locally again: node .zforge/zforge.mjs run $ID"
+              stopped "the findings of your local AI review could not be recorded" "run \`node .zforge/zforge.mjs run $ID\` on your computer again. If it stops again, open the [run log]($RUN_URL)." "The run log says what went wrong."
               return 1
             fi
             local_persist ai-review "$RTIP" || return 1
@@ -1673,7 +1682,7 @@ jobs:
             fi
             if [ "$stage" = ai-review ] || [ "$stage" = ai-fix ]; then
               local_pushed "$stage"
-              if [ "$stage" = ai-review ] && [ -n "$LOCAL_COMMIT" ] && { [ -z "$TIP_CODE" ] || [ "$(code_sig "$LOCAL_COMMIT" || true)" != "$TIP_CODE" ]; }; then LOCAL_COMMIT=""; fi
+              if [ "$stage" = ai-review ] && [ -n "$LOCAL_COMMIT" ] && { [ -z "$TIP_CODE" ] || [ "$(code_sig "$LOCAL_COMMIT" || true)" != "$TIP_CODE" ] || ! fgit diff --quiet "$LOCAL_COMMIT" refs/remotes/tip -- "$EV/ai-review-decisions.json"; }; then LOCAL_COMMIT=""; fi
               if [ -n "$LOCAL_COMMIT" ] && [ "$LOCAL_COMMIT" = "$LOCAL_TAKEN" ]; then LOCAL_COMMIT=""; fi
               local names app
               app="$(tcli validate-config --app-bot-id --config "$ZFORGE_CONFIG" 2> /dev/null || true)"
@@ -1684,6 +1693,23 @@ jobs:
                 LOCAL_COMMIT=""
               fi
             fi
+            if [ "$stage" = verify ] && [ -z "$LOCAL_COMMIT" ] && [ "$ZFORGE_ROAD" = short ]; then
+              local rc=0
+              short_verify || rc=$?
+              case "$rc" in 0) return 0 ;; 2) return 1 ;; esac
+              if [ -z "$TESTS_RAN" ]; then
+                why="${LINKS_BAD:+ The code has a symlink that resolves into zforge-evidence/, or a symlink inside it ($LINKS_BAD).}"
+                stopped "zforge could not test the code of this small change" "$(try_again)" "Nothing was recorded for this code.$why [run log]($RUN_URL)"
+                return 1
+              fi
+              if [ -z "$SHORT_SAVED" ]; then
+                TESTED_SIG=""
+                extract_trusted || return 1
+                local_persist verify "$TIP_SHA" || return 1
+              fi
+              local_ready verify
+              return 2
+            fi
             if [ -z "$LOCAL_COMMIT" ]; then
               if [ "$stage" = build ] && [ "$BASELINE_ON" = true ] && [ ! -e "$EV/baseline.json" ]; then
                 baseline || return 1
@@ -1691,7 +1717,7 @@ jobs:
               fi
               if [ "$stage" = build ] && fetch_tip; then
                 local_pushed build
-                [ -z "$LOCAL_COMMIT" ] || return 2
+                [ -z "$LOCAL_COMMIT" ] || { local_protected_ok || return 1; sync_to_pushed && trusted_tests install && sync_to_pushed && return 0; return 2; }
               fi
               local_ready "$stage"
               return 2
@@ -1702,11 +1728,11 @@ jobs:
             TESTS_FAILED=""
             SYNC_FAILED=""
             if ! sync_to_pushed; then
-              comment "Zforge stopped: the work tree could not be brought to the code pushed to zforge/$ID, so the local $stage run was not tested. Comment /zforge to try again."
+              stopped "it could not get the code of \`zforge/$ID\` ready for the tests" "$(try_again)" "The work folder could not be brought to the code pushed to \`zforge/$ID\`, so the local \`$stage\` run was not tested."
               return 1
             fi
             if [ -n "$DISCARDED" ]; then
-              comment "Zforge: before the trusted tests of stage $stage the work tree was brought to the code pushed to zforge/$ID. These uncommitted, unpushed or untracked files were discarded (push them if they were meant to be part of the change): $DISCARDED"
+              comment "$(discarded_note)"
             fi
             if [ "$stage" = ai-review ] || [ "$stage" = ai-fix ]; then
               LOCAL_TAKEN="$LOCAL_COMMIT"
@@ -1718,7 +1744,7 @@ jobs:
               return 2
             fi
             if [ "$stage" = build ] && ! branch_has_code; then
-              comment "Zforge stopped: the local build run left no code on zforge/$ID; it is not counted as built. Run the stage locally again: node .zforge/zforge.mjs run $ID"
+              stopped "your local build left no code on \`zforge/$ID\`" "run \`node .zforge/zforge.mjs run $ID\` on your computer again." "It is not counted as built. [run log]($RUN_URL)"
               return 1
             fi
             if [ "$stage" = verify ]; then tested_code; fi
@@ -1731,34 +1757,23 @@ jobs:
             local_persist "$stage" "$RTIP" || return 1
             [ "$stage" != verify ] || own_verified
             if [ "$stage" != verify ] && [ -n "${PERSIST_FORGED:-}" ]; then
-              comment "Zforge: the verification record of stage $stage was cleared: a commit pushed while CI checked the local run carries a Zforge-Verified-Code line (or that range could not be read)."
+              comment "**An earlier verification no longer counts.**
+
+          zforge cleared the verification record at step \`$stage\`: a commit pushed while CI checked the local run carries a \`Zforge-Verified-Code\` line (or that range of commits could not be read)."
             fi
             local failing="${TESTS_FAILED:+$(tcli verify-note --change "$ID" --only-tests --config "$ZFORGE_CONFIG")}"
             if [ "$stage" = verify ] && [ "${PERSIST_VCODE:-none}" = none ]; then
-              if [ -n "${PERSIST_FORGED:-}" ]; then why="a commit pushed while CI checked it carries a Zforge-Verified-Code line, which only zforge's own evidence commits may carry (or that range could not be read)"
-              elif [ -n "${LINKS_BAD:-}" ]; then why="the tree has a symlink that resolves into zforge-evidence/, or a symlink inside it ($LINKS_BAD); remove it (code must not reach the evidence folder)"
+              if [ -n "${PERSIST_FORGED:-}" ]; then why="a commit pushed while CI checked it carries a Zforge-Verified-Code line, which only zforge's own record commits may carry (or that range of commits could not be read)"
+              elif [ -n "${LINKS_BAD:-}" ]; then why="the code has a symlink that resolves into zforge-evidence/, or a symlink inside it ($LINKS_BAD); remove it first (code must not reach that folder)"
               elif [ -n "$TESTS_FAILED" ]; then why="the trusted tests failed (see zforge-evidence/$ID/test-output.txt)"
-              else why="the code on zforge/$ID changed while CI checked it, or the work tree could not be compared with it"; fi
-              comment "Zforge stopped: the verification of the local verify run was not recorded: $why. Run the stage locally again: node .zforge/zforge.mjs run $ID$failing"
+              else why="the code on zforge/$ID changed while CI checked it, or the work folder could not be compared with it"; fi
+              stopped "your local verify run was not recorded" "run \`node .zforge/zforge.mjs run $ID\` on your computer again." "Why: $why. [run log]($RUN_URL)$failing"
               return 1
             fi
             if [ -n "$TESTS_FAILED" ]; then
-              comment "Zforge stopped: the trusted tests failed on the code of the local $stage run (see zforge-evidence/$ID/test-output.txt). Fix it and run the stage locally again: node .zforge/zforge.mjs run $ID$failing"
+              stopped "the trusted tests failed on the code of your local run" "fix it and run \`node .zforge/zforge.mjs run $ID\` on your computer again." "See \`zforge-evidence/$ID/test-output.txt\` for the local \`$stage\` run. [run log]($RUN_URL)$failing"
               return 1
             fi
-          }
-          stamped_ids() {
-            local json
-            json="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate --slurp)" || return 1
-            printf '%s' "$json" | node -e 'let p;try{p=JSON.parse(require("fs").readFileSync(0,"utf8"))}catch{process.exit(1)}let s="none none none";for(const c of [p].flat(2)){const m=c&&c.user&&c.user.login==="github-actions[bot]"&&typeof c.body==="string"&&/<!-- zforge:stamped spec=([0-9a-f]{40}|none) plan=([0-9a-f]{40}|none)(?: ticket=([0-9a-f]{40}|none))? -->/.exec(c.body);if(m)s=m[1]+" "+m[2]+" "+(m[3]||"unset")}process.stdout.write(s)'
-          }
-          stamp_backed() {
-            local c
-            for c in $(fgit log --format=%H --committer='^zforge-bot <zforge-bot@zforge\.invalid>' --invert-grep --grep='^Zforge-Local-Run:' refs/remotes/tip 2> /dev/null); do
-              case "$(fgit log -1 --format=%s "$c" 2> /dev/null || true)" in "zforge: stamp for $ID" | "zforge: evidence for $ID ("*) ;; *) continue ;; esac
-              [ "$(fgit rev-parse -q --verify "$c:$EV/spec.md" 2> /dev/null || echo none) $(fgit rev-parse -q --verify "$c:$EV/plan.md" 2> /dev/null || echo none) $(if [ "$3" = unset ]; then echo unset; else fgit rev-parse -q --verify "$c:$EV/ticket.md" 2> /dev/null || echo none; fi)" != "$1 $2 $3" ] || return 0
-            done
-            return 1
           }
           local_records() {
             local rec="none none none" rs rp rt bs bp bt tip names msg c commit attempt
@@ -1800,8 +1815,7 @@ jobs:
                 tgit fetch -q --no-tags "$FR" "$commit" || return 1
                 tgit update-ref "refs/remotes/origin/zforge/$ID" "$commit" || return 1
                 tgit reset -q --mixed "$commit" || return 1
-                if [ -n "$names" ]; then comment "<!-- zforge:stamped spec=$bs plan=$bp ticket=$bt -->
-          Zforge: stamped$names with the time GitHub got each text (else of this run); an older approval is stale."; fi
+                if [ -n "$names" ]; then stamped_comment "$names" "$bs $bp $bt" "$rs $rp"; fi
                 return 0
               fi
               [ "$(own_sha || printf '%s' "$tip")" != "$tip" ] || return 1
@@ -1810,7 +1824,7 @@ jobs:
             return 1
           }
           if ! tcli sign-in-check --config "$ZFORGE_CONFIG" --fingerprint="${ZFORGE_SIGN_IN:-}"; then
-            comment "Zforge stopped: the agent was not run. agents (or harness) in zforge.yaml on the default branch changed since the workflow was installed: re-run the zforge install and commit the workflow."
+            stopped "the sign-in settings changed after zforge was installed" "run the zforge install again and commit the workflow. Then comment \`/zforge\`." "\`agents\` (or \`harness\`) in \`zforge.yaml\` on the default branch changed since the workflow was installed. The agent was not run. [run log]($RUN_URL)"
             exit 1
           fi
           UNSET_FOR_TESTS="CLAUDE_CODE_OAUTH_TOKEN"
@@ -1820,13 +1834,6 @@ jobs:
             [ -n "$PR" ] || return 0
             tcli gate --repo "$GITHUB_REPOSITORY" --pr "$PR" --requesters "$REQUESTERS" --id "$ID" --tier "$TIER" --config "$ZFORGE_CONFIG" --kind "$@" || echo "::warning::the $1 comment could not be posted"
           }
-          deployed_older() {
-            local c sig
-            c="$({ fgit cat-file blob "refs/remotes/tip:zforge-evidence/$ID/deploy.json" 2> /dev/null || true; } | node -e 'let r;try{r=JSON.parse(require("fs").readFileSync(0,"utf8"))}catch{}if(r&&r.success===true&&/^[0-9a-f]{40}$/.test(r.commit))process.stdout.write(r.commit)' || true)"
-            [[ "$c" =~ ^[0-9a-f]{40}$ ]] || return 0
-            sig="$(code_sig "$c" || true)"
-            if [[ "$sig" =~ ^[0-9a-f]{64}$ ]] && [ "$sig" != "$TIP_CODE" ]; then printf '%s' "$c"; fi
-          }
           review_gate() {
             local old=""
             if [ "$CODE_OK" = yes ] && [[ "$TIP_CODE" =~ ^[0-9a-f]{64}$ ]]; then
@@ -1834,7 +1841,6 @@ jobs:
               gate "$1" --code "$TIP_CODE" --stage "$STAGE" --facts "$FACTS" ${old:+--deployed "$old"} ${TURN_ON:+--in-turn}
             fi
           }
-          pr_gone() { [ -n "$PR" ] && [ "$(tcli command classify --repo "$GITHUB_REPOSITORY" --pr "$PR" --event run)" = closed ]; }
           notify() {
             if [ -n "$REQUESTERS" ]; then comment "$1
 
@@ -1874,42 +1880,36 @@ jobs:
             else
               trusted_tests baseline || rc=$?
               if ! extract_trusted; then
-                comment "Zforge stopped: after the baseline tests the trusted copy of the zforge CLI could not be made again. The agent was not run. Comment /zforge to try again."
+                stopped "it could not prepare its own tool after the first tests" "$(try_again)" "The agent was not run."
                 return 1
               fi
               if ! sync_to_pushed; then
-                comment "Zforge stopped: after the baseline tests the work tree could not be brought back to the code pushed to zforge/$ID. The agent was not run. Comment /zforge to try again."
+                stopped "after the tests that run before the build, the work folder could not be brought back to the code pushed to \`zforge/$ID\`" "$(try_again)" "The agent was not run."
                 return 1
               fi
               [ "$rc" -eq 0 ] && return 0
               if [ -f "$EV/baseline.json" ] && grep -Eq '"measured": ?true' "$EV/baseline.json"; then
-                notify "Zforge: the tests fail on zforge/$ID before the build changed anything (see zforge-evidence/$ID/baseline.json). The build goes on; those failures are not the change's."
+                notify "**The tests already fail before the build changes anything.**
+
+          The build goes on; those failures are not the change's. They are in \`zforge-evidence/$ID/baseline.json\` on \`zforge/$ID\`."
                 return 0
               fi
               why="the baseline test run produced no result"
-              comment "Zforge: the baseline could not be measured ($why). The build goes on."
+              comment "**The tests could not be measured before the build.**
+
+          The build goes on. Why: $why."
             fi
             printf '{"measured":false,"reason":"%s"}
           ' "$why" > "$EV/baseline.json"
-          }
-          pr_text() {
-            local n
-            fetch_tip || return 1
-            PRT="$(mktemp -d "$RUNNER_TEMP/prt.XXXXXX")" && mkdir "$PRT/$ID" || return 1
-            for n in pr.md spec.md meta.json test-result.json baseline.json cost.json network.json; do fgit cat-file blob "refs/remotes/tip:$EV/$n" > "$PRT/$ID/$n" 2> /dev/null || rm -f "$PRT/$ID/$n"; done
-            fgit fetch -q --no-tags "$ORIGIN_URL" "$BASE_SHA" && fgit diff --numstat "$BASE_SHA...$RTIP" -- . ':(exclude)zforge-evidence' > "$PRT/n" 2> /dev/null || rm -f "$PRT/n"
-            fgit diff -M -U0 --text --no-color --no-ext-diff --no-textconv "$BASE_SHA...$RTIP" -- . ':(exclude)zforge-evidence' > "$PRT/p" 2> /dev/null || rm -f "$PRT/p"
-            tcli pr-body --change "$ID" --evidence-dir "$PRT" --numstat-file "$PRT/n" --patch-file "$PRT/p" --title-out "$PRT/t" --body-out "$PRT/b" --config "$ZFORGE_CONFIG" \
-              --repo "$GITHUB_REPOSITORY" --git-dir "$FR" --tip "$RTIP" --base "$BASE_SHA" --network-file "$PRT/$ID/network.json"
           }
           open_pr() {
             local own
             own="$(own_sha)" || return 1
             [ -n "$own" ] || return 0
-            local t="Zforge change $ID" b=(--body "<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**
+            local t="Zforge change $ID" b=(--body "<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
 
           Zforge change $ID${ISSUE:+ for #$ISSUE}. Tier: $TIER. Evidence: zforge-evidence/$ID/.")
-            if pr_text; then t="$(cat "$PRT/t")" && b=(--body-file "$PRT/b"); fi
+            if pr_text "$STAGE"; then t="$(cat "$PRT/t")" && b=(--body-file "$PRT/b"); fi
             gh pr create --head "zforge/$ID" --base "$DEFAULT_BRANCH" --title "$t" "${b[@]}" > /dev/null || return 1
             PR="$(gh pr list --head "zforge/$ID" --state open --limit 1000 --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)][0].number // empty')"
           }
@@ -1994,11 +1994,11 @@ jobs:
               answered) return 0 ;;
               retry)
                 rec="$(grep -E "^Zforge-Fix-Answer: ${CMD#* } [0-9a-f]{32} [A-Za-z0-9+/]+={0,2}$" <<< "$v" || true)"
-                if ! give_back "unanswered fix" "Zforge-Fix-Unanswered: command ${CMD#* }${rec:+$nl$rec}"; then comment "Zforge stopped: points of /zforge fix (comment ${CMD#* }) have no answer, and the command could not be given back. Write \`/zforge fix\` again."
-                elif [ -z "$posted" ]; then comment "Zforge stopped: points of /zforge fix (comment ${CMD#* }) have no answer. Comment \`/zforge\` to try them again."; fi
+                if ! give_back "unanswered fix" "Zforge-Fix-Unanswered: command ${CMD#* }${rec:+$nl$rec}"; then stopped "points of \`/zforge fix\` have no answer" "write \`/zforge fix\` again." "The command (comment ${CMD#* }) could not be given back."
+                elif [ -z "$posted" ]; then stopped "points of \`/zforge fix\` have no answer" "comment \`/zforge\` to try them again." "This is about comment ${CMD#* }."; fi
                 ;;
-              final) [ -n "$posted" ] || comment "Zforge stopped: points of /zforge fix (comment ${CMD#* }) have no answer and the command is used up. Comment \`/zforge\` to go on without them." ;;
-              *) comment "Zforge stopped: the answers to /zforge fix (comment ${CMD#* }) could not be checked. If its points are still open, write \`/zforge fix\` again." ;;
+              final) [ -n "$posted" ] || stopped "points of \`/zforge fix\` have no answer" "comment \`/zforge\` to go on without them." "The command (comment ${CMD#* }) is used up." ;;
+              *) stopped "the answers to \`/zforge fix\` could not be checked" "if its points are still open, write \`/zforge fix\` again." "This is about comment ${CMD#* }." ;;
             esac
             return 1
           }
@@ -2075,7 +2075,12 @@ jobs:
               return 0
             else
               post_why "<!-- zforge:update-later $cmd -->
-          Zforge: $DEFAULT_BRANCH changed zforge's protected files while this run was working, so zforge/$ID was not updated. The \`/zforge update\` is not used up: the next run answers it (comment \`/zforge\` to start one)." || echo "::warning::could not post the comment"
+          **\`zforge/$ID\` was not updated:** $DEFAULT_BRANCH changed zforge's protected files while this run was working.
+
+          > [!IMPORTANT]
+          > **Your turn: comment \`/zforge\`.**
+
+          That starts a run that answers your \`/zforge update\`. The command is not used up." || echo "::warning::could not post the comment"
               return 0
             fi
             printf '%s\0' "${PROTECTED[@]}" > "$d/p"
@@ -2087,7 +2092,7 @@ jobs:
                 UPD=merged
                 if ! fgit push -q --force-with-lease="refs/heads/zforge/$ID:$RTIP" "$ORIGIN_URL" "$c:refs/heads/zforge/$ID"; then
                   [ "$(own_sha)" = "$RTIP" ] || return 0
-                  comment "Zforge stopped: the merge of $DEFAULT_BRANCH into zforge/$ID could not be pushed (a refusal or a lost connection, see the workflow logs). The agent was not run. Comment /zforge to try again, or merge $DEFAULT_BRANCH into zforge/$ID yourself and push."
+                  stopped "the merge of \`$DEFAULT_BRANCH\` into \`zforge/$ID\` could not be pushed" "comment \`/zforge\` to try again, or merge \`$DEFAULT_BRANCH\` into \`zforge/$ID\` yourself and push." "GitHub refused the push or the connection was lost: see the [run log]($RUN_URL). The agent was not run."
                   UPD=stop
                   return 0
                 fi
@@ -2153,7 +2158,12 @@ jobs:
           resolve_marker() { fgit -c uploadpack.allowAnySHA1InWant=true fetch -q --no-tags "$GITDIR" "$RESOLVE_AT"; }
           resolve_unchecked() {
             comment "<!-- zforge:resolve-kept $RESOLVE_OLD $BASE_SHA -->
-          Zforge: what the builder pushed to zforge/$ID could not be checked (see the workflow logs). The branch was not put back, so it may hold builder code that nothing checked: look at it, solve what is left of the merge of $DEFAULT_BRANCH and push."
+          **The merge conflicts are not solved, and nobody has checked what was pushed.**
+
+          > [!IMPORTANT]
+          > Look at \`zforge/$ID\`, solve what is left of the merge of \`$DEFAULT_BRANCH\` and push.
+
+          What the builder pushed could not be checked (see the workflow logs). The branch was not put back, so it may hold builder code that nothing checked."
           }
           resolve_check() {
             local verdict failed=no result
@@ -2176,7 +2186,12 @@ jobs:
             [ "$verdict" = back ] || return 0
             if [ "$result" != "$RESOLVE_OLD" ] && ! fgit push -q --force-with-lease="refs/heads/zforge/$ID:$result" "$ORIGIN_URL" "$RESOLVE_OLD:refs/heads/zforge/$ID"; then
               comment "<!-- zforge:resolve-kept $RESOLVE_OLD $BASE_SHA -->
-          Zforge: the branch zforge/$ID was not put back, because it changed meanwhile or the push was refused: look at it, solve what is left of the merge of $DEFAULT_BRANCH and push."
+          **The branch was not put back.**
+
+          > [!IMPORTANT]
+          > Look at \`zforge/$ID\`, solve what is left of the merge of \`$DEFAULT_BRANCH\` and push.
+
+          The branch changed meanwhile, or the push was refused."
               return 0
             fi
             RESOLVE_BACK=1
@@ -2202,6 +2217,7 @@ jobs:
             local line="" verified=""
             if [[ "${TIP_CODE:-}" =~ ^[0-9a-f]{64}$ ]] && [ "$TIP_CODE" = "$OWN_VERIFIED" ]; then verified="$TIP_CODE"; fi
             [ "${STAGE:-}" != done ] || ! ckpt_blocked done || STAGE=stopped
+            STAGE="$(road_wait "${STAGE:-}")"
             if [ -n "$TURN" ]; then line=turn
             elif [ -n "$MERGE_RUN" ]; then line=command
             elif [ "${STAGE:-}" = done ] && [ -n "$PR" ]; then
@@ -2274,7 +2290,7 @@ jobs:
             node -e 'const a = JSON.parse(process.argv[1]).aiReview || {}; process.exit((process.argv[2] === "green" ? a.green : a.reviewedCode && (a.repliesNewer || a.onlyAnsweredDecisions)) === true ? 0 : 1)' "$FACTS" "$1"
           }
           ai_stuck() {
-            comment "Zforge: recorded, but this run does not go on with the change (stage $STAGE). If no other run starts, comment \`/zforge\` to go on."
+            comment "zforge recorded it, but this run does not go on with the change. What is left is $(step_words "$STAGE"). If no other run starts, comment \`/zforge\` to go on."
           }
           ai_wait() {
             local before after posts rc=0
@@ -2326,6 +2342,9 @@ jobs:
           FAILED=0
           DONE=0
           LAST=""
+          PR_QUIET=""
+          PR_AT=""
+          PR_SAID=""
           CKPT=ok
           CKPT_NOTE=""
           if [ -n "$LOCAL_MODE" ] && [ -z "$PR" ]; then PR="$(gh pr list --head "zforge/$ID" --state open --limit 1000 --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)][0].number // empty')"; fi
@@ -2333,7 +2352,7 @@ jobs:
           if [ -n "$LOCAL_MODE" ] && ! local_records; then
             echo "::error::the spec, plan or verification record of zforge/$ID could not be stamped"
             revoke_approvals || true
-            revoke_comment "the spec, plan or verification record of zforge/$ID could not be stamped with the date of this run, so its approval state cannot be trusted"
+            revoke_comment "it could not record the date of the spec, plan or verification of \`zforge/$ID\`, so its approvals cannot be trusted"
             exit 1
           fi
           for i in 1 2 3 4 5 6 7; do
@@ -2369,7 +2388,7 @@ jobs:
               esac
             fi
             if [ "$i" = 1 ] && [ -z "$LOCAL_MODE" ] && [ -n "$PR" ]; then
-              resolve_left || { comment "Zforge stopped: zforge/$ID holds an unfinished merge with conflicts that could not be looked at (see the workflow logs). The agent was not run. Comment /zforge to try again."; FAILED=1; break; }
+              resolve_left || { stopped "\`zforge/$ID\` holds an unfinished merge with conflicts that could not be looked at" "$(try_again)" "The agent was not run."; FAILED=1; break; }
               [ -z "$LEFT" ] || { STAGE=await-conflict-help; DONE=1; break; }
             fi
             if [ -n "$LOCAL_MODE" ]; then local_replies; fi
@@ -2391,6 +2410,10 @@ jobs:
               fi
               if [ -z "$GOES_ON" ]; then
                 echo "::notice::this /dismiss run recorded the dismissals; nothing else for it to do"
+                if [ -n "$PR" ]; then
+                  if [ "$before" = "$(ai_record_sig)" ]; then PR_QUIET=1
+                  else case "$STAGE" in await-* | ci | deploy | done) ;; *) PR_AT=none ;; esac; fi
+                fi
                 DONE=1
                 break
               fi
@@ -2408,6 +2431,7 @@ jobs:
                 case "$STAGE" in
                   ai-review | ai-fix | verify) if [ "${GITHUB_EVENT_NAME:-}" = issue_comment ]; then ai_stuck; fi ;;
                 esac
+                PR_QUIET=1
                 DONE=1
                 break
               fi
@@ -2431,14 +2455,14 @@ jobs:
                 ;;
             esac
             if [ -n "$TICKET_DIFF" ] && [ "${ZFORGE_TICKET_PARENT:-}" = unread ] && fgit cat-file blob "refs/remotes/tip:$EV/ticket.md" 2> /dev/null | sed '/^Title: /q' | grep -Eq '^Parent sha256: [0-9a-f]{64}$'; then
-              comment "Zforge stopped: the parent issue of #$ISSUE could not be read, so the ticket cannot be compared with the one the spec was approved for (it was signed with its parent). The agent was not run. Comment /zforge to try again."
+              stopped "it could not read the parent issue of #$ISSUE" "$(try_again)" "The ticket was approved together with its parent, so without the parent it cannot be compared. The agent was not run."
               FAILED=1
               break
             fi
             if [ "$STAGE" != draft-spec ] && [ -n "$SPEC_AT" ] && [[ "${ZFORGE_TICKET_SIG:-}" =~ ^[0-9a-f]{64}$ ]] \
               && { [ -n "$TICKET_DIFF" ] || { [ -z "$TICKET_SNAP" ] && [ "$STAGE" = await-spec-approval ]; }; }; then
               if ! ticket_record "$TICKET_DIFF"; then
-                comment "Zforge stopped: the ticket #$ISSUE changed or has no record yet, and zforge could not record it (see the workflow logs). The agent was not run. Comment /zforge to try again."
+                stopped "the ticket #$ISSUE changed or has no record yet, and it could not be recorded" "$(try_again)" "The agent was not run."
                 FAILED=1
                 break
               fi
@@ -2457,8 +2481,23 @@ jobs:
                 && tcli command pending --repo "$GITHUB_REPOSITORY" --pr "$PR" --change "$ID" --stage "$STAGE" --facts "$FACTS" --log "$RUNNER_TEMP/cmd-local-log" --out "$RUNNER_TEMP" --local --mention "$REQUESTERS" > /dev/null \
                 || echo "::warning::the zforge commands could not be read"
             fi
+            if [ "$STAGE" = await-plan-approval ] && [ "$ZFORGE_ROAD" = over ] && [ -n "$PR" ] && [ "${CMD%% *}" != update ]; then
+              ROAD_RC=0
+              road_over || ROAD_RC=$?
+              case "$ROAD_RC" in
+                0) LAST=""; continue ;;
+                1) DONE=1; break ;;
+                *) stopped "the record of the short road could not be saved" "$(try_again)" "[run log]($RUN_URL)"; FAILED=1; break ;;
+              esac
+            fi
             if [ -n "$TURN_ON" ] && [ -n "$LOCAL_MODE" ] && ! { base_full && fgit merge-base --is-ancestor "$BASE_SHA" refs/remotes/tip; }; then
-              comment "Zforge: it is the turn of zforge/$ID in the merge line, but it is behind $DEFAULT_BRANCH and runs locally. Comment /zforge update, run: node .zforge/zforge.mjs run $ID, and when it is finished comment /zforge merge again."
+              comment "**This change has its turn to merge, but it is behind.**
+
+          > [!IMPORTANT]
+          > Comment \`/zforge update\`, run \`node .zforge/zforge.mjs run $ID\` on your computer, and when it is finished comment \`/zforge merge\` again.
+
+          \`zforge/$ID\` is behind \`$DEFAULT_BRANCH\`, and its steps run on your computer."
+              PR_AT=none
               DONE=1
               break
             fi
@@ -2468,7 +2507,7 @@ jobs:
               case "$UPD" in
                 merged) continue ;;
                 resolve)
-                  pr_gone && DONE=1 && break
+                  pr_gone && PR_QUIET=1 DONE=1 && break
                   resolve_turn || { FAILED=1; break; }
                   [ -z "$RESOLVE_FAILED" ] || { STAGE=await-conflict-help; DONE=1; break; }
                   continue
@@ -2490,7 +2529,7 @@ jobs:
               ai-fix) SKILL=zforge-build ;;
               ai-review) SKILL=zforge-review ;;
               await-decision | await-ai-review-help)
-                pr_gone && DONE=1 && break
+                pr_gone && PR_QUIET=1 DONE=1 && break
                 ai_wait || { FAILED=1; break; }
                 if [ -n "$AI_AGAIN" ]; then continue; fi
                 DONE=1
@@ -2509,8 +2548,8 @@ jobs:
                 ;;
               await-spec-approval | await-plan-approval | done)
                 if [ "$STAGE" = await-spec-approval ] && [ -z "$PR" ]; then open_pr || { echo "::error::could not open the pull request"; FAILED=1; break; }; fi
-                if [ "$STAGE" = await-spec-approval ]; then gate spec-ready --at "${SPEC_AT:-unknown}" --doc "$(doc_of spec.md)"; fi
-                if [ "$STAGE" = await-plan-approval ]; then gate plan-ready --at "${PLAN_AT:-unknown}" --doc "$(doc_of plan.md)"; fi
+                if [ "$STAGE" = await-spec-approval ]; then gate spec-ready --at "${SPEC_AT:-unknown}" --facts "$FACTS" --doc "$(doc_of spec.md)"; fi
+                if [ "$STAGE" = await-plan-approval ]; then gate plan-ready --at "${PLAN_AT:-unknown}" --facts "$FACTS" --doc "$(doc_of plan.md)"; fi
                 if [ "$STAGE" = done ]; then review_gate review-ready; fi
                 DONE=1
                 break
@@ -2523,7 +2562,7 @@ jobs:
                 fi
                 if ! protected_as_default refs/remotes/tip; then
                   echo "::warning::protected paths on zforge/$ID differ from the default branch; not announcing stage deploy"
-                  comment "$MERGE_DEFAULT"
+                  merge_default_stop
                   DONE=1
                   break
                 fi
@@ -2559,14 +2598,14 @@ jobs:
             if [ "$STAGE" = "$LAST" ]; then
               echo "::error::stage $STAGE repeated without progress"
               node -e 'const E=process.env;const S=Object.entries(E).filter(([k,v])=>v&&v.length>=4&&(/TOKEN|KEY|SECRET|PASSWORD/.test(k)||k===E.ZFORGE_CREDENTIAL_ENV)).flatMap((e)=>[e[1],JSON.stringify(e[1]).slice(1,-1)]);const red=(t)=>{const m=[];for(const v of S)for(let i=t.indexOf(v);i>=0;i=t.indexOf(v,i+1))m.push([i,i+v.length]);m.sort((a,b)=>a[0]-b[0]);let o="",at=0;for(const [a,b] of m){if(b<=at)continue;if(a>=at)o+=t.slice(at,a)+"[REDACTED]";at=b}return o+t.slice(at)};const say=(s)=>console.log("agent: "+red(String(s)).replace(/##\[|::|[\u0000-\u001f]/g," ").slice(0,300));const t=require("fs").readFileSync(process.argv[1],"utf8");let o;try{o=[JSON.parse(t)]}catch{o=t.split("\n").map((l)=>{try{return JSON.parse(l)}catch{return null}})}o=o.filter((x)=>x&&typeof x==="object"&&!Array.isArray(x));const what=(i)=>i?i.command||i.path||i.filePath||i.file_path||i.name||JSON.stringify(i):"";const c=[];let last="";for(const x of o){const p=x.part;if(x.type==="tool_use"&&p&&p.state)c.push(p.tool+" "+p.state.status+" "+what(p.state.input)+(p.state.error?" -> "+p.state.error:""));if(x.type==="text"&&p&&p.text)last=p.text;for(const d of x.permission_denials||[])c.push(d.tool_name+" refused "+what(d.tool_input));if(typeof x.result==="string")last=x.result}for(const l of c.slice(-40))say(l);say("said: "+(last||"nothing"))' "$LAST_RESULT" 2> /dev/null || echo "agent: no readable output"
-              [ -n "${SAID:-}" ] || comment "Zforge stopped: stage $STAGE did not advance after a run."
+              [ -n "${SAID:-}" ] || stopped "the last step made no progress while $(step_words $STAGE)" "open the [run log]($RUN_URL) to see why, then try again." "Step \`$STAGE\` did not advance after a run. To try again, comment \`/zforge\` on the pull request. Before there is one, remove the label \`zforge\` from the issue and add it again."
               FAILED=1
               break
             fi
             LAST="$STAGE"
             if [ "$STAGE" = draft-spec ]; then ticket_take || true; fi
             if [ -n "$ISSUE" ] && { [ -n "$TICKET_SNAP" ] || [ "$STAGE" = draft-spec ]; } && ! [[ "${ZFORGE_TICKET_SIG:-}" =~ ^[0-9a-f]{64}$ ]]; then
-              comment "Zforge stopped: the ticket #$ISSUE could not be read, so no spec is drafted and nothing is checked against it. The agent was not run. Comment /zforge on the pull request to try again (before there is one: remove the label zforge from the ticket and add it again)."
+              stopped "the ticket #$ISSUE could not be read" "comment \`/zforge\` on the pull request to try again (before there is one: remove the label \`zforge\` from the ticket and add it again)." "So no spec is drafted and nothing is checked against it. The agent was not run. [run log]($RUN_URL)"
               FAILED=1
               break
             fi
@@ -2578,7 +2617,12 @@ jobs:
               FAILED=1
               break
             fi
-            pr_gone && DONE=1 && break
+            pr_gone && PR_QUIET=1 DONE=1 && break
+            if [ "$STAGE" = verify ] && [ "$ZFORGE_ROAD" = short ]; then
+              ROAD_RC=0
+              short_verify || ROAD_RC=$?
+              case "$ROAD_RC" in 0) continue ;; 2) FAILED=1; break ;; esac
+            fi
             if [ -n "$CMD" ]; then CMD_SEEN="$CMD_SEEN ${CMD#* }"; fi
             if [ -n "$CMD" ] && ! cmd_claim; then
               echo "::notice::the /zforge command was answered by another run (or could not be claimed); this run reads the branch again"
@@ -2589,6 +2633,7 @@ jobs:
               LAST=""
               continue
             fi
+            if [ -n "$PR" ] && [ -z "$PR_SAID" ]; then PR_SAID=1; pr_edit "$STAGE"; fi
             if ! run_harness "$STAGE" "$SKILL"; then
               if [ -n "$CMD" ] && [ -z "$LIMIT_FREED" ] && [ -z "$FIX_TOLD" ]; then cmd_failed; fi
               FAILED=1
@@ -2602,7 +2647,7 @@ jobs:
             [ ! -s "$CKPT_NOTE" ] || comment "$(cat -- "$CKPT_NOTE")"
             case "$CKPT" in
               stop) evidence_times; if ckpt_blocked done; then DONE=1; break; fi ;;
-              unconfirmed) DONE=1; break ;;
+              unconfirmed) PR_AT=unrecorded-check; DONE=1; break ;;
             esac
           done
           if [ "$DONE" -eq 0 ] && [ "$FAILED" -eq 0 ]; then
@@ -2617,11 +2662,21 @@ jobs:
               echo "::notice::the AI review round goes on in a new run"
             else
               echo "::error::iteration cap reached"
-              comment "Zforge iteration cap reached; re-trigger to continue."
+              stopped "this run used all its rounds before the change was finished" "comment \`/zforge\` to start another run." "If it keeps happening, open the [run log]($RUN_URL)."
               FAILED=1
             fi
           fi
-          [ -z "$PR" ] || { pr_text && gh pr edit "$PR" --title "$(cat "$PRT/t")" --body-file "$PRT/b" > /dev/null; } || echo "::warning::could not update the pull request description"
+          PR_STAGE="${PR_AT:-${STAGE:-}}"
+          [ "${UPD:-}" != wait ] || PR_STAGE=await-conflict-help
+          PR_STAGE="$(road_wait "$PR_STAGE")"
+          road_late
+          if [[ "${ZFORGE_TICKET_STOP:-}" =~ ^(blocked|parts)$ ]]; then PR_STAGE=none; fi
+          if [ "$PR_STAGE" = deploy ] && ! protected_as_default refs/remotes/tip; then PR_STAGE=none; fi
+          PR_FLAGS=()
+          [ "$FAILED" -eq 0 ] || PR_FLAGS+=(--failed)
+          [ -z "$PR" ] || [ -n "$PR_QUIET" ] || pr_state
+          [[ -z "$MERGE_RUN" || -n "$PR_AT" || "$PR_STAGE" == done || "$PR_STAGE" == await-* || "$PR_STAGE" == stopped-* ]] || PR_QUIET=merge
+          [ -z "$PR" ] || [ -n "$PR_QUIET" ] || pr_edit "$PR_STAGE" "${PR_FLAGS[@]}" ${LOCAL_MODE:+--local} ${TURN_ON:+--in-turn}
           line_out
           exit "$FAILED"
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
@@ -2784,9 +2839,16 @@ jobs:
               N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
               if [ "${N:-0}" = 0 ]; then
                 gh pr comment "$PR_NUMBER" --body "$MARK
-          Zforge stopped: zforge was installed again on $DEFAULT_BRANCH with other commands or another zforge version, and this run still had the workflow from before that. Nothing was run. A person with write access comments /zforge to go on (such a run takes the workflow of $DEFAULT_BRANCH). If this stop comes back, merge $DEFAULT_BRANCH into this branch once: \`gh pr update-branch $PR_NUMBER\`; on a branch that is up to date, run the zforge install again.
+          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
 
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**" > /dev/null || echo "::warning::could not post the comment"
+          **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
+
+          > [!WARNING]
+          > **What to do:** a person with write access comments \`/zforge\`. Such a run takes the workflow of \`$DEFAULT_BRANCH\`.
+
+          zforge was installed again with other commands or another zforge version. Nothing was run.
+
+          If this stop comes back, merge \`$DEFAULT_BRANCH\` into this branch once: \`gh pr update-branch $PR_NUMBER\`. On a branch that is up to date, run the zforge install again. [Run log](${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-})" > /dev/null || echo "::warning::could not post the comment"
               fi
             fi
             exit 1
@@ -2912,7 +2974,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           ZFORGE_COMMANDS: c62befae53d659bbd591d1e7d41bf5b0aa9c0ad707e4c9772bb8da97dfa2bc75
-          ZFORGE_PRELUDE: 43e9cfb1fdb74f31365c6fe4fc32d51d2c936fbc94867ad7b95edb5b9b611c79
+          ZFORGE_PRELUDE: da47f34a7e6a05d81f5d0058ec2145e70b32be843a1f65a684ed7ff212b98d65
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -3037,9 +3099,16 @@ jobs:
               N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
               if [ "${N:-0}" = 0 ]; then
                 gh pr comment "$PR_NUMBER" --body "$MARK
-          Zforge stopped: zforge was installed again on $DEFAULT_BRANCH with other commands or another zforge version, and this run still had the workflow from before that. Nothing was run. A person with write access comments /zforge to go on (such a run takes the workflow of $DEFAULT_BRANCH). If this stop comes back, merge $DEFAULT_BRANCH into this branch once: \`gh pr update-branch $PR_NUMBER\`; on a branch that is up to date, run the zforge install again.
+          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
 
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**" > /dev/null || echo "::warning::could not post the comment"
+          **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
+
+          > [!WARNING]
+          > **What to do:** a person with write access comments \`/zforge\`. Such a run takes the workflow of \`$DEFAULT_BRANCH\`.
+
+          zforge was installed again with other commands or another zforge version. Nothing was run.
+
+          If this stop comes back, merge \`$DEFAULT_BRANCH\` into this branch once: \`gh pr update-branch $PR_NUMBER\`. On a branch that is up to date, run the zforge install again. [Run log](${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-})" > /dev/null || echo "::warning::could not post the comment"
               fi
             fi
             exit 1
@@ -3147,14 +3216,24 @@ jobs:
           gh auth setup-git
           PR=""
           COMMENTED=""
+          RUN_URL="${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-}"
+          sign() {
+            local head="" rest="$1" line
+            while [[ "$rest" == '<!--'* ]]; do
+              line="${rest%%$'\n'*}"
+              line="${line%$'\r'}"
+              [[ "$line" == *'-->' && "${line%%-->*}-->" == "$line" ]] || break
+              line="${rest%%$'\n'*}"
+              head+="$line"$'\n'
+              if [[ "$rest" == *$'\n'* ]]; then rest="${rest#*$'\n'}"; else rest=""; fi
+            done
+            printf '%s%s' "$head" '<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**'
+            [ -z "$rest" ] || printf '\n\n%s' "$rest"
+          }
           post_why() {
-            if [ -n "${PR:-}" ]; then gh pr comment "$PR" --body "$1
-
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**"
-            elif [ -n "${ISSUE:-}" ]; then gh issue comment "$ISSUE" --body "<!-- zforge:stopped -->
-          $1
-
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**"; fi
+            if [ -n "${PR:-}" ]; then gh pr comment "$PR" --body "$(sign "$1")"
+            elif [ -n "${ISSUE:-}" ]; then gh issue comment "$ISSUE" --body "$(sign "<!-- zforge:stopped -->
+          $1")"; fi
           }
           LOCKED=""
           REWIND_PENDING=""
@@ -3169,11 +3248,16 @@ jobs:
                 echo "::error::the run failed before its evidence was persisted; the branch was rewound"
               else
                 echo "::error::REWIND FAILED"
-                ( revoke_approvals; revoke_comment "the run failed before its evidence was persisted and the automatic rewind FAILED (nothing was forced)" ) > /dev/null 2>&1 || true
+                ( revoke_approvals; revoke_comment "the run failed before its records were saved, and putting the branch back FAILED" "" "Nothing was forced." ) > /dev/null 2>&1 || true
               fi
             fi
             if [ "$rc" -ne 0 ] && [ -z "$COMMENTED" ]; then
-              post_why "Zforge run failed; see workflow logs." > /dev/null 2>&1 || true
+              post_why "**zforge stopped: the run failed.**
+
+          > [!WARNING]
+          > **What to do:** open the [run log]($RUN_URL) to see why, then try again.
+
+          To try again, comment \`/zforge\` on the pull request. Before there is one, remove the label \`zforge\` from the issue and add it again." > /dev/null 2>&1 || true
             fi
             exit "$rc"
           }
@@ -3230,14 +3314,18 @@ jobs:
             case "$K" in merge | merge-off) echo "ZFORGE_MERGE_RUN=1" >> "$GITHUB_ENV" ;; esac
           fi
           if [ "$EVENT_NAME" = issues ]; then
-            G="$(mktemp -d "$RUNNER_TEMP/guard.XXXXXX")"
+            G="$(mktemp -d "$RUNNER_TEMP/guard.XXXXXX")" ZL='<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**'
             ST="$(node $RUNNER_TEMP/zforge-trusted.mjs ticket starter --repo "$GITHUB_REPOSITORY" --login "${SENDER_LOGIN:-}" --out "$G/s")" || ST=failed
             if [ "$ST" != go ]; then
               if [ "$ST" != stop ] || [ ! -s "$G/s" ]; then
                 printf '%s
-          ' '<!-- zforge:stopped -->' 'Zforge stopped: the `zforge` label was added by someone, who does not have write access to this repository, or the check could not be made. The agent was not run. A person with write access removes the label and adds it again.' > "$G/s"
+          ' '<!-- zforge:stopped -->' "$ZL" '' "**zforge stopped: it could not confirm that the person who added the label \`zforge\` may start it.**
+
+          > [!WARNING]
+          > **What to do:** a person with write access removes the label \`zforge\` and adds it again.
+
+          They do not have write access to this repository, or the check failed. The agent was not run." > "$G/s"
               fi
-              printf '\n\n%s\n' '<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**' >> "$G/s"
               gh issue comment "$ISSUE_NUMBER" --body-file "$G/s" > /dev/null || echo "::warning::could not post the comment"
               skip "the zforge label on #$ISSUE_NUMBER was not added by a person with write access"
             fi
@@ -3247,10 +3335,14 @@ jobs:
             if [ "$GR" = failed ] && [ "$EVD" = yes ]; then
               GR=stop
               printf '%s
-          ' '<!-- zforge:stopped -->' "Zforge stopped: this ticket was already delivered (zforge-evidence/$ID/ is on $DEFAULT_BRANCH). Adding the zforge label again does not run it again, and the agent was not run. For more work, open a follow-up ticket (it can be a sub-issue of the same parent)." > "$G/c"
+          ' '<!-- zforge:stopped -->' "$ZL" '' "**zforge stopped: this ticket was already delivered.**
+
+          > [!WARNING]
+          > **What to do:** for more work, open a follow-up ticket (it can be a sub-issue of the same parent).
+
+          How zforge knows: zforge-evidence/$ID/ is on $DEFAULT_BRANCH. Adding the label \`zforge\` again does not run it again, and the agent was not run." > "$G/c"
             fi
             if [ "$GR" = stop ]; then
-              printf '\n\n%s\n' '<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**' >> "$G/c"
               gh issue comment "$ISSUE_NUMBER" --body-file "$G/c" > /dev/null || echo "::warning::could not post the comment"
               skip "ticket #$ISSUE_NUMBER was already delivered or its pull request was closed"
             fi
@@ -3311,9 +3403,14 @@ jobs:
           [ -n "$N" ] || N="$(gh pr list --head "zforge/$GATE_CHANGE" --json number,isCrossRepository --jq 'map(select(.isCrossRepository|not))[0].number')"
           if [[ "$N" =~ ^[0-9]+$ ]]; then
             gh issue comment "$N" --body "<!-- zforge:stopped -->
-          Zforge stopped before it reached this change: a step that prepares the job failed ($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID). This job started no agent and no deploy. Comment /zforge to try again (no pull request yet: add the label zforge to the ticket again).
+          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
 
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**"
+          **zforge stopped: a step that prepares the job failed, before zforge reached this change.**
+
+          > [!WARNING]
+          > **What to do:** comment \`/zforge\` to try again. With no pull request yet, remove the label \`zforge\` from the ticket and add it again.
+
+          This job started no agent and no deploy. If it stops again, open the [run log]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID)."
           fi
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
       - id: ticket
@@ -3447,7 +3544,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "43e9cfb1fdb74f31365c6fe4fc32d51d2c936fbc94867ad7b95edb5b9b611c79" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "da47f34a7e6a05d81f5d0058ec2145e70b32be843a1f65a684ed7ff212b98d65" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -3456,11 +3553,12 @@ jobs:
 
           NO_CI_AGENT=""
           if ! tcli deploy-gate --repo "$GITHUB_REPOSITORY" --config "$ZFORGE_CONFIG" --environment="${ZFORGE_JOB_ENVIRONMENT:-}"; then
-            comment "Zforge stopped: nothing was deployed (see the workflow logs). Either the deploy environment has no required reviewers or its protection rules could not be read: add required reviewers to it, or set deploy.approval: label in zforge.yaml on the default branch. Or deploy.environment changed since the workflow was installed: re-run the zforge install and commit the workflow."
+            stopped "the deploy environment is not ready, so nothing was deployed" "add required reviewers to the deploy environment, or set \`deploy.approval: label\` in \`zforge.yaml\` on the default branch. If \`deploy.environment\` changed since zforge was installed, run the zforge install again and commit the workflow. Then comment \`/zforge\`." "Either the environment has no required reviewers, or its protection rules could not be read, or \`deploy.environment\` changed since the install. [run log]($RUN_URL)"
             exit 1
           fi
           PREDEPLOY=1
           [ -n "$PR" ] || { echo "::error::no pull request for $ID; refusing to deploy"; exit 1; }
+          DEPLOY_JOB=1
           extract_trusted
           effective_tier
           evidence_times
@@ -3477,10 +3575,11 @@ jobs:
           fi
           if [ "$STAGE" != deploy ]; then
             echo "::error::next-stage is $STAGE, not deploy; refusing"
+            [ "$(road_wait "$STAGE")" != await-road ] || road_over || :
             case "$STAGE" in await-review) tcli gate --repo "$GITHUB_REPOSITORY" --pr "$PR" --requesters "" --id "$ID" --tier "$TIER" --config "$ZFORGE_CONFIG" --kind await-review --code "${TIP_CODE:-unknown}" --facts "$FACTS" || echo "::warning::the await-review comment could not be posted" ;; esac
             exit 1
           fi
-          if ckpt_blocked done; then exit 1; fi
+          if ckpt_blocked done; then pr_edit "${PR_AT:-}"; exit 1; fi
           tcli evidence verify --change "$ID" --exclude deploy.json --config "$ZFORGE_CONFIG"
           if ! [[ "${ZFORGE_VERIFIED_CODE:-}" =~ ^[0-9a-f]{64}$ ]] || [ "$TIP_CODE" != "$ZFORGE_VERIFIED_CODE" ]; then
             echo "::error::the code on the remote tip is not the code the run job verified; refusing"
@@ -3488,9 +3587,10 @@ jobs:
           fi
           if ! protected_as_default refs/remotes/tip; then
             echo "::error::protected paths on the remote tip differ from the default branch; refusing"
-            comment "$MERGE_DEFAULT"
+            merge_default_stop
             exit 1
           fi
+          small_saved || exit 1
           fresh_repo
           VTIP="$(own_sha || true)"
           [[ "$VTIP" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::cannot read the remote tip of zforge/$ID"; exit 1; }
@@ -3499,7 +3599,7 @@ jobs:
             echo "need_agent=0" >> "$GITHUB_OUTPUT"
           elif [ -n "$NO_CI_AGENT" ] || [ "${ZFORGE_LOCAL:-0}" = 1 ]; then
             echo "::error::pre-deploy is missing: run the verify stage locally again (node .zforge/zforge.mjs run $ID)"
-            comment "Zforge stopped: nothing was deployed. pre-deploy is missing: run the verify stage locally again (node .zforge/zforge.mjs run $ID)"
+            stopped "the check before the deploy is missing, so nothing was deployed" "run the verify step on your computer again: \`node .zforge/zforge.mjs run $ID\`." "The record \`pre-deploy\` is missing. [run log]($RUN_URL)"
             exit 1
           else
             echo "need_agent=1" >> "$GITHUB_OUTPUT"
@@ -3575,7 +3675,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "43e9cfb1fdb74f31365c6fe4fc32d51d2c936fbc94867ad7b95edb5b9b611c79" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "da47f34a7e6a05d81f5d0058ec2145e70b32be843a1f65a684ed7ff212b98d65" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -3587,25 +3687,6 @@ jobs:
             AGENT=("$p")
             IFS= read -r -n 128 l < "$p" 2> /dev/null || true
             case "$l" in '#!'*node*) tool_ok NODE; AGENT=("$ZFORGE_NODE" "$p") ;; esac
-          }
-          work_close() {
-            if [ -d zforge-work ] && [ ! -L zforge-work ]; then find zforge-work -type d -exec chmod u+rwx {} \; 2> /dev/null || true; fi
-            rm -rf -- zforge-work
-          }
-          work_open() {
-            if [ -n "$(tgit ls-tree --name-only HEAD -- zforge-work)" ]; then
-              comment "Zforge stopped: zforge-work/ is tracked by git. It is reserved for a run's temporary files; remove it from zforge/$ID (and from $DEFAULT_BRANCH). The agent was not run."
-              return 1
-            fi
-            if ! { work_close && mkdir zforge-work && printf '*\n' > zforge-work/.gitignore && cp -- "$ZFORGE_TICKET" zforge-work/ticket.md \
-              && { [ ! -f "$RUNNER_TEMP/feature.md" ] || cp -- "$RUNNER_TEMP/feature.md" zforge-work/feature.md; }; }; then
-              comment "Zforge stopped: could not prepare zforge-work/. The agent was not run."
-              return 1
-            fi
-            if ! tgit diff --name-only --no-renames "$BASE_SHA...HEAD" -- . ':(exclude)zforge-evidence' > zforge-work/changed-files.txt; then
-              comment "Zforge stopped: could not list the files this change touches. The agent was not run."
-              return 1
-            fi
           }
           say_post() {
             [ -n "$SAY" ] || return 0
@@ -3621,6 +3702,15 @@ jobs:
           }
           limit_comment() {
             tcli usage-limit --from "$result" --stage "$stage" ${PR:+--pr "$PR"} --run-id "$GITHUB_RUN_ID" --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --config "$ZFORGE_CONFIG" "$@"
+          }
+          discarded_note() {
+            printf '%s' "**Some files were left out of the tests.**
+
+          Before testing step \`$stage\`, zforge brought its work folder to the code pushed to \`zforge/$ID\`. These uncommitted, unpushed or untracked files were discarded. Push them if they were meant to be part of the change.
+
+          \`\`\`
+          $DISCARDED
+          \`\`\`"
           }
           side_comment() {
             if [ -z "$LIMIT_TEXT" ]; then comment "$1"; else echo "zforge: not posted, the run stopped at a usage limit: ${1//::/ }"; fi
@@ -3638,56 +3728,6 @@ jobs:
             give_back "usage limit" "Zforge-Usage-Limit: $line" || return 1
             LIMIT_FREED=1
           }
-          REC_HOLD=""
-          records_save() {
-            local n
-            REC_HOLD="$(mktemp -d "$RUNNER_TEMP/rechold.XXXXXX")" || return 1
-            for n in "${TRUSTED_RECORDS[@]}"; do
-              if [ -f "$EV/$n" ] && [ ! -L "$EV/$n" ]; then cp -- "$EV/$n" "$REC_HOLD/$n" || return 1; fi
-            done
-          }
-          records_restore() {
-            local n
-            [ -n "$REC_HOLD" ] || return 0
-            if [ -L "$EV" ] || [ ! -d "$EV" ]; then return 0; fi
-            for n in "${TRUSTED_RECORDS[@]}"; do
-              rm -rf -- "${EV:?}/$n"
-              if [ -f "$REC_HOLD/$n" ]; then cp -- "$REC_HOLD/$n" "$EV/$n" || return 1; fi
-            done
-          }
-          FIX_LOST=""
-          replay_on() {
-            local c new="$2" parent="$1"
-            while IFS= read -r c; do
-              [ "$(fgit rev-list --parents -n 1 "$c")" = "$c $parent" ] || return 1
-              new="$(fgit cat-file commit "$c" | sed '1,/^$/d' \
-                | GIT_AUTHOR_NAME="$(fgit log -1 --format=%an "$c")" GIT_AUTHOR_EMAIL="$(fgit log -1 --format=%ae "$c")" GIT_AUTHOR_DATE="$(fgit log -1 --format=%aI "$c")" \
-                GIT_COMMITTER_NAME="$(fgit log -1 --format=%cn "$c")" GIT_COMMITTER_EMAIL="$(fgit log -1 --format=%ce "$c")" fgit commit-tree "$c^{tree}" -p "$new")" || return 1
-              parent="$c"
-            done < <(fgit rev-list --reverse --topo-order "$1..$3")
-            [ "$new" != "$2" ] || return 1
-            printf '%s' "$new"
-          }
-          keep_unpushed() {
-            local head tip="" fork new
-            head="$(tgit rev-parse -q --verify 'HEAD^{commit}' 2> /dev/null)" || return 0
-            [ "$head" != "$PRE_HEAD" ] || return 0
-            fresh_repo
-            if tip="$(own_sha)" && fgit fetch -q --no-tags "$ORIGIN_URL" "$tip" 2> /dev/null && fgit fetch -q --no-tags "$GITDIR" "$head" 2> /dev/null; then
-              if fgit merge-base --is-ancestor "$head" "$tip"; then return 0; fi
-              fork="$(fgit merge-base "$head" "$tip" || true)"
-              if [ "$1" -eq 0 ] && [ -n "$fork" ] && [ "$fork" != "$tip" ] && fgit merge-base --is-ancestor "$PRE_REMOTE_TIP" "$fork" \
-                && [ "$(fgit rev-parse "$fork^{tree}")" = "$(fgit rev-parse "$tip^{tree}")" ] && new="$(replay_on "$fork" "$tip" "$head")" \
-                && fgit diff --quiet "$tip" "$new" -- "${PROTECTED[@]}" zforge-work \
-                && fgit push -q --force-with-lease="refs/heads/zforge/$ID:$tip" "$ORIGIN_URL" "$new:refs/heads/zforge/$ID"; then
-                echo "::notice::an empty commit was pushed during the fix run; the fix was put on top of it"
-                post_why "Zforge: a commit that changed no file was pushed during the fix run, and zforge put the fix on top of it. The fix is on zforge/$ID: an earlier comment here that says it was not pushed is out of date." || echo "::warning::could not post the comment"
-                return 0
-              fi
-            fi
-            FIX_LOST=1
-            comment "Zforge: the fix run made commits that are not on zforge/$ID (its push was refused or did not happen, for example because someone pushed while it ran), so they were not kept. If the fix is still wanted, comment /zforge fix."
-          }
           run_harness() {
             local stage="$1" skill="$2" result rc=0 bad=0 viol=0 pid pok attempt why built raced tell again began ran
             FIX_LOST=""
@@ -3701,15 +3741,10 @@ jobs:
               echo "::error::no agent runs for a locally run change"
               return 1
             fi
-            local AGENT_MODEL=""
-            if ! { extract_trusted && AGENT_MODEL="$(tcli agent-model --config "$ZFORGE_CONFIG")" \
-              && case "$AGENT_MODEL" in *$'\n'*) false ;; model=*) ;; *) false ;; esac; }; then
-              echo "::error::the agent's model could not be read from zforge.yaml on the default branch; check agents in zforge.yaml there, then comment /zforge"
-              return 1
-            fi
-            AGENT_MODEL="${AGENT_MODEL#model=}"
+            local AGENT_MODEL AGENT_EFFORT
+            read_agent || return 1
             if [ "$stage" = verify ] && [ -e "$EV/checkpoints.json" ] && ! tcli checkpoint drop --change "$ID" --id pre-deploy --config "$ZFORGE_CONFIG" > /dev/null; then
-              comment "Zforge stopped: $EV/checkpoints.json on zforge/$ID cannot be read as a list of checkpoints (it was changed by hand or by the agent). The agent was not run. Restore the file from an earlier commit of the branch, or delete it, and comment /zforge."
+              stopped "\`$EV/checkpoints.json\` on \`zforge/$ID\` cannot be read" "restore the file from an earlier commit of the branch, or delete it, and comment \`/zforge\`." "zforge reads it as a list of checkpoints (its own checks of the work), and it is not one: it was changed by hand or by the agent. The agent was not run. [run log]($RUN_URL)"
               return 1
             fi
             if grep -q '"stop"' "$EV/checkpoints.json" 2> /dev/null; then
@@ -3741,13 +3776,14 @@ jobs:
             if [ "$stage" = build ] && fetch_tip && branch_has_code; then RUN_NOTE="$RUN_NOTE Earlier work: this branch already has code outside zforge-evidence/. It can be unfinished work of this plan: read git log and the files it changed, check each task of the plan against it, go on with what is missing and do not start again."; fi
             ZFORGE_PROMPT="Run the $skill skill for change $ID. Stage: $stage. Do this stage, then end. Never wait, poll or schedule anything: a person's approval starts a new run. Pull request: ${PR:-none}. Tier: $TIER. Ticket file: zforge-work/ticket.md. Put temporary and draft files in zforge-work/ (removed after the run). Facts: $FACTS. Shell rules: only listed commands are allowed. Run one command per shell call, as the skill writes it, with no ; && || or pipes, and read files with your file tools. A denied call means that command line is not allowed; it does not mean the shell is unavailable, so run the allowed commands one at a time. Apart from the git, gh and zforge CLI commands the skill writes, the only project commands you may run are: $PROJECT_COMMANDS. The plan and the build must not rely on any other project command, such as another package script or tool.$FORMAT_NOTE${CMD_NOTE:-}${RUN_NOTE:-}$PNOTE"
             if [ "$stage" = verify ]; then ZFORGE_PROMPT="$ZFORGE_PROMPT Test results: test-output.txt and test-result.json on disk are from before this run. After this run zforge runs the tests again on the final code, overwrites both files and holds the change when they fail. So their age, or that they are from before a merge of the default branch, is no reason to say STOP or to raise concerns; a failing result that is still true of the present code is. Tell this to whoever you ask at a checkpoint."; fi
+            road_prompt "$stage" || return 1
             net_prompt
             net_agent_begin "$stage" || return 1
             rf_snap
             REWIND_PENDING=1
             began=$SECONDS
             set +e
-            "${AGENT_CMD[@]}" setsid -w timeout -k 30 "$HARNESS_TIMEOUT" env PATH="${ZFORGE_STACK_PATH:-$PATH}" "${AGENT[@]}" -p "$ZFORGE_PROMPT" --output-format stream-json --verbose --permission-mode dontAsk --allowedTools 'Read,Edit,Write,Glob,Grep,Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git add *),Bash(git commit *),Bash(git checkout *),Bash(git switch *),Bash(git branch *),Bash(git push origin HEAD),Bash(gh pr view *),Bash(gh pr checks *),Bash(node .zforge/zforge.mjs evidence write *),Bash(node .zforge/zforge.mjs evidence verify *),Bash(node .zforge/zforge.mjs checkpoint record *),Bash(node .zforge/zforge.mjs checkpoint check *),Bash(bash scripts/test.sh *),Bash(npm run build *),Bash(bash scripts/install.sh *)' --disallowedTools 'Edit(.git/**),Edit(./.claude/**),Edit(./.zforge/**),Edit(./zforge-packs/**),Edit(./.github/workflows/**),Edit(./zforge.yaml),Edit(./CODEOWNERS),Edit(./.github/CODEOWNERS),Edit(./.npmrc),Edit(./.gitattributes),Edit(./.gitmodules),Edit(~/.gitconfig),Edit(~/.config/git/**),Edit(~/.npmrc),Edit(~/.config/gh/**),Edit(~/.config/npm/**),Edit(~/.bashrc),Edit(~/.profile),Edit(~/.bash_profile),Edit(~/.zshrc),Read(~/.ssh/**),Read(~/.config/gh/**),Read(//proc/**),Bash(git show *--output*),Bash(git diff *--output*),Bash(git log *--output*),Bash(gh pr comment *--edit-last*),Bash(gh pr comment *--delete-last*),Bash(git branch -D *),Bash(git branch -d *),Bash(git branch -m *),Bash(git branch --delete *),Bash(git commit --amend *),Bash(git checkout -- *),Bash(git push --delete *),Bash(git switch -c *),Bash(git checkout -b *),Bash(git switch --create *),Bash(git push --force *),Bash(git reset *),Bash(git config *),Bash(gh pr merge *),Bash(gh api *),Bash(gh secret *),Bash(git worktree *),ScheduleWakeup,CronCreate,CronDelete,CronList,Monitor' --max-turns 120 --max-budget-usd 10 ${AGENT_MODEL:+--model "$AGENT_MODEL"} > "$result" &
+            "${AGENT_CMD[@]}" setsid -w timeout -k 30 "$HARNESS_TIMEOUT" env PATH="${ZFORGE_STACK_PATH:-$PATH}" "${AGENT[@]}" -p "$ZFORGE_PROMPT" --output-format stream-json --verbose --permission-mode dontAsk --allowedTools 'Read,Edit,Write,Glob,Grep,Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git add *),Bash(git commit *),Bash(git checkout *),Bash(git switch *),Bash(git branch *),Bash(git push origin HEAD),Bash(gh pr view *),Bash(gh pr checks *),Bash(node .zforge/zforge.mjs evidence write *),Bash(node .zforge/zforge.mjs evidence verify *),Bash(node .zforge/zforge.mjs checkpoint record *),Bash(node .zforge/zforge.mjs checkpoint check *),Bash(bash scripts/test.sh *),Bash(npm run build *),Bash(bash scripts/install.sh *)' --disallowedTools 'Edit(.git/**),Edit(./.claude/**),Edit(./.zforge/**),Edit(./zforge-packs/**),Edit(./.github/workflows/**),Edit(./zforge.yaml),Edit(./CODEOWNERS),Edit(./.github/CODEOWNERS),Edit(./.npmrc),Edit(./.gitattributes),Edit(./.gitmodules),Edit(~/.gitconfig),Edit(~/.config/git/**),Edit(~/.npmrc),Edit(~/.config/gh/**),Edit(~/.config/npm/**),Edit(~/.bashrc),Edit(~/.profile),Edit(~/.bash_profile),Edit(~/.zshrc),Read(~/.ssh/**),Read(~/.config/gh/**),Read(//proc/**),Bash(git show *--output*),Bash(git diff *--output*),Bash(git log *--output*),Bash(gh pr comment *--edit-last*),Bash(gh pr comment *--delete-last*),Bash(git branch -D *),Bash(git branch -d *),Bash(git branch -m *),Bash(git branch --delete *),Bash(git commit --amend *),Bash(git checkout -- *),Bash(git push --delete *),Bash(git switch -c *),Bash(git checkout -b *),Bash(git switch --create *),Bash(git push --force *),Bash(git reset *),Bash(git config *),Bash(gh pr merge *),Bash(gh api *),Bash(gh secret *),Bash(git worktree *),ScheduleWakeup,CronCreate,CronDelete,CronList,Monitor' --max-turns 120 --max-budget-usd 10 ${AGENT_MODEL:+--model "$AGENT_MODEL"} ${AGENT_EFFORT:+--effort "$AGENT_EFFORT"} > "$result" &
             pid=$!
             wait "$pid"
             rc=$?
@@ -3805,7 +3841,7 @@ jobs:
                 SYNC_FAILED=1
                 echo "::warning::the work tree could not be brought to the pushed code"
               elif [ -n "$DISCARDED" ]; then
-                side_comment "Zforge: before the trusted tests of stage $stage the work tree was brought to the code pushed to zforge/$ID. These uncommitted, unpushed or untracked files were discarded (push them if they were meant to be part of the change): $DISCARDED"
+                side_comment "$(discarded_note)"
               fi
               built=1
               if [ "$stage" = build ] && { [ "$bad" -ne 0 ] || ! branch_has_code; }; then built=""; fi
@@ -3850,55 +3886,62 @@ jobs:
               if [ -n "$PERSIST_LEASE_FAIL" ]; then
                 concurrent_push_stop "$stage"
               elif [ -n "${PERSIST_HANDLED:-}" ]; then
-                rewind_unpersisted "a commit pushed during the run carries a Zforge-Command-Handled, Zforge-Ticket-Sig, Zforge-Usage-Limit, Zforge-Fix-Unanswered or Zforge-Fix-Answer line, which only zforge's own commits may carry"
+                rewind_unpersisted "$HANDLED_WHY"
               else
-                rewind_unpersisted "could not persist the evidence of stage $stage"
+                rewind_unpersisted "the records of step $stage could not be saved"
               fi
               return 1
             fi
             if ! remote_settled; then
-              rewind_unpersisted "the remote branch is not covered by a trusted evidence commit after stage $stage"
+              rewind_unpersisted "the branch holds changes that zforge did not record"
               return 1
             fi
             REWIND_PENDING=""
-            FORGED_WHY="a commit pushed during the run carries a Zforge-Verified-Code line, which only zforge's own evidence commits may carry (or the commits pushed during the run could not be read); it was not trusted and the code is verified again by a later run"
+            FORGED_WHY="a commit pushed during the run carries a \`Zforge-Verified-Code\` line, which only zforge's own record commits may carry (or the commits pushed during the run could not be read). zforge did not trust it, and a later run verifies the code again"
             if [ "$stage" != verify ] && [ -n "${PERSIST_FORGED:-}" ]; then
-              comment "Zforge: the verification record of stage $stage was cleared: $FORGED_WHY."
+              comment "**An earlier verification no longer counts.**
+
+          zforge cleared the verification record at step \`$stage\`: $FORGED_WHY."
             fi
             if [ "$stage" = verify ] && [ "${PERSIST_VCODE:-none}" = none ] && { [ "$CKPT" != unconfirmed ] || [ "$bad" -ne 0 ] || [ -n "$TESTS_FAILED" ]; }; then
               tell=comment
+              act=""
               if [ -n "${DEPS_STALE:-}" ]; then why="$DEFAULT_BRANCH was merged in this job and stack.installCommand failed afterwards, so the tests ran on the dependencies of the earlier code"
               elif [ -n "${PERSIST_FORGED:-}" ]; then why="$FORGED_WHY"
-              elif [ -n "${LINKS_BAD:-}" ]; then why="the tree has a symlink that resolves into zforge-evidence/, or a symlink inside it ($LINKS_BAD); remove it (code must not reach the evidence folder) and push again"
+              elif [ -n "${LINKS_BAD:-}" ]; then why="the code has a symlink that resolves into zforge-evidence/, or a symlink inside it ($LINKS_BAD), and code must not reach that folder"; act='Remove the symlink, push, and comment `/zforge`.'
               elif [ -n "$TESTS_FAILED" ]; then why="the trusted tests failed (see zforge-evidence/$ID/test-output.txt)"
               elif [ -z "$SYNC_FAILED" ] && [ "$bad" -ne 0 ]; then why="the verify agent run did not finish"; tell=side_comment
-              elif [ -n "$SYNC_FAILED" ] || [ -z "$TESTED_SIG" ]; then why="the work tree could not be brought to, or compared with, the code pushed to zforge/$ID"
-              else why="code was pushed during the verify run, so the tested code is no longer the code on zforge/$ID; comment /zforge to verify the new code"; fi
-              [ "$bad" -ne 0 ] || SAID="$(tcli verify-note --change "$ID" --why "$why" --base "$BASE_SHA" --config "$ZFORGE_CONFIG")" || :
-              "$tell" "${SAID:-Zforge: the verification of stage verify was not recorded: $why.}"
+              elif [ -n "$SYNC_FAILED" ] || [ -z "$TESTED_SIG" ]; then why="the work folder could not be brought to, or compared with, the code pushed to zforge/$ID"
+              else why="code was pushed during the verify run, so the tested code is no longer the code on zforge/$ID"; act='Comment `/zforge` to verify the new code.'; fi
+              [ "$bad" -ne 0 ] || SAID="$(tcli verify-note --change "$ID" --why "$why" --act "$act" --base "$BASE_SHA" --config "$ZFORGE_CONFIG")" || :
+              text="**Not marked as verified yet.**"
+              [ -z "$act" ] || text+=$'\n\n''> [!IMPORTANT]'$'\n'"> $act"
+              text+=$'\n\n'"The verification was not recorded: ${why//[$'\r\n']/ }."
+              "$tell" "${SAID:-$text}"
             fi
             if [ "$bad" -ne 0 ]; then
               if [ -z "$LIMIT_TEXT" ]; then
-                why="."
+                why="the run failed while $(step_words "$stage")" known=""
                 if [ "$stopped" = steps ]; then
-                  why=": the agent reached its limit of steps before it finished."
-                  [ -n "$TESTS_FAILED" ] || [ "$stage" = ai-fix ] || why="$why As far as zforge knows, nothing is wrong with the change itself."
+                  why="$why: the agent reached its limit of steps before it finished"
+                  [ -n "$TESTS_FAILED" ] || [ "$stage" = ai-fix ] || known=" As far as zforge knows, nothing is wrong with the change itself."
                 elif [ "$stopped" = time ]; then
-                  why=": the agent was stopped after $((HARNESS_TIMEOUT / 60)) minutes, before it finished."
+                  why="$why: the agent was stopped after $((HARNESS_TIMEOUT / 60)) minutes, before it finished"
                 fi
                 again="$(try_again)"
+                again="${again/to try again/to try this step again}"
                 if [ "$stage" = ai-fix ] && [ -n "$stopped" ] && [ -n "${HUMAN_FIX:-}" ] && [ -z "${CI_FIX_RUN:-}" ] && { [ "$PERSIST_CODE" != "$TIP_CODE" ] || [ "$CMD_GIVEN" -gt 0 ]; }; then
-                  again=""
                   fix_stopped
-                elif [ "$stage" = ai-fix ] && [[ "$SAVED_NOTE" == *"is on zforge/"* ]]; then
-                  again=""
-                  SAVED_NOTE="$SAVED_NOTE Comment /zforge to go on from it."
+                  again="$FIX_TODO"
+                elif [ "$stage" = ai-fix ] && [[ "$SAVED_NOTE" == *"is on \`zforge/"* ]]; then
+                  again="comment \`/zforge\` to go on from the saved work."
                 fi
-                comment "Zforge run failed at stage $stage (iteration $ITER)$why$SAVED_NOTE$again See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+                [[ "$again" == *"$RUN_URL"* ]] || known="$known [Run log]($RUN_URL)."
+                stopped "$why" "$again" "Step \`$stage\`, round $ITER of this run.$known${SAVED_NOTE:+$'\n\n'${SAVED_NOTE# }}"
               else
                 if ! limit_free; then
                   echo "::warning::the stop could not be left uncounted (the branch moved or the push was refused)"
-                  LIMIT_TEXT="$(limit_comment --counted 2> /dev/null)" || LIMIT_TEXT="Zforge paused at stage $stage: the usage limit was reached. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+                  LIMIT_TEXT="$(limit_comment --counted 2> /dev/null)" || { stop_text "the usage limit was reached" "after the limit resets, $(retry_how). The [run log]($RUN_URL) has more." "The run paused at step \`$stage\`."; LIMIT_TEXT="$STOP_BODY"; }
                 fi
                 comment "$LIMIT_TEXT"
               fi
@@ -3907,7 +3950,7 @@ jobs:
           }
 
           if ! tcli sign-in-check --config "$ZFORGE_CONFIG" --fingerprint="${ZFORGE_SIGN_IN:-}"; then
-            comment "Zforge stopped: the agent was not run. agents (or harness) in zforge.yaml on the default branch changed since the workflow was installed: re-run the zforge install and commit the workflow."
+            stopped "the sign-in settings changed after zforge was installed" "run the zforge install again and commit the workflow. Then comment \`/zforge\`." "\`agents\` (or \`harness\`) in \`zforge.yaml\` on the default branch changed since the workflow was installed. The agent was not run. [run log]($RUN_URL)"
             exit 1
           fi
           [ -n "$PR" ] || { echo "::error::no pull request for $ID; refusing to deploy"; exit 1; }
@@ -3919,9 +3962,9 @@ jobs:
           extract_trusted
           [ ! -s "$CKPT_NOTE" ] || comment "$(cat -- "$CKPT_NOTE")"
           evidence_times
-          if ckpt_blocked done; then exit 1; fi
+          if ckpt_blocked done; then pr_edit "${PR_AT:-}"; exit 1; fi
           if ! tcli checkpoint check --change "$ID" --before deploy --config "$ZFORGE_CONFIG"; then
-            [ -s "$CKPT_NOTE" ] || comment "Zforge stopped: the pre-deploy checkpoint was not recorded."
+            [ -s "$CKPT_NOTE" ] || stopped "the check before the deploy was not recorded" "$(try_again)" "The record is called the pre-deploy checkpoint."
             exit 1
           fi
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
@@ -3986,7 +4029,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "43e9cfb1fdb74f31365c6fe4fc32d51d2c936fbc94867ad7b95edb5b9b611c79" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "da47f34a7e6a05d81f5d0058ec2145e70b32be843a1f65a684ed7ff212b98d65" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -3995,7 +4038,7 @@ jobs:
 
           restore_tree || { echo "::error::could not restore the work tree to the remote tip"; exit 1; }
           if ! deploy_tree_ok strict; then
-            [ -n "$COMMENTED" ] || comment "Zforge stopped: the work tree could not be restored to the verified commit; nothing was deployed."
+            [ -n "$COMMENTED" ] || stopped "the work folder could not be put back to the verified commit" "$(try_again)" "Nothing was deployed."
             exit 1
           fi
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
@@ -4058,7 +4101,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "43e9cfb1fdb74f31365c6fe4fc32d51d2c936fbc94867ad7b95edb5b9b611c79" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "da47f34a7e6a05d81f5d0058ec2145e70b32be843a1f65a684ed7ff212b98d65" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4155,7 +4198,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "43e9cfb1fdb74f31365c6fe4fc32d51d2c936fbc94867ad7b95edb5b9b611c79" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "da47f34a7e6a05d81f5d0058ec2145e70b32be843a1f65a684ed7ff212b98d65" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4163,6 +4206,7 @@ jobs:
           unset FX_PRELUDE
 
           [ -n "$PR" ] || { echo "::error::no pull request for $ID; refusing to deploy"; exit 1; }
+          DEPLOY_JOB=1
           extract_trusted
           effective_tier
           evidence_times
@@ -4179,26 +4223,29 @@ jobs:
           fi
           if [ "$STAGE" != deploy ]; then
             echo "::error::next-stage is $STAGE, not deploy; refusing"
+            [ "$(road_wait "$STAGE")" != await-road ] || road_over || :
             case "$STAGE" in await-review) tcli gate --repo "$GITHUB_REPOSITORY" --pr "$PR" --requesters "" --id "$ID" --tier "$TIER" --config "$ZFORGE_CONFIG" --kind await-review --code "${TIP_CODE:-unknown}" --facts "$FACTS" || echo "::warning::the await-review comment could not be posted" ;; esac
             exit 1
           fi
-          if ckpt_blocked done; then exit 1; fi
+          if ckpt_blocked done; then pr_edit "${PR_AT:-}"; exit 1; fi
           tcli evidence verify --change "$ID" --exclude deploy.json --config "$ZFORGE_CONFIG"
           [ "${ZFORGE_LOCAL:-0}" != 1 ] || EV_AT="$(tgit rev-parse -q --verify HEAD)"
+          small_saved || exit 1
           tcli checkpoint check --change "$ID" --before deploy --config "$ZFORGE_CONFIG"
           if ! deploy_tree_ok; then
-            [ -n "$COMMENTED" ] || comment "Zforge stopped: the code to deploy differs from the verified commit (a change after verification, or a dirty work tree); nothing was deployed."
+            [ -n "$COMMENTED" ] || stopped "the code to deploy differs from the verified commit" "$(try_again)" "Something changed after the verification, or the work folder is not clean. Nothing was deployed."
             exit 1
           fi
           net_report "${STAGE:-run}" deps proxy
           UNSET_FOR_TESTS=""
           if ! trusted_tests; then
             persist_evidence deploy "" || echo "::error::could not persist the failed test result"
-            comment "Zforge stopped: the trusted test run immediately before the deploy failed or produced no result; nothing was deployed."
+            stopped "the tests run right before the deploy failed or gave no result" "open the [run log]($RUN_URL), fix what failed, then comment \`/zforge\`." "These are the trusted tests. Nothing was deployed."
             exit 1
           fi
-          extract_trusted || { comment "Zforge stopped: after the trusted tests the trusted copy of the zforge CLI could not be made again; nothing was deployed. Comment /zforge to try again."; exit 1; }
+          extract_trusted || { stopped "it could not prepare its own tool after the tests" "$(try_again)" "Nothing was deployed."; exit 1; }
           ZFORGE_DEPLOY_ALLOWED=1 tcli deploy --change "$ID" --check-only --config "$ZFORGE_CONFIG"
+          net_open_for_deploy
           out_dir
           hide_evidence
           rf_snap
@@ -4211,12 +4258,30 @@ jobs:
           unhide_evidence || { echo "::error::could not put the evidence folder back; deploy.json is not persisted"; exit 1; }
           take_outputs deploy.json
           if ! persist_evidence deploy ""; then
-            comment "Zforge: the deploy ran (exit $DRC) but deploy.json could not be persisted. See the workflow logs."
+            stopped "the deploy ran but its record was not saved" "check what was deployed before you deploy again. The [run log]($RUN_URL) has more." "The deploy command ended with exit code $DRC. \`deploy.json\` could not be saved."
             exit 1
           fi
           SPEND="$(tcli cost show --change "$ID" --config "$ZFORGE_CONFIG" 2> /dev/null || true)"
-          [ -z "$SPEND" ] || SPEND=$'\n\n'"$SPEND"
-          MSG="$(tcli deploy-note --change "$ID" --commit "$DEPLOY_TIP" --config "$ZFORGE_CONFIG")" || if [ "$DRC" -eq 0 ]; then MSG="Zforge: deployed (see zforge-evidence/$ID/deploy.json)."; else MSG="Zforge: the deploy failed (exit $DRC); see zforge-evidence/$ID/deploy.json."; fi
+          [ -z "$SPEND" ] || SPEND=$'\n\n''<details>'$'\n''<summary>What it cost</summary>'$'\n\n'"$SPEND"$'\n\n''</details>'
+          GONE=""
+          if pr_gone; then GONE=--closed
+          elif [ -n "$PR" ]; then
+            TIP_CODE="$ZFORGE_VERIFIED_CODE"
+            if [ "$DRC" -eq 0 ]; then pr_edit done; else pr_edit "" --failed; fi
+          fi
+          CUR=""
+          if [ "$DRC" -eq 0 ] && fresh_repo && fetch_tip && [ "$(code_sig "$RTIP" || true)" = "$ZFORGE_VERIFIED_CODE" ]; then CUR=--current; fi
+          if ! MSG="$(tcli deploy-note --change "$ID" --commit "$DEPLOY_TIP" --run-url "$RUN_URL" $CUR $GONE --config "$ZFORGE_CONFIG")"; then
+            if [ "$DRC" -eq 0 ]; then MSG="**Deployed.**
+
+          Before you merge, look at the newest zforge comment. The deploy record is \`zforge-evidence/$ID/deploy.json\`."
+            else MSG="**zforge stopped: the deploy failed.**
+
+          > [!WARNING]
+          > **What to do:** open the [run log]($RUN_URL) and \`zforge-evidence/$ID/deploy.json\`, then comment \`/zforge\` to try again.
+
+          The deploy command ended with exit code $DRC."; fi
+          fi
           comment "$MSG$SPEND"
           exit "$DRC"
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
@@ -4375,9 +4440,16 @@ jobs:
               N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
               if [ "${N:-0}" = 0 ]; then
                 gh pr comment "$PR_NUMBER" --body "$MARK
-          Zforge stopped: zforge was installed again on $DEFAULT_BRANCH with other commands or another zforge version, and this run still had the workflow from before that. Nothing was run. A person with write access comments /zforge to go on (such a run takes the workflow of $DEFAULT_BRANCH). If this stop comes back, merge $DEFAULT_BRANCH into this branch once: \`gh pr update-branch $PR_NUMBER\`; on a branch that is up to date, run the zforge install again.
+          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
 
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**" > /dev/null || echo "::warning::could not post the comment"
+          **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
+
+          > [!WARNING]
+          > **What to do:** a person with write access comments \`/zforge\`. Such a run takes the workflow of \`$DEFAULT_BRANCH\`.
+
+          zforge was installed again with other commands or another zforge version. Nothing was run.
+
+          If this stop comes back, merge \`$DEFAULT_BRANCH\` into this branch once: \`gh pr update-branch $PR_NUMBER\`. On a branch that is up to date, run the zforge install again. [Run log](${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-})" > /dev/null || echo "::warning::could not post the comment"
               fi
             fi
             exit 1
@@ -4599,9 +4671,16 @@ jobs:
               N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
               if [ "${N:-0}" = 0 ]; then
                 gh pr comment "$PR_NUMBER" --body "$MARK
-          Zforge stopped: zforge was installed again on $DEFAULT_BRANCH with other commands or another zforge version, and this run still had the workflow from before that. Nothing was run. A person with write access comments /zforge to go on (such a run takes the workflow of $DEFAULT_BRANCH). If this stop comes back, merge $DEFAULT_BRANCH into this branch once: \`gh pr update-branch $PR_NUMBER\`; on a branch that is up to date, run the zforge install again.
+          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
 
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/v2.1.0/docs/images/zforge-logo.png> **zforge**" > /dev/null || echo "::warning::could not post the comment"
+          **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
+
+          > [!WARNING]
+          > **What to do:** a person with write access comments \`/zforge\`. Such a run takes the workflow of \`$DEFAULT_BRANCH\`.
+
+          zforge was installed again with other commands or another zforge version. Nothing was run.
+
+          If this stop comes back, merge \`$DEFAULT_BRANCH\` into this branch once: \`gh pr update-branch $PR_NUMBER\`. On a branch that is up to date, run the zforge install again. [Run log](${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-})" > /dev/null || echo "::warning::could not post the comment"
               fi
             fi
             exit 1
@@ -4693,7 +4772,14 @@ jobs:
           SEEN="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]") | .body' || true)"
           [[ "$SEEN" != *"$MARK"* ]] || exit 0
           gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$MARK
-          Zforge: merging could not be finished (see the workflow logs). Nothing is known to be lost: comment \`/zforge merge\` again."
+          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+
+          **The merge line's job failed: merging could not be finished** (see the workflow logs).
+
+          > [!IMPORTANT]
+          > **Your turn: comment \`/zforge merge\` again.**
+
+          Nothing is known to be lost."
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
   health:
     if: github.event_name == 'schedule' && github.event.schedule == '17 5 * * 1'
