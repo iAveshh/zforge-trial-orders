@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "66799c034480478bdf51a991333808534b52cda8e70627bc939a36fa8a7da182",
-  "at": "2026-12-28T06:41:06.637Z",
+  "round": 2,
+  "codeSig": "e6ef8cfbd7cdb306d924b60c509a7aad92699c4f3b03ebfce33df5a4c8c70d48",
+  "at": "2026-12-28T07:33:09.841Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -24,13 +24,26 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "e6ef8cfbd7cdb306d924b60c509a7aad92699c4f3b03ebfce33df5a4c8c70d48",
+      "at": "2026-12-28T07:33:09.841Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires a last column with the added-up quantities. The file answers 200 with the header order,customer,status,created,delivery,total,pieces. An order with lines of 2 and 5 pieces shows 7 in the last column.",
+      "evidence": "Requires a last column with the added-up quantities. The file answers 200 with the header order,customer,status,created,delivery,total,pieces. An order with lines of 2 and 5 pieces shows 7 in the last column. The 401 was a deliberate try without signing in.",
       "by": "live",
       "answered": [
         200,
@@ -40,7 +53,7 @@
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires 0 for an order without lines. A draft order with no lines answers the row 2,Review customer,draft,2026-12-28,,0.00,0.",
+      "evidence": "Requires 0 for an order without lines. The file answers 200, and a draft order with no lines has the row 2,Review customer,draft,2026-12-28,,0.00,0.",
       "by": "live",
       "answered": [
         200,
@@ -50,7 +63,7 @@
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires the other six columns, their values and order unchanged. The row 1,Review customer,placed,2026-12-28,2026-12-30,45.25,7 keeps them in the old order. 45.25 is goods 32.50, shipping 7.50 and tax 5.25. The diff leaves the code for the six columns alone, and the byte-for-byte export test passed.",
+      "evidence": "Requires the other six columns, their values and order unchanged. The file answers 200 with the row 1,Review customer,placed,2026-12-28,2026-12-30,45.25,7. 45.25 is goods 32.50, shipping 7.50 and tax 5.25. The diff leaves the code for the six columns alone, and the test run with the byte-for-byte export test passed.",
       "by": "live",
       "answered": [
         200,
@@ -62,7 +75,7 @@
     "needed": true,
     "why": "The export reads all orders and their lines, so many downloads at once were tried. It writes nothing, takes no lock and adds no query.",
     "by": "burst",
-    "evidence": "40 downloads at once on a database with two orders: all 200, slowest 112 ms. The ready URL took 62 ms at most during the burst. A large number of orders was not tried."
+    "evidence": "40 downloads at once on a database with two orders: all 200, slowest 140 ms. The ready URL took 138 ms in the one probe during the burst, 38 ms before. A large number of orders was not tried."
   },
   "prSha": "64165b093ca4160d4fb4a250ede0eabd75b2191e18621e5059962ab09aaf4231"
 }
