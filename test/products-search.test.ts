@@ -120,6 +120,22 @@ describe('product search API and route', () => {
   });
 });
 
+describe('product search page with no products', () => {
+  let app: TestApp;
+  beforeAll(async () => {
+    app = await startApp();
+  });
+  afterAll(() => app.stop());
+
+  it('keeps the empty table with no search or only spaces (AC5)', async () => {
+    for (const path of ['/products', '/products?q=%20%20']) {
+      const page = await app.get(path);
+      expect(page.text).toContain('<table');
+      expect(page.text).not.toContain('No products found');
+    }
+  });
+});
+
 describe('product search page', () => {
   let app: TestApp;
   beforeAll(async () => {
@@ -146,6 +162,17 @@ describe('product search page', () => {
     expect(page.text).not.toContain('<b>bold</b>');
   });
 
+  it('keeps a quote in the search text inside the search box', async () => {
+    for (const [text, escaped] of [
+      ['x" autofocus onfocus="alert(1)', 'x&quot; autofocus onfocus=&quot;alert(1)'],
+      ['1/2"', '1/2&quot;'],
+    ] as const) {
+      const page = await app.get(`/products?q=${encodeURIComponent(text)}`);
+      expect(page.text).toContain(`<input type="search" name="q" value="${escaped}" />`);
+      expect(page.text).toContain(`<p>No products found for "${escaped}"</p>`);
+    }
+  });
+
   it('shows a product name as text, not as markup', async () => {
     const page = await app.get('/products');
     expect(page.text).toContain('&lt;i&gt;tag&lt;/i&gt;');
@@ -157,6 +184,35 @@ describe('product search page', () => {
     expect(page.text).toContain('<input type="search" name="q" value="" />');
     expect(page.text).toContain('NUT-M6');
     expect(page.text).toContain('ZZ-9');
+  });
+
+  it('says no product was found, for the trimmed text, without a table (AC1, AC2)', async () => {
+    for (const path of ['/products?q=zzz', '/products?q=%20zzz%20']) {
+      const page = await app.get(path);
+      expect(page.status).toBe(200);
+      expect(page.text).toContain('<p>No products found for "zzz"</p>');
+      expect(page.text).not.toContain('<table');
+      expect(page.text).not.toContain('<div class="table">');
+    }
+  });
+
+  it('shows markup in the search text as text in the message (AC3)', async () => {
+    const page = await app.get('/products?q=%3Cb%3Ebold%3C%2Fb%3E');
+    expect(page.text).toContain('<p>No products found for "&lt;b&gt;bold&lt;/b&gt;"</p>');
+  });
+
+  it('shows the table and no message when the search finds products (AC4)', async () => {
+    const page = await app.get('/products?q=bolt');
+    expect(page.text).toContain('<table');
+    expect(page.text).not.toContain('No products found');
+  });
+
+  it('shows the table and no message with no search or only spaces (AC5)', async () => {
+    for (const path of ['/products', '/products?q=%20%20']) {
+      const page = await app.get(path);
+      expect(page.text).toContain('<table');
+      expect(page.text).not.toContain('No products found');
+    }
   });
 
   it('refuses a search text that is too long or has a zero byte, on the page', async () => {
