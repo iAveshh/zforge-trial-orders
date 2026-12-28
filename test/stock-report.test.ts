@@ -229,7 +229,10 @@ describe('stock report with no warehouses or no products', () => {
     const app = await startApp();
     try {
       const stocked = await addProduct(app, product('SR-1', 'One', 0, 0));
-      await setStock(app, stocked, await mainId(app), 2);
+      const north = await app.post('/api/warehouses', { name: 'North', city: 'Eastford' });
+      expect(north.status).toBe(201);
+      // Only in the second warehouse: the count must use the Total, not the first column.
+      await setStock(app, stocked, north.json.id, 2);
       expect((await app.get('/reports/stock')).text).toContain('<p class="count">1 product, 0 out of stock</p>');
       await addProduct(app, product('SR-2', 'Two', 0, 5));
       expect((await app.get('/reports/stock')).text).toContain('<p class="count">2 products, 1 out of stock</p>');
