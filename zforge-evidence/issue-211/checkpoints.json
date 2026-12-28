@@ -1,0 +1,30 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "The advisor is rate-limited. Do not try to use it again this turn.",
+    "summary": "",
+    "at": "2026-12-28T06:22:09.632Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved: design covers the ticket, access and CSV handling match the code, no existing test should break. Applied its two notes: docs say admin and staff only; line-break quoting is tested directly against the CSV function.",
+    "at": "2026-12-28T06:22:31.222Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approve: all 11 acceptance criteria are met and tested; recorded tests and build passed. Access is admin and staff only. The spreadsheet formula risk is disclosed and accepted in the spec.",
+    "at": "2026-12-28T06:37:20.014Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approve: evidence is complete; the change only reads data, with no migration or new dependency, and a revert undoes it. Formula risk is accepted and disclosed; the page was not checked in a browser.",
+    "at": "2026-12-28T06:37:40.046Z",
+    "verdict": "approve"
+  }
+]

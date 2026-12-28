@@ -1,0 +1,177 @@
+{
+  "round": 2,
+  "codeSig": "891233d524888553c9f7c557be4fdb7cb6c48333b9af838335ceda860a3c1125",
+  "at": "2026-12-28T06:57:00.851Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-formula-names",
+      "severity": "decision",
+      "file": "src/reports/csv.ts",
+      "title": "Should product names that a spreadsheet could run as a formula go to the supplier unchanged?",
+      "body": "A product name that starts with `=`, `+`, `-` or `@​` goes into the file as it is. The supplier's spreadsheet may then run it as a formula instead of showing the name. Only admin and staff can add products, so the risk comes from names they type or copy in. The orders download does the same. The spec names this risk but does not record a choice.\n\n- **a)** Accept it. The file stays the same as the orders download, and staff avoid such names.\n- **b)** Make such names safe in this file first. The change waits for that, and the file then differs from the orders download.",
+      "status": "open",
+      "evidence": "src/reports/csv.ts:12 writes `name: row.name,` unchanged. The passing test at test/returns-csv.test.ts:35 expects it: `['=SUM(A1)', '=SUM(A1)'],`. The spec's Risks section says: \"The orders export leaves such text unchanged, and this file does the same.\" It is not among the spec's non-goals.",
+      "line": 12,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 10,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "891233d524888553c9f7c557be4fdb7cb6c48333b9af838335ceda860a3c1125",
+      "at": "2026-12-28T06:42:07.370Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "891233d524888553c9f7c557be4fdb7cb6c48333b9af838335ceda860a3c1125",
+      "at": "2026-12-28T06:57:00.851Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires a link reading \"Download as CSV\". Signed in as admin, the page answers 200 and holds &lt;a class=\"button\" href=\"/api/reports/returns.csv\">Download as CSV&lt;/a> above the table, with and without returns.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires a download named returns-report.csv. The link's address answers 200 with content-disposition: attachment; filename=\"returns-report.csv\".",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires the f​ixed header line. The 200 answer starts with code,name,unopened,damaged,refunds.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires the page's products, order and figures. With two returns recorded, page and file both show RV-B (1, 3, 15.98) and then RV-A (2, 0, 12.50). Both read returnsReport(pool), src/reports/routes.ts:78 and :84.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires refunds written as on the page. The file has 15.98 and 12.50, the same text as the page's refund cells.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires CR LF after every line. The test compares the whole text, with \\r\\n after the header and each row, and passed. The option record_delimiter 'windows' equals the one in src/orders/csv.ts:21. The review command's output does not show CR, so this was not judged live.",
+      "by": "test"
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Requires the orders export's quoting. Live, a name with a comma and quotes came out as \"Bolt, \"\"large\"\" M6\", and a name with a line break came out in quotes. The options equal those in src/orders/csv.ts:18-23, and the AC7 test also covers a lone CR.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Requires the header only when there are no returns. Requested before any return was recorded, the file answered 200 with only code,name,unopened,damaged,refunds.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Requires 403 not_allowed for a customer. With the customer session the answer is 403 with error code not_allowed and no report data.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Requires 401 sign_in_required without a session. With no cookie the answer is 401 with error code sign_in_required.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Requires that admin and staff can download. The admin session and the staff session each got 200 and the same file.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "The download writes nothing, but each one recomputes the report over all returns, so many downloads at once were tried.",
+    "by": "burst",
+    "evidence": "50 downloads at once: all 200, slowest 143 ms, median 129 ms. The ready URL took at most 99 ms during the burst (one probe). The review database held only two returns, so a very large history was not measured."
+  },
+  "prSha": "961bb64c8d753a55ac610b51aa9a4f7bbf79d9afc4f14bb64374dea452560b25"
+}

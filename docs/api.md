@@ -294,6 +294,10 @@ A declined charge (409 `payment_declined`) or a failed one (502 `payment_failed`
 
 `POST /api/emails/:id/resend` sets a `"sent"` or `"failed"` e-mail back to `"waiting"` and returns it, with the same keys as above. Its subject and body do not change. A `"waiting"` e-mail cannot be resent: the answer is 409 `wrong_status`, and the e-mail is unchanged. An e-mail that does not exist is 404 `not_found`.
 
+## Reports
+
+`GET /api/reports/returns.csv` is for admin and staff only, and answers with a CSV file named `returns-report.csv` (not JSON; the name is set in the `content-disposition` header), with the columns `code,name,unopened,damaged,refunds`: one row per product of the returns report page, in the page's order. It covers all returns so far; with no returns the file holds the header only. `refunds` is written `NNN.NN`, and lines and quoting are as in the orders export. A customer account gets 403 `not_allowed`, and a request without a session gets 401 `sign_in_required`.
+
 ## Errors
 
 Every failing `/api/` call answers with its HTTP status and this body:
