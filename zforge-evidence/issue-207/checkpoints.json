@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Spec sound, nothing blocks. Strengthened the test in Design: full link anchors with labels, status of the rows on each filtered list, numbers beside the links unchanged, no empty-database or page-1 assumption. Updated How verified in pr.md to match.",
+    "at": "2026-12-28T06:22:17.168Z",
+    "verdict": "approve"
+  }
+]
