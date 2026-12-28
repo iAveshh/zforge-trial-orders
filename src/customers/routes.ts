@@ -55,9 +55,11 @@ function countryTable(customers: Customer[]): Html | '' {
 }
 
 function customersPage(customers: Customer[], lastOrders: Awaited<ReturnType<typeof newestOrderByCustomer>>): Html {
+  const count = customers.length === 1 ? '1 customer' : `${customers.length} customers`;
   return layout(
     'Customers',
-    html`<div class="table">
+    html`<p class="count">${count}</p>
+      <div class="table">
         <table>
           <thead>
             <tr>
