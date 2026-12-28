@@ -1,16 +1,29 @@
 # Add the number of pieces to the orders export
 
 ## Why
-The carrier asks how many pieces each order has. Today staff open each order to find out.
+The carrier asks how many pieces each order has. The orders export did not say it, so staff had to open each order.
 
 ## What changed
-Planned: the orders export gets a new last column, `pieces`. It adds up the quantities of the order's lines, and shows 0 for an order without lines. The API documentation is updated.
+The downloaded orders file now shows the number of pieces of each order.
+
+- A new last column is named `pieces`.
+- It adds up the quantities of all lines of the order, whatever its status.
+- An order without lines shows `0`.
+- The other columns, the orders page and the JSON API are unchanged.
+- The API documentation describes the new column.
 
 ## How verified
-Not built yet. The plan is to write tests first for an order with lines and one without, then run the full test script and the build.
+The full test script and the build command passed. Nobody opened the downloaded file by hand. There is no screenshot, because no page changed.
+
+- AC1: Test "has one row per order, newest first, with the totals" - passed
+- AC2: Test "has one row per order, newest first, with the totals" - passed
+- AC3: Test "writes every vector byte for byte, newest order first" - passed
 
 ## Risk and rollback
-A program that expects exactly six columns would need a change. To roll back, revert the pull request; no data is changed.
+- A program that expects exactly six columns, or reads the last one as the total, needs a change.
+- There is no database change and no new query.
+- **Not checked:** how the carrier's or any other program reads the new file. Whoever uses such a program should check it.
+- **To undo:** revert the pull request. No data needs restoring.
 
 ## Out of scope
-The orders page and the JSON API.
+The orders page and the JSON API. Returned pieces are not subtracted.
