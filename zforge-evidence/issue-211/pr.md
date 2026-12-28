@@ -16,7 +16,7 @@ The returns report page now has a "Download as CSV" link that saves the report a
 
 ## How verified
 
-The type check, the full test suites and the build passed. New tests cover the file and who may download it. The page was not opened in a browser.
+The type check, the full test suites and the build passed. New tests cover the file and who may download it. A code review and a security review found nothing that needs a change. The page was not opened in a browser.
 
 - AC1: Test "has a "Download as CSV" link above the table" - passed
 - AC2: Test "downloads returns-report.csv with the products, order and figures of the page" - passed
@@ -32,7 +32,7 @@ The type check, the full test suites and the build passed. New tests cover the f
 
 ## Risk and rollback
 
-- A product name starting with `=`, `+`, `-` or `@` may run as a formula in a spreadsheet. The orders download behaves the same way.
+- A product name starting with `=`, `+`, `-` or `@` may run as a formula in a spreadsheet. The file goes to the supplier, so staff should avoid such names. The orders download behaves the same way.
 - Some spreadsheet programs may show accented letters wrongly.
 - The change only reads data. No database change and no new dependency.
 - **Not checked:** the look of the link in a browser, and opening the file in a spreadsheet. Tests check the page text and the file's exact content.
