@@ -1,0 +1,76 @@
+{
+  "round": 1,
+  "codeSig": "7ce8f239aa5a7d0a5745d285895dedfb30e4c62837f0f9ceab2058653ef1498e",
+  "at": "2026-12-28T06:37:03.060Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "7ce8f239aa5a7d0a5745d285895dedfb30e4c62837f0f9ceab2058653ef1498e",
+      "at": "2026-12-28T06:37:03.060Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires both counts above the table. With four products, two of them empty, the page answered 200 with \"4 products, 2 out of stock\" before the table (src/reports/routes.ts:44).",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires the singular word for one stocked product. With one product holding 3 pieces, the page answered 200 with \"1 product, 0 out of stock\" (src/reports/routes.ts:40).",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires counting exactly the products with Total 0. Two products with Total 0 (reorder levels 0 and 5) were counted. One with Total 1 and level 5, marked low, was not. The page said \"4 products, 2 out of stock\" (src/reports/routes.ts:41).",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires zero counts for an empty report. Before any product was added, the page answered 200 with \"0 products, 0 out of stock\".",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "The change only counts rows the page has already read. It adds no query, write, lock or shared state."
+  },
+  "prSha": "03fe92d63ea58e69e3d8d84fd38f10529f5f5911bf2f0685ab304516491a1bc2"
+}
