@@ -5,5 +5,12 @@
     "summary": "Concerns: keep the source diff within the short road by not re-indenting the table, make the count test helper change exact, check existing empty-list markup. All three applied to the spec; no formatter or lint step forces re-indentation.",
     "at": "2026-12-28T06:22:35.855Z",
     "verdict": "concerns"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "zforge",
+    "summary": "Short road: the tests and the independent AI review of code ef93aac2ca0ae4d5b55301199c35f22de0c6a181f877de5f2409b4327d9df682 are green.",
+    "reason": "Short road: the tests and the independent AI review of code ef93aac2ca0ae4d5b55301199c35f22de0c6a181f877de5f2409b4327d9df682 are green.",
+    "at": "2026-12-28T07:30:50.656Z"
   }
 ]
