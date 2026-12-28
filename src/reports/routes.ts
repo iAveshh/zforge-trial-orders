@@ -37,9 +37,12 @@ function returnsReportPage(rows: ReturnsRow[]): Html {
 }
 
 function stockReportPage({ warehouses, rows }: Report): Html {
+  const products = rows.length === 1 ? '1 product' : `${rows.length} products`;
+  const outOfStock = rows.filter((row) => row.total === 0).length;
   return layout(
     'Stock report',
-    html`<div class="table">
+    html`<p class="count">${products}, ${outOfStock} out of stock</p>
+      <div class="table">
         <table>
           <thead>
             <tr>
