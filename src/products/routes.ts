@@ -2,7 +2,7 @@ import type { Route } from '../http/router.js';
 import { formWhole, readText, type Fields } from '../http/input.js';
 import { invalid } from '../http/errors.js';
 import { formatCents, formatListPrice, formatWeight, parseHundredths } from '../shared/text.js';
-import { Html, html } from '../web/html.js';
+import { html, type Html } from '../web/html.js';
 import { layout } from '../web/layout.js';
 import { readBarcode } from './barcode.js';
 import {
@@ -43,13 +43,11 @@ function searchText(query: URLSearchParams): string {
 function productsPage(products: Product[], search: string, total: number): Html {
   const noun = total === 1 ? 'product' : 'products';
   const count = search ? `${products.length} of ${total} ${noun}` : `${total} ${noun}`;
-  // The search text as it was typed, for the box and for the message.
-  const typed = new Html(search.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
   return layout(
     'Products',
-    html`<form method="get" action="/products"><label>Search <input type="search" name="q" value="${typed}" /></label> <button>Search</button></form>
+    html`<form method="get" action="/products"><label>Search <input type="search" name="q" value="${search}" /></label> <button>Search</button></form>
       <p class="count">${count}</p>
-      ${search && products.length === 0 ? html`<p>No products found for "${typed}"</p>` : html`<div class="table">
+      ${search && products.length === 0 ? html`<p>No products found for "${search}"</p>` : html`<div class="table">
         <table>
           <thead>
             <tr>

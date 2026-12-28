@@ -162,6 +162,17 @@ describe('product search page', () => {
     expect(page.text).not.toContain('<b>bold</b>');
   });
 
+  it('keeps a quote in the search text inside the search box', async () => {
+    for (const [text, escaped] of [
+      ['x" autofocus onfocus="alert(1)', 'x&quot; autofocus onfocus=&quot;alert(1)'],
+      ['1/2"', '1/2&quot;'],
+    ] as const) {
+      const page = await app.get(`/products?q=${encodeURIComponent(text)}`);
+      expect(page.text).toContain(`<input type="search" name="q" value="${escaped}" />`);
+      expect(page.text).toContain(`<p>No products found for "${escaped}"</p>`);
+    }
+  });
+
   it('shows a product name as text, not as markup', async () => {
     const page = await app.get('/products');
     expect(page.text).toContain('&lt;i&gt;tag&lt;/i&gt;');
