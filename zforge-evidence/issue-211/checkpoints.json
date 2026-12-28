@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "The advisor is rate-limited. Do not try to use it again this turn.",
+    "summary": "",
+    "at": "2026-12-28T06:22:09.632Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved: design covers the ticket, access and CSV handling match the code, no existing test should break. Applied its two notes: docs say admin and staff only; line-break quoting is tested directly against the CSV function.",
+    "at": "2026-12-28T06:22:31.222Z",
+    "verdict": "approve"
+  }
+]
