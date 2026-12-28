@@ -1,16 +1,29 @@
 {
-  "round": 1,
-  "codeSig": "ce4df2b6606fe79f012322a8ffac6a565e04bdcc32c9427b3bc828600b9c1aba",
-  "at": "2026-12-28T06:35:26.708Z",
+  "round": 2,
+  "codeSig": "2dd37a8ace42982fb1bdc846964f87395ce257a54405290e53e2f0a9df557b6d",
+  "at": "2026-12-28T07:20:36.593Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [],
+  "findings": [
+    {
+      "id": "search-box-quote-injection",
+      "severity": "high",
+      "file": "src/products/routes.ts",
+      "title": "A crafted search link can run someone else's script in a signed-in user's browser",
+      "body": "Someone can send a signed-in user a link to the products page that runs a script when it opens. That script can do whatever the user may do in the app.\n\nIt also breaks normal searches. A search for a size such as 1/2\" loses the quote in the search box.\n\nThe cause is new in this change. The search text is now made safe by hand, and that step leaves out quotation marks. The result is marked as already safe and put inside the quoted value of the search box, so a quote ends the value early. Before this change the page template made quotes safe too.\n\nThe spec asks for the search text to go through the page template, and for the search box to stay as it was. The simplest f​ix is to drop the hand-made step and pass the plain search text in both places. In the browser the message still shows a quote as a quote.\n\nNo test searches for text with a quote, so all tests pass. Please add one that checks the search box with a double quote in the text.",
+      "status": "open",
+      "suggestion": "  const typed = search;",
+      "evidence": "src/products/routes.ts:47: `const typed = new Html(search.replace(/&/g, '&amp;').replace(/&lt;/g, '&lt;').replace(/>/g, '&gt;'));` and line 50 uses it in `value=\"${typed}\"`. src/web/html.ts:9 sends an Html value unescaped; line 12 would have escaped quotes.\nRequest: GET /products with q = `x\" autofocus onfocus=\"alert(1)`, signed in as staff. Answer 200 with: `&lt;input type=\"search\" name=\"q\" value=\"x\" autofocus onfocus=\"alert(1)\" />`. The response has no Content-Security-Policy header. The script was not run in a browser; the served markup shows the injected handler.",
+      "line": 47,
+      "raisedRound": 2
+    }
+  ],
   "bodyOnly": [],
   "e2e": {
-    "passed": 5,
-    "failed": 0
+    "passed": 4,
+    "failed": 1
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -24,13 +37,30 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "2dd37a8ace42982fb1bdc846964f87395ce257a54405290e53e2f0a9df557b6d",
+      "at": "2026-12-28T07:20:36.593Z",
+      "open": [
+        "src/products/routes.ts\u0000A crafted search link can run someone else's script in a signed-in user's browser"
+      ],
+      "serious": [
+        "src/products/routes.ts\u0000A crafted search link can run someone else's script in a signed-in user's browser"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "A search that finds nothing must say so and repeat the text. With q set to \" zzz \" the page answered 200 and showed: No products found for \"zzz\". The rendering is at src/products/routes.ts:50.",
+      "evidence": "A search that finds nothing must say so and repeat the text. With q set to \" zzz \" the page answered 200 and showed: No products found for \"zzz\" (src/products/routes.ts:52).",
       "by": "live",
       "answered": [
         200
@@ -39,7 +69,7 @@
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "No product table may be shown with the message. With q set to \" zzz \" the page answered 200 and held no table element and no table block. The count line, search box and add form were still there.",
+      "evidence": "No product table may be shown with the message. With q set to \" zzz \" the page answered 200 and held no table element and no table block.",
       "by": "live",
       "answered": [
         200
@@ -48,11 +78,8 @@
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Markup in the search text must be shown as text. The page answered 200 with the message escaped: No products found for \"&lt;b&gt;bold&lt;/b&gt;\". Escaping is done in src/web/html.ts:12.",
-      "by": "live",
-      "answered": [
-        200
-      ]
+      "evidence": "Markup in the search text must be shown as text in the message. The passing test searches for &lt;b>bold&lt;/b> and asserts the message holds &lt;b&gt;bold&lt;/b&gt;. This covers the message only; the search box has a separate high finding.",
+      "by": "test"
     },
     {
       "criterion": 4,
@@ -66,7 +93,7 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Without a search, or with only spaces, the page must be as before. With no products, both answered 200 with \"0 products\", the empty table and no message. With one product and no search, the table showed its row.",
+      "evidence": "Without a search, or with only spaces, the page must be as before. With no products in the database, both answered 200 with \"0 products\", the empty table and no message.",
       "by": "live",
       "answered": [
         200
