@@ -26,9 +26,9 @@ export const overviewRoutes: Route[] = [
         page: layout(
           'Overview',
           html`<dl>
-            <dt><a href="/orders">Draft orders</a></dt>
+            <dt><a href="/orders?status=draft">Draft orders</a></dt>
             <dd>${counts.draft}</dd>
-            <dt><a href="/orders">Orders to ship</a></dt>
+            <dt><a href="/orders?status=placed">Orders to ship</a></dt>
             <dd>${counts.placed}</dd>
             <dt>Unpaid invoices</dt>
             <dd>${counts.unpaid}</dd>

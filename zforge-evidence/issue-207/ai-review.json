@@ -1,0 +1,64 @@
+{
+  "round": 1,
+  "codeSig": "60fc67ffef36af159d837b118205a227e88a0a4cffe5c05f5224c5c3d033236c",
+  "at": "2026-12-28T06:37:14.196Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 3,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "60fc67ffef36af159d837b118205a227e88a0a4cffe5c05f5224c5c3d033236c",
+      "at": "2026-12-28T06:37:14.196Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires that \"Draft orders\" opens only draft orders. The overview links it to /orders?status=draft (src/web/overview.ts:29). With 2 draft, 1 placed and 1 cancelled order, that address answered 200 and listed only the two drafts, #​1 and #​2.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires that \"Orders to ship\" opens only placed orders. The overview links it to /orders?status=placed (src/web/overview.ts:31). With 2 draft, 1 placed and 1 cancelled order, that address answered 200 and listed only the placed order, #​3.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires that the numbers stay as they are. The diff does not touch the count query or the number cells. The live overview answered 200 and showed 2 for draft and 1 for placed, equal to the orders created and to the rows on each opened list.",
+      "by": "live",
+      "answered": [
+        200,
+        303
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "only two link addresses on a read-only page change; no write, lock, counter or new query is added"
+  },
+  "prSha": "9d8e447ccb6d3828a6005c7a75bb978639196c68525c04b54221be0019cd339f"
+}
