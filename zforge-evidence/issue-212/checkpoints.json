@@ -12,5 +12,19 @@
     "summary": "Advisor approved. It asked to check the README summary and the docs and customer page tests for anything the new line could break; nothing does. Changed one wording in the intro that read like a risk tier claim.",
     "at": "2026-12-28T06:27:26.626Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approved: the three-file change meets all five criteria, the count is the full list length in both sorts, the recorded test and build run passed, and no security issue was found. Not viewed in a browser.",
+    "at": "2026-12-28T06:41:09.738Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approved: evidence is complete. One line of text on one page, with no migration, query, dependency, setting or access change. Undone by a revert, no data to restore. Not viewed in a browser.",
+    "at": "2026-12-28T06:41:28.395Z",
+    "verdict": "approve"
   }
 ]
