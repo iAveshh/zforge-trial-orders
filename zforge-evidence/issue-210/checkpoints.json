@@ -1,0 +1,30 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "The advisor is rate-limited.",
+    "summary": "",
+    "at": "2026-12-28T06:21:59.512Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Design is correct and complete. Added two test notes: set pieces in the exportRow helper by hand, and make the documentation check include pieces.",
+    "at": "2026-12-28T06:22:24.017Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "APPROVE: pieces is the last column again, as AC1 and AC3 require (a later commit had moved it; fix committed and pushed). Tests and build passed on the fixed code. No new query, input or dependency; customer scoping unchanged. plan.md is missing on purpose.",
+    "at": "2026-12-28T07:41:57.437Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "zforge",
+    "summary": "Short road: the tests and the independent AI review of code 059ee40b09f7dc818714c8ae13158957638099e1a46a8f4a8885f95dc42ab201 are green.",
+    "reason": "Short road: the tests and the independent AI review of code 059ee40b09f7dc818714c8ae13158957638099e1a46a8f4a8885f95dc42ab201 are green.",
+    "at": "2026-12-28T07:48:28.759Z"
+  }
+]

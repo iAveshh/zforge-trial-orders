@@ -31,11 +31,12 @@ async function listedTotals(): Promise<Map<number, string>> {
   return new Map([...rows].map((row) => [Number(row[1]), row[3]!]));
 }
 
-/** The total of each order in the CSV export, as the text of its last field. */
+/** The total of each order in the CSV export, as the text of its total field. */
 async function csvTotals(): Promise<Map<number, string>> {
   const text = (await app.get('/api/orders.csv')).text;
-  const rows = text.split('\r\n').slice(1).filter(Boolean);
-  return new Map(rows.map((row) => [Number(row.split(',')[0]), row.slice(row.lastIndexOf(',') + 1)]));
+  const [header, ...rows] = text.split('\r\n').filter(Boolean);
+  const total = header!.split(',').indexOf('total');
+  return new Map(rows.map((row) => [Number(row.split(',')[0]), row.split(',')[total]!]));
 }
 
 describe('free shipping on a draft', () => {

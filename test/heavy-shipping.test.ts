@@ -3,8 +3,12 @@ import { startApp, type TestApp } from './helpers/app.js';
 import { startRecordingService, type Running } from './helpers/invoice-service.js';
 import { newProduct, placedOrder } from './helpers/orders.js';
 
-/** The CSV row of one order, by its id. */
-const csvRowOf = (text: string, id: number) => text.split('\r\n').find((line) => line.startsWith(`${id},`)) ?? '';
+/** The total field of one order in the CSV export, by its id. */
+const csvTotalOf = (text: string, id: number) => {
+  const lines = text.split('\r\n');
+  const row = lines.find((line) => line.startsWith(`${id},`));
+  return row?.split(',')[lines[0]!.split(',').indexOf('total')];
+};
 
 /** The Total cell of one order in the order list. */
 const listedTotalOf = (text: string, id: number) =>
@@ -32,7 +36,7 @@ describe('heavy orders, not invoiced', () => {
       /<dt>Net, with shipping<\/dt>\s*<dd>25\.00<\/dd>\s*<dt>Shipping<\/dt>\s*<dd>15\.00<\/dd>\s*<dt>Tax<\/dt>\s*<dd>2\.00<\/dd>\s*<dt>Total<\/dt>\s*<dd>27\.00<\/dd>/,
     );
     expect(listedTotalOf((await app.get('/orders')).text, order.id)).toBe('27.00');
-    expect(csvRowOf((await app.get('/api/orders.csv')).text, order.id)).toMatch(/,27\.00$/);
+    expect(csvTotalOf((await app.get('/api/orders.csv')).text, order.id)).toBe('27.00');
   });
 
   it('charges 15.00 also when the goods cost 100.00 or more', async () => {
@@ -89,7 +93,7 @@ describe('heavy orders invoiced before the change', () => {
       /<dt>Net, with shipping<\/dt>\s*<dd>17\.50<\/dd>\s*<dt>Shipping<\/dt>\s*<dd>7\.50<\/dd>\s*<dt>Tax<\/dt>\s*<dd>2\.00<\/dd>\s*<dt>Total<\/dt>\s*<dd>19\.50<\/dd>/,
     );
     expect(listedTotalOf((await app.get('/orders')).text, order.id)).toBe('19.50');
-    expect(csvRowOf((await app.get('/api/orders.csv')).text, order.id)).toMatch(/,19\.50$/);
+    expect(csvTotalOf((await app.get('/api/orders.csv')).text, order.id)).toBe('19.50');
 
     const before = stub.requests.length;
     const printed = await app.get(`/invoices/${inserted.rows[0].id}/print`);
