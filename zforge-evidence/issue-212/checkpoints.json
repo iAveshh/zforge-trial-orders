@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor approved: the list has no filter or paging, so its length is the total. Added one acceptance criterion: the overview page and the customers API stay unchanged. Added the small-change suggestion to say.md.",
+    "at": "2026-12-28T06:22:01.623Z",
+    "verdict": "approve"
+  }
+]
