@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Concerns: keep the source diff within the short road by not re-indenting the table, make the count test helper change exact, check existing empty-list markup. All three applied to the spec; no formatter or lint step forces re-indentation.",
+    "at": "2026-12-28T06:22:35.855Z",
+    "verdict": "concerns"
+  }
+]
