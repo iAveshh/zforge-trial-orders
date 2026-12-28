@@ -58,11 +58,12 @@ function exportRow(customerName: string): OrderExportRow {
     warehouseId: null,
     warehouseName: null,
     totalCents: 750,
+    pieces: 2,
   } as OrderExportRow;
 }
 
 describe('csv', () => {
-  const HEADER = 'order,customer,status,created,delivery,total\r\n';
+  const HEADER = 'order,customer,status,created,delivery,total,pieces\r\n';
   const VECTORS: [string, string][] = [
     ['Harbour Hardware', 'Harbour Hardware'],
     ['', ''],
@@ -77,12 +78,12 @@ describe('csv', () => {
 
   it('writes each vector as one field, quoted only where it must be', () => {
     for (const [value, field] of VECTORS) {
-      expect(ordersCsv([exportRow(value)]).slice(HEADER.length)).toBe(`7,${field},draft,2026-01-02,,7.50\r\n`);
+      expect(ordersCsv([exportRow(value)]).slice(HEADER.length)).toBe(`7,${field},draft,2026-01-02,,7.50,2\r\n`);
     }
   });
 
   it('ends each row with CRLF', () => {
-    expect(ordersCsv([exportRow('a'), exportRow('b,c')]).endsWith('"b,c",draft,2026-01-02,,7.50\r\n')).toBe(true);
+    expect(ordersCsv([exportRow('a'), exportRow('b,c')]).endsWith('"b,c",draft,2026-01-02,,7.50,2\r\n')).toBe(true);
   });
 
   it('parses back the tricky values', () => {
@@ -103,7 +104,7 @@ describe('API documentation', () => {
     const section = docs.slice(start, docs.indexOf('## Invoices'));
     expect(start).toBeGreaterThanOrEqual(0);
     expect(section).toContain('GET /api/orders.csv');
-    expect(section).toContain('order,customer,status,created,delivery,total');
+    expect(section).toContain('order,customer,status,created,delivery,total,pieces');
     expect(section).toContain('filename');
   });
 
@@ -152,6 +153,7 @@ describe('order export rows', () => {
           'discountCode',
           'id',
           'note',
+          'pieces',
           'placedAt',
           'source',
           'status',
@@ -169,11 +171,15 @@ describe('order export rows', () => {
     expect(placedRow).toMatchObject({ status: 'placed', totalCents: 1950 });
     const lines = (await getOrder(app.db.pool, shipped.id)).lines;
     expect(shippedRow).toMatchObject({ status: 'shipped', totalCents: orderTotals(lines).totalCents });
+    // quantities 1 and 3 on the shipped order, 1 on the placed one, no lines on the draft
+    expect([shippedRow, placedRow, draftRow]).toMatchObject([{ pieces: 4 }, { pieces: 1 }, { pieces: 0 }]);
+    const fields = parseCsv(ordersCsv(rows)).slice(1);
+    expect(fields.map((row) => row.at(-1))).toEqual(['4', '1', '0']);
   });
 });
 
 describe('GET /api/orders.csv', () => {
-  const HEADER = 'order,customer,status,created,delivery,total\r\n';
+  const HEADER = 'order,customer,status,created,delivery,total,pieces\r\n';
   let app: TestApp;
   let stub: Running;
   let invoiceApp: TestApp;
@@ -200,7 +206,7 @@ describe('GET /api/orders.csv', () => {
     const text = await response.text();
     expect(text.startsWith(HEADER)).toBe(true);
     expect(text.split('\r\n')[0]).toBe(HEADER.slice(0, -2));
-    expect(parseCsv(text)[0]).toEqual(['order', 'customer', 'status', 'created', 'delivery', 'total']);
+    expect(parseCsv(text)[0]).toEqual(['order', 'customer', 'status', 'created', 'delivery', 'total', 'pieces']);
   });
 
   describe('with orders', () => {
@@ -244,13 +250,13 @@ describe('GET /api/orders.csv', () => {
       expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     });
 
-    it('has the header, CRLF line endings and six fields on every row', async () => {
+    it('has the header, CRLF line endings and seven fields on every row', async () => {
       const { text } = await download();
       expect(text.startsWith(HEADER)).toBe(true);
       expect(text.endsWith('\r\n')).toBe(true);
       const rows = parseCsv(text);
-      expect(rows[0]).toEqual(['order', 'customer', 'status', 'created', 'delivery', 'total']);
-      expect(rows.every((row) => row.length === 6)).toBe(true);
+      expect(rows[0]).toEqual(['order', 'customer', 'status', 'created', 'delivery', 'total', 'pieces']);
+      expect(rows.every((row) => row.length === 7)).toBe(true);
     });
 
     it('has one row per order, in the order of the orders list', async () => {
@@ -300,7 +306,7 @@ describe('GET /api/orders.csv', () => {
 });
 
 describe('golden bytes', () => {
-  const HEADER = 'order,customer,status,created,delivery,total\r\n';
+  const HEADER = 'order,customer,status,created,delivery,total,pieces\r\n';
   // [customer name as stored, the bytes the export wrote for it before csv-stringify]
   const VECTORS: [string, string][] = [
     ['Harbour Hardware', 'Harbour Hardware'],
@@ -352,7 +358,7 @@ describe('golden bytes', () => {
         .reverse()
         .map(
           ({ id, field }) =>
-            `${id},${field},draft,${new Date(createdAt.get(id)!).toISOString().slice(0, 10)},,0.00\r\n`,
+            `${id},${field},draft,${new Date(createdAt.get(id)!).toISOString().slice(0, 10)},,0.00,0\r\n`,
         )
         .join('');
     expect(await download()).toBe(expected);

@@ -91,6 +91,8 @@ export async function listOrders(pool: pg.Pool, customerId?: number, nameContain
 
 export interface OrderExportRow extends OrderSummary {
   totalCents: number;
+  /** The quantities of the order's lines added up; 0 without lines. */
+  pieces: number;
 }
 
 /**
@@ -108,15 +110,19 @@ export async function invoiceShippingByOrder(db: Queryable, orderIds: number[]):
   return shipping;
 }
 
-/** Every order with its total, newest first. The total is computed from the stored lines and the invoice shipping. */
+/** Every order with its total and pieces, newest first. The total comes from the stored lines and invoice shipping. */
 export async function listOrderExport(pool: pg.Pool, customerId?: number): Promise<OrderExportRow[]> {
   const summaries = await listOrders(pool, customerId);
   const lines = await listLinesOf(pool, summaries.map((order) => order.id));
   const shipping = await invoiceShippingByOrder(pool, summaries.map((order) => order.id));
-  return summaries.map((order) => ({
-    ...order,
-    totalCents: totalsOf(lines.get(order.id) ?? [], shipping.get(order.id) ?? null).totalCents,
-  }));
+  return summaries.map((order) => {
+    const own = lines.get(order.id) ?? [];
+    return {
+      ...order,
+      totalCents: totalsOf(own, shipping.get(order.id) ?? null).totalCents,
+      pieces: own.reduce((sum, line) => sum + line.quantity, 0),
+    };
+  });
 }
 
 export async function listOrdersOfCustomer(pool: pg.Pool, customerId: number): Promise<OrderSummary[]> {
