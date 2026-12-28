@@ -13,7 +13,7 @@ The downloaded orders file now shows the number of pieces of each order.
 - The API documentation describes the new column.
 
 ## How verified
-The full test script and the build command passed. Nobody opened the downloaded file by hand. There is no screenshot, because no page changed.
+A later change had moved `pieces` before the total, against the ticket. It was moved back to the end. After that, the full test script and the build command passed. Nobody opened the downloaded file by hand in this run. There is no screenshot, because no page changed.
 
 - AC1: Test "has one row per order, newest first, with the totals" - passed
 - AC2: Test "has one row per order, newest first, with the totals" - passed
