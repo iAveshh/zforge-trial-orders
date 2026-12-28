@@ -1,16 +1,34 @@
 # Open the right orders from the overview
 
 ## Why
-Both order links on the overview open the list of all orders, so the status has to be picked by hand.
+
+On the overview, "Draft orders" and "Orders to ship" both opened the list of all orders. The reader had to pick the status by hand each time.
 
 ## What changed
-Planned: "Draft orders" opens only draft orders, and "Orders to ship" opens only placed orders. The numbers stay as they are.
+
+Each of the two overview links now opens the list with only the orders it counts.
+
+- "Draft orders" opens the draft orders.
+- "Orders to ship" opens the placed orders, including overdue ones.
+- The numbers beside the links are unchanged.
 
 ## How verified
-Not built yet. The plan is a test written first for both links, the filtered lists and the unchanged numbers, then the full test run and the build.
+
+The type check, the application tests, the invoice service tests and the build passed. New tests cover both links and both numbers.
+
+- AC1: Test "opens the list with only draft orders" - passed
+- AC2: Test "opens the list with only placed orders" - passed
+- AC3: Tests "shows the number of draft orders" and "shows the number of placed orders" - passed
+
+No screenshots were taken: the page looks the same and only the link targets differ. No browser, device or keyboard check was done. The links remain ordinary links.
 
 ## Risk and rollback
-Low risk: only two link targets change. Rollback is reverting the pull request.
+
+- The risk is low: two link targets change. No database or permission change.
+- A long filtered list is split into pages, as before.
+- **Not checked:** clicking the links in a real browser. The new tests read the pages the application sends.
+- **To undo:** revert the pull request. No data needs restoring.
 
 ## Out of scope
-The other links of the overview.
+
+The other links of the overview and the orders list itself.
