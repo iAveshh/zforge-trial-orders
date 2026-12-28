@@ -1,10 +1,21 @@
 # End to end checks
 
-All requests were `GET /products` on the running app, signed in as staff. No screenshots were taken.
+No criterion could be tried on the running app. The app ran, but sign-in was not possible in this run, so every request to the products page was sent to the sign-in page.
 
-- AC1: pass. A search for " zzz " answered 200 and showed `No products found for "zzz"`.
-- AC2: pass. The same page held no product table.
-- AC3: not tried live. The shell rules refused the request because of its angle brackets. A passing test covers it: `shows markup in the search text as text in the message (AC3)`.
-- AC4: pass. After adding one product, a search for "bolt" showed the table with its row and no message.
-- AC5: pass. With no products, no search and a search of only spaces both showed the empty table and no message.
-- Extra check, quotes in the search text: **fail**. A search for `x" autofocus onfocus="alert(1)` answered 200 with `<input type="search" name="q" value="x" autofocus onfocus="alert(1)" />`. The text added its own code to the search box. The script itself was not run in a browser. See finding `search-box-quote-injection`.
+The app log says "accounts exist; first account not created", then a 401 for the review account, then "No try-out sessions: sign in is not possible in this run." This is the review setup, not this change.
+
+All five criteria are shown by passing tests instead. They are not counted as passed or failed here.
+
+| Criterion | Sent to the app | Answer | Live result | Shown by |
+| --- | --- | --- | --- | --- |
+| 1 | `GET /products` with q = `zzz` | 303 to /sign-in | not checked | test (AC1, AC2) |
+| 2 | the same request | 303 to /sign-in | not checked | test (AC1, AC2) |
+| 3 | `GET /products?q=%3Cb%3Ebold%3C%2Fb%3E` (encoded, after the shell rules refused the plain form) | 303 to /sign-in | not checked | test (AC3) |
+| 4 | `GET /products` with q = `bolt` | 303 to /sign-in | not checked | test (AC4) |
+| 5 | `GET /products`, and with q = two spaces | 303 to /sign-in, both | not checked | test (AC5) |
+
+Screenshot of `/products` without a session: `review-e2e-1.png`.
+
+The earlier high finding (a quote in the search text) was checked in the code and by its new passing test. It was not tried again live.
+
+The merged change issue-207 only alters two links on the overview. It does not clash with this change.

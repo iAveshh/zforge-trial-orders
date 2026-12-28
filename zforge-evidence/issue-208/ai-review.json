@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "2dd37a8ace42982fb1bdc846964f87395ce257a54405290e53e2f0a9df557b6d",
-  "at": "2026-12-28T07:20:36.593Z",
+  "round": 3,
+  "codeSig": "ef93aac2ca0ae4d5b55301199c35f22de0c6a181f877de5f2409b4327d9df682",
+  "at": "2026-12-28T07:27:53.412Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -10,20 +10,21 @@
       "severity": "high",
       "file": "src/products/routes.ts",
       "title": "A crafted search link can run someone else's script in a signed-in user's browser",
-      "body": "Someone can send a signed-in user a link to the products page that runs a script when it opens. That script can do whatever the user may do in the app.\n\nIt also breaks normal searches. A search for a size such as 1/2\" loses the quote in the search box.\n\nThe cause is new in this change. The search text is now made safe by hand, and that step leaves out quotation marks. The result is marked as already safe and put inside the quoted value of the search box, so a quote ends the value early. Before this change the page template made quotes safe too.\n\nThe spec asks for the search text to go through the page template, and for the search box to stay as it was. The simplest f​ix is to drop the hand-made step and pass the plain search text in both places. In the browser the message still shows a quote as a quote.\n\nNo test searches for text with a quote, so all tests pass. Please add one that checks the search box with a double quote in the text.",
-      "status": "open",
-      "suggestion": "  const typed = search;",
-      "evidence": "src/products/routes.ts:47: `const typed = new Html(search.replace(/&/g, '&amp;').replace(/&lt;/g, '&lt;').replace(/>/g, '&gt;'));` and line 50 uses it in `value=\"${typed}\"`. src/web/html.ts:9 sends an Html value unescaped; line 12 would have escaped quotes.\nRequest: GET /products with q = `x\" autofocus onfocus=\"alert(1)`, signed in as staff. Answer 200 with: `&lt;input type=\"search\" name=\"q\" value=\"x\" autofocus onfocus=\"alert(1)\" />`. The response has no Content-Security-Policy header. The script was not run in a browser; the served markup shows the injected handler.",
-      "line": 47,
-      "raisedRound": 2
+      "body": "This is f​ixed. A quote in the search text now stays inside the search box, so a crafted link can no longer add a script.\n\nThe hand-made step that left out quotes is gone. The plain search text goes through the page template in both places, and the template makes quotes safe. A new test covers the crafted link and a search for 1/2\". It passed in zforge's own run.\n\nIt was not tried again on the running app, because sign-in was not possible in this run.",
+      "status": "fixed",
+      "evidence": "src/products/routes.ts:48 has `value=\"${search}\"` and line 50 has `No products found for \"${search}\"`; `search` is a plain string. src/web/html.ts:12 escapes `&&lt;>\"'` in every plain value. Test 'keeps a quote in the search text inside the search box' (test/products-search.test.ts:165) asserts `value=\"x&quot; autofocus onfocus=&quot;alert(1)\"`. test-result.json: exit code 0.",
+      "line": 50,
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [],
   "e2e": {
-    "passed": 4,
-    "failed": 1
+    "passed": 0,
+    "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -54,50 +55,51 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "ef93aac2ca0ae4d5b55301199c35f22de0c6a181f877de5f2409b4327d9df682",
+      "at": "2026-12-28T07:27:53.412Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "A search that finds nothing must say so and repeat the text. With q set to \" zzz \" the page answered 200 and showed: No products found for \"zzz\" (src/products/routes.ts:52).",
-      "by": "live",
-      "answered": [
-        200
-      ]
+      "evidence": "A search that finds nothing must say so and repeat the text. The test searches for zzz, with and without spaces around it, and asserts status 200 and the message No products found for \"zzz\". The code does this at src/products/routes.ts:50. Live, the page only redirected to sign-in.",
+      "by": "test"
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "No product table may be shown with the message. With q set to \" zzz \" the page answered 200 and held no table element and no table block.",
-      "by": "live",
-      "answered": [
-        200
-      ]
+      "evidence": "That page must show no product table. The test asserts the page holds no table element and no table block. The code renders either the message or the table, never both (src/products/routes.ts:50).",
+      "by": "test"
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Markup in the search text must be shown as text in the message. The passing test searches for &lt;b>bold&lt;/b> and asserts the message holds &lt;b&gt;bold&lt;/b&gt;. This covers the message only; the search box has a separate high finding.",
+      "evidence": "Markup in the search text must be shown as text. The test searches for &lt;b>bold&lt;/b> and asserts the message holds &lt;b&gt;bold&lt;/b&gt;. The page template escapes the text (src/web/html.ts:12).",
       "by": "test"
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "A search with results must show the table and no message. With q set to bolt the page answered 200, showed the table with the BOLT-M6 row, and had no such message.",
-      "by": "live",
-      "answered": [
-        200
-      ]
+      "evidence": "A search with results must show the table and no message. The test searches for bolt and asserts a table and no message. The message needs an empty result (src/products/routes.ts:50).",
+      "by": "test"
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Without a search, or with only spaces, the page must be as before. With no products in the database, both answered 200 with \"0 products\", the empty table and no message.",
-      "by": "live",
-      "answered": [
-        200
-      ]
+      "evidence": "Without a search, or with only spaces, the page must be as before, even with no products. The test uses an empty database and asserts a table and no message for both. A second AC5 test asserts the same with products present. The table lines are unchanged in the diff.",
+      "by": "test"
     }
   ],
   "load": {
