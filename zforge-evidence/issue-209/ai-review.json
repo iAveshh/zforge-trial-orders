@@ -1,0 +1,152 @@
+{
+  "round": 3,
+  "codeSig": "f02f59144425276838274aabf6f5e19302d4f7b36d4613791fb5aeb8dd8e9039",
+  "at": "2026-12-28T07:28:15.822Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "r2-out-of-stock-first-warehouse",
+      "severity": "high",
+      "file": "src/reports/routes.ts",
+      "title": "Products that are in stock are counted as out of stock",
+      "body": "This is f​ixed. A product now counts as out of stock only when its Total is 0. Stock in any warehouse counts.",
+      "status": "fixed",
+      "criterion": 3,
+      "evidence": "src/reports/routes.ts:41: `rows.filter(({ total }) => total === 0).length`. `total` is the sum over all warehouses (src/reports/store.ts:79) and is the value printed in the Total column (src/reports/routes.ts:61). Shown by code and a passing test, not on the running app: no signed-in session was available.",
+      "line": 41,
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
+    },
+    {
+      "id": "r2-single-product-wrong-count",
+      "severity": "high",
+      "file": "src/reports/routes.ts",
+      "title": "A single product with stock can read \"1 product, 1 out of stock\"",
+      "body": "This is f​ixed. One product with stock only in a second warehouse now reads as none out of stock.",
+      "status": "fixed",
+      "criterion": 2,
+      "evidence": "test/stock-report.test.ts:235-236 puts 2 pieces only in North and expects `1 product, 0 out of stock`. The 17 tests of this file passed in zforge's run (test-output.txt), exit code 0.",
+      "line": 41,
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
+    },
+    {
+      "id": "r2-headline-number-wrong",
+      "severity": "high",
+      "file": "src/reports/routes.ts",
+      "title": "The out-of-stock number above the table can disagree with the table",
+      "body": "This is f​ixed. The line and the table now use the same Total for each product, so they agree.",
+      "status": "fixed",
+      "criterion": 1,
+      "evidence": "src/reports/routes.ts:41 counts `total === 0` over the same `rows` that the table prints at lines 56-61. The test at test/stock-report.test.ts:133 expects `5 products, 1 out of stock` before the table, and passed.",
+      "line": 44,
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
+    },
+    {
+      "id": "r2-test-second-warehouse",
+      "severity": "medium",
+      "file": "test/stock-report.test.ts",
+      "title": "The tests pass although the out-of-stock number is wrong",
+      "body": "This is f​ixed. A test now keeps a product's pieces only in a second warehouse. The old mistake would make it fail.",
+      "status": "fixed",
+      "evidence": "test/stock-report.test.ts:235: `await setStock(app, stocked, north.json.id, 2);` followed by an expectation of `1 product, 0 out of stock`. Counting the first warehouse only would give 1 out of stock there.",
+      "line": 235,
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 0,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "7ce8f239aa5a7d0a5745d285895dedfb30e4c62837f0f9ceab2058653ef1498e",
+      "at": "2026-12-28T06:37:03.060Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "efcc64328e7c18041622f02e15b70b6f010695f286ecb49d84e21fd2019d0e26",
+      "at": "2026-12-28T07:21:23.063Z",
+      "open": [
+        "src/reports/routes.ts\u0000Products that are in stock are counted as out of stock",
+        "src/reports/routes.ts\u0000A single product with stock can read \"1 product, 1 out of stock\"",
+        "src/reports/routes.ts\u0000The out-of-stock number above the table can disagree with the table",
+        "test/stock-report.test.ts\u0000The tests pass although the out-of-stock number is wrong"
+      ],
+      "serious": [
+        "src/reports/routes.ts\u0000Products that are in stock are counted as out of stock",
+        "src/reports/routes.ts\u0000A single product with stock can read \"1 product, 1 out of stock\"",
+        "src/reports/routes.ts\u0000The out-of-stock number above the table can disagree with the table",
+        "test/stock-report.test.ts\u0000The tests pass although the out-of-stock number is wrong"
+      ],
+      "counts": {
+        "high": 3,
+        "medium": 1,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "f02f59144425276838274aabf6f5e19302d4f7b36d4613791fb5aeb8dd8e9039",
+      "at": "2026-12-28T07:28:15.822Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires both numbers above the table. The page prints them before the table (src/reports/routes.ts:44). The test expects \"5 products, 1 out of stock\" ahead of the table, for five products of which one has Total 0. It passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires \"1 product, 0 out of stock\" for one product with stock. The test expects exactly that line for one product with 2 pieces, held only in the second warehouse. It passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires counting exactly the rows with Total 0, at any reorder level. The code tests `total === 0` (src/reports/routes.ts:41). The test counts a Total 0 product with reorder level 5 and not a stocked one with level 0. The five-product test also counts a Total 0 product with level 0. Both passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires \"0 products, 0 out of stock\" for an empty report. The test opens the report with no products and expects exactly that line. It passed.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "The change only counts rows the page has already read. It adds no query, write, lock or shared state."
+  },
+  "prSha": "03fe92d63ea58e69e3d8d84fd38f10529f5f5911bf2f0685ab304516491a1bc2"
+}

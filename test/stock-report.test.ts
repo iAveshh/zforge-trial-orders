@@ -130,6 +130,13 @@ describe('stock report page', () => {
     expect(bodyRows(response.text)).toHaveLength(5);
   });
 
+  it('counts the products and the out-of-stock ones above the table', async () => {
+    const page = (await app.get('/reports/stock')).text;
+    const line = page.indexOf('<p class="count">5 products, 1 out of stock</p>');
+    expect(line).toBeGreaterThan(-1);
+    expect(line).toBeLessThan(page.indexOf('<table>'));
+  });
+
   it('has the headers Code, Name, one per warehouse in id order, then Total (AC2)', async () => {
     const page = (await app.get('/reports/stock')).text;
     expect(headerCells(page)).toEqual(['Code', 'Name', 'Main', 'North', 'Total']);
@@ -212,6 +219,23 @@ describe('stock report with no warehouses or no products', () => {
       const page = (await app.get('/reports/stock')).text;
       expect(headerCells(page)).toEqual(['Code', 'Name', 'Main', 'Total']);
       expect(page.slice(page.indexOf('<tbody>'), page.indexOf('</tbody>'))).not.toContain('<tr>');
+      expect(page).toContain('<p class="count">0 products, 0 out of stock</p>');
+    } finally {
+      await app.stop();
+    }
+  });
+
+  it('says product for one, and counts a zero Total as out of stock at any reorder level', async () => {
+    const app = await startApp();
+    try {
+      const stocked = await addProduct(app, product('SR-1', 'One', 0, 0));
+      const north = await app.post('/api/warehouses', { name: 'North', city: 'Eastford' });
+      expect(north.status).toBe(201);
+      // Only in the second warehouse: the count must use the Total, not the first column.
+      await setStock(app, stocked, north.json.id, 2);
+      expect((await app.get('/reports/stock')).text).toContain('<p class="count">1 product, 0 out of stock</p>');
+      await addProduct(app, product('SR-2', 'Two', 0, 5));
+      expect((await app.get('/reports/stock')).text).toContain('<p class="count">2 products, 1 out of stock</p>');
     } finally {
       await app.stop();
     }

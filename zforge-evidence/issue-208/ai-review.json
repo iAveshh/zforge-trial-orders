@@ -1,0 +1,110 @@
+{
+  "round": 3,
+  "codeSig": "ef93aac2ca0ae4d5b55301199c35f22de0c6a181f877de5f2409b4327d9df682",
+  "at": "2026-12-28T07:27:53.412Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "search-box-quote-injection",
+      "severity": "high",
+      "file": "src/products/routes.ts",
+      "title": "A crafted search link can run someone else's script in a signed-in user's browser",
+      "body": "This is f​ixed. A quote in the search text now stays inside the search box, so a crafted link can no longer add a script.\n\nThe hand-made step that left out quotes is gone. The plain search text goes through the page template in both places, and the template makes quotes safe. A new test covers the crafted link and a search for 1/2\". It passed in zforge's own run.\n\nIt was not tried again on the running app, because sign-in was not possible in this run.",
+      "status": "fixed",
+      "evidence": "src/products/routes.ts:48 has `value=\"${search}\"` and line 50 has `No products found for \"${search}\"`; `search` is a plain string. src/web/html.ts:12 escapes `&&lt;>\"'` in every plain value. Test 'keeps a quote in the search text inside the search box' (test/products-search.test.ts:165) asserts `value=\"x&quot; autofocus onfocus=&quot;alert(1)\"`. test-result.json: exit code 0.",
+      "line": 50,
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 0,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "ce4df2b6606fe79f012322a8ffac6a565e04bdcc32c9427b3bc828600b9c1aba",
+      "at": "2026-12-28T06:35:26.708Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "2dd37a8ace42982fb1bdc846964f87395ce257a54405290e53e2f0a9df557b6d",
+      "at": "2026-12-28T07:20:36.593Z",
+      "open": [
+        "src/products/routes.ts\u0000A crafted search link can run someone else's script in a signed-in user's browser"
+      ],
+      "serious": [
+        "src/products/routes.ts\u0000A crafted search link can run someone else's script in a signed-in user's browser"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "ef93aac2ca0ae4d5b55301199c35f22de0c6a181f877de5f2409b4327d9df682",
+      "at": "2026-12-28T07:27:53.412Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "A search that finds nothing must say so and repeat the text. The test searches for zzz, with and without spaces around it, and asserts status 200 and the message No products found for \"zzz\". The code does this at src/products/routes.ts:50. Live, the page only redirected to sign-in.",
+      "by": "test"
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "That page must show no product table. The test asserts the page holds no table element and no table block. The code renders either the message or the table, never both (src/products/routes.ts:50).",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Markup in the search text must be shown as text. The test searches for &lt;b>bold&lt;/b> and asserts the message holds &lt;b&gt;bold&lt;/b&gt;. The page template escapes the text (src/web/html.ts:12).",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "A search with results must show the table and no message. The test searches for bolt and asserts a table and no message. The message needs an empty result (src/products/routes.ts:50).",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Without a search, or with only spaces, the page must be as before, even with no products. The test uses an empty database and asserts a table and no message for both. A second AC5 test asserts the same with products present. The table lines are unchanged in the diff.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "Only changes what one page displays. It adds no database query, no write, no lock and no shared state."
+  },
+  "prSha": "75f113e819ca92b27a2bd18cbca782270975d3d394d24819709c6884b65d1ce5"
+}
