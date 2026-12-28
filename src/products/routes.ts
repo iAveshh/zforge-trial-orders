@@ -47,7 +47,7 @@ function productsPage(products: Product[], search: string, total: number): Html 
     'Products',
     html`<form method="get" action="/products"><label>Search <input type="search" name="q" value="${search}" /></label> <button>Search</button></form>
       <p class="count">${count}</p>
-      <div class="table">
+      ${search && products.length === 0 ? html`<p>No products found for "${search}"</p>` : html`<div class="table">
         <table>
           <thead>
             <tr>
@@ -76,7 +76,7 @@ function productsPage(products: Product[], search: string, total: number): Html 
             )}
           </tbody>
         </table>
-      </div>
+      </div>`}
       <h2>Add a product</h2>
       <form class="fields" method="post" action="/products">
         <label>Code <input name="code" required maxlength="40" /></label>

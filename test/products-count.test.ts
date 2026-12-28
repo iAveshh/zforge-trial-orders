@@ -25,7 +25,7 @@ const SIX = [
 async function between(app: TestApp, path: string): Promise<string> {
   const page = await app.get(path);
   expect(page.status).toBe(200);
-  const match = page.text.match(/<form method="get" action="\/products">[\s\S]*?<\/form>([\s\S]*?)<div class="table">/);
+  const match = page.text.match(/<form method="get" action="\/products">[\s\S]*?<\/form>([\s\S]*?)(?:<div class="table">|<p>No products found)/);
   return match![1]!.trim();
 }
 
