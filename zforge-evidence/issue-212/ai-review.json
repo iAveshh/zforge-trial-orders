@@ -1,0 +1,81 @@
+{
+  "round": 1,
+  "codeSig": "a99cf2815582371e351aa946a8bfa5c1d85a989370e0f8f10772cf6b84a9ae3a",
+  "at": "2026-12-28T06:44:32.045Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "a99cf2815582371e351aa946a8bfa5c1d85a989370e0f8f10772cf6b84a9ae3a",
+      "at": "2026-12-28T06:44:32.045Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "The page must show the number above its table. With two customers it answers 200 and shows \"2 customers\" directly above the table, which has two rows. The passing test also checks \"12 customers\".",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "With one customer the page must say \"1 customer\". Before a second customer was added, it answered 200 and showed exactly \"1 customer\".",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "With no customers the page must say \"0 customers\". The test asserts that text on an empty database, and it passed. The running app already had a customer, so this was not tried live.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "The number must be the same when sorted by city. Sent again with the query sort=city, the page answered 200 with the rows in city order (Aachen, Portmouth) and still showed \"2 customers\".",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "The overview and the customers API must not change. The API answers 200 with only the customers list, and the overview (GET /) answers 200 with its own number and no new line. In src/ the diff changes only the function that builds the customers page.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "The change only shows the length of a list the page already loads. It adds no query, write or lock. As an extra check, 40 page requests at once all answered 200, the slowest in 114 ms."
+  },
+  "prSha": "29f449d5cca37155bfd1c15ff6926cba2adb0bf0b078951581e0784f7dfdcc05"
+}
