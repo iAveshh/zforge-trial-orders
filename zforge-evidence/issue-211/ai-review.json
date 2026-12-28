@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "891233d524888553c9f7c557be4fdb7cb6c48333b9af838335ceda860a3c1125",
-  "at": "2026-12-28T06:42:07.370Z",
+  "at": "2026-12-28T06:57:00.851Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -22,12 +22,25 @@
     "passed": 10,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "891233d524888553c9f7c557be4fdb7cb6c48333b9af838335ceda860a3c1125",
       "at": "2026-12-28T06:42:07.370Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "891233d524888553c9f7c557be4fdb7cb6c48333b9af838335ceda860a3c1125",
+      "at": "2026-12-28T06:57:00.851Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -42,7 +55,7 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires a link reading \"Download as CSV\". Signed in as admin, the page answers 200 and holds &lt;a class=\"button\" href=\"/api/reports/returns.csv\">Download as CSV&lt;/a> above the table.",
+      "evidence": "Requires a link reading \"Download as CSV\". Signed in as admin, the page answers 200 and holds &lt;a class=\"button\" href=\"/api/reports/returns.csv\">Download as CSV&lt;/a> above the table, with and without returns.",
       "by": "live",
       "answered": [
         200
@@ -55,19 +68,19 @@
       "by": "live",
       "answered": [
         200,
-        401,
-        403
+        403,
+        401
       ]
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires the f​ixed header line. The first line of the answer is code,name,unopened,damaged,refunds.",
+      "evidence": "Requires the f​ixed header line. The 200 answer starts with code,name,unopened,damaged,refunds.",
       "by": "live",
       "answered": [
         200,
-        401,
-        403
+        403,
+        401
       ]
     },
     {
@@ -77,8 +90,8 @@
       "by": "live",
       "answered": [
         200,
-        401,
-        403
+        403,
+        401
       ]
     },
     {
@@ -88,8 +101,8 @@
       "by": "live",
       "answered": [
         200,
-        401,
-        403
+        403,
+        401
       ]
     },
     {
@@ -101,12 +114,12 @@
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires the orders export's quoting. Live, a name with a comma and quotes came out as \"Bolt, \"\"large\"\" M6\", and a name with a line break came out in quotes. The quoting options equal those in src/orders/csv.ts:18-23, and the AC7 test also covers a lone CR.",
+      "evidence": "Requires the orders export's quoting. Live, a name with a comma and quotes came out as \"Bolt, \"\"large\"\" M6\", and a name with a line break came out in quotes. The options equal those in src/orders/csv.ts:18-23, and the AC7 test also covers a lone CR.",
       "by": "live",
       "answered": [
         200,
-        401,
-        403
+        403,
+        401
       ]
     },
     {
@@ -116,8 +129,8 @@
       "by": "live",
       "answered": [
         200,
-        401,
-        403
+        403,
+        401
       ]
     },
     {
@@ -127,8 +140,8 @@
       "by": "live",
       "answered": [
         200,
-        401,
-        403
+        403,
+        401
       ]
     },
     {
@@ -138,8 +151,8 @@
       "by": "live",
       "answered": [
         200,
-        401,
-        403
+        403,
+        401
       ]
     },
     {
@@ -149,16 +162,16 @@
       "by": "live",
       "answered": [
         200,
-        401,
-        403
+        403,
+        401
       ]
     }
   ],
   "load": {
     "needed": true,
-    "why": "The change only reads and writes nothing, but each download recomputes the report over all returns, so many downloads at once were tried.",
+    "why": "The download writes nothing, but each one recomputes the report over all returns, so many downloads at once were tried.",
     "by": "burst",
-    "evidence": "50 downloads at once: all 200, slowest 146 ms, median 122 ms. The ready URL took at most 89 ms during the burst (one probe). The review database held only two returns, so a very large history was not measured."
+    "evidence": "50 downloads at once: all 200, slowest 143 ms, median 129 ms. The ready URL took at most 99 ms during the burst (one probe). The review database held only two returns, so a very large history was not measured."
   },
   "prSha": "961bb64c8d753a55ac610b51aa9a4f7bbf79d9afc4f14bb64374dea452560b25"
 }
