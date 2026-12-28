@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "The advisor is rate-limited.",
+    "summary": "",
+    "at": "2026-12-28T06:21:59.512Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Design is correct and complete. Added two test notes: set pieces in the exportRow helper by hand, and make the documentation check include pieces.",
+    "at": "2026-12-28T06:22:24.017Z",
+    "verdict": "approve"
+  }
+]
