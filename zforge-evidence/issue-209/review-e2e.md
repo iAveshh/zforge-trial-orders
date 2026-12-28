@@ -1,12 +1,12 @@
-# End to end
+# End to end checks
 
-All four criteria passed on the running app, signed in as the made-up admin account. Each check read the stock report with `GET /reports/stock`.
+The out-of-stock number is wrong when a product's stock is only in a second warehouse. One criterion passed and three failed.
 
-- **Criterion 1: pass.** With four products, two of them empty, the page said `4 products, 2 out of stock` above the table.
-- **Criterion 2: pass.** With one product holding 3 pieces, the page said `1 product, 0 out of stock`.
-- **Criterion 3: pass.** Empty products with reorder levels 0 and 5 were both counted. A product with 1 piece left and a "Low stock" mark was not.
-- **Criterion 4: pass.** Before any product was added, the page said `0 products, 0 out of stock`.
+All checks used `GET /reports/stock`, signed in as the review admin. Every answer was 200. No screenshots were taken.
 
-Rights: a customer account still gets 403 on this page.
+- Criterion 1: **fail**. The line is above the table. It read `2 products, 2 out of stock`, but only one row had Total 0.
+- Criterion 2: **fail**. One product had Main 0, North 4, Total 4. The line read `1 product, 1 out of stock`, not `1 product, 0 out of stock`.
+- Criterion 3: **fail**. The product with Total 4 was counted as out of stock. The product with Total 0 and reorder level 5 was counted correctly.
+- Criterion 4: **pass**. Before any product was added, the line read `0 products, 0 out of stock`.
 
-Not checked: how the line looks in a browser. The screenshot command cannot sign in, so `review-e2e-1.png` shows only the sign-in page. The criteria were checked on the page's HTML instead.
+Setup: added a second warehouse (North), product RV-1 with 4 pieces in North only, then product RV-2 with no stock.
