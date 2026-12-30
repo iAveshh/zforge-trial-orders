@@ -44,7 +44,7 @@ describe('migration 024 customer_note', () => {
     await insertWithoutNote('Before');
 
     copyUpTo(24);
-    expect(await migrate(db.pool, folder)).toEqual(['024_customer_note.sql']);
+    expect(await migrate(db.pool, folder)).toEqual(['031_customer_note.sql']);
     await insertWithoutNote('After');
 
     const rows = (await db.pool.query('SELECT name, note FROM customers ORDER BY id')).rows;
