@@ -3,18 +3,18 @@
   "codeSig": "16cb59a21613a3a70a4bd65e57b19dffeee4eaeea8d8609757c51c6db2712383",
   "at": "2026-12-30T11:06:22.004Z",
   "depth": "balanced",
-  "restarts": 0,
+  "restarts": 1,
   "findings": [
     {
       "id": "f-order-pages-order",
       "severity": "medium",
       "file": "src/products/store.ts",
+      "line": 64,
       "title": "The order and price-list pages now list products by place, against the owner's answer",
       "body": "The owner chose to keep the product pickers on the order and price-list pages in code order. This change sorts every product list by storage place, so those two pages show products in a new order. The product list and the API keep the place order the spec asks for.",
-      "status": "open",
       "suggestion": "Give listProducts an option that picks the sort, or add a separate code-order query for the order page and the price-list page. Keep place order for the product list and GET /api/products. Add a test that the order page and the price-list page keep code order.",
+      "status": "open",
       "evidence": "src/products/store.ts:64: const order = `ORDER BY place = '', place COLLATE \"C\", code`; used by listProducts, which src/orders/routes.ts:193 and src/price-lists/routes.ts:61 call with no option.",
-      "line": 64,
       "raisedRound": 2
     }
   ],
@@ -26,8 +26,8 @@
       "title": "Should the order and price-list pages also list products by storage place?",
       "body": "On zforge-evidence/issue-223/spec.md (not a file this change touches):\n\nThe order page's product picker and the price-list page now list products by storage place, then code, not by code. The spec only names the product list, so this side effect is not settled.\n- **a)** Accept it: the pickers follow the walk through the store, and the spec note is updated to say so.\n- **b)** Keep these two pages in code order. The change waits for that.",
       "status": "open",
-      "outside": true,
       "evidence": "src/orders/routes.ts:193 and src/price-lists/routes.ts:61 call listProducts, and listProducts now runs ORDER BY place = '', place COLLATE \"C\", code (src/products/store.ts:64).",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -36,8 +36,8 @@
       "file": "PR description",
       "title": "The description advises renumbering the migration to 026, which the spec does not ask for",
       "body": "The description says a run asked for 026 and that the branch looks behind, then advises a rename before merge. The spec keeps 024 and renumbers only if another change takes 024 first. Nothing in this review shows 024 is taken: db/migrations has no 026 and the only 02x file for this change is 024.",
-      "status": "open",
       "suggestion": "Replace the renumbering advice with the spec's rule: keep 024 unless another change has taken it when this change merges.",
+      "status": "open",
       "evidence": "zforge-evidence/issue-223/pr.md, 'Risk and rollback': 'Before merge, rebase onto the default branch and renumber to 026'. zforge-evidence/issue-223/spec.md, Design: 'If another change takes number 024 first, zforge renumbers this file.'",
       "raisedRound": 1
     }
@@ -120,6 +120,7 @@
       "by": "test"
     }
   ],
+  "prSha": "a5e5a2ae8469cb50e38772175736d5b2780adebe5f77e378069935e33644916c",
   "load": {
     "needed": true,
     "why": "the write path adds a column to the product insert, which runs in one transaction with the stock row and a unique code",
@@ -127,7 +128,6 @@
     "evidence": "src/products/store.ts:161-195: one transaction; INSERT ... ON CONFLICT (code) DO NOTHING, so two identical creates give one row and a 409 code_taken; the new place column is a plain value with no lock. No burst was sent: while signed out, every POST /api/products answers 401 before the write, so a burst would not reach the insert."
   },
   "dismissReadTo": 8218131486,
-  "prSha": "a5e5a2ae8469cb50e38772175736d5b2780adebe5f77e378069935e33644916c",
   "inputsSha": "403cfb341d3333d61d09e063039df85b465d517667e21678f49686c7087c2dd1",
   "answersSeen": {
     "d-order-pages": "2026-12-30T11:04:33.000Z"

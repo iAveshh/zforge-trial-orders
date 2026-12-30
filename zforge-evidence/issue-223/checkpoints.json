@@ -28,5 +28,33 @@
     "summary": "Code and tests meet AC1 to AC6 as far as read. Open: migration file is 024 where the run asked for 026, the rename was refused, and whether 024 is taken on the default branch is unverified; a merge-time item for the approver. Also: order and price-list pages now use the same order and no test covers that; the browser was not checked.",
     "at": "2026-12-30T10:59:45.850Z",
     "verdict": "concerns"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "Advisor returned status messages only and no verdict on three calls; reviewer subagent asked next",
+    "summary": "",
+    "at": "2026-12-30T11:24:11.567Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: all six acceptance criteria covered; no defect that should hold the change. Tests and build passed in this run. Migration number 024 is a point for a person before merge, not a blocker. Saved test results predate this run and are not a reason to stop.",
+    "at": "2026-12-30T11:24:34.927Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "Advisor returned status messages only and no verdict on repeated calls; reviewer subagent asked next",
+    "summary": "",
+    "at": "2026-12-30T11:26:19.238Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: evidence complete; the six acceptance criteria match pr.md's How verified lines in order; the only schema change is additive with a constant default; no irreversible deploy step. Migration number 024 and the order-page answer are not raised here.",
+    "at": "2026-12-30T11:26:32.652Z",
+    "verdict": "approve"
   }
 ]

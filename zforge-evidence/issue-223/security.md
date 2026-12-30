@@ -1,14 +1,10 @@
 # Security review: storage place of a product
 
-Scan performed. The diff against main was read by hand (migration, store, routes, docs and tests). Results:
+Scan performed. I read the diff against the main branch by hand. Result: no security defect found.
 
-- Injection: the place is passed to SQL as a bound parameter. The sort order in the list is a fixed text with no user input. Result: no injection path.
-- Output escaping: the page prints the place through the same escaped HTML template as the other product fields. Result: no script injection path.
-- Input checks: the place is trimmed and refused above 20 characters, and text with a zero byte is refused. Result: as specified.
-- Authorization and authentication: no route was added or changed, and no access check was changed. The only change on the page is one more column. Result: no change to who can read or add products.
-- Secrets, tokens and logging: no secret, token or environment value is in the diff, and nothing new is logged. Result: nothing to report.
-- Dependencies: no package file changed. Result: no new dependency.
-- Unsafe deserialization and command execution: none added. Result: nothing to report.
-- Database change: the migration adds a column with a default and changes no existing data. Result: low risk, and rollback is described in the spec.
-
-Nothing was found that needs a fix.
+- Injection: the place is stored and read through bound query values. The sort clause is a fixed text with no user input. The place is printed on the products page through the same escaped template as the other fields. Result: no injection path.
+- Authorization and authentication: no access check, session or sign-in code changed. The route files `src/products/routes.ts` and `src/orders/routes.ts` changed only for the new column and the sort argument. Adding a product stays an admin and staff action; the existing test that answers 403 to a customer on every data-changing route still covers it. Result: unchanged.
+- Secrets: no secret, token, password or environment value is added, printed or logged by the change. Result: none found.
+- Dependencies: no package file changed, so no new dependency. Result: none.
+- Unsafe deserialization and command execution: the change adds none. The place is read as plain text, trimmed and limited to 20 characters. Result: none.
+- Data exposure: the place is shown to anyone who can already see the product. It adds no new field of private data. Result: no new exposure.
