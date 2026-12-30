@@ -60,7 +60,9 @@ export function readProduct(fields: Fields): NewProduct {
 /** The products whose name or code contains the text, ignoring case. An empty text returns all. */
 export async function listProducts(pool: pg.Pool, search = ''): Promise<Product[]> {
   const filter = search ? 'WHERE strpos(lower(name), lower($1)) > 0 OR strpos(lower(code), lower($1)) > 0' : '';
-  return (await pool.query(`SELECT ${COLUMNS} FROM ${FROM} ${filter} ORDER BY code`, search ? [search] : [])).rows;
+  // Products with no place come last; the place is compared as bytes, so the order does not depend on the locale.
+  const order = `ORDER BY place = '', place COLLATE "C", code`;
+  return (await pool.query(`SELECT ${COLUMNS} FROM ${FROM} ${filter} ${order}`, search ? [search] : [])).rows;
 }
 
 /** The number of all products. */

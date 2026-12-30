@@ -62,3 +62,24 @@ describe('product answers show the storage place', () => {
     expect(scanned.json.place).toBe('C-12');
   });
 });
+
+describe('product list order', () => {
+  // Code order (A, B, Y, Z) differs from place order (A-03-2, A-10, B-01, then none).
+  beforeAll(async () => {
+    expect((await add('ORD-Z', { place: 'A-10' })).status).toBe(201);
+    expect((await add('ORD-Y', { place: 'A-03-2' })).status).toBe(201);
+    expect((await add('ORD-A')).status).toBe(201);
+    expect((await add('ORD-B', { place: 'B-01' })).status).toBe(201);
+  });
+
+  const ordCodes = async (path: string) =>
+    ((await app.get(path)).json.products as { code: string }[]).map((product) => product.code).filter((code) => code.startsWith('ORD-'));
+
+  it('lists by place, then by code, with the unplaced products last', async () => {
+    expect(await ordCodes('/api/products')).toEqual(['ORD-Y', 'ORD-Z', 'ORD-B', 'ORD-A']);
+  });
+
+  it('keeps the same order in the search answer', async () => {
+    expect(await ordCodes('/api/products?q=ORD-')).toEqual(['ORD-Y', 'ORD-Z', 'ORD-B', 'ORD-A']);
+  });
+});
