@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "advisor tool is rate-limited; it reported that it cannot be used again this turn",
+    "summary": "",
+    "at": "2026-12-30T10:13:21.473Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer raised: contradiction on staff API (now no JSON answer carries the note); shared column list leak (note read via separate functions); customer-reachable routes audit (listed in Design and tests); length unit stated; migration number 024 confirmed. Spec updated to match.",
+    "at": "2026-12-30T10:13:49.871Z",
+    "verdict": "concerns"
+  }
+]
