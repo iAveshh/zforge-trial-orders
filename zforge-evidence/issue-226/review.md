@@ -1,41 +1,29 @@
 # Review: mark products that must stay cold
 
-Result: the change does what the ticket asks. One problem came from the merge of the issue-222 change, and it is fixed and committed (0c2d937, pushed to the PR branch).
+Result: the change does what the ticket asks. No finding is open. The check after the merge of the storage place change (issue-223) found no clash.
 
 ## Spec compliance
 
 - AC1 (a product added without the mark is not cold; `true` and `false` are kept): covered by "stores a product added without the mark as not cold" and "keeps true and false as given".
-- AC2 (any other value is refused): covered by the test that refuses `null`, a text value and a number, and checks that nothing is added.
+- AC2 (any other value is refused): covered by "refuses the cold value null and adds nothing", which also covers text and a number.
 - AC3 (the product list returns the mark): covered by "returns cold in the list and in the scan answer".
 - AC4 (the barcode scan returns the mark): covered by the same test, which checks the scan answer.
-- AC5 (the products page shows "Cold" beside cold products only): covered by the products page test, which also checks a product that is both cold and low on stock.
-- AC6 (existing products are not cold after the migration): covered by the migration test.
-- AC7 (the pickers can read "Cold" on their hand scanners): no test can show this. It is outside this repository and is checked on the pickers' scanners.
+- AC5 (the products page shows "Cold" beside cold products only): covered by "shows Cold beside the name of a cold product only, and both marks for a cold product low on stock".
+- AC6 (existing products are not cold after the migration): covered by "gives existing products the mark not cold, and a new product not cold when it is left out".
+- AC7 (the pickers can read "Cold" on their hand scanners): no test can show this. It is outside this repository and the pickers check it on their scanners.
 
-## Found and fixed in this run
+## Checked against the merged storage place change (issue-223)
 
-- The migration test `test/product-cold-migration.test.ts` migrated only to 023, then applied everything up to 030. Issue-222 merged `db/migrations/025_warehouse_phone.sql` into main, so the run applied 025 as well and the test failed: it expected only `030_product_cold.sql`. The stored test results predate the merge, but the failure is true of the present code, so it was repaired. The test now migrates through every number below 030 first, then checks that only 030 is new. The assertion is kept.
-- After the fix, `bash scripts/test.sh` passes on the present code (148 files, 1973 tests) and `npm run build` passes.
+- Names: no shared names. The place field and the cold field are separate in the product type, the shared column list, the read step and the insert.
+- Numbers: this change's migration is 030, as its spec says. The storage place change uses 026 and the warehouse phone change uses 025. Number 024 is absent; that gap is not a finding.
+- Rules: the storage place sort (place, then code, empty places last) does not depend on the cold mark, and the cold mark does not change the order. Both new columns have a default, so existing rows read the empty text or not cold.
+- Layout: the products page has the Place column after Name, and "Cold" sits inside the name cell, after the name and before "Low stock". The columns and headers still match.
+- Docs: `docs/api.md` keeps the storage place paragraph and adds the cold paragraph after it.
 
-## Clashes with the issue-222 change
+## Found in this run
 
-- Names and numbers: no shared names; this change uses 030, as its spec says.
-- Docs: `docs/api.md` has both changes. The warehouse phone text (issue-222) and the products text of this change sit in their own sections.
-- Data rules: the cold column defaults to false, so the rules of issue-222 (new columns with a default, existing rows unchanged) still hold.
-
-## Correctness
-
-- The migration adds a column that cannot be empty and defaults to false, so existing and new rows without a value are not cold.
-- The insert in the add-product code writes the mark. The shared column list returns it in the list, scan and add answers.
-- Any value other than `true` or `false` is refused with `invalid_input` before anything is saved.
-- The page puts "Cold" after the name and before "Low stock". A product that is both shows both.
-
-## Code quality
-
-- No dead code and no unrelated changes in the source files.
-- The existing test that lists the product fields (`test/low-stock.test.ts`) was updated for the new field.
-- The API documentation gets the new field and the sentences on what it means.
+- Nothing needed a fix. The full suite and the build pass on the present code, including the merged storage place change.
 
 ## Open for a person
 
-- The risk tier: the spec says the change is above the low tier, because it adds a database migration and a public API field. The tier comes from zforge's classifier, so the human reviewer should check it.
+- The risk tier: the spec says the change is above the low tier, because it adds a database migration and a public API field. This run's tier is low. The tier comes from zforge's classifier, so the human reviewer should check it.

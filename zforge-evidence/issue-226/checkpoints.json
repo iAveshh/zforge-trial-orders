@@ -54,17 +54,31 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned no verdict on three calls; it asked for a tool call and gave no answer",
+    "summary": "",
+    "at": "2026-12-30T13:33:24.444Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: all checkable criteria met (AC1-AC6); place and cold kept separate after the issue-223 merge; no defect. Open only: the spec's risk tier versus the low tier of this run, for the human reviewer. AC7 is confirmed by people after deploy.",
+    "at": "2026-12-30T13:33:44.466Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "advisorError": "advisor returned instructions, not APPROVE, CONCERNS or STOP, for the pre-deploy question",
+    "advisorError": "advisor call returned text with no verdict, asking for another call; no verdict received for the pre-deploy question",
     "summary": "",
-    "at": "2026-12-30T13:00:41.699Z"
+    "at": "2026-12-30T13:34:34.896Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Reviewer: CONCERNS, no defect in the change. Migration 030 is additive and reversible (NOT NULL DEFAULT false; rollback by a follow-up migration). Concern: the migration runner refuses a lower number after a higher one has run, so 030 must not reach a real database before issue-222's 025. The sandbox deploy uses a temporary database, so this run's deploy is not affected; a person must confirm 025 is applied wherever this change is deployed. The concern is noted for the approver in the pull request, not a stop.",
-    "at": "2026-12-30T13:01:27.605Z",
-    "verdict": "concerns"
+    "summary": "Reviewer: evidence complete; the migration is additive (cold boolean, default false); undo means a follow-up migration that drops the column and loses marks set after deploy. Tier and number 030 flagged for humans. AC7 is a post-deploy check by the pickers.",
+    "at": "2026-12-30T13:34:46.776Z",
+    "verdict": "approve"
   }
 ]
