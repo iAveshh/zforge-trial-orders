@@ -1,15 +1,14 @@
 # Security review: mark products that must stay cold
 
-Scan performed.
+Scan performed by reading the diff against the main branch by hand. Each item below was examined:
 
-Diff examined: the migration, the product store, the products page line, the API documentation and the tests, against the base branch.
+- Injection: the new mark is written with a parameter in the insert (`$8`), not in the text of the query. The shared column list adds the column name only. Result: no injection path added.
+- Input checks: the mark accepts only `true`, `false`, or nothing (which means false). Any other value, including `null`, a text value or a number, is refused with `invalid_input`. Result: no weaker input check than before.
+- Authorization and authentication: the routes that add products and scan barcodes are unchanged. The only route edit is the products page line, inside the existing page. Result: no change to who may do what.
+- Output and cross-site scripting: the "Cold" word is fixed text in the page template; product names are still escaped as before. Result: nothing new is shown unescaped.
+- Secrets in code or logs: none added. The test output holds no tokens or environment values. Result: nothing to remove.
+- Dependencies: no change to dependency files in the diff. Result: no new packages.
+- Unsafe deserialization and command execution: none added. Result: nothing to check further.
+- Data: the migration adds one column with a fixed default and changes no existing rows beyond that. Rollback is described in the pull request.
 
-- Injection: the new column is written with a bound parameter (`$8`), not by joining text into SQL. The page prints the name and the "Cold" word through the escaped page template. Result: no injection path found.
-- Access control (who may call each path): the access rules for each path are unchanged; the diff touches no access check. The new field is read only through the existing add route and existing product answers. Result: no change in who can do what.
-- Authentication: no sign-in, session or token code is changed. Result: nothing to report.
-- Secrets: the diff contains no keys, tokens, passwords or environment values. Result: none found.
-- Dependencies: no package file is changed, so no new packages are added. Result: no change.
-- Unsafe deserialization or command execution: the new field accepts only true or false; anything else is refused before the save. No data is run as code or as a command. Result: none found.
-- Data exposure: the field is a plain yes or no; it reveals no personal or secret data. Result: none found.
-
-Conclusion: no security finding in this change.
+Result: no security finding.
