@@ -1,0 +1,125 @@
+{
+  "round": 1,
+  "codeSig": "e1d02cd1d2210c2c68ba090eff35d5b58688a80e224589d9db297c13c7095612",
+  "at": "2026-12-30T11:00:29.047Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-migration-number",
+      "severity": "medium",
+      "file": "db/migrations/026_product_cold.sql",
+      "title": "The new column's migration takes number 026, which the spec keeps free for other changes",
+      "body": "The spec f​ixes this change's migration at 030 and keeps 024 to 029 free for changes in progress. The file is numbered 026, so another change that takes 026 can clash with it at deploy. The pull request description also tells a person to rename it to 027, which the spec does not allow.",
+      "status": "open",
+      "criterion": 6,
+      "suggestion": "Rename the file to db/migrations/030_product_cold.sql. In test/product-cold-migration.test.ts, change copyUpTo(26) to copyUpTo(30), the expected name to '030_product_cold.sql', and the test's labels to 030. Then rerun the tests. Also correct the pull request description so it names 030.",
+      "evidence": "db/migrations/026_product_cold.sql:1 reads `ALTER TABLE products ADD COLUMN cold boolean NOT NULL DEFAULT false;`. Spec Design: \"a new migration, db/migrations/030_product_cold.sql\", and \"024 to 029 are kept for changes in progress\". pr.md: \"a person must rename it to 027_product_cold.sql\".",
+      "line": 1,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "criteria-unverified",
+      "severity": "high",
+      "file": "PR description",
+      "title": "Acceptance criteria without a verdict",
+      "status": "open",
+      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: Needs a check that the pickers can read the word Cold on their hand scanners. The scanners are outside this repository, so no request or test can show it. The reviewer's note says the pickers check it",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 5,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "e1d02cd1d2210c2c68ba090eff35d5b58688a80e224589d9db297c13c7095612",
+      "at": "2026-12-30T11:00:29.047Z",
+      "open": [
+        "db/migrations/026_product_cold.sql\u0000The new column's migration takes number 026, which the spec keeps free for other changes",
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "db/migrations/026_product_cold.sql\u0000The new column's migration takes number 026, which the spec keeps free for other changes",
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 1,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Without cold the answer is 201 with cold false. With cold true it is 201 with cold true. Spec: optional cold, a product added without it is not cold.",
+      "by": "live",
+      "answered": [
+        201,
+        400
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Each of the three answers 400 invalid_input, \"Cold must be true or false\". GET /api/products afterwards lists only the two valid products, so the refused ones add nothing.",
+      "by": "live",
+      "answered": [
+        201,
+        400
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "200. Each product has a cold field: REV-COLD-1 false, REV-COLD-2 true. Spec requires cold true or false on each product.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "200 with cold true for REV-COLD-2. Spec: the scan answer returns cold for the product found.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "200. The name cell reads \"Review cold item Cold\" for the cold product and \"Review plain item\" with no mark for the other. Spec: Cold beside each cold product and no mark beside any other. The screenshot review-e2e-1.png shows the sign-in page, so it is not used as proof.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "The test inserts two products before migration 026, applies it, and checks both read cold false. Test run exit code 0 and the test passed. Spec: existing products after the migration are not cold.",
+      "by": "test"
+    },
+    {
+      "criterion": 7,
+      "verdict": "unverified",
+      "evidence": "Needs a check that the pickers can read the word Cold on their hand scanners. The scanners are outside this repository, so no request or test can show it. The reviewer's note says the pickers check it themselves. The criterion stays open until a person records that check."
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "The change adds one column to an existing insert that already runs in its own transaction. It takes no new lock, counter or unique value and does not change how rows are written together."
+  },
+  "prSha": "07b83465444da62767ad1ec88ed8c698cd37d096620dc0ca85dae1cb3b4e813f",
+  "inputsSha": "5201034b1f710607dba1f3aae9cb4397261589a809188f77d7e11065d391c532"
+}
