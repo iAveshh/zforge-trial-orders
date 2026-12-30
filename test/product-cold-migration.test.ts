@@ -30,7 +30,7 @@ function copyUpTo(last: number): void {
   }
 }
 
-describe('migration 026 product_cold', () => {
+describe('migration 030 product_cold', () => {
   it('gives existing products the mark not cold, and a new product not cold when it is left out', async () => {
     copyUpTo(23);
     await migrate(db.pool, folder);
@@ -39,8 +39,8 @@ describe('migration 026 product_cold', () => {
        VALUES ('OLD-1', 'Old', 1, 0, 0, 0), ('OLD-2', 'Older', 1, 0, 0, 0)`,
     );
 
-    copyUpTo(26);
-    expect(await migrate(db.pool, folder)).toEqual(['026_product_cold.sql']);
+    copyUpTo(30);
+    expect(await migrate(db.pool, folder)).toEqual(['030_product_cold.sql']);
     expect((await db.pool.query('SELECT cold FROM products ORDER BY code')).rows).toEqual([
       { cold: false },
       { cold: false },
