@@ -1,0 +1,11 @@
+{
+  "zforgeVersion": "2.2.0",
+  "harness": "claude-code",
+  "auth": "claude-licence",
+  "model": "claude-sonnet-5-6",
+  "tier": "low",
+  "gates": [
+    "spec"
+  ],
+  "docStandard": 2
+}

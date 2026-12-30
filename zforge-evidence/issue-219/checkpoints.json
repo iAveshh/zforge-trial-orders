@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Approve: the spec fits the ticket and nothing blocks. Applied the one optional trim: removed an unneeded sentence about ticket instructions under Risks and rollback.",
+    "at": "2026-12-30T00:07:54.576Z",
+    "verdict": "approve"
+  }
+]
