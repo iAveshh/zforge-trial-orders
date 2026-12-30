@@ -448,6 +448,34 @@ stamped_comment() {
   comment "<!-- zforge:stamped spec=${r[0]} plan=${r[1]} ticket=${r[2]} -->
 $text"
 }
+# Adds to the prompt of stage $1 the next free number and what zforge renamed (numbers note); without numberedFiles, or
+# when anything fails, nothing. No command substitution around fetch_tip: it makes $FR anew.
+numbers_note() {
+  local note=""
+  case "$1" in draft-plan | build | verify | ai-review) ;; *) return 0 ;; esac
+  grep -q numberedFiles "$ZFORGE_CONFIG" || return 0
+  { fetch_tip && base_full && note="$(tcli numbers note --git-dir "$FR" --tip "$RTIP" --base "$BASE_SHA" --change "$ID" --stage "$1" --repo "$GITHUB_REPOSITORY" --config "$ZFORGE_CONFIG")"; } \
+    || { echo "::warning::the numbered files could not be read for the prompt"; note=""; }
+  ZFORGE_PROMPT+="$note"
+}
+# Before a deploy (numbers deploy): numbered files are looked at once more, and the record that this deploy begins is
+# pushed on top of DEPLOY_TIP, which stays the commit that is deployed. It needs GitHub: before net_open_for_deploy.
+numbers_begin() {
+  local r="" c
+  grep -q numberedFiles "$ZFORGE_CONFIG" || return 0
+  if fetch_tip && [ "$RTIP" = "$DEPLOY_TIP" ] && base_full     && r="$(tcli numbers deploy --git-dir "$FR" --tip "$DEPLOY_TIP" --change "$ID" --default-branch "$DEFAULT_BRANCH" --repo "$GITHUB_REPOSITORY" --pr "$PR" --config "$ZFORGE_CONFIG")"; then
+    case "$r" in
+      none) return 0 ;;
+      stop) COMMENTED=1; return 1 ;;
+      "began "*)
+        c="${r#began }"
+        [[ "$c" =~ ^[0-9a-f]{40}$ ]] && tgit fetch -q --no-tags "$FR" "$c" && tgit update-ref "refs/remotes/origin/zforge/$ID" "$c" && tgit reset -q --mixed "$c" && return 0
+        ;;
+    esac
+  fi
+  stopped "the numbers of its files could not be checked, so nothing was deployed" "$(try_again)" "[run log]($RUN_URL)"
+  return 1
+}
 # A reviewer's STOP in checkpoints.json (checkpoint stops) holds back the step $1 (plan, build or done): returns 0 then,
 # its comment posted once; 1 when none holds. A person's /dismiss stop read here is persisted. A failed check holds back
 # and is not run again (CKPT_FAILED); PR_AT then names no state.
@@ -522,7 +550,7 @@ ROAD_ARGS=()
 ROAD_STOP=""
 ROAD_DIFF=""
 ROAD_FORMAT=""
-HANDLED_WHY="a commit pushed during the run carries a line that only zforge's own commits may carry (Zforge-Command-Handled, Zforge-Ticket-Sig, Zforge-Usage-Limit, Zforge-Fix-Unanswered, Zforge-Fix-Answer or Zforge-Road)"
+HANDLED_WHY="a commit pushed during the run carries a line that only zforge's own commits may carry (Zforge-Command-Handled, Zforge-Ticket-Sig, Zforge-Usage-Limit, Zforge-Fix-Unanswered, Zforge-Fix-Answer, Zforge-Road, Zforge-Deploy-Began or Zforge-Renumbered)"
 # The newest commit of zforge at $1 or before it with a line that matches $2 (format $3).
 road_commit_with() {
   fgit log -E --all-match --topo-order -1 --format="$3" --grep="$(own_re)" --grep="$2" "$1" --not "$BASE_SHA"
@@ -669,10 +697,12 @@ road_over() {
 # Stage verify on the short road: zforge's tests and the evidence check alone. 0: verified, next pass; 1: the verify agent
 # runs in this pass (red tests, incomplete evidence, or nothing that can be recorded); 2: the records could not be saved.
 short_verify() {
-  local attempt pok="" raced=""
+  local attempt pok="" raced="" stage=verify
   TESTS_RAN="" TESTED_SIG="" SYNC_FAILED="" FMT_COMMITTED="" SHORT_SAVED=""
   sync_to_pushed || return 1
-  [ -z "$DISCARDED" ] || side_comment "$(discarded_note)"
+  # What the build pass and zforge's tests left is no news; a fix run reports nothing itself (AGENT_UNSEEN).
+  [ -z "${AGENT_UNSEEN:-}" ] || [ -z "$DISCARDED" ] || side_comment "$(discarded_note)"
+  AGENT_UNSEEN=""
   # A format commit here voids nothing: no review was made before it. ROAD_FORMAT: set where there is a format step.
   [ -z "${ROAD_FORMAT:-}" ] || "$ROAD_FORMAT"
   tested_code
@@ -1096,6 +1126,11 @@ compute_facts() {
   if [ -n "${TICKET_CHANGED_AT:-}" ]; then args+=(--ticket-changed-at "$TICKET_CHANGED_AT"); fi
   # The tip's CODE SIG: an AI review record counts only for the code it reviewed (AI review on: FX_AI).
   if [ -n "$FX_AI" ] && [[ "$TIP_CODE" =~ ^[0-9a-f]{64}$ ]]; then args+=(--code "$TIP_CODE"); fi
+  # The branch for what a person accepted (stillAccepted); fetched again when a push since emptied the fresh repo.
+  if [ -n "$FX_AI" ] && [ -n "${TIP_SHA:-}" ]; then
+    fgit cat-file -e "$TIP_SHA^{commit}" 2> /dev/null || { base_full && fgit fetch -q --no-tags "$ORIGIN_URL" "$TIP_SHA"; } 2> /dev/null || true
+    args+=(--git-dir "$FR" --tip "$TIP_SHA")
+  fi
   FACTS="$(tcli facts "${args[@]}")" || { facts_failed; exit 1; }
   ZFORGE_ROAD="$(node -e 'const r=JSON.parse(process.argv[1]).road?.road;process.stdout.write(["short","over","full"].includes(r)?r:"normal")' "$FACTS")" || exit 1
   export ZFORGE_ROAD
@@ -1201,14 +1236,17 @@ persist_evidence() {
     PERSIST_FORGED=1
     vcode=none
   elif [ "$ref" != "$base" ]; then
-    if ! n="$(fgit log --format=%B "$ref..$base" --not "$BASE_SHA")" || grep -q '^Zforge-Verified-Code' <<< "$n"; then
+    # While conflicts are solved, the commits under the marker merge are zforge's own (a renaming among them). Without
+    # the marker the range cannot be read.
+    [ -z "${RESOLVING:-}" ] || resolve_marker || true
+    if ! n="$(fgit log --format=%B "$ref..$base" --not "$BASE_SHA" ${RESOLVING:+"$RESOLVE_AT"})" || grep -q '^Zforge-Verified-Code' <<< "$n"; then
       PERSIST_FORGED=1
       vcode=none
     fi
     # I2: a commit pushed during an agent run that carries a Zforge-Command-Handled, -Ticket-Sig, -Usage-Limit, -Fix-Unanswered or -Fix-Answer line (only
     # zforge writes them; zforge run refuses them too) fails the persist, and the run is rewound.
-    if [ -z "${LOCAL_MODE:-}" ] && grep -Eq '^Zforge-(Command-Handled|Ticket-Sig|Usage-Limit|Fix-Unanswered|Fix-Answer|Road):' <<< "${n:-}"; then
-      echo "::error::a commit pushed during the run carries a Zforge-Command-Handled, Zforge-Ticket-Sig, Zforge-Usage-Limit, Zforge-Fix-Unanswered, Zforge-Fix-Answer or Zforge-Road line"
+    if [ -z "${LOCAL_MODE:-}" ] && grep -Eq '^Zforge-(Command-Handled|Ticket-Sig|Usage-Limit|Fix-Unanswered|Fix-Answer|Road|Deploy-Began|Renumbered):' <<< "${n:-}"; then
+      echo "::error::a commit pushed during the run carries a Zforge-Command-Handled, Zforge-Ticket-Sig, Zforge-Usage-Limit, Zforge-Fix-Unanswered, Zforge-Fix-Answer, Zforge-Road, Zforge-Deploy-Began or Zforge-Renumbered line"
       PERSIST_HANDLED=1
       return 1
     fi
@@ -1603,6 +1641,7 @@ step_words() {
   esac
 }
 comment() {
+  [ -n "$1" ] || return 0
   COMMENTED=1
   # To the log too: before the spec's pull request exists there is nowhere else to say why the run stopped.
   local m="${1//[$'\r\n']/ }"
