@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Checked callers of NewProduct: place is optional on NewProduct so seed and test literals compile. Page shows place as a read-only column. Ordering pinned with COLLATE C. readText enforces max 20 after trim. All six criteria get tests. Spec re-stored.",
+    "at": "2026-12-30T10:12:54.542Z",
+    "verdict": "concerns"
+  }
+]
