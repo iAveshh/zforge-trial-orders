@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { importCustomers, readCustomerCsv } from '../src/customers/import.js';
+import { routeList } from './helpers/access.js';
 import { startApp, type TestApp } from './helpers/app.js';
 import { CUSTOMER } from './helpers/fixtures.js';
 
@@ -84,5 +86,62 @@ describe('the note on the customer page', () => {
     expect(answer.text).toContain('Not found');
     const result = await app.db.pool.query("SELECT count(*)::int AS n FROM customers WHERE note = 'Ghost note 225'");
     expect(result.rows[0].n).toBe(0);
+  });
+});
+
+describe('the customer note stays out of lists, answers, exports and the import', () => {
+  const MARKER = 'Holder note 225';
+  let holderId: number;
+
+  beforeAll(async () => {
+    const holder = (await app.post('/api/customers', { ...CUSTOMER, name: 'Note Holder', email: 'note.holder@example.com' }))
+      .json;
+    holderId = holder.id;
+    expect((await app.form(`/customers/${holderId}/note`, { note: MARKER })).status).toBe(303);
+  });
+
+  it('shows the note on the customer page and in no other GET answer', async () => {
+    const failures: string[] = [];
+    for (const route of routeList()) {
+      if (route.method !== 'GET') continue;
+      const path = route.path.replace(/:\w+/g, String(holderId));
+      const answer = await app.get(path);
+      const shows = answer.text.includes(MARKER);
+      if (route.path === '/customers/:id') {
+        if (!shows) failures.push(`GET ${path} does not show the note`);
+      } else if (shows) {
+        failures.push(`GET ${path} shows the note`);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it('leaves the note out of the customer answers of add and price list', async () => {
+    const added = await app.post('/api/customers', { ...CUSTOMER, name: 'Plain Add', email: 'plain.add@example.com' });
+    expect(added.status).toBe(201);
+    expect(JSON.stringify(added.json)).not.toContain(MARKER);
+    const priced = await app.post(`/api/customers/${holderId}/price-list`, { priceListId: null });
+    expect(priced.status).toBe(200);
+    expect(JSON.stringify(priced.json)).not.toContain(MARKER);
+  });
+
+  it('gives the customers of the JSON list no note key', async () => {
+    const customers = (await app.get('/api/customers')).json.customers as Record<string, unknown>[];
+    expect(customers.length).toBeGreaterThan(0);
+    for (const customer of customers) expect(customer).not.toHaveProperty('note');
+  });
+
+  it('leaves the note out of the add-customer form and its list page', async () => {
+    const answer = await app.form('/customers', { ...CUSTOMER, name: 'Form Add', email: 'form.add@example.com' });
+    expect(answer.status).toBe(303);
+    expect((await app.get('/customers')).text).not.toContain(MARKER);
+  });
+
+  it('skips the holder row in the import and keeps the note', async () => {
+    const csv = `name,email,addressLine1,addressLine2,city,postcode,country\nImport Holder,note.holder@example.com,1 Road,,Town,T1,Land\n`;
+    const result = await importCustomers(app.db.pool, readCustomerCsv(Buffer.from(csv)));
+    expect(result.added).toBe(0);
+    const note = await app.db.pool.query('SELECT note FROM customers WHERE id = $1', [holderId]);
+    expect(note.rows[0].note).toBe(MARKER);
   });
 });
