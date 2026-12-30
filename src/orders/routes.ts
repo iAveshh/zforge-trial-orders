@@ -190,7 +190,7 @@ export const orderRoutes: Route[] = [
       // A customer's view has no product list and no e-mail section.
       const staff = isCustomer(account)
         ? undefined
-        : { products: await listProducts(pool), emails: await listEmailsOfOrder(pool, id) };
+        : { products: await listProducts(pool, '', 'code'), emails: await listEmailsOfOrder(pool, id) };
       // An invoiced order shows the shipping of its invoice, so an invoice made under an older rule keeps it.
       const shipping = await invoiceShippingByOrder(pool, [id]);
       const mayCancelPlaced = account?.role === 'admin';
