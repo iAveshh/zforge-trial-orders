@@ -13,8 +13,8 @@
       "title": "Should the order and price-list pages also list products by storage place?",
       "body": "On zforge-evidence/issue-223/spec.md (not a file this change touches):\n\nThe order page's product picker and the price-list page now list products by storage place, then code, not by code. The spec only names the product list, so this side effect is not settled.\n- **a)** Accept it: the pickers follow the walk through the store, and the spec note is updated to say so.\n- **b)** Keep these two pages in code order. The change waits for that.",
       "status": "open",
-      "outside": true,
       "evidence": "src/orders/routes.ts:193 and src/price-lists/routes.ts:61 call listProducts, and listProducts now runs ORDER BY place = '', place COLLATE \"C\", code (src/products/store.ts:64).",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -23,8 +23,8 @@
       "file": "PR description",
       "title": "The description advises renumbering the migration to 026, which the spec does not ask for",
       "body": "The description says a run asked for 026 and that the branch looks behind, then advises a rename before merge. The spec keeps 024 and renumbers only if another change takes 024 first. Nothing in this review shows 024 is taken, and db/migrations has no 026.",
-      "status": "open",
       "suggestion": "Replace the renumbering advice with the spec's rule: keep 024 unless another change has taken it when the change merges.",
+      "status": "open",
       "evidence": "zforge-evidence/issue-223/pr.md, 'Risk and rollback': 'Before merge, rebase onto the default branch and renumber to 026'. zforge-evidence/issue-223/spec.md, Design: 'If another change takes number 024 first, zforge renumbers this file.'",
       "raisedRound": 1
     }
@@ -113,12 +113,13 @@
       ]
     }
   ],
+  "prSha": "a5e5a2ae8469cb50e38772175736d5b2780adebe5f77e378069935e33644916c",
   "load": {
     "needed": true,
     "why": "creates a product and its stock row in one transaction, and the place column is added to that insert",
     "by": "burst",
     "evidence": "40 requests at once (20 creates of one code, 20 list reads): 1 created, 19 refused 409, none 5xx; ready URL slowest 80 ms during the burst; read-back shows one row for the code"
   },
-  "prSha": "a5e5a2ae8469cb50e38772175736d5b2780adebe5f77e378069935e33644916c",
-  "inputsSha": "403cfb341d3333d61d09e063039df85b465d517667e21678f49686c7087c2dd1"
+  "inputsSha": "403cfb341d3333d61d09e063039df85b465d517667e21678f49686c7087c2dd1",
+  "dismissReadTo": 8218131486
 }
