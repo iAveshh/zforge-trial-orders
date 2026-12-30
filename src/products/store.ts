@@ -14,17 +14,20 @@ export interface NewProduct {
   stock: number;
   reorderLevel: number;
   weightGrams: number;
+  place?: string;
 }
 
-export interface Product extends NewProduct {
+export interface Product extends Omit<NewProduct, 'place'> {
   id: number;
   /** Stock over all warehouses minus the pieces of placed orders; can be negative. */
   available: number;
   barcode: string | null;
+  /** The storage place, such as A-03-2; the empty text when there is none. */
+  place: string;
 }
 
 // The stock of a product is its count summed over all warehouses. The old per-product column is not read.
-const COLUMNS = `id, code, name, barcode, price_cents AS "priceCents", tax_rate AS "taxRate",
+const COLUMNS = `id, code, name, barcode, place, price_cents AS "priceCents", tax_rate AS "taxRate",
   coalesce((SELECT sum(ps.quantity) FROM product_stock ps WHERE ps.product_id = products.id), 0) AS stock,
   coalesce((SELECT sum(ps.quantity) FROM product_stock ps WHERE ps.product_id = products.id), 0)
     - coalesce(placed.reserved, 0) AS available,
@@ -50,6 +53,7 @@ export function readProduct(fields: Fields): NewProduct {
     reorderLevel: readWhole(fields, 'reorderLevel', 'Reorder level', { min: 0, max: 1_000_000 }),
     weightGrams: readWhole(fields, 'weightGrams', 'Weight in grams', { min: 0, max: 10_000_000 }),
     barcode: readBarcode(fields),
+    place: readText(fields, 'place', 'Place', { max: 20, optional: true }),
   };
 }
 
@@ -156,8 +160,8 @@ export async function addProduct(pool: pg.Pool, product: NewProduct): Promise<Pr
   try {
     return await inTransaction(pool, async (client) => {
       const inserted = await client.query(
-        `INSERT INTO products (code, name, price_cents, tax_rate, reorder_level, weight_grams, barcode)
-         VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (code) DO NOTHING RETURNING id`,
+        `INSERT INTO products (code, name, price_cents, tax_rate, reorder_level, weight_grams, barcode, place)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (code) DO NOTHING RETURNING id`,
         [
           product.code,
           product.name,
@@ -166,6 +170,7 @@ export async function addProduct(pool: pg.Pool, product: NewProduct): Promise<Pr
           product.reorderLevel,
           product.weightGrams,
           product.barcode ?? null,
+          product.place ?? '',
         ],
       );
       if (!inserted.rows[0]) throw conflict('code_taken', `Another product has the code ${product.code}`);
