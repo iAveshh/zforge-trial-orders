@@ -44945,8 +44945,9 @@ Nothing was merged or deployed.`
 var plainPath = (path2) => path2.length <= 300 && path2.split("/").every((s2) => /^[A-Za-z0-9._-]{1,100}$/.test(s2));
 function hintNote(o) {
   const said2 = Object.entries(o.next).flatMap(([folder, number4]) => (folder === "" || plainPath(folder)) && /^V?[0-9]+$/.test(number4) ? [`The next free number in ${folder === "" ? "the top folder" : `\`${folder}\``} is ${number4}.`] : []);
-  return said2.length === 0 ? "" : ` ${said2.join(" ")} It goes before a number in the spec or the plan.`;
+  return said2.length === 0 ? "" : ` ${said2.join(" ")} Use it for a new file, also when the spec or the plan names a lower number; a higher one in the approved spec stays. A file that this change already has keeps its number: zforge gives it another one itself when that is needed.`;
 }
+var OWN_NOTE = " zforge itself looks after the numbers of this change's numbered files. A number that another open change has too, that leaves a gap or that is not the one in the spec or the plan is no finding: do not rename such a file and do not stop for it.";
 function renamedNote(renames) {
   const said2 = renames.flatMap((r) => r.to !== null && plainPath(r.from) && plainPath(r.to) ? [`\`${r.from}\` is now \`${r.to}\``] : []);
   return said2.length === 0 ? "" : ` zforge renamed numbered files of this change: ${said2.slice(0, 20).join(", ")}. A spec or plan that names the old file is no deviation.`;
@@ -45462,13 +45463,13 @@ function nextNumbers(f) {
 async function numbersNote(d, o) {
   const rules = o.config.numberedFiles;
   if (rules.length === 0) return "";
-  let note = "";
-  if (o.stage === "draft-plan" || o.stage === "build" || o.stage === "verify") {
-    const others = await otherChanges(d.git, d.gh, { self: o.changeId, base: o.base, rules });
-    note += hintNote({ next: nextNumbers(await numberFacts(d.git, { tip: o.tip, base: o.base, changeId: o.changeId, rules, others, askedBy: async () => false })) });
+  const facts = (others) => numberFacts(d.git, { tip: o.tip, base: o.base, changeId: o.changeId, rules, others, askedBy: async () => false });
+  if (o.stage === "draft-plan" || o.stage === "build") {
+    return hintNote({ next: nextNumbers(await facts(await otherChanges(d.git, d.gh, { self: o.changeId, base: o.base, rules }))) });
   }
-  if (o.stage === "verify" || o.stage === "ai-review") note += renamedNote(await renamedOf(d.git, { tip: o.tip, base: o.base, changeId: o.changeId }));
-  return note;
+  if (o.stage !== "verify" && o.stage !== "ai-review") return "";
+  const own2 = (await facts([])).own.length > 0 ? OWN_NOTE : "";
+  return own2 + renamedNote(await renamedOf(d.git, { tip: o.tip, base: o.base, changeId: o.changeId }));
 }
 
 // src/checks/results.ts
