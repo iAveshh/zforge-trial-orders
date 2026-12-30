@@ -1,6 +1,6 @@
 import type pg from 'pg';
 import { inTransaction } from '../db/pool.js';
-import { AppError, conflict, notFound } from '../http/errors.js';
+import { AppError, conflict, invalid, notFound } from '../http/errors.js';
 import { MAX_ID, readText, readWhole, type Fields } from '../http/input.js';
 import { PLACED_LINES } from '../orders/reserved.js';
 import { readBarcode } from './barcode.js';
@@ -9,6 +9,8 @@ export interface NewProduct {
   code: string;
   name: string;
   barcode?: string | null;
+  /** Whether the product must be kept cold. Left out, it is not cold. */
+  cold?: boolean;
   priceCents: number;
   taxRate: number;
   stock: number;
@@ -22,12 +24,13 @@ export interface Product extends Omit<NewProduct, 'place'> {
   /** Stock over all warehouses minus the pieces of placed orders; can be negative. */
   available: number;
   barcode: string | null;
+  cold: boolean;
   /** The storage place, such as A-03-2; the empty text when there is none. */
   place: string;
 }
 
 // The stock of a product is its count summed over all warehouses. The old per-product column is not read.
-const COLUMNS = `id, code, name, barcode, place, price_cents AS "priceCents", tax_rate AS "taxRate",
+const COLUMNS = `id, code, name, barcode, cold, place, price_cents AS "priceCents", tax_rate AS "taxRate",
   coalesce((SELECT sum(ps.quantity) FROM product_stock ps WHERE ps.product_id = products.id), 0) AS stock,
   coalesce((SELECT sum(ps.quantity) FROM product_stock ps WHERE ps.product_id = products.id), 0)
     - coalesce(placed.reserved, 0) AS available,
@@ -43,10 +46,19 @@ export function isLowStock(product: Pick<Product, 'stock' | 'reorderLevel'>): bo
   return product.reorderLevel > 0 && product.stock <= product.reorderLevel;
 }
 
+/** The cold mark: left out means not cold; anything but true or false is refused. */
+function readCold(fields: Fields): boolean {
+  const value = fields.cold;
+  if (value === undefined) return false;
+  if (typeof value !== 'boolean') throw invalid('Cold must be true or false');
+  return value;
+}
+
 export function readProduct(fields: Fields): NewProduct {
   return {
     code: readText(fields, 'code', 'Code', { max: 40 }),
     name: readText(fields, 'name', 'Name'),
+    cold: readCold(fields),
     priceCents: readWhole(fields, 'priceCents', 'Price in cents', { min: 0, max: 10_000_000 }),
     taxRate: readWhole(fields, 'taxRate', 'Tax rate in basis points', { min: 0, max: 10_000 }),
     stock: readWhole(fields, 'stock', 'Stock', { min: 0, max: 1_000_000 }),
@@ -165,8 +177,8 @@ export async function addProduct(pool: pg.Pool, product: NewProduct): Promise<Pr
   try {
     return await inTransaction(pool, async (client) => {
       const inserted = await client.query(
-        `INSERT INTO products (code, name, price_cents, tax_rate, reorder_level, weight_grams, barcode, place)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (code) DO NOTHING RETURNING id`,
+        `INSERT INTO products (code, name, price_cents, tax_rate, reorder_level, weight_grams, barcode, cold, place)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (code) DO NOTHING RETURNING id`,
         [
           product.code,
           product.name,
@@ -175,6 +187,7 @@ export async function addProduct(pool: pg.Pool, product: NewProduct): Promise<Pr
           product.reorderLevel,
           product.weightGrams,
           product.barcode ?? null,
+          product.cold ?? false,
           product.place ?? '',
         ],
       );

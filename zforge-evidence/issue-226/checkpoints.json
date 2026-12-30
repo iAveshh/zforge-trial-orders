@@ -1,0 +1,84 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor rounds: fixed the scanner claim (no scanner code in repo, so it is an open question), moved the device check out of the criteria, added the page-form decision as an open question, checked literal product objects (none typed Product; test/products-search.test.ts compares two API answers), added docs/api.md to the design, added a migration test for existing rows, and made the risk statement plain (above low). Final scope reading: API-only marking, since acceptance 1 names POST /api/products; the page checkbox stays open for a person. The advisor did not return a verdict on the final call; it asked for the call to be repeated.",
+    "at": "2026-12-30T10:20:19.932Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Checked repo names: 029 does not exist (highest migration is 023, 024 to 029 are kept), so the migration test now migrates to 023 and applies 030. Other names (addProduct, readProduct, COLUMNS, productsPage, scan route, fixtures, docs/api.md) exist. Removed the page checkbox question, made the scanner check acceptance criterion 7 only, and set Open questions to None.",
+    "at": "2026-12-30T10:27:51.535Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Concern, not a stop. The run named 027 as the next free migration number, but the build committed db/migrations/026_product_cold.sql, and the rename to 027 was denied by the shell permission setting. Scoped check: the 026 commit (368eb32) is on origin/zforge/issue-226 only, so no other branch uses 026. The tests (1959 passed) and the build pass on 026. A person must rename the file to 027 and change the three 026 references in test/product-cold-migration.test.ts, then rerun the tests. The other open items are AC7 (hand scanners, outside this repository) and the spec's statement that the change is above the low tier.",
+    "at": "2026-12-30T10:52:45.828Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned no APPROVE, CONCERNS or STOP as its first word",
+    "summary": "",
+    "at": "2026-12-30T11:16:15.615Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: change matches spec AC1-AC6; tests and build pass on present code; review.md and security.md match the diff. Open for human: AC7 (scanners) untestable here; tier should be raised by classifier; check migration 030 against other changes before merge.",
+    "at": "2026-12-30T11:16:47.984Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approves: AC1 to AC6 match the spec and tests; AC7 is a planned manual check on the pickers' scanners; security and review write-ups match the diff. This run's tests (146 files, 1959 tests) and build pass; on-disk test files predate this run and zforge reruns them.",
+    "at": "2026-12-30T12:35:25.495Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned instructions, not APPROVE, CONCERNS or STOP, on repeated calls",
+    "summary": "",
+    "at": "2026-12-30T12:58:38.918Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. The seven changed paths match AC1 to AC6; migration 030 is a NOT NULL DEFAULT false column; the issue-222 migration 025 does not clash. Present code passes the tests (1973) and the build; the migration test now migrates through 029 first, assertion unchanged. AC7 is a manual scanner check; the tier is the classifier's call. No blocking defect.",
+    "at": "2026-12-30T12:59:14.176Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned no verdict on three calls; it asked for a tool call and gave no answer",
+    "summary": "",
+    "at": "2026-12-30T13:33:24.444Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: all checkable criteria met (AC1-AC6); place and cold kept separate after the issue-223 merge; no defect. Open only: the spec's risk tier versus the low tier of this run, for the human reviewer. AC7 is confirmed by people after deploy.",
+    "at": "2026-12-30T13:33:44.466Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "advisor call returned text with no verdict, asking for another call; no verdict received for the pre-deploy question",
+    "summary": "",
+    "at": "2026-12-30T13:34:34.896Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: evidence complete; the migration is additive (cold boolean, default false); undo means a follow-up migration that drops the column and loses marks set after deploy. Tier and number 030 flagged for humans. AC7 is a post-deploy check by the pickers.",
+    "at": "2026-12-30T13:34:46.776Z",
+    "verdict": "approve"
+  }
+]

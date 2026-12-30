@@ -47,11 +47,14 @@ An account that is switched off cannot sign in: `POST /api/sign-in` and `POST /s
 
 `POST /api/products` adds a product and returns it. `place` is optional: the storage place of the product, such as `A-03-2`, as text of at most 20 characters after trimming surrounding spaces. A missing value stores the empty text, which means no place; a longer value is `invalid_input` and nothing is added. Every product answer has `place`, which is text (empty when there is none). The `stock` of a product in these answers is its count summed over all warehouses (see Stock). The `stock` given here is counted in the warehouse `Main`. Each product also has `available`: its stock over all warehouses minus the pieces of all placed orders. It is a whole number and can be negative.
 
+`cold` is optional and is `true` or `false`; it is set only when the product is added, and a product without it is not cold. Any other value is refused with `invalid_input`. Every product answer carries `cold`.
+
 ```json
 {
   "code": "BOLT-M6",
   "name": "Hex bolt M6, box of 100",
   "barcode": "4006381333931",
+  "cold": false,
   "priceCents": 640,
   "taxRate": 2000,
   "stock": 120,
