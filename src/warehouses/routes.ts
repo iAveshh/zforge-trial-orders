@@ -51,6 +51,11 @@ export const warehouseRoutes: Route[] = [
     handle: async ({ pool }) => ({ json: { warehouses: await listWarehouses(pool) } }),
   },
   {
+    method: 'GET',
+    path: '/api/warehouses/:id',
+    handle: async ({ pool, id }) => ({ json: await getWarehouse(pool, id) }),
+  },
+  {
     method: 'POST',
     path: '/api/warehouses',
     handle: async ({ pool, fields }) => ({ status: 201, json: await addWarehouse(pool, readWarehouse(fields)) }),
