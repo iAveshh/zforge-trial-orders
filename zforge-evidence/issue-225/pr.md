@@ -32,7 +32,6 @@ Manual checks: none. Not verified: how the form looks in a browser; it was check
 
 - The main risk is a route that returns a whole customer row to a customer account. The note is read only by the staff customer page and the note route, and tests check each customer-reachable page and answer.
 - The change adds one column with an empty default, so existing customers and their imports are not affected.
-- The migration number in the spec (024) differs from the file added (025). Only the wording of the spec is affected, not the behaviour.
 
 - **Not checked:** how the note form looks in a real browser; the tests read the HTML only. Covered instead by the tests of the page markup and the escaping.
 - **To undo:** revert the change and drop the `note` column in a later migration. No other data depends on it, so no data needs restoring.
