@@ -3,7 +3,7 @@
   "codeSig": "ee161ba1f8da7194df5935c9ac47ab5559acf162509a7c47f4405d20016926e7",
   "at": "2026-12-30T10:53:54.348Z",
   "depth": "balanced",
-  "restarts": 0,
+  "restarts": 1,
   "findings": [],
   "bodyOnly": [
     {
@@ -79,12 +79,12 @@
       }
     }
   ],
+  "prSha": "bed26edc083b8a53f1cde2d667b785f5e1db9abaae8f7e226061758c7907bab3",
   "load": {
     "needed": true,
     "why": "saving a note is a write path that two staff can hit at the same time",
     "by": "code",
     "evidence": "One autocommit UPDATE of one row (src/customers/store.ts:101), no transaction and no lock order to clash, so the last save wins. No burst was sent because the app did not start this round."
   },
-  "prSha": "bed26edc083b8a53f1cde2d667b785f5e1db9abaae8f7e226061758c7907bab3",
   "inputsSha": "e1a5440a9a7a3229383d8b79b74dff27e597af6de00b77fe4b4114cc47dafaf4"
 }
