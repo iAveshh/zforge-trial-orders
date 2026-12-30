@@ -3,7 +3,7 @@
   "codeSig": "058506ad9b05aebd41d45d237e4eb9553b775123a14e9602ff4b54f04325cd53",
   "at": "2026-12-30T10:45:22.443Z",
   "depth": "balanced",
-  "restarts": 0,
+  "restarts": 1,
   "findings": [],
   "bodyOnly": [
     {
@@ -13,8 +13,8 @@
       "title": "Should the product picker on the order page also list products by name?",
       "body": "On zforge-evidence/issue-227/spec.md (not a file this change touches):\n\nNow the picker that adds a line to an order lists products by code (A-2, BOLT-M6, Y-5, ZZ-9). The spec keeps it in code order. The spec calls it the picker on the new-order page, but on the running app it sits on the order page (Add a line).\n\n- **a)** Keep code order, as the spec says. No change.\n- **b)** List the picker by name too, like the products page. This needs a change to the order page and its test; the spec would then need updating.",
       "status": "open",
-      "outside": true,
       "evidence": "GET /orders/1 (staff session) shows the Product select as: A-2 alpha nut, BOLT-M6 Alpha washer, Y-5 Aardvark clip, ZZ-9 zeta bolt. The picker calls listProducts(pool) with no sort, src/orders/routes.ts:193.",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -23,8 +23,8 @@
       "file": "test/products-search.test.ts",
       "title": "No test checks the code order of the picker, price lists or stock report",
       "body": "The spec says tests for the other callers keep checking code order. The change adds tests for the products page and API only. A later change could reorder the picker, a price list or the stock report without a test failing.",
-      "status": "open",
       "suggestion": "Add one test per caller that asserts its code order, for example the order page's product options.",
+      "status": "open",
       "evidence": "The pull request description says AC5 is not verified by a test. No test in the change asserts the order of the order-page picker (src/orders/routes.ts:193), the price-list page (src/price-lists/routes.ts:61) or the stock report.",
       "raisedRound": 1
     }
@@ -101,10 +101,10 @@
       "by": "test"
     }
   ],
+  "prSha": "e7de1f4e5cc30fc09caa960f21bc590626ad7c240307ae5d5f22fbf5e1e6bd73",
   "load": {
     "needed": false,
     "why": "The change only adds a sort to list reads; it writes no rows and takes no locks."
   },
-  "prSha": "e7de1f4e5cc30fc09caa960f21bc590626ad7c240307ae5d5f22fbf5e1e6bd73",
   "inputsSha": "606255c5ca01de510ee4e48af3b11eb3e9a2cd9e45302f6393498113619e1b19"
 }
