@@ -31,6 +31,12 @@ describe('products page shows the storage place', () => {
     expect(page).toMatch(/<td class="name">Loose item<\/td>\s*<td><\/td>/);
   });
 
+  it('lists the product with a place before the one without, on the page', async () => {
+    const page = (await app.get('/products')).text;
+    expect(page.indexOf('Shelf item')).toBeGreaterThan(-1);
+    expect(page.indexOf('Shelf item')).toBeLessThan(page.indexOf('Loose item'));
+  });
+
   it('gives the add form no place input', async () => {
     const page = (await app.get('/products')).text;
     const form = page.slice(page.indexOf('<h2>Add a product</h2>'));
