@@ -19,17 +19,31 @@
     "verdict": "concerns"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned no APPROVE, CONCERNS or STOP as its first word",
+    "summary": "",
+    "at": "2026-12-30T11:16:15.615Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: change matches spec AC1-AC6; tests and build pass on present code; review.md and security.md match the diff. Open for human: AC7 (scanners) untestable here; tier should be raised by classifier; check migration 030 against other changes before merge.",
+    "at": "2026-12-30T11:16:47.984Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "advisorError": "The advisor returned no verdict for the pre-deploy question on three calls; each reply asked for a call instead of answering.",
+    "advisorError": "advisor replies gave no APPROVE, CONCERNS or STOP as the first word",
     "summary": "",
-    "at": "2026-12-30T10:55:33.789Z"
+    "at": "2026-12-30T11:19:21.205Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Concerns, not a stop. The evidence is complete and the tests and build pass on the present code (exit 0). The change is additive (one column, NOT NULL DEFAULT false). Open: the migration is 026, the run named 027 and the spec names 030; the rename is pending a person. The change is tier low for this run, but the spec says it is above low. AC7 (hand scanners) is not verified here.",
-    "at": "2026-12-30T10:55:50.627Z",
-    "verdict": "concerns"
+    "summary": "Reviewer: no deploy blocker. Migration adds a nullable-free boolean with default false, metadata-only on the pinned PostgreSQL 16.16; rollback is code revert, column drop later. Open for human: deploy job's database version not recorded beyond the pin; tier should be raised by classifier; check migration 030 against other changes before merge; AC7 unverified.",
+    "at": "2026-12-30T11:19:35.795Z",
+    "verdict": "approve"
   }
 ]

@@ -1,47 +1,32 @@
-# Review of issue-226: cold mark on products
+# Review: mark products that must stay cold
 
-## Open first: migration number
-
-The run named 027 as the next free migration number. The build committed `db/migrations/026_product_cold.sql` instead, and the spec and plan name 030. The rename to 027 was denied by the shell permission setting in this run, so it was not made.
-
-A person must run `git mv db/migrations/026_product_cold.sql db/migrations/027_product_cold.sql`, change the three 026 references in `test/product-cold-migration.test.ts` to 027 (the describe title, `copyUpTo(26)` and the expected file name), and rerun the tests and build.
-
-Scoped check: the commit that added 026 (368eb32) is on `origin/zforge/issue-226` only. No other branch uses 026. The tests and build pass on 026.
-
-## Result
-
-No blocking findings in the code. Two points are open for a person: the migration number (above), and the change is above the low tier that it ran under.
+Result: the change does what the ticket asks. No problem was found that needed a code change, so nothing was fixed in this review.
 
 ## Spec compliance
 
-- AC1 (optional `cold`, default false): met. `readCold` in `src/products/store.ts` leaves a missing value as false; `addProduct` writes it. Test: `test/product-cold.test.ts`.
-- AC2 (refuse other values): met. `null`, `"yes"` and `1` are refused with `invalid_input`. Test: `test/product-cold.test.ts`.
-- AC3 (list returns `cold`): met. `cold` is in the shared `COLUMNS` list. Test: `test/product-cold.test.ts`.
-- AC4 (scan returns `cold`): met by the same column list. Test: `test/product-cold.test.ts`.
-- AC5 (page shows "Cold" beside cold products only): met. `src/products/routes.ts` adds " Cold" after the name, before " Low stock". Test: `test/product-cold.test.ts`.
-- AC6 (existing products not cold): met. The migration uses `DEFAULT false`. Test: `test/product-cold-migration.test.ts`.
-- AC7 (pickers read "Cold" on their hand scanners): not verifiable here. This repository has no scanner code. The pickers check it on their devices.
+- AC1 (add with optional `cold`, default not cold): covered by the tests "stores a product added without the mark as not cold" and "keeps true and false as given".
+- AC2 (refuse any other `cold` value): covered by the test that refuses null, a text value and a number, and adds nothing.
+- AC3 (list returns `cold`): covered by the test "returns cold in the list and in the scan answer".
+- AC4 (scan returns `cold`): covered by the same test, which checks the scan answer.
+- AC5 (products page shows "Cold" beside cold products only): covered by the products page test, which also checks a product that is both cold and low on stock.
+- AC6 (existing products are not cold after the migration): covered by the migration test.
+- AC7 (pickers can read "Cold" on their hand scanners): no test can prove this. It is left for the pickers to check on their scanners, as the person on the pull request asked.
 
-## Deviations from the approved plan
+## Correctness
 
-- **Migration number.** The plan and the spec say `030_product_cold.sql`. The build committed `db/migrations/026_product_cold.sql`, and its test is named for 026. The plan reserved 024 to 029 for other changes in progress, so this is a deviation from the approved plan, not a wording slip. The file was not renamed here: renaming would pick a number the plan does not give and would need a test rerun. A person must confirm the number. The `numberedFiles` rule (`afterDeploy: ask`) covers a collision after deploy.
-- **`test/low-stock.test.ts` was edited.** The plan said no existing test needed changes. The edit adds `cold` to the list of keys that the products JSON contract test expects. This is the intended new field, not an unrelated change.
+- The migration adds the column with a default of false and a not-null rule, so existing rows and new rows without the value are not cold.
+- The insert in `addProduct` writes the mark, and the shared column list returns it in the list, scan and add answers.
+- Anything other than true or false is refused with `invalid_input` before the product is saved.
+- The page line puts "Cold" after the name and before "Low stock". Both show for a product that is both.
+- The person's requests on the pull request: the pickers' check is kept as its own criterion (AC7), worded as the spec has it ("can read"), and the page has no checkbox.
 
-## Tier
+## Code quality
 
-The spec's own risk section says this change is above the low tier, because it adds a migration and a new public API field. The run ran under the low tier. The tier cannot be changed here. The security review was done regardless of tier.
+- No dead code and no unrelated changes in the source files.
+- The one existing test that lists the product fields (`test/low-stock.test.ts`) was updated for the new field.
+- The API documentation (`docs/api.md`) gets the new field and one sentence on what it means.
 
-## Correctness and quality
+## Open for a person
 
-- `Product.cold` is a required boolean and `NewProduct.cold` is optional. Literal fixtures still compile, and the typecheck passed.
-- No dead code and no unrelated changes in the code. The add form on the products page is unchanged; a product added there is not cold.
-
-## Test and build results
-
-- `bash scripts/test.sh && npm run build`: exit 0 in `test-result.json`. Typecheck passed; 146 files and 1959 tests passed. These results are from before this run. zforge runs them again on the final code after this run.
-
-## Findings
-
-Open for the human, not blocking:
-1. Migration number 026 instead of the planned 030 (see above). Confirm the number.
-2. Tier: the change is above low, as its spec says.
+- Migration number: this change uses 030, as the ticket and the spec say. The run note says the next free number is 031. Before merge, confirm that no other change has taken 030.
+- Risk tier: the spec's risk section says the tier should be raised, because the change adds a migration and a public API field. The tier is set by zforge's classifier, not by this review, so the human reviewer should check it.
