@@ -1,0 +1,68 @@
+{
+  "round": 1,
+  "codeSig": "7759f132852f29810a26ffc2e8ecf18da917ac740bd98a55cf24e5fb363cb422",
+  "at": "2026-12-30T10:43:33.237Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 7,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "7759f132852f29810a26ffc2e8ecf18da917ac740bd98a55cf24e5fb363cb422",
+      "at": "2026-12-30T10:43:33.237Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: the answer has id, name and city. Code: src/warehouses/routes.ts:54-57 returns the getWarehouse row as JSON. Live: an admin session gets 200 {\"id\":1,\"name\":\"Main\",\"city\":\"Millbrook\"}.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: an unknown id gets the same 404 not_found as the warehouse page. Code: src/warehouses/store.ts:29 throws notFound('Warehouse'), which the page route also uses. Live: 404 {\"error\":{\"code\":\"not_found\",\"message\":\"Warehouse not found\"}}.",
+      "by": "live",
+      "answered": [
+        404
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: admin and staff may read it; a customer gets 403 not_allowed. Code: the route has no customerAllowed flag (src/warehouses/routes.ts:53-57). Live: admin 200, staff 200, customer 403 {\"error\":{\"code\":\"not_allowed\"}}, signed out 401 sign_in_required. Test: test/warehouse-by-id.test.ts 'refuses a customer account with 403 not_allowed' passed in the trusted run.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "one read-only GET of one row by primary key; no lock, counter, transaction or write path"
+  },
+  "prSha": "46a889c7d5953a027fd8e6b0931bbf8bcb8cd22ae5eea33009fd53677190424f",
+  "inputsSha": "ba31857e0d6ce92bc870dfe23ef6806b7288c35328167f1c66e7ee3db6e3d102"
+}
