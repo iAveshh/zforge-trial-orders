@@ -17,8 +17,9 @@ describe('products page shows the storage place', () => {
   let app: TestApp;
   beforeAll(async () => {
     app = await startApp();
-    await addProduct(app.db.pool, product('SP-1', 'Shelf item', 'A-03-2'));
-    await addProduct(app.db.pool, product('SP-2', 'Loose item', ''));
+    // Code order (SP-1 first) is the opposite of place order (the shelf item first), so the order test is meaningful.
+    await addProduct(app.db.pool, product('SP-2', 'Shelf item', 'A-03-2'));
+    await addProduct(app.db.pool, product('SP-1', 'Loose item', ''));
   });
   afterAll(() => app.stop());
 
