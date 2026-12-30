@@ -32,7 +32,8 @@ function copyUpTo(last: number): void {
 
 describe('migration 030 product_cold', () => {
   it('gives existing products the mark not cold, and a new product not cold when it is left out', async () => {
-    copyUpTo(23);
+    // Every migration below 030 is in place first, whatever numbers other changes took (025 is issue-222's).
+    copyUpTo(29);
     await migrate(db.pool, folder);
     await db.pool.query(
       `INSERT INTO products (code, name, price_cents, tax_rate, reorder_level, weight_grams)
