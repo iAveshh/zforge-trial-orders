@@ -10,5 +10,26 @@
     "source": "advisor",
     "summary": "Checked repo names: 029 does not exist (highest migration is 023, 024 to 029 are kept), so the migration test now migrates to 023 and applies 030. Other names (addProduct, readProduct, COLUMNS, productsPage, scan route, fixtures, docs/api.md) exist. Removed the page checkbox question, made the scanner check acceptance criterion 7 only, and set Open questions to None.",
     "at": "2026-12-30T10:27:51.535Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Concern, not a stop. The run named 027 as the next free migration number, but the build committed db/migrations/026_product_cold.sql, and the rename to 027 was denied by the shell permission setting. Scoped check: the 026 commit (368eb32) is on origin/zforge/issue-226 only, so no other branch uses 026. The tests (1959 passed) and the build pass on 026. A person must rename the file to 027 and change the three 026 references in test/product-cold-migration.test.ts, then rerun the tests. The other open items are AC7 (hand scanners, outside this repository) and the spec's statement that the change is above the low tier.",
+    "at": "2026-12-30T10:52:45.828Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "The advisor returned no verdict for the pre-deploy question on three calls; each reply asked for a call instead of answering.",
+    "summary": "",
+    "at": "2026-12-30T10:55:33.789Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Concerns, not a stop. The evidence is complete and the tests and build pass on the present code (exit 0). The change is additive (one column, NOT NULL DEFAULT false). Open: the migration is 026, the run named 027 and the spec names 030; the rename is pending a person. The change is tier low for this run, but the spec says it is above low. AC7 (hand scanners) is not verified here.",
+    "at": "2026-12-30T10:55:50.627Z",
+    "verdict": "concerns"
   }
 ]
