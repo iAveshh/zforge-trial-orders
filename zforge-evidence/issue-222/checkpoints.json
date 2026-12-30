@@ -28,17 +28,17 @@
     "verdict": "concerns"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
-    "advisorError": "advisor returned process advice and no APPROVE, CONCERNS or STOP verdict on pre-deploy; falling back to the reviewer subagent",
+    "advisorError": "advisor returned no APPROVE, CONCERNS or STOP verdict word for pre-done",
     "summary": "",
-    "at": "2026-12-30T10:42:27.728Z"
+    "at": "2026-12-30T11:51:33.015Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "reviewer-subagent",
-    "summary": "Evidence complete; test results predate this run and zforge reruns them. No present failure found. Deploy applies 024 to the protected database and locks the file name. Settle before the deploy runs: confirm the protected schema_migrations maximum is 023, or renumber to 026 (with spec, plan and tests) first. A clash fails the migration run before any change, so the deploy is not catastrophic.",
-    "at": "2026-12-30T10:42:48.501Z",
+    "summary": "CONCERNS. The code and the test fix look correct, and the suite passes on 1ca837a (146 files, 1965 tests). But a test failed on the present code and the agent edited the test to make it pass, which the repository allows only on short/full roads; on a normal run the failure should have stopped verify. A human should see that repair and decide whether to accept it. test-output.txt is stale (pre-fix).",
+    "at": "2026-12-30T11:51:50.265Z",
     "verdict": "concerns"
   }
 ]
