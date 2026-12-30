@@ -48,13 +48,6 @@
     "verdict": "approve"
   },
   {
-    "id": "pre-deploy",
-    "source": "advisor",
-    "advisorError": "advisor returned process notes and no APPROVE, CONCERNS or STOP verdict for pre-deploy",
-    "summary": "",
-    "at": "2026-12-30T12:10:38.906Z"
-  },
-  {
     "id": "pre-done",
     "source": "reviewer-subagent",
     "summary": "APPROVE on re-check: the undo line now says notes are lost when the column is dropped; the hand-run security scan finds no issue; the recorded test run passed (it predates this run, zforge reruns it).",
@@ -62,10 +55,31 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned instructions and no APPROVE, CONCERNS or STOP verdict in this verify run, after repeated calls",
+    "summary": "",
+    "at": "2026-12-30T14:21:45.938Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the diff meets the seven acceptance criteria; the note is read only by the staff customer page; the shared customer column list has no note; no RETURNING * or SELECT * on customers. Test run in this stage passed (typecheck, 153 files, 2005 tests, build); results on disk predate this run and zforge reruns them. Migration renumbered 024 to 031, not a deviation.",
+    "at": "2026-12-30T14:22:11.760Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "advisor tool returned instructions to call it again instead of a verdict (APPROVE, CONCERNS or STOP) in this verify run",
+    "summary": "",
+    "at": "2026-12-30T14:23:39.424Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: the evidence is complete; the migration only adds a text column with an empty default, which is safe for existing rows; the rollback drops the column and loses notes entered before, which pr.md now says; the recorded test run passed (it predates this run, zforge reruns it).",
-    "at": "2026-12-30T12:11:44.621Z",
-    "verdict": "approve"
+    "summary": "CONCERNS, not blocking: the head to deploy is 3992ce0, and deploy.json records an earlier staging deploy at 83e09f9, so that record is stale and the deploy must be recorded against 3992ce0. The range includes the merge from main (d977414); migrations 025, 026 and 030 are already on main. The change is additive: one text column with default empty, read only by the staff customer page and note route. Test results on disk predate this run; zforge reruns them.",
+    "at": "2026-12-30T14:24:02.614Z",
+    "verdict": "concerns"
   }
 ]
