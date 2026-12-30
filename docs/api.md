@@ -137,14 +137,15 @@ Any bad line refuses the whole file: a bad header, a bad price, an unknown code,
 
 ## Warehouses
 
-`GET /api/warehouses` returns `{ "warehouses": [ ... ] }`, oldest first. The first warehouse is `Main` in `Millbrook`.
+`GET /api/warehouses` returns `{ "warehouses": [ ... ] }`, oldest first. Each warehouse has `id`, `name`, `city` and `phone`. The first warehouse is `Main` in `Millbrook`.
 
-`POST /api/warehouses` adds a warehouse and returns it with status 201. Names are unique regardless of letter case.
+`POST /api/warehouses` adds a warehouse and returns it with status 201, including its `phone`. Names are unique regardless of letter case. `phone` is optional: it is trimmed, at most 40 characters, and the empty text `""` when left out or blank. A `phone` that is not text, or longer than 40 characters, is `invalid_input` (400) and adds no warehouse. Warehouses that existed before `phone` was added show `""`.
 
 ```json
 {
   "name": "North",
-  "city": "Eastford"
+  "city": "Eastford",
+  "phone": "01632 960123"
 }
 ```
 
