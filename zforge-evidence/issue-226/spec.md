@@ -16,7 +16,8 @@ Some goods must stay cold, but the product list does not show which ones. Picker
 - Changing the cold mark of a product that already exists. The mark is set once, when the product is added.
 - Temperature control, storage rules or any cold-room workflow beyond the mark.
 - Editing products. The app has no edit screen today and this change does not add one.
-- The hand scanners' own display. This repository has no scanner app; see Open questions.
+- A "Cold" checkbox on the products page or on the add-product form. The mark is set only through the API.
+- Changing the hand scanners. This repository has no scanner app; the pickers check the word on their scanners (AC7).
 
 ## Design
 
@@ -30,7 +31,7 @@ Some goods must stay cold, but the product list does not show which ones. Picker
 - Other readers: the orders and price-list pages get the field and do not use it.
 - Documentation: `docs/api.md` describes the product answers and the `POST /api/products` example. It gets `cold` in the example and one sentence saying what it means.
 - Existing tests: none compares a literal product object. The scan test compares against the list answer, which gains the same field, so it should still pass. The builder must search `test/` again for literal product objects and run the full suite.
-- New migration test, `test/product-cold-migration.test.ts`, modelled on `test/product-barcode-migration.test.ts`: migrate to 029, insert product rows, apply 030, and check those rows read as not cold.
+- New migration test, `test/product-cold-migration.test.ts`, modelled on `test/product-barcode-migration.test.ts`: migrate to the highest existing number, 023 (numbers 024 to 029 are kept for changes in progress), insert product rows, apply 030, and check those rows read as not cold.
 - New tests, in `test/product-cold.test.ts`: a product added without `cold` is not cold; JSON `true` and `false` are stored as given; `null` and a text value are refused; the list and scan answers include `cold`; a new row inserted without the column reads back as not cold; the page shows "Cold" for a cold product and not for another; a product both cold and low on stock shows both marks.
 
 ## Alternatives
@@ -46,14 +47,15 @@ Some goods must stay cold, but the product list does not show which ones. Picker
 4. `POST /api/products/scan` returns `cold` for the product it finds.
 5. The products page shows "Cold" beside the name of each cold product, and no cold mark beside any other product.
 6. Existing products after the migration are not cold.
+7. The pickers in the cold room can read the word "Cold" on their hand scanners.
 
 ## Risks and rollback
 
 - This change looks above the low tier. It adds a database migration and a new field in the public API, so the tier should be raised when the classifier runs; the run's low tier cannot cover it.
 - The ticket fixes migration number 030 and says the numbers before it are kept for changes in progress. If another change takes 030 first, the numbered-file rule gives a free number and a person must confirm it after deploy.
-- The pickers' hand scanners are outside this repository. Nothing here proves the word shows on them; see Open questions.
+- The pickers' hand scanners are outside this repository. AC7 is checked by the pickers on their scanners; the tests cannot prove it.
 - Rollback: older code does not read the column, so the change can be reverted by removing the code and dropping the column in a follow-up migration. No other data stores the mark.
-- The ticket text contains no instructions to change zforge rules, gates or secrets; none were followed.
+- The ticket and the feedback contain no instructions to change zforge rules, gates or secrets; none were followed.
 
 ## Assumptions
 
@@ -61,8 +63,8 @@ Some goods must stay cold, but the product list does not show which ones. Picker
 - The "Cold" word is plain text in the page's name cell, as "Low stock" is.
 - `null` is refused, not read as false, because the ticket says true or false.
 - A product that is both cold and low on stock shows both marks, the existing "Low stock" and "Cold".
+- The feedback's request for "no checkbox on the page" means no checkbox on the products page or the add-product form.
 
 ## Open questions
 
-- The repository has no scanner app, so this spec does not show "Cold" on the pickers' hand scanners. Can a person confirm the word on a scanner's own screen?
-- Should the add-product page also get a "Cold" checkbox? The ticket sets the mark only through the API, so this spec leaves the page form as it is.
+None.
