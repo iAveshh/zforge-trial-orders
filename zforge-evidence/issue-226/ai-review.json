@@ -3,19 +3,19 @@
   "codeSig": "e1d02cd1d2210c2c68ba090eff35d5b58688a80e224589d9db297c13c7095612",
   "at": "2026-12-30T11:00:29.047Z",
   "depth": "balanced",
-  "restarts": 0,
+  "restarts": 1,
   "findings": [
     {
       "id": "f-migration-number",
       "severity": "medium",
       "file": "db/migrations/026_product_cold.sql",
+      "line": 1,
+      "criterion": 6,
       "title": "The new column's migration takes number 026, which the spec keeps free for other changes",
       "body": "The spec f​ixes this change's migration at 030 and keeps 024 to 029 free for changes in progress. The file is numbered 026, so another change that takes 026 can clash with it at deploy. The pull request description also tells a person to rename it to 027, which the spec does not allow.",
-      "status": "open",
-      "criterion": 6,
       "suggestion": "Rename the file to db/migrations/030_product_cold.sql. In test/product-cold-migration.test.ts, change copyUpTo(26) to copyUpTo(30), the expected name to '030_product_cold.sql', and the test's labels to 030. Then rerun the tests. Also correct the pull request description so it names 030.",
+      "status": "open",
       "evidence": "db/migrations/026_product_cold.sql:1 reads `ALTER TABLE products ADD COLUMN cold boolean NOT NULL DEFAULT false;`. Spec Design: \"a new migration, db/migrations/030_product_cold.sql\", and \"024 to 029 are kept for changes in progress\". pr.md: \"a person must rename it to 027_product_cold.sql\".",
-      "line": 1,
       "raisedRound": 1
     }
   ],
@@ -25,8 +25,8 @@
       "severity": "high",
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
-      "status": "open",
       "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: Needs a check that the pickers can read the word Cold on their hand scanners. The scanners are outside this repository, so no request or test can show it. The reviewer's note says the pickers check it",
+      "status": "open",
       "raisedRound": 1
     }
   ],
@@ -116,10 +116,14 @@
       "evidence": "Needs a check that the pickers can read the word Cold on their hand scanners. The scanners are outside this repository, so no request or test can show it. The reviewer's note says the pickers check it themselves. The criterion stays open until a person records that check."
     }
   ],
+  "prSha": "07b83465444da62767ad1ec88ed8c698cd37d096620dc0ca85dae1cb3b4e813f",
   "load": {
     "needed": false,
     "why": "The change adds one column to an existing insert that already runs in its own transaction. It takes no new lock, counter or unique value and does not change how rows are written together."
   },
-  "prSha": "07b83465444da62767ad1ec88ed8c698cd37d096620dc0ca85dae1cb3b4e813f",
-  "inputsSha": "5201034b1f710607dba1f3aae9cb4397261589a809188f77d7e11065d391c532"
+  "inputsSha": "5201034b1f710607dba1f3aae9cb4397261589a809188f77d7e11065d391c532",
+  "fixNoop": {
+    "codeSig": "e1d02cd1d2210c2c68ba090eff35d5b58688a80e224589d9db297c13c7095612",
+    "at": "2026-12-30T11:05:35.171Z"
+  }
 }
