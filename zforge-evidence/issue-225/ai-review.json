@@ -1,23 +1,11 @@
 {
-  "round": 2,
+  "round": 3,
   "codeSig": "ee161ba1f8da7194df5935c9ac47ab5559acf162509a7c47f4405d20016926e7",
-  "at": "2026-12-30T10:53:54.348Z",
+  "at": "2026-12-30T10:58:57.455Z",
   "depth": "balanced",
   "restarts": 1,
   "findings": [],
   "bodyOnly": [
-    {
-      "id": "f-1",
-      "severity": "medium",
-      "file": "db/migrations/025_customer_note.sql",
-      "title": "The new database change is numbered 025, but the spec asks for 024",
-      "body": "On db/migrations/025_customer_note.sql (not a file this change touches):\n\nThe spec sets the number of the customer note change to 024. The change now uses 024, and the 025 file is gone, so the numbering matches the spec.",
-      "status": "fixed",
-      "evidence": "changed-files.txt lists db/migrations/024_customer_note.sql only; commit c3f6711 renamed the file.",
-      "raisedRound": 1,
-      "closedRound": 2,
-      "closedBy": "fix"
-    },
     {
       "id": "d-1",
       "severity": "decision",
@@ -29,17 +17,42 @@
       "raisedRound": 2
     },
     {
+      "id": "pr-migration-number",
+      "severity": "medium",
+      "file": "PR description",
+      "title": "The pull request description says the database change is numbered 025, but it is 024",
+      "body": "The description says the spec's 024 differs from the file added, which it calls 025. The change adds 024, the number the spec asks for, so the description gives readers a wrong picture of the change.",
+      "status": "open",
+      "suggestion": "Remove that sentence from the Risk and rollback section: the migration is 024 and matches the spec.",
+      "evidence": "zforge-evidence/issue-225/pr.md: \"The migration number in the spec (024) differs from the file added (025).\" The diff adds only db/migrations/024_customer_note.sql.",
+      "raisedRound": 3
+    },
+    {
       "id": "e2e-app-start",
       "severity": "high",
       "file": "PR description",
       "title": "the app did not start",
       "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\n\n> order-desk@​0.1.0 build\n> tsc -p tsconfig.build.json\n\nInvoice service on http://127.0.0.1:3100\nfile:///home/runner/work/_temp/home-zforge-code/review-app/dist/db/migrate.js:28\n            throw new Error(`Applied migration ${done.name} is missing`);\n                  ^\n\nError: Applied migration 025_customer_note.sql is missing\n    at pending (file:///home/runner/work/_temp/home-zforge-code/review-app/dist/db/migrate.js:28:19)\n    at migrate (file:///home/runner/work/_temp/home-zforge-code/review-app/dist/db/migrate.js:70:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///home/runner/work/_temp/home-zforge-code/review-app/dist/server.js:10:1\n\nNode.js v24.24.0",
-      "status": "open",
-      "raisedRound": 2
+      "status": "fixed",
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "trusted"
+    },
+    {
+      "id": "f-1",
+      "severity": "medium",
+      "file": "db/migrations/025_customer_note.sql",
+      "title": "The new database change is numbered 025, but the spec asks for 024",
+      "body": "On db/migrations/025_customer_note.sql (not a file this change touches):\n\nThe spec sets the number of the customer note change to 024. The change now uses 024, and the 025 file is gone, so the numbering matches the spec.",
+      "status": "fixed",
+      "evidence": "changed-files.txt lists db/migrations/024_customer_note.sql only; commit c3f6711 renamed the file.",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
   "e2e": {
-    "passed": 0,
+    "passed": 7,
     "failed": 0
   },
   "green": false,
@@ -77,14 +90,106 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "ee161ba1f8da7194df5935c9ac47ab5559acf162509a7c47f4405d20016926e7",
+      "at": "2026-12-30T10:58:57.455Z",
+      "open": [
+        "PR description\u0000The pull request description says the database change is numbered 025, but it is 024"
+      ],
+      "serious": [
+        "PR description\u0000The pull request description says the database change is numbered 025, but it is 024"
+      ],
+      "counts": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
-  "prSha": "bed26edc083b8a53f1cde2d667b785f5e1db9abaae8f7e226061758c7907bab3",
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: the customer page shows a Note heading and a form. Admin GET answers 200 with &lt;h2>Note&lt;/h2> and a form posting name=note to /customers/1/note.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: a note over 500 characters is refused with a clear message and nothing is saved. A 600-character admin POST answers 400 'Note is too long (at most 500 characters)'; the next GET shows No note, so nothing was saved.",
+      "by": "live",
+      "answered": [
+        403,
+        303,
+        400
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: an empty or spaces-only note removes the note and the page shows No note. A spaces-only admin POST answers 303; the next GET of /customers/1 shows No note.",
+      "by": "live",
+      "answered": [
+        403,
+        303,
+        400
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: a customer without a note shows No note. After the blank save, admin GET /customers/1 shows &lt;p>No note&lt;/p>.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: markup in the note is shown as text. Admin saved a note with &lt;b>bold&lt;/b>; the page shows &lt;b&gt;bold&lt;/b&gt; as text, with no bold element.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: a customer account never sees the note. As the customer account, GET /customers/1 and POST /customers/1/note answer 403; GET /orders, /api/orders, /api/orders.csv and /api/me answer 200 with no note text, while the admin note existed.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: the list, its CSV, every JSON answer and the import leave the note out. Admin GET /api/customers has no note key; GET /customers shows no note text. The import is checked by reading: src/customers/import.ts saves through addCustomer, which does not select the note column.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    }
+  ],
   "load": {
     "needed": true,
-    "why": "saving a note is a write path that two staff can hit at the same time",
-    "by": "code",
-    "evidence": "One autocommit UPDATE of one row (src/customers/store.ts:101), no transaction and no lock order to clash, so the last save wins. No burst was sent because the app did not start this round."
+    "why": "saving the note is a write path that two staff members can hit at the same time",
+    "by": "burst",
+    "evidence": "20 note writes sent at once to /customers/1/note: all answered 303; slowest 71 ms; ready URL slowest 31 ms before and 26 ms during the burst."
   },
-  "inputsSha": "e1a5440a9a7a3229383d8b79b74dff27e597af6de00b77fe4b4114cc47dafaf4"
+  "prSha": "bed26edc083b8a53f1cde2d667b785f5e1db9abaae8f7e226061758c7907bab3",
+  "inputsSha": "e1a5440a9a7a3229383d8b79b74dff27e597af6de00b77fe4b4114cc47dafaf4",
+  "answersSeen": {
+    "d-1": "2026-12-30T10:54:46.000Z"
+  }
 }
