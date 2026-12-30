@@ -12,5 +12,11 @@
     "summary": "Reviewer raised: contradiction on staff API (now no JSON answer carries the note); shared column list leak (note read via separate functions); customer-reachable routes audit (listed in Design and tests); length unit stated; migration number 024 confirmed. Spec updated to match.",
     "at": "2026-12-30T10:13:49.871Z",
     "verdict": "concerns"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor: CSV and every-JSON-answer coverage were unchecked; the plan now sweeps every GET route with a unique marker note, checks the two CSV exports that exist (no customer CSV export exists), uses the customer session helper, and keeps the store to two note functions. Changes applied.",
+    "at": "2026-12-30T10:19:13.025Z"
   }
 ]
