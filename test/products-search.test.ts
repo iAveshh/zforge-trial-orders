@@ -121,6 +121,22 @@ describe('product search API and route', () => {
     expect((await app.get('/api/products?q=%20%20')).json.products).toHaveLength(PRODUCTS.length);
   });
 
+  it('lists the products by name, ignoring case, then by code', async () => {
+    expect(codes((await app.get('/api/products')).json.products)).toEqual(['PCT-1', 'BOLT-M6', 'NUT-M6', 'ZZ-9', 'UND_1', 'wsh-10']);
+  });
+
+  it('keeps the name order when searching, where code order would differ', async () => {
+    // Code order would give BOLT-M6 first; the name order gives Coating (PCT-1) first.
+    expect(codes((await app.get('/api/products?q=o')).json.products)).toEqual(['PCT-1', 'BOLT-M6', 'UND_1']);
+  });
+
+  it('gives one product the same fields as before', async () => {
+    const bolt = (await app.get('/api/products?q=bolt')).json.products[0];
+    expect(Object.keys(bolt).sort()).toEqual(
+      ['available', 'barcode', 'code', 'id', 'name', 'priceCents', 'reorderLevel', 'stock', 'taxRate', 'weightGrams'],
+    );
+  });
+
   it('returns all products with no q or an empty q', async () => {
     expect((await app.get('/api/products')).json.products).toHaveLength(PRODUCTS.length);
     expect((await app.get('/api/products?q=')).json.products).toHaveLength(PRODUCTS.length);
@@ -214,6 +230,13 @@ describe('product search page', () => {
     expect(page.text).toContain('<input type="search" name="q" value="" />');
     expect(page.text).toContain('NUT-M6');
     expect(page.text).toContain('ZZ-9');
+  });
+
+  it('lists the rows of the page in the same name order as the API', async () => {
+    const page = await app.get('/products');
+    const positions = ['PCT-1', 'BOLT-M6', 'NUT-M6', 'ZZ-9', 'UND_1', 'wsh-10'].map((code) => page.text.indexOf(`<td>${code}</td>`));
+    expect(positions.every((position) => position > 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
   });
 
   it('says no product was found, for the trimmed text, without a table (AC1, AC2)', async () => {

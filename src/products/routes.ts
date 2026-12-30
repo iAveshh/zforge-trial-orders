@@ -96,7 +96,7 @@ export const productRoutes: Route[] = [
   {
     method: 'GET',
     path: '/api/products',
-    handle: async ({ pool, query }) => ({ json: { products: await listProducts(pool, searchText(query)) } }),
+    handle: async ({ pool, query }) => ({ json: { products: await listProducts(pool, searchText(query), 'name') } }),
   },
   {
     method: 'POST',
@@ -131,7 +131,7 @@ export const productRoutes: Route[] = [
     handle: async ({ pool, query }) => {
       const search = searchText(query);
       // The list first, then the total: a product added in between can only raise the total.
-      const products = await listProducts(pool, search);
+      const products = await listProducts(pool, search, 'name');
       const total = search ? await countProducts(pool) : products.length;
       return { page: productsPage(products, search, total) };
     },
