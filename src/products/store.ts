@@ -57,12 +57,15 @@ export function readProduct(fields: Fields): NewProduct {
   };
 }
 
-/** The products whose name or code contains the text, ignoring case. An empty text returns all. */
-export async function listProducts(pool: pg.Pool, search = ''): Promise<Product[]> {
+/**
+ * The products whose name or code contains the text, ignoring case. An empty text returns all.
+ * The order is the storage place, then the code; the order and price-list pages pass 'code' to keep the code order.
+ */
+export async function listProducts(pool: pg.Pool, search = '', order: 'place' | 'code' = 'place'): Promise<Product[]> {
   const filter = search ? 'WHERE strpos(lower(name), lower($1)) > 0 OR strpos(lower(code), lower($1)) > 0' : '';
   // Products with no place come last; the place is compared as bytes, so the order does not depend on the locale.
-  const order = `ORDER BY place = '', place COLLATE "C", code`;
-  return (await pool.query(`SELECT ${COLUMNS} FROM ${FROM} ${filter} ${order}`, search ? [search] : [])).rows;
+  const sort = order === 'code' ? 'ORDER BY code' : `ORDER BY place = '', place COLLATE "C", code`;
+  return (await pool.query(`SELECT ${COLUMNS} FROM ${FROM} ${filter} ${sort}`, search ? [search] : [])).rows;
 }
 
 /** The number of all products. */
