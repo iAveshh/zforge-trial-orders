@@ -44,17 +44,24 @@
     "verdict": "approve"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
-    "advisorError": "Advisor returned status messages only and no verdict on repeated calls; reviewer subagent asked next",
-    "summary": "",
-    "at": "2026-12-30T11:26:19.238Z"
+    "summary": "Complete and safe for human review. bash scripts/test.sh exited 0 on the present code (149 test files, 1979 tests, then 44 invoice-service tests) and npm run build passed. The on-disk test-output.txt predates this run and zforge reruns the tests. The one shutdown-test failure is in a file this change does not touch and passed on retry. review.md and security.md show no open defect; the add-form test nit is recorded as open. The owner's answer b keeps code order on the order and price-list pages, and the code does that. issue-222 merged cleanly: migration 025 and 026, separate columns.",
+    "at": "2026-12-30T13:16:39.500Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE from the reviewer subagent on the ten changed files, with the current results: bash scripts/test.sh exited 0 (149 test files, 1979 tests, then 44 pytest) and npm run build passed. The on-disk test files predate this run; the shutdown-test failure is in a file this change does not touch and passed on retry. Acceptance criteria 1 to 6 map to passing tests. The owner's answer b keeps code order on the order and price-list pages. The spec and plan name migration 024; the file is 026 after renumbering, which is documentation only.",
+    "at": "2026-12-30T13:17:42.017Z",
+    "verdict": "approve"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Reviewer: evidence complete; the six acceptance criteria match pr.md's How verified lines in order; the only schema change is additive with a constant default; no irreversible deploy step. Migration number 024 and the order-page answer are not raised here.",
-    "at": "2026-12-30T11:26:32.652Z",
+    "summary": "APPROVE from the reviewer subagent. The evidence is complete. The migration 026 adds a text column with a constant default, so a code-only revert is safe and rollback is a new migration. Current results: bash scripts/test.sh exited 0, npm run build passed; the shutdown-test failure in the on-disk files is in an untouched file and passed on retry. Points for a person, not blockers: zforge.yaml asks a person to confirm migration number 026 after deploy; spec and plan name 024 (documentation drift); the products page was not checked in a browser.",
+    "at": "2026-12-30T13:17:57.478Z",
     "verdict": "approve"
   }
 ]
