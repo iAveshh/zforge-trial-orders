@@ -40,7 +40,7 @@ describe('migration 024 warehouse_phone', () => {
     await insertWithoutPhone('Before');
 
     copyUpTo(24);
-    expect(await migrate(db.pool, folder)).toEqual(['024_warehouse_phone.sql']);
+    expect(await migrate(db.pool, folder)).toEqual(['025_warehouse_phone.sql']);
     await insertWithoutPhone('After');
 
     // Main is the warehouse that migration 007 seeds; only the two named here are checked.
