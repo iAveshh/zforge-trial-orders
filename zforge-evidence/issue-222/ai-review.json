@@ -1,0 +1,114 @@
+{
+  "round": 1,
+  "codeSig": "bae523749e6dda1ab88c8925f268fb20b8b08aea704060558854dde722abbdb6",
+  "at": "2026-12-30T10:46:40.549Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-migration-number",
+      "severity": "decision",
+      "file": "db/migrations/024_warehouse_phone.sql",
+      "title": "Is migration number 024 still free before the deploy?",
+      "body": "The spec says 024 is the next free migration number. The pull request description says the workflow names 026 as the next free number, and that other branches may already use 024 or 025. The repository rule for migration files asks a person to settle a clash after deploy, so the number must be confirmed before the deploy runs.\n- **a)** Keep 024. Confirm that no other open change takes 024 or 025 before the deploy.\n- **b)** Rename the migration to the free number before the deploy. The change then waits for that rename.",
+      "status": "open",
+      "evidence": "pr.md line 33: \"The workflow names 026 as the next free number.\" spec.md line 49: \"If another change takes it first, the `numberedFiles` rule ... may need a person to decide the number before merge.\" zforge.yaml numberedFiles: afterDeploy: ask.",
+      "line": 2,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "bae523749e6dda1ab88c8925f268fb20b8b08aea704060558854dde722abbdb6",
+      "at": "2026-12-30T10:46:40.549Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: optional phone of at most 40 characters, refuses non-text. Live: a padded phone is accepted (201, trimmed to \"01632 960123\"); a numeric phone 5 gives 400 invalid_input \"Phone must be text\". The 40-character limit is checked in criterion 6.",
+      "by": "live",
+      "answered": [
+        201,
+        400
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: a POST without phone stores and answers the empty text. Live: POST with no phone key answers 201 with \"phone\":\"\", and the later GET shows \"\" for that warehouse (id 3).",
+      "by": "live",
+      "answered": [
+        201,
+        400
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: every warehouse in the list has phone. Live: GET answers 200 with phone on all three warehouses: Main \"\", Review North \"01632 960123\", Review Empty \"\".",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: the POST answer includes phone. Live: 201 body {\"id\":2,\"name\":\"Review North\",\"city\":\"Eastford\",\"phone\":\"01632 960123\"}.",
+      "by": "live",
+      "answered": [
+        201,
+        400
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: warehouses that existed before the change show the empty text. Live: the pre-existing Main warehouse (id 1, seeded before migration 024) answers phone \"\". The migration test also covers existing rows (test/warehouse-phone-migration.test.ts).",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: a phone longer than 40 characters gives 400 invalid_input and adds no warehouse. Live: a 41-character phone answers 400 {\"error\":{\"code\":\"invalid_input\",\"message\":\"Phone is too long (at most 40 characters)\"}}. The following GET lists only Main, Review North and Review Empty, so no warehouse was added.",
+      "by": "live",
+      "answered": [
+        201,
+        400
+      ]
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: docs/api.md shows phone in the warehouse examples and says it is optional. The diff adds phone to the GET description (line 140), to the POST description (line 142: optional, trimmed, at most 40, \"\" when left out) and to the POST example JSON (line 148).",
+      "by": "code",
+      "why": "documentation text; nothing runs it"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "The change adds one column with a constant default and one more value to a single-row INSERT. The unique index on lower(name) and its error handling are unchanged (src/warehouses/store.ts:53-65), and no lock, counter or shared row is added."
+  },
+  "prSha": "ecb0d433fcdd4c079fd9933285a27ad67b58f92d17e83c7f0320325b59c3e8e0",
+  "inputsSha": "d91c289c9c04bb18f2902cc511f25e5f9def3416f9d244422b482a34ac674016"
+}
