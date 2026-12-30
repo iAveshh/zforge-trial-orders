@@ -37,13 +37,14 @@ const insertWithoutNote = (name: string) =>
     [name],
   );
 
-describe('migration 024 customer_note', () => {
+describe('migration 031 customer_note', () => {
   it('gives existing customers, and inserts that do not name it, an empty note', async () => {
-    copyUpTo(23);
+    // 030 is the last migration before the note; the numbers 024, 027, 028 and 029 are not used.
+    copyUpTo(30);
     await migrate(db.pool, folder);
     await insertWithoutNote('Before');
 
-    copyUpTo(24);
+    copyUpTo(31);
     expect(await migrate(db.pool, folder)).toEqual(['031_customer_note.sql']);
     await insertWithoutNote('After');
 
