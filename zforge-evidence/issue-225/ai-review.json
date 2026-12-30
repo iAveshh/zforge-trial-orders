@@ -1,26 +1,45 @@
 {
-  "round": 1,
-  "codeSig": "d6b7c0281e040e26897fcac88292cee5c50a019b58323597ec028592dde0c5f5",
-  "at": "2026-12-30T10:44:36.702Z",
+  "round": 2,
+  "codeSig": "ee161ba1f8da7194df5935c9ac47ab5559acf162509a7c47f4405d20016926e7",
+  "at": "2026-12-30T10:53:54.348Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [
+  "findings": [],
+  "bodyOnly": [
     {
       "id": "f-1",
       "severity": "medium",
       "file": "db/migrations/025_customer_note.sql",
       "title": "The new database change is numbered 025, but the spec asks for 024",
-      "body": "The spec sets the number of the customer note change to 024, the next free number after 023. The change uses 025, so number 024 stays empty. Customers and their behaviour are not affected, but the spec and the code disagree, and the gap may confuse the next change.",
+      "body": "On db/migrations/025_customer_note.sql (not a file this change touches):\n\nThe spec sets the number of the customer note change to 024. The change now uses 024, and the 025 file is gone, so the numbering matches the spec.",
+      "status": "fixed",
+      "evidence": "changed-files.txt lists db/migrations/024_customer_note.sql only; commit c3f6711 renamed the file.",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    },
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should staff notes about customers be cleared after a set time?",
+      "body": "Now: each customer's note is free text in the customers table. It has no end date and stays until staff change or clear it. Admin and staff accounts can read it on the customer page. Customer accounts cannot. Free text can hold personal details of a customer.\n\n- **a)** Accept it as built: notes are kept until someone clears them, and only admin and staff can read them.\n- **b)** Add a retention rule first, for example clearing notes a set time after the customer's last order. The change waits for that rule.",
       "status": "open",
-      "suggestion": "Either rename the file to 024_customer_note.sql and point test/customer-note-migration.test.ts at the new number, or change the spec to say 025.",
-      "evidence": "spec.md line 23: \"The migration is `024`, the next free number after `023`.\" db/migrations has 023_customer_phone.sql, then 025_customer_note.sql. The pull request description says the same mismatch.",
-      "line": 1,
-      "raisedRound": 1
+      "evidence": "db/migrations/024_customer_note.sql: ADD COLUMN note text NOT NULL DEFAULT ''. src/customers/store.ts:101: UPDATE customers SET note = $2. The spec's non-goals and open questions do not set a retention rule.",
+      "raisedRound": 2
+    },
+    {
+      "id": "e2e-app-start",
+      "severity": "high",
+      "file": "PR description",
+      "title": "the app did not start",
+      "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\n\n> order-desk@​0.1.0 build\n> tsc -p tsconfig.build.json\n\nInvoice service on http://127.0.0.1:3100\nfile:///home/runner/work/_temp/home-zforge-code/review-app/dist/db/migrate.js:28\n            throw new Error(`Applied migration ${done.name} is missing`);\n                  ^\n\nError: Applied migration 025_customer_note.sql is missing\n    at pending (file:///home/runner/work/_temp/home-zforge-code/review-app/dist/db/migrate.js:28:19)\n    at migrate (file:///home/runner/work/_temp/home-zforge-code/review-app/dist/db/migrate.js:70:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///home/runner/work/_temp/home-zforge-code/review-app/dist/server.js:10:1\n\nNode.js v24.24.0",
+      "status": "open",
+      "raisedRound": 2
     }
   ],
-  "bodyOnly": [],
   "e2e": {
-    "passed": 7,
+    "passed": 0,
     "failed": 0
   },
   "green": false,
@@ -41,72 +60,30 @@
         "low": 0,
         "decision": 0
       }
-    }
-  ],
-  "criteria": [
-    {
-      "criterion": 1,
-      "verdict": "met",
-      "evidence": "Spec: note under a Note heading with a form. The staff page answers 200 with &lt;h2>Note&lt;/h2> and a form posting to /customers/1/note.",
-      "by": "live",
-      "answered": [
-        200,
-        403
-      ]
     },
     {
-      "criterion": 2,
-      "verdict": "met",
-      "evidence": "Spec: at most 500 characters, longer refused with a clear message, nothing saved. The test expects 400 with 'Note is too long (at most 500 characters)' and the old note kept. A 500-character save is also tested and passed.",
-      "by": "test"
-    },
-    {
-      "criterion": 3,
-      "verdict": "met",
-      "evidence": "Spec: an empty note removes it and the page shows 'No note'. A blank save answers 303; the next GET /customers/1 shows &lt;p>No note&lt;/p>.",
-      "by": "live",
-      "answered": [
-        303
-      ]
-    },
-    {
-      "criterion": 4,
-      "verdict": "met",
-      "evidence": "Spec: a customer without a note shows 'No note'. Before any note was saved the page answered with &lt;p>No note&lt;/p>.",
-      "by": "live",
-      "answered": [
-        200,
-        403
-      ]
-    },
-    {
-      "criterion": 5,
-      "verdict": "met",
-      "evidence": "Spec: markup shows as text. The test stores &lt;b>x&lt;/b> and expects &lt;b&gt;x&lt;/b&gt; on the page and no raw &lt;b>. Live markup could not be sent: the review command refuses the &lt; character.",
-      "by": "test"
-    },
-    {
-      "criterion": 6,
-      "verdict": "met",
-      "evidence": "Spec: a customer never sees the note. The test checks each customer-reachable page and answer and expects no note text; it passed. Live: the customer account gets 403 on GET /customers/1 and POST /customers/1/note, and GET /orders, /api/me and /api/orders show no note.",
-      "by": "test"
-    },
-    {
-      "criterion": 7,
-      "verdict": "met",
-      "evidence": "Spec: the list, its CSV export, every JSON answer and the import leave the note out. The admin JSON list has no note key, and the GET /customers list page shows no note text, with the note saved. The test for the import and the other answers passed.",
-      "by": "live",
-      "answered": [
-        200,
-        403
-      ]
+      "round": 2,
+      "codeSig": "ee161ba1f8da7194df5935c9ac47ab5559acf162509a7c47f4405d20016926e7",
+      "at": "2026-12-30T10:53:54.348Z",
+      "open": [
+        "PR description\u0000the app did not start"
+      ],
+      "serious": [
+        "PR description\u0000the app did not start"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "load": {
     "needed": true,
-    "why": "saving the note is a write path that two staff can hit at the same time",
-    "by": "burst",
-    "evidence": "40 note saves sent at once: all answered 303. The ready URL answered in 33 ms before and 62 ms during. The code is a single UPDATE of one row with no shared lock."
+    "why": "saving a note is a write path that two staff can hit at the same time",
+    "by": "code",
+    "evidence": "One autocommit UPDATE of one row (src/customers/store.ts:101), no transaction and no lock order to clash, so the last save wins. No burst was sent because the app did not start this round."
   },
   "prSha": "bed26edc083b8a53f1cde2d667b785f5e1db9abaae8f7e226061758c7907bab3",
   "inputsSha": "e1a5440a9a7a3229383d8b79b74dff27e597af6de00b77fe4b4114cc47dafaf4"
