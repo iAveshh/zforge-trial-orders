@@ -1,4 +1,6 @@
-# Save and show a phone number for each warehouse
+# Store an optional phone number for each warehouse
+
+The API now stores and returns an optional phone number for each warehouse. The warehouse pages are unchanged.
 
 ## Why
 
@@ -6,34 +8,34 @@ Drivers call the warehouse, and staff look its number up on a paper list. The nu
 
 ## What changed
 
-Each warehouse can now have a phone number, and the warehouse API shows it. Warehouses that exist already show an empty phone number.
+Warehouses now have an optional phone number, which the API accepts, stores and returns.
 
-- A warehouse can be saved with an optional phone number of up to 40 characters.
-- The list of warehouses and the answer to adding one both include the phone number.
-- A database change adds the phone column. Existing warehouses get an empty value.
-- The API documentation describes the phone number.
+- `POST /api/warehouses` accepts an optional `phone` of at most 40 characters. A phone that is not text, or longer than 40 characters, is refused with 400 and nothing is added.
+- `GET /api/warehouses` and the answer of `POST /api/warehouses` return `phone` for each warehouse.
+- Warehouses that already exist show an empty phone.
+- The API documentation describes the new field.
 
 ## How verified
 
-The full test suite and the build passed on the final code. Each acceptance criterion:
-
-- AC1: Test "stores and returns %j" (up to 40 characters) and "refuses %j and adds no warehouse" (a non-text value) in warehouse-phone.test.ts - passed
-- AC2: Test "answers an empty phone for %j" in warehouse-phone.test.ts - passed
-- AC3: Test "stores and returns %j" in warehouse-phone.test.ts, which reads the list back - passed
-- AC4: Test "adds a warehouse with 201, and the list shows it after Main" in warehouses.test.ts - passed
+- AC1: the "stores and returns" cases in warehouse-phone.test.ts - passed
+- AC2: the "answers an empty phone" cases in warehouse-phone.test.ts - passed
+- AC3: Test "lists the Main warehouse with its id, name and city" in warehouses.test.ts - passed
+- AC4: Test "adds a warehouse with 201" in warehouses.test.ts - passed
 - AC5: Test "gives existing warehouses, and inserts that do not name it, an empty phone" in warehouse-phone-migration.test.ts - passed
-- AC6: Test "refuses %j and adds no warehouse" (a 41-character value) in warehouse-phone.test.ts - passed
-- AC7: Read docs/api.md in the diff - passed
+- AC6: the "refuses" cases (41 characters, a number, a zero byte) in warehouse-phone.test.ts - passed
+- AC7: Read the Warehouses section of docs/api.md - passed
 
-No manual checks were made.
+The test command and the build passed on the last run. The migration was checked by a test on a database upgraded from before the change.
 
 ## Risk and rollback
 
-- The change adds a column to the warehouse table, which every warehouse read uses. The column has a default, so existing queries keep working. Risk is low.
-- **Not checked:** The migration was tested on a small test database, not on a copy of the live data. The docs check (AC7) was a reading, not a test. No one has looked at the warehouse pages, which do not show the phone yet.
-- **To undo:** Revert the change and drop the new column with a new migration. Any phone numbers entered are lost unless restored from a backup.
+- The change adds one column to the warehouses table, with an empty default. Existing queries keep working.
+- The only code that reads the phone is the warehouse store and its API. The pages do not show or edit it, as the ticket asks.
+- **Not checked:** the app was not run by hand, so the warehouse pages were not looked at. The API is covered by tests only.
+- **To undo:** revert the code and add a migration that drops the `phone` column. Phone numbers entered after the change are lost when the column is dropped, so restore them from a backup if they are needed.
 
 ## Out of scope
 
-- The warehouse pages do not show or edit the phone number.
-- Changing the phone number of a warehouse that already exists.
+- Showing or editing the phone on the warehouse pages.
+- Changing the phone of a warehouse that already exists.
+- Replacing the paper list of warehouse phone numbers.

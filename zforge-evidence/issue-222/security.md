@@ -1,13 +1,12 @@
-# Security review
+# Security review: warehouse phone number
 
-Scan performed. The diff against main was read by hand.
+Scan performed. I read the diff against `main` by hand.
 
-Examined:
+- **Injection:** the phone is passed to SQL as a bound parameter (`$3`), in the insert. The select statements add a plain column name and no user input. Pass.
+- **Authorization and authentication:** no route, role or session check changes. `POST /api/warehouses` keeps its existing rules. Pass.
+- **Secrets in code or logs:** no secret, token or environment value is added. The phone is not logged by the new code. Pass.
+- **Dependencies:** `package.json` and the lock file are not changed. Pass.
+- **Unsafe deserialization or command execution:** none added. The input is read as text, trimmed and limited to 40 characters; a non-text value is refused with 400. Pass.
+- **Output:** the phone is returned as JSON text. The warehouse pages do not show it, so no new page output needs escaping. Pass.
 
-- **Injection:** the new phone value is passed as a bound parameter ($3) in the insert, and the selects only add a column name. Result: no injection path.
-- **Authorization and authentication:** the routes file is unchanged, so the existing access rules for `POST /api/warehouses` and `GET /api/warehouses` apply as before. Result: no change in access.
-- **Secrets in code or logs:** no secret, token or environment value is added. The phone is not logged. Result: none found.
-- **Dependency changes:** no change to package manifests or lock files in the diff. Result: none.
-- **Unsafe deserialization or command execution:** none added. Input passes through the existing `readText` helper, which trims, length-limits and rejects non-text values. Result: none found.
-
-Result: no security issue found in this change.
+Result: no security finding.

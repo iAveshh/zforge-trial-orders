@@ -40,5 +40,33 @@
     "summary": "CONCERNS. The code and the test fix look correct, and the suite passes on 1ca837a (146 files, 1965 tests). But a test failed on the present code and the agent edited the test to make it pass, which the repository allows only on short/full roads; on a normal run the failure should have stopped verify. A human should see that repair and decide whether to accept it. test-output.txt is stale (pre-fix).",
     "at": "2026-12-30T11:51:50.265Z",
     "verdict": "concerns"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned instructions to call it again instead of a verdict on the pre-done question",
+    "summary": "",
+    "at": "2026-12-30T12:22:07.822Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Approve: the diff matches the spec's design (phone column with empty default, bound-parameter store reads and inserts, docs updated, typed fixtures updated). Recorded test run exits 0, build passes, review.md and security.md show no open findings. Test results predate this run; zforge reruns them on the final code.",
+    "at": "2026-12-30T12:22:20.274Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "advisor returned a request to call it again instead of a verdict on the pre-deploy question",
+    "summary": "",
+    "at": "2026-12-30T12:24:57.131Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Concerns, not blocking: evidence is complete (exit 0 test record, scope matches, migration is an additive column with a constant default). Rollback drops the column and loses phone values entered after deploy; pr.md discloses it, and the approver should accept that loss before deploy.",
+    "at": "2026-12-30T12:25:09.755Z",
+    "verdict": "concerns"
   }
 ]
