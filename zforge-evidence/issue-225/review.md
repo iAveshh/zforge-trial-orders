@@ -1,18 +1,23 @@
-# Review of the customer note (issue 225)
+# Review of the customer note
 
-Scope: the diff against `origin/main`. It adds one column, a note on the staff customer page, a form and route that save it, and tests. The note is kept out of the list, the JSON answers, the exports and the import.
+Result: one open item. The change does what the spec asks, but the migration number may clash with the default branch and is not yet confirmed.
 
-## Result
+## Open item
 
-Spec compliance: every acceptance criterion has a test (see the "How verified" list in the pull request). Correctness: no defect found. The customer-reachable routes do not select the customer row (no `c.*` or `SELECT *` in `src/`), so the note cannot reach a customer account. Code quality: small change, no dead code, no unrelated edits.
+- **Migration number.** The spec says `024_customer_note.sql`. The run prompt says the next free number in `db/migrations` is `027`. The branch lists migrations 001 to 023 and this change adds 024. I could not list the default branch's migrations to confirm whether 024 to 026 are taken there, because the shell refused the needed git command. The renaming to `027` was also refused, so the file is still `024`. Until the number is settled on the default branch, this change is not verified.
 
-## Findings
+## Checked against the spec
 
-1. **Migration number differs from the spec (open, not fixed).** The spec says the migration is `024`. The change adds `db/migrations/025_customer_note.sql`, because `024` has never been used on `main` and `025` is the next number the branch took. The migration test and the code both use `025`. The spec was not edited here, because it is zforge's record. A person should decide whether the spec wording is corrected to `025`. This does not block the change.
+- AC1 to AC5: the customer page shows a "Note" heading, a form to change the note, and "No note" when empty. The note is saved trimmed, at most 500 characters, and shown as plain text. Each is covered by a test in `test/customer-note.test.ts`.
+- AC6: a customer account is refused the customer page, the note route and every other route that could carry the note. The tests are in `test/access-customer.test.ts`.
+- AC7: the customer list, its CSV, the JSON answers and the import do not select or return the note. The tests are in `test/customer-note.test.ts`.
 
-## Checked and fine
+## Code quality
 
-- The note is trimmed and limited to 500 UTF-16 characters by the shared `readText` helper. A 501-character note is refused with "Note is too long (at most 500 characters)" and nothing is saved.
-- The note is shown through the escaping template, so markup shows as text (tested).
-- Empty or spaces-only input removes the note and the page shows "No note" (tested).
-- Customer accounts are refused on the note route and the customer page, and the note appears in no page or answer they can reach (tested in `test/access-customer.test.ts`).
+- The note is read and written only by two functions, `findCustomerNote` and `setCustomerNote`. The shared customer column list does not include it.
+- Both database statements use placeholders, not string joins.
+- No dead code and no changes outside the feature were found in the diff against `origin/main`.
+
+## Test run
+
+- The recorded run of `bash scripts/test.sh` and `npm run build` passed: 146 test files and 1969 tests, exit 0. That run predates this stage.

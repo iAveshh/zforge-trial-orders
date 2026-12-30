@@ -32,12 +32,5 @@
     "summary": "Reviewer approves: the seven acceptance criteria are covered by the diff and tests; customer accounts are refused on the note route and page; the recorded test result is exit 0 for typecheck, tests and build (the result on disk predates this run, which is no reason for concern). Open for the human: spec says migration 024, the code uses 025; a wording or naming mismatch, not a defect.",
     "at": "2026-12-30T10:40:32.238Z",
     "verdict": "approve"
-  },
-  {
-    "id": "pre-deploy",
-    "source": "reviewer-subagent",
-    "summary": "Reviewer approves: the evidence is complete and the migration is additive (a text column with an empty default), with rollback by a later migration. The sandbox deploy uses a temporary database. The recorded test result is exit 0; the file on disk predates this run, which is no reason for concern. Open for the human: spec says migration 024, the code uses 025; a wording mismatch only.",
-    "at": "2026-12-30T10:40:59.658Z",
-    "verdict": "approve"
   }
 ]
