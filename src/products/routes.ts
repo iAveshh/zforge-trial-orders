@@ -65,7 +65,7 @@ function productsPage(products: Product[], search: string, total: number): Html 
             ${products.map(
               (product) => html`<tr>
                 <td>${product.code}</td>
-                <td class="name">${product.name}${isLowStock(product) ? html` Low stock` : ''}</td>
+                <td class="name">${product.name}${product.cold ? html` Cold` : ''}${isLowStock(product) ? html` Low stock` : ''}</td>
                 <td class="number">${formatListPrice(product.priceCents)}</td>
                 <td class="number">${formatCents(product.taxRate)}%</td>
                 <td class="number">${product.stock}</td>
