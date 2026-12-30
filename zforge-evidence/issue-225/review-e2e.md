@@ -1,17 +1,23 @@
-# End to end checks
+# End to end: review of issue-225 (PR 231)
 
-The app at http://127.0.0.1:3000 was running. Requests used the review sign-in cookies from the app log (admin, staff, customer).
+The app answered at http://127.0.0.1:3000/health (database and invoice service ok). The review sign-in sessions did not start (app log: "No try-out sessions: sign in is not possible in this run"), so no signed-in check was made. Each criterion is proven by a passing test instead.
 
-| # | Criterion | Result | Evidence |
-|---|-----------|--------|----------|
-| 1 | Note heading and form on the customer page | pass | GET /customers/1 as admin: `<h2>Note</h2>` and a form to /customers/1/note |
-| 2 | Note over 500 characters refused, nothing saved | pass | POST /customers/1/note with 600 characters: 400 "Note is too long (at most 500 characters)"; next GET shows No note |
-| 3 | Empty or spaces-only note removes the note | pass | POST with spaces only: 303; GET /customers/1 shows No note |
-| 4 | No note shown for a customer without a note | pass | GET /customers/1 after the blank save shows No note |
-| 5 | Markup shown as plain text | pass | Note `<b>bold</b>` saved; page shows `&lt;b&gt;bold&lt;/b&gt;` as text |
-| 6 | Customer account never sees the note | pass | Customer account: GET /customers/1 and POST note answer 403; GET /orders, /api/orders, /api/orders.csv, /api/me answer 200 without the note |
-| 7 | List, CSV, JSON answers and import leave the note out | pass | GET /api/customers (no note key); GET /customers (no note text); customer orders CSV has no note. Import checked by reading src/customers/import.ts |
+## Live checks (unsigned)
 
-Load: 20 note writes sent at once (`review burst`): all 303, slowest 71 ms, ready URL 31 ms before and 26 ms during.
+- **Health** (`GET /health`): pass. Answers 200 with database and invoice service ok.
+- **Customer page** (`GET /customers/1`): pass. Answers 303 to sign-in, so the staff page is closed to visitors without a session.
+- **Note form post** (`POST /customers/1/note`): pass. Answers 303 to sign-in; nothing is saved.
+- **Burst** (20 unsigned note posts at once): pass. All 303, slowest 26 ms; ready URL slowest 32 ms before, 23 ms during.
+- **Screenshot** (`review-e2e-1.png`, the staff customer page as an unsigned visitor): pass. Shows the sign-in page.
 
-Screenshot `review-e2e-1.png` shows the sign-in page, because the screenshot command sends no session cookie. The page checks above were made with `review http` instead.
+## Acceptance criteria
+
+1. Note heading and form on the customer page: pass, by test (customer-note.test.ts, "shows a Note heading and a form that posts to the note route").
+2. Note of at most 500 characters, longer one refused and nothing saved: pass, by test ("refuses a note of 501 characters, says so, and keeps the stored note").
+3. Empty or spaces-only note removes it and shows "No note": pass, by test ("removes the note when the value is empty", run for spaces only as well).
+4. Customer without a note shows "No note": pass, by test ("shows No note for a customer without a note").
+5. Markup shown as plain text: pass, by test ("shows markup in the note as text").
+6. Customer account never sees the note: pass, by test (access-customer.test.ts, "shows the note in no page or answer the customer may reach").
+7. List, CSV, JSON answers and import leave the note out: pass, by test ("shows the note on the customer page and in no other GET answer"). The import is also checked by reading the code.
+
+Failed: none.

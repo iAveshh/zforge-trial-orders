@@ -1,7 +1,7 @@
 {
-  "round": 3,
+  "round": 4,
   "codeSig": "ee161ba1f8da7194df5935c9ac47ab5559acf162509a7c47f4405d20016926e7",
-  "at": "2026-12-30T10:58:57.455Z",
+  "at": "2026-12-30T11:02:01.364Z",
   "depth": "balanced",
   "restarts": 1,
   "findings": [],
@@ -21,11 +21,12 @@
       "severity": "medium",
       "file": "PR description",
       "title": "The pull request description says the database change is numbered 025, but it is 024",
-      "body": "The description says the spec's 024 differs from the file added, which it calls 025. The change adds 024, the number the spec asks for, so the description gives readers a wrong picture of the change.",
-      "status": "open",
-      "suggestion": "Remove that sentence from the Risk and rollback section: the migration is 024 and matches the spec.",
-      "evidence": "zforge-evidence/issue-225/pr.md: \"The migration number in the spec (024) differs from the file added (025).\" The diff adds only db/migrations/024_customer_note.sql.",
-      "raisedRound": 3
+      "body": "The description no longer contains the sentence that called the database change 025. The change adds 024, the number the spec asks for, so the description now matches the change.",
+      "status": "fixed",
+      "evidence": "zforge-evidence/issue-225/pr.md has no mention of 025. zforge-work/changed-files.txt lists db/migrations/024_customer_note.sql only.",
+      "raisedRound": 3,
+      "closedRound": 4,
+      "closedBy": "fix"
     },
     {
       "id": "e2e-app-start",
@@ -52,10 +53,10 @@
     }
   ],
   "e2e": {
-    "passed": 7,
+    "passed": 12,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -107,87 +108,72 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "ee161ba1f8da7194df5935c9ac47ab5559acf162509a7c47f4405d20016926e7",
+      "at": "2026-12-30T11:02:01.364Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: the customer page shows a Note heading and a form. Admin GET answers 200 with &lt;h2>Note&lt;/h2> and a form posting name=note to /customers/1/note.",
-      "by": "live",
-      "answered": [
-        200,
-        403
-      ]
+      "evidence": "Spec: customer page shows a Note heading and a form. src/customers/routes.ts:133-138 renders &lt;h2>Note&lt;/h2> and a form posting to /customers/:id/note. The test asserts both; the test run passed. Unsigned GET /customers/1 gets 303 to sign-in, so not seen signed in: the review sessions did not start.",
+      "by": "test"
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: a note over 500 characters is refused with a clear message and nothing is saved. A 600-character admin POST answers 400 'Note is too long (at most 500 characters)'; the next GET shows No note, so nothing was saved.",
-      "by": "live",
-      "answered": [
-        403,
-        303,
-        400
-      ]
+      "evidence": "Spec: note over 500 characters is refused with a clear message, nothing saved. Test asserts 400, 'Note is too long (at most 500 characters)' and the stored note unchanged. Code: src/customers/routes.ts:233 readText max 500. Test run passed.",
+      "by": "test"
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: an empty or spaces-only note removes the note and the page shows No note. A spaces-only admin POST answers 303; the next GET of /customers/1 shows No note.",
-      "by": "live",
-      "answered": [
-        403,
-        303,
-        400
-      ]
+      "evidence": "Spec: empty or spaces-only note removes the note; page shows No note. Test (it.each over spaces only and empty) asserts 303, stored note '' and 'No note' on the page. Code: readText optional trims to '' (src/http/input.ts). Test run passed.",
+      "by": "test"
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: a customer without a note shows No note. After the blank save, admin GET /customers/1 shows &lt;p>No note&lt;/p>.",
-      "by": "live",
-      "answered": [
-        200,
-        403
-      ]
+      "evidence": "Spec: customer without a note shows No note. Test asserts 'No note' on a new customer's page. Code: src/customers/routes.ts:134 renders 'No note' when note is ''. Test run passed.",
+      "by": "test"
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: markup in the note is shown as text. Admin saved a note with &lt;b>bold&lt;/b>; the page shows &lt;b&gt;bold&lt;/b&gt; as text, with no bold element.",
-      "by": "live",
-      "answered": [
-        200,
-        403
-      ]
+      "evidence": "Spec: markup shown as text. Test saves &lt;b>x&lt;/b> and asserts the page holds &lt;b&gt;x&lt;/b&gt; and no raw &lt;b>x&lt;/b>. Code: src/web/html.ts escapes text and attribute values (quotes included). Test run passed.",
+      "by": "test"
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: a customer account never sees the note. As the customer account, GET /customers/1 and POST /customers/1/note answer 403; GET /orders, /api/orders, /api/orders.csv and /api/me answer 200 with no note text, while the admin note existed.",
-      "by": "live",
-      "answered": [
-        200
-      ]
+      "evidence": "Spec: customer account never sees the note on any reachable page or answer. Test, signed in as customer, GETs 11 reachable paths and asserts status 200/303 and no marker. A sibling test asserts the note page, note route and accounts pages are refused (403). No whole-row or c.* select found in src (grep). Test run passed.",
+      "by": "test"
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: the list, its CSV, every JSON answer and the import leave the note out. Admin GET /api/customers has no note key; GET /customers shows no note text. The import is checked by reading: src/customers/import.ts saves through addCustomer, which does not select the note column.",
-      "by": "live",
-      "answered": [
-        200
-      ]
+      "evidence": "Spec: list, CSV, JSON answers and import leave the note out. Test walks every GET route of routeList() with the holder id; only /customers/:id shows the marker. Also asserts no note key in /api/customers and no marker in add and price-list answers. Import: src/customers/import.ts writes via addCustomer, whose column list has no note. Test run passed.",
+      "by": "test"
     }
   ],
   "load": {
     "needed": true,
-    "why": "saving the note is a write path that two staff members can hit at the same time",
-    "by": "burst",
-    "evidence": "20 note writes sent at once to /customers/1/note: all answered 303; slowest 71 ms; ready URL slowest 31 ms before and 26 ms during the burst."
+    "why": "saving the note is a write path two staff members can hit at once; no signed-in session exists in this run, so the write itself could not be burst",
+    "by": "code",
+    "evidence": "No signed-in session exists in this run, so the write path could not be burst. Code: one UPDATE of one row, no read before the write (src/customers/store.ts:104-108), so no lock order or pool hold to break. Burst of 20 unsigned posts to /customers/1/note: all 303 to sign-in, slowest 26 ms; ready URL slowest 32 ms before, 23 ms during."
   },
-  "prSha": "bed26edc083b8a53f1cde2d667b785f5e1db9abaae8f7e226061758c7907bab3",
+  "prSha": "aec53e69ebb288255bb3c2d2fd638f3c4537dfa9a9f365a645ab93b8e38f48c8",
   "inputsSha": "e1a5440a9a7a3229383d8b79b74dff27e597af6de00b77fe4b4114cc47dafaf4",
   "answersSeen": {
     "d-1": "2026-12-30T10:54:46.000Z"
