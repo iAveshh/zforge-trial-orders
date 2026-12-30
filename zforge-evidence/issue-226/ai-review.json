@@ -1,7 +1,7 @@
 {
-  "round": 4,
-  "codeSig": "c29fd4478b9fa7c3c8ebaca7d52b66bcc3ecfb57f2545d261d6af23dab482f50",
-  "at": "2026-12-30T13:05:24.787Z",
+  "round": 5,
+  "codeSig": "c29c9c559f481314d1346dc9d0460cc7095f4a66db2382aa10627bc9ce596a03",
+  "at": "2026-12-30T13:38:25.318Z",
   "depth": "balanced",
   "restarts": 1,
   "findings": [],
@@ -12,7 +12,7 @@
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
       "status": "open",
-      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: Spec: pickers can read the word Cold on their hand scanners. The scanners are outside this repository, so no request, test or code can show it. The pickers' own check is not recorded here. Stays unver",
+      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: Spec: pickers can read the word Cold on their hand scanners. The scanners are outside this repository; no request, test or code here can show it. Stays unverified until the pickers record their check.",
       "raisedRound": 1
     },
     {
@@ -103,13 +103,30 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 5,
+      "codeSig": "c29c9c559f481314d1346dc9d0460cc7095f4a66db2382aa10627bc9ce596a03",
+      "at": "2026-12-30T13:38:25.318Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: optional cold, left out means not cold. Live: add without cold answers 201 with cold false; add with cold true answers 201 with cold true. Code: readCold in src/products/store.ts:47-52.",
+      "evidence": "Spec: optional cold, true or false; left out means not cold. Live: add without cold answers 201 with cold false (RV3-PLAIN); add with cold true answers 201 with cold true (RV3-COLD); cold false answers 201 (RV3-FALSE). Code: readCold src/products/store.ts:50-55.",
       "by": "live",
       "answered": [
         201,
@@ -120,7 +137,7 @@
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: refuse a cold value that is not true or false. Live: cold null and cold \"yes\" each answer 400 invalid_input, 'Cold must be true or false'. Code: src/products/store.ts:47-52.",
+      "evidence": "Spec: a cold value other than true or false is refused. Live: cold null and cold \"yes\" each answer 400 invalid_input, 'Cold must be true or false'; nothing added. Code: src/products/store.ts:53.",
       "by": "live",
       "answered": [
         201,
@@ -131,7 +148,7 @@
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: list returns cold for each product. Live: 200; each product carries cold true or false (RV-R2-A false, RV-R2-B true). COLUMNS in src/products/store.ts:30.",
+      "evidence": "Spec: list returns cold for each product. Live: 200; each of the four products carries cold true or false. COLUMNS in src/products/store.ts:33 selects cold.",
       "by": "live",
       "answered": [
         200
@@ -140,7 +157,7 @@
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: scan returns cold for the product it finds. Live: barcode 4006381333931 answers 200 with cold true. findByBarcode uses COLUMNS, src/products/store.ts:81-85.",
+      "evidence": "Spec: scan returns cold for the product it finds. Live: barcode 4006381333931 answers 200 with cold true (RV3-COLD). findByBarcode in src/products/store.ts uses COLUMNS.",
       "by": "live",
       "answered": [
         200
@@ -149,7 +166,7 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: Cold beside cold products only. Live HTML: 'Review cold Cold' and 'Review both Cold Low stock' carry the mark; 'Review plain' does not. Code: src/products/routes.ts:68.",
+      "evidence": "Spec: Cold beside the name of each cold product only. Live signed-in HTML: 'Review cold Cold' and 'Review both Cold Low stock' carry the mark; 'Review false' and 'Review plain' do not. Render in src/products/routes.ts:69.",
       "by": "live",
       "answered": [
         200
@@ -158,21 +175,21 @@
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: existing products are not cold after the migration. The test inserts two rows before 030, applies it, and reads cold false for both. test-result.json exit 0; test-output.txt lists it as passed.",
+      "evidence": "Test inserts two products before 030, applies 030, reads cold false for both; a new row without the column reads false. test-result.json exit 0; test-output.txt lists it as passed.",
       "by": "test"
     },
     {
       "criterion": 7,
       "verdict": "unverified",
-      "evidence": "Spec: pickers can read the word Cold on their hand scanners. The scanners are outside this repository, so no request, test or code can show it. The pickers' own check is not recorded here. Stays unverified until a person records the result."
+      "evidence": "Spec: pickers can read the word Cold on their hand scanners. The scanners are outside this repository; no request, test or code here can show it. Stays unverified until the pickers record their check."
     }
   ],
   "load": {
     "needed": true,
     "why": "addProduct is a write path two people can hit at once: it inserts a unique code and barcode in one transaction, and the change adds one column to that insert.",
     "by": "burst",
-    "evidence": "Burst of 20 concurrent POST /api/products with the same new code: 1 answered 201, 19 answered 409, none 5xx. Ready URL slowest 82 ms during the burst (42 ms before)."
+    "evidence": "Burst of 20 concurrent POST /api/products with one new code: 1 answered 201, 19 answered 409, none 5xx. Ready URL slowest 58 ms during the burst (27 ms before)."
   },
-  "prSha": "d67c381ca3800362821f0d23400ab1dce50b1877111cfd5e5d790e1588f37602",
+  "prSha": "2cbda81dd751af7ee665e76cc34af3825cd42693437b0453e621adc4dc4008dd",
   "inputsSha": "5201034b1f710607dba1f3aae9cb4397261589a809188f77d7e11065d391c532"
 }

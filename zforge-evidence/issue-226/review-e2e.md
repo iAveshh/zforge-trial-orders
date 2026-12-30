@@ -1,19 +1,17 @@
-# End to end checks: issue-226 (round 4)
+# End to end check: issue-226 (PR 233)
 
-The app ran at http://127.0.0.1:3000. Requests were sent as the review admin account. The review database is thrown away.
+The app ran at http://127.0.0.1:3000 and was signed in with the review accounts from its log. Requests went through `review http`, `review burst` and `review screenshot`.
 
 | Criterion | Check | Result | Evidence |
 |---|---|---|---|
-| 1 | POST /api/products, with and without `cold` | Pass | Without `cold`: 201, `cold` false. With `cold` true: 201, `cold` true. |
-| 2 | POST /api/products, `cold` null and `cold` "yes" | Pass | Both 400 `invalid_input`, "Cold must be true or false". |
-| 3 | GET /api/products | Pass | 200; every product carries `cold`. |
-| 4 | POST /api/products/scan, barcode of a cold product | Pass | 200 with `cold` true. |
-| 5 | GET /products (HTML) | Pass | "Review cold Cold", "Review both Cold Low stock"; "Review plain" has no mark. |
-| 6 | Existing products after the migration are not cold | Pass (test) | test/product-cold-migration.test.ts passed in zforge's run. The review database starts empty, so the live app cannot show old rows. |
-| 7 | Pickers read "Cold" on their hand scanners | Not checked | The scanners are outside this repository. No request can show it. |
+| 1 | POST /api/products without cold, with cold true, with cold false | pass | 201 each; cold false, true, false |
+| 2 | POST /api/products with cold null and with cold "yes" | pass | 400 invalid_input each, nothing added |
+| 3 | GET /api/products | pass | 200; every product has cold |
+| 4 | POST /api/products/scan with the cold product's barcode | pass | 200, cold true |
+| 5 | GET /products (signed-in HTML) | pass | "Review cold Cold", "Review both Cold Low stock"; "Review plain" and "Review false" have no mark |
+| 6 | Test: test/product-cold-migration.test.ts | pass | test-output.txt lists it as passed |
+| 7 | Hand scanners outside this repository | not checked | No request, test or code can show it |
 
-Load: a burst of 20 concurrent adds of the same code gave 1 x 201 and 19 x 409, with no 5xx. The ready URL stayed under 90 ms.
-
-Screenshot `review-e2e-1.png` shows the sign-in page, not the products page, because the screenshot command sends no session. It is not used as evidence. Criterion 5 rests on the live HTML above.
-
-Counts: 6 passed (criteria 1 to 6), 0 failed. Criterion 7 is unverified and is not counted as passed.
+Notes:
+- `review-e2e-1.png` is a screenshot of /products, but the browser has no session, so it shows the sign-in page. It is not evidence for criterion 5; the signed-in HTML above is.
+- Burst (under load): 20 concurrent POST /api/products with one new code gave 1 × 201 and 19 × 409, no 5xx. The ready URL was 27 ms before and 58 ms at its slowest during the burst.
