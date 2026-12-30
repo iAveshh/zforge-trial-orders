@@ -22,12 +22,12 @@ describe('warehouses API: one warehouse by id', () => {
     return list.json.warehouses.find((warehouse: { name: string }) => warehouse.name === 'Main').id;
   }
 
-  it('answers an admin or staff account with the id, name and city of a known warehouse', async () => {
+  it('answers an admin or staff account with the id, name, city and phone of a known warehouse', async () => {
     app = await startApp();
     const id = await mainId(app);
     const answer = await app.get(`/api/warehouses/${id}`);
     expect(answer.status).toBe(200);
-    expect(answer.json).toEqual({ id, name: 'Main', city: 'Millbrook' });
+    expect(answer.json).toEqual({ id, name: 'Main', city: 'Millbrook', phone: '' });
   });
 
   it('answers a staff account with the warehouse', async () => {
@@ -38,7 +38,7 @@ describe('warehouses API: one warehouse by id', () => {
     const token = await createSession(app.db.pool, staffId);
     const answer = await getWith(app.base, `/api/warehouses/${id}`, token);
     expect(answer.status).toBe(200);
-    expect(answer.json).toEqual({ id, name: 'Main', city: 'Millbrook' });
+    expect(answer.json).toEqual({ id, name: 'Main', city: 'Millbrook', phone: '' });
   });
 
   it('answers 404 not_found for an unknown id', async () => {

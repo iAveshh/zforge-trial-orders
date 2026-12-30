@@ -184,7 +184,7 @@ The calls below return the order with its `deliveryNote` (`null` when there is n
 | Call | Body | What it does |
 |---|---|---|
 | `GET /api/orders/:id` | none | returns one order. A customer may read only its own orders; an unknown id, or for a customer another customer's order, answers 404 `not_found` |
-| `GET /api/warehouses/:id` | none | returns one warehouse with its `id`, `name` and `city`. An unknown or malformed id answers 404 `not_found`. Admin and staff accounts may read it; a customer account gets 403 `not_allowed` |
+| `GET /api/warehouses/:id` | none | returns one warehouse with its `id`, `name`, `city` and `phone` (`""` when it has none). An unknown or malformed id answers 404 `not_found`. Admin and staff accounts may read it; a customer account gets 403 `not_allowed` |
 | `POST /api/orders` | `{ "customerId": 1, "note": "", "deliveryNote": "", "discountCode": "", "source": "phone" }` | starts a draft; `note`, `deliveryNote`, `discountCode` and `source` are optional. `deliveryNote` is at most 200 characters, a note for the driver such as "ring at the back door". `discountCode` is at most 20 characters; a blank value means no code. A code does not change any price, total or invoice. `source` is `phone` when left out or `null`: `phone`, `email` or `web`, and any other value answers 400 `invalid_input` and creates no order |
 | `POST /api/orders/:id/lines` | `{ "productId": 1, "quantity": 5 }` | adds a line to a draft |
 | `POST /api/orders/:id/note` | `{ "note": "Ring first" }` | changes the note of a draft and returns the order; `note` is required, is trimmed, is at most 500 characters (a `\r\n` is stored and counted as `\n`), and an empty text removes it. Any other status answers 409 `not_draft`. Admin and staff only |
