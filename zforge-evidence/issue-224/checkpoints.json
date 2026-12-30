@@ -1,0 +1,8 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor reviewed the spec over several passes. Access rule checked in src/app.ts: admin and staff may read, customers get 403 not_allowed, signed-out gets 401 before the 404 check. Id handling checked in src/http/router.ts: a non-numeric, leading-zero or out-of-range id is a 404 not_found for signed-in staff. Changes made: access rule and id cases stated in Design and criteria; docs rows named; customer test claim narrowed to what access-gate.test.ts covers; criterion 2 trimmed to the 404 claim. The last advisor call gave no verdict and no new blocking point.",
+    "at": "2026-12-30T10:17:39.960Z"
+  }
+]
