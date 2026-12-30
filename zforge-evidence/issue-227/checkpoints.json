@@ -1,0 +1,29 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor: the spec is sound. Raised the new-order product picker as an open question, since it is a phone-order workflow; spec keeps code order there. Re-stored spec.md; tightened long sentences and reworded the equal-name acceptance criterion.",
+    "at": "2026-12-30T10:13:25.969Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor tool returned no verdict on repeated calls (it answered with instructions, not APPROVE, CONCERNS or STOP)",
+    "summary": "",
+    "at": "2026-12-30T10:39:29.881Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: approve. Diff matches AC1-AC4 and AC6; sort text is fixed, search stays bound; tests cover name order, tie-break, search order on API and page, and API fields. AC5 is an honest not-verified limit with code reading as basis, not a defect. Test results on disk predate this run; zforge reruns them.",
+    "at": "2026-12-30T10:39:41.155Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Code and tests are right: the test script (145 files, 1970 tests) and the build pass on the present code; the diff matches the spec. No client code fetches GET /api/products, so no other list changes order. The AI-review picker question was answered to keep code order. review.md and pr.md now match the tests. The test files on disk predate this run; zforge reruns them on the final code.",
+    "at": "2026-12-30T10:54:18.303Z",
+    "verdict": "approve"
+  }
+]

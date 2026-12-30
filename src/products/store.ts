@@ -53,10 +53,21 @@ export function readProduct(fields: Fields): NewProduct {
   };
 }
 
+/** How the product list is ordered: by code, or by name ignoring case, then by code. */
+export type ProductSort = 'code' | 'name';
+
+// Fixed SQL text per sort; the sort never comes from input. Code is unique, so every order is complete.
+const ORDER_BY: Record<ProductSort, string> = {
+  code: 'code',
+  name: 'lower(name), code',
+};
+
 /** The products whose name or code contains the text, ignoring case. An empty text returns all. */
-export async function listProducts(pool: pg.Pool, search = ''): Promise<Product[]> {
+export async function listProducts(pool: pg.Pool, search = '', sort: ProductSort = 'code'): Promise<Product[]> {
   const filter = search ? 'WHERE strpos(lower(name), lower($1)) > 0 OR strpos(lower(code), lower($1)) > 0' : '';
-  return (await pool.query(`SELECT ${COLUMNS} FROM ${FROM} ${filter} ORDER BY code`, search ? [search] : [])).rows;
+  return (
+    await pool.query(`SELECT ${COLUMNS} FROM ${FROM} ${filter} ORDER BY ${ORDER_BY[sort]}`, search ? [search] : [])
+  ).rows;
 }
 
 /** The number of all products. */

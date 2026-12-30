@@ -43,7 +43,7 @@ An account that is switched off cannot sign in: `POST /api/sign-in` and `POST /s
 
 ## Products
 
-`GET /api/products` returns `{ "products": [ ... ] }`. The optional `q` query parameter returns only the products whose name or code contains the text, ignoring case; `%` and `_` are matched literally; a `+` in the URL is read as a space (form encoding), so send a literal plus as `%2B`; an empty `q` returns all products. Text longer than 200 characters or containing a zero byte is refused with `invalid_input`.
+`GET /api/products` returns `{ "products": [ ... ] }`. The products are listed by name, ignoring case, then by code, and a search keeps that order. The optional `q` query parameter returns only the products whose name or code contains the text, ignoring case; `%` and `_` are matched literally; a `+` in the URL is read as a space (form encoding), so send a literal plus as `%2B`; an empty `q` returns all products. Text longer than 200 characters or containing a zero byte is refused with `invalid_input`.
 
 `POST /api/products` adds a product and returns it. The `stock` of a product in these answers is its count summed over all warehouses (see Stock). The `stock` given here is counted in the warehouse `Main`. Each product also has `available`: its stock over all warehouses minus the pieces of all placed orders. It is a whole number and can be negative.
 

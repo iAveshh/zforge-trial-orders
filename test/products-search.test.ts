@@ -60,6 +60,36 @@ describe('product search store', () => {
   });
 });
 
+describe('product list sort by name', () => {
+  let db: TestDatabase;
+  beforeAll(async () => {
+    db = await createTestDatabase();
+    for (const product of PRODUCTS) await addProduct(db.pool, product);
+  });
+  afterAll(() => db.drop());
+
+  it('sorts by lower-case name, then by code, when asked', async () => {
+    expect(codes(await listProducts(db.pool, '', 'name'))).toEqual(['PCT-1', 'BOLT-M6', 'NUT-M6', 'ZZ-9', 'UND_1', 'wsh-10']);
+  });
+
+  it('keeps the code order by default and when the code order is asked', async () => {
+    const order = (await db.pool.query('SELECT code FROM products ORDER BY code')).rows.map((row) => row.code);
+    expect(codes(await listProducts(db.pool))).toEqual(order);
+    expect(codes(await listProducts(db.pool, '', 'code'))).toEqual(order);
+  });
+
+  it('orders products whose names differ only in case, or are equal, by code', async () => {
+    await addProduct(db.pool, { code: 'ALP-2', name: 'alpha', priceCents: 1, taxRate: 0, stock: 0, reorderLevel: 0, weightGrams: 0 });
+    await addProduct(db.pool, { code: 'ALP-1', name: 'ALPHA', priceCents: 1, taxRate: 0, stock: 0, reorderLevel: 0, weightGrams: 0 });
+    await addProduct(db.pool, { code: 'SAME-B', name: 'Same name', priceCents: 1, taxRate: 0, stock: 0, reorderLevel: 0, weightGrams: 0 });
+    await addProduct(db.pool, { code: 'SAME-A', name: 'Same name', priceCents: 1, taxRate: 0, stock: 0, reorderLevel: 0, weightGrams: 0 });
+    const order = codes(await listProducts(db.pool, '', 'name'));
+    expect(order.indexOf('ALP-1')).toBeLessThan(order.indexOf('ALP-2'));
+    expect(order.indexOf('ALP-2')).toBeLessThan(order.indexOf('BOLT-M6'));
+    expect(order.indexOf('SAME-A')).toBeLessThan(order.indexOf('SAME-B'));
+  });
+});
+
 describe('product search API and route', () => {
   let app: TestApp;
   beforeAll(async () => {
@@ -89,6 +119,22 @@ describe('product search API and route', () => {
   it('trims the text, and spaces only show all products', async () => {
     expect((await app.get('/api/products?q=%20bolt%20')).json).toEqual((await app.get('/api/products?q=bolt')).json);
     expect((await app.get('/api/products?q=%20%20')).json.products).toHaveLength(PRODUCTS.length);
+  });
+
+  it('lists the products by name, ignoring case, then by code', async () => {
+    expect(codes((await app.get('/api/products')).json.products)).toEqual(['PCT-1', 'BOLT-M6', 'NUT-M6', 'ZZ-9', 'UND_1', 'wsh-10']);
+  });
+
+  it('keeps the name order when searching, where code order would differ', async () => {
+    // Code order would give BOLT-M6 first; the name order gives Coating (PCT-1) first.
+    expect(codes((await app.get('/api/products?q=o')).json.products)).toEqual(['PCT-1', 'BOLT-M6', 'UND_1']);
+  });
+
+  it('gives one product the same fields as before', async () => {
+    const bolt = (await app.get('/api/products?q=bolt')).json.products[0];
+    expect(Object.keys(bolt).sort()).toEqual(
+      ['available', 'barcode', 'code', 'id', 'name', 'priceCents', 'reorderLevel', 'stock', 'taxRate', 'weightGrams'],
+    );
   });
 
   it('returns all products with no q or an empty q', async () => {
@@ -184,6 +230,21 @@ describe('product search page', () => {
     expect(page.text).toContain('<input type="search" name="q" value="" />');
     expect(page.text).toContain('NUT-M6');
     expect(page.text).toContain('ZZ-9');
+  });
+
+  it('lists the rows of the page in the same name order as the API', async () => {
+    const page = await app.get('/products');
+    const positions = ['PCT-1', 'BOLT-M6', 'NUT-M6', 'ZZ-9', 'UND_1', 'wsh-10'].map((code) => page.text.indexOf(`<td>${code}</td>`));
+    expect(positions.every((position) => position > 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+
+  it('keeps the name order on the page when searching, where code order would differ', async () => {
+    // Code order would give BOLT-M6 first; the name order gives Coating (PCT-1) first.
+    const page = await app.get('/products?q=o');
+    const positions = ['PCT-1', 'BOLT-M6', 'UND_1'].map((code) => page.text.indexOf(`<td>${code}</td>`));
+    expect(positions.every((position) => position > 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
   });
 
   it('says no product was found, for the trimmed text, without a table (AC1, AC2)', async () => {
