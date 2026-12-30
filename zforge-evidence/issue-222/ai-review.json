@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "bae523749e6dda1ab88c8925f268fb20b8b08aea704060558854dde722abbdb6",
-  "at": "2026-12-30T10:46:40.549Z",
+  "at": "2026-12-30T10:53:28.521Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -22,12 +22,25 @@
     "passed": 6,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "bae523749e6dda1ab88c8925f268fb20b8b08aea704060558854dde722abbdb6",
       "at": "2026-12-30T10:46:40.549Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "bae523749e6dda1ab88c8925f268fb20b8b08aea704060558854dde722abbdb6",
+      "at": "2026-12-30T10:53:28.521Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -110,5 +123,18 @@
     "why": "The change adds one column with a constant default and one more value to a single-row INSERT. The unique index on lower(name) and its error handling are unchanged (src/warehouses/store.ts:53-65), and no lock, counter or shared row is added."
   },
   "prSha": "ecb0d433fcdd4c079fd9933285a27ad67b58f92d17e83c7f0320325b59c3e8e0",
-  "inputsSha": "d91c289c9c04bb18f2902cc511f25e5f9def3416f9d244422b482a34ac674016"
+  "inputsSha": "d91c289c9c04bb18f2902cc511f25e5f9def3416f9d244422b482a34ac674016",
+  "answersSeen": {
+    "d-migration-number": "2026-12-30T10:51:02.000Z"
+  },
+  "answerRound": {
+    "answers": [
+      {
+        "id": "d-migration-number",
+        "verdict": "settled",
+        "reason": "The person answered that 024 is free on main and should be kept. The migration is still db/migrations/024_warehouse_phone.sql, so the code already does what the answer says. The answer also says zforge may give the file another number by itself at landing; that is a zforge step, not a change to this code, so nothing is asked of the builder."
+      }
+    ],
+    "from": 1
+  }
 }
