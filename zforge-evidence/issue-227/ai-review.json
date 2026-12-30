@@ -1,0 +1,110 @@
+{
+  "round": 1,
+  "codeSig": "058506ad9b05aebd41d45d237e4eb9553b775123a14e9602ff4b54f04325cd53",
+  "at": "2026-12-30T10:45:22.443Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the product picker on the order page also list products by name?",
+      "body": "On zforge-evidence/issue-227/spec.md (not a file this change touches):\n\nNow the picker that adds a line to an order lists products by code (A-2, BOLT-M6, Y-5, ZZ-9). The spec keeps it in code order. The spec calls it the picker on the new-order page, but on the running app it sits on the order page (Add a line).\n\n- **a)** Keep code order, as the spec says. No change.\n- **b)** List the picker by name too, like the products page. This needs a change to the order page and its test; the spec would then need updating.",
+      "status": "open",
+      "outside": true,
+      "evidence": "GET /orders/1 (staff session) shows the Product select as: A-2 alpha nut, BOLT-M6 Alpha washer, Y-5 Aardvark clip, ZZ-9 zeta bolt. The picker calls listProducts(pool) with no sort, src/orders/routes.ts:193.",
+      "raisedRound": 1
+    },
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "test/products-search.test.ts",
+      "title": "No test checks the code order of the picker, price lists or stock report",
+      "body": "The spec says tests for the other callers keep checking code order. The change adds tests for the products page and API only. A later change could reorder the picker, a price list or the stock report without a test failing.",
+      "status": "open",
+      "suggestion": "Add one test per caller that asserts its code order, for example the order page's product options.",
+      "evidence": "The pull request description says AC5 is not verified by a test. No test in the change asserts the order of the order-page picker (src/orders/routes.ts:193), the price-list page (src/price-lists/routes.ts:61) or the stock report.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "058506ad9b05aebd41d45d237e4eb9553b775123a14e9602ff4b54f04325cd53",
+      "at": "2026-12-30T10:45:22.443Z",
+      "open": [
+        "test/products-search.test.ts\u0000No test checks the code order of the picker, price lists or stock report"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: products page lists by name, case ignored, then code. Page shows Aardvark clip, alpha nut, Alpha washer, zeta bolt (Y-5, A-2, BOLT-M6, ZZ-9). Matches. Screenshot review-e2e-2.png.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: API order matches the page. API returns Aardvark clip, alpha nut, Alpha washer, zeta bolt, the same order as the page (src/products/routes.ts:99 passes 'name').",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: search keeps name order. q=o on the API returns Alpha washer then zeta bolt; the page with q=o shows the same two rows in that order.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: equal names or names differing only in case order by code. The test adds ALPHA/alpha and two 'Same name' products and asserts code order. Passed in test-result.json.",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: order picker, price lists and reports keep code order. Live picker shows A-2, BOLT-M6, Y-5, ZZ-9 and the stock report shows A-2, BOLT-M6, Y-5, ZZ-9. Price list page was not reached (could not create a price list over review http); it calls listProducts with no sort, src/price-lists/routes.ts:61, and the diff does not change it.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: same API fields, only order changes. The test asserts the exact key list. Live GET /api/products returns id, code, name, barcode, priceCents, taxRate, stock, available, reorderLevel, weightGrams as before. Passed in test-result.json.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "The change only adds a sort to list reads; it writes no rows and takes no locks."
+  },
+  "prSha": "e7de1f4e5cc30fc09caa960f21bc590626ad7c240307ae5d5f22fbf5e1e6bd73",
+  "inputsSha": "606255c5ca01de510ee4e48af3b11eb3e9a2cd9e45302f6393498113619e1b19"
+}
