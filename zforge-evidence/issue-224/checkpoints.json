@@ -4,5 +4,54 @@
     "source": "advisor",
     "summary": "Advisor reviewed the spec over several passes. Access rule checked in src/app.ts: admin and staff may read, customers get 403 not_allowed, signed-out gets 401 before the 404 check. Id handling checked in src/http/router.ts: a non-numeric, leading-zero or out-of-range id is a 404 not_found for signed-in staff. Changes made: access rule and id cases stated in Design and criteria; docs rows named; customer test claim narrowed to what access-gate.test.ts covers; criterion 2 trimmed to the 404 claim. The last advisor call gave no verdict and no new blocking point.",
     "at": "2026-12-30T10:17:39.960Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned no APPROVE, CONCERNS or STOP verdict on three calls",
+    "summary": "",
+    "at": "2026-12-30T10:31:46.521Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Approve: the three changed files match the three acceptance criteria. The route has no customer flag, so customers get 403; the not-found and malformed-id paths match the spec. The docs rows match the code. The recorded test and build runs exited 0 and predate this run; zforge re-runs them on the final code. review.md and security.md match the code.",
+    "at": "2026-12-30T10:32:00.491Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Approve on the configured model: the three changed files match the three acceptance criteria. Customers get 403 and signed-out requests get 401. The docs rows match the code. The recorded test and build runs exited 0 and predate this run; zforge re-runs them on the final code. review.md and security.md match the code. The ticket body matches the snapshot.",
+    "at": "2026-12-30T10:34:19.866Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "no APPROVE, CONCERNS or STOP verdict word was given on the re-asked pre-done question",
+    "summary": "",
+    "at": "2026-12-30T10:39:11.377Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Approve (configured model, current review.md): the three changed files match the three acceptance criteria. Customers get 403 and signed-out requests get 401. The docs rows match the code. The recorded test and build runs exited 0 and predate this run. The open review.md nit on the not_found noun list is cosmetic and does not block.",
+    "at": "2026-12-30T10:39:24.732Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "no APPROVE, CONCERNS or STOP verdict word was given on the pre-deploy question",
+    "summary": "",
+    "at": "2026-12-30T10:40:37.675Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Concerns, not blocking. The change is complete and matches the spec; the three acceptance criteria have passing tests, and the recorded test and build runs exit 0 (they predate this run; zforge re-runs them). Concern: the not_found row in docs/api.md does not name warehouses. Cosmetic, no behaviour change; already recorded as open in review.md. Deploy risk is low and reversible: one read-only route, no data change or migration.",
+    "at": "2026-12-30T10:40:55.213Z",
+    "verdict": "concerns"
   }
 ]
