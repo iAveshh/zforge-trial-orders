@@ -239,6 +239,14 @@ describe('product search page', () => {
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
   });
 
+  it('keeps the name order on the page when searching, where code order would differ', async () => {
+    // Code order would give BOLT-M6 first; the name order gives Coating (PCT-1) first.
+    const page = await app.get('/products?q=o');
+    const positions = ['PCT-1', 'BOLT-M6', 'UND_1'].map((code) => page.text.indexOf(`<td>${code}</td>`));
+    expect(positions.every((position) => position > 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+
   it('says no product was found, for the trimmed text, without a table (AC1, AC2)', async () => {
     for (const path of ['/products?q=zzz', '/products?q=%20zzz%20']) {
       const page = await app.get(path);
