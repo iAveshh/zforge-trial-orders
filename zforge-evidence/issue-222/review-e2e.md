@@ -1,16 +1,18 @@
-# End to end: warehouse phone (issue-222)
+# End to end: issue-222 (warehouse phone)
 
-The app ran at http://127.0.0.1:3000 (ready at /health). Requests were sent as the review admin account with `review http`. No screenshots were taken: the warehouse pages are out of scope for this change, and the criteria are API checks.
+The app ran at http://127.0.0.1:3000. Requests were sent with the admin session from the review log.
 
-| # | Request | Result | Pass or fail |
-|---|---------|--------|--------------|
-| 1 | GET /api/warehouses (before) | 200; Main has phone "" (criterion 5) | pass |
-| 2 | POST /api/warehouses, phone "  01632 960123  " | 201; phone "01632 960123" (criteria 1, 4) | pass |
-| 3 | POST /api/warehouses, phone of 41 characters | 400 invalid_input, "Phone is too long (at most 40 characters)" (criterion 6) | pass |
-| 4 | POST /api/warehouses, phone 5 (a number) | 400 invalid_input, "Phone must be text" (criterion 1) | pass |
-| 5 | POST /api/warehouses, no phone | 201; phone "" (criterion 2) | pass |
-| 6 | GET /api/warehouses (after) | 200; three warehouses, each with phone; refused add not listed (criteria 3, 6) | pass |
+| # | Criterion | Request | Answer | Result |
+|---|-----------|---------|--------|--------|
+| 1 | Optional phone up to 40, non-text refused | GET /api/warehouses (baseline) | 200, phone `""` on Main | pass |
+| 2 | Empty phone stored as `""` | POST /api/warehouses, no phone | 201, `"phone":""` | pass |
+| 3 | List shows phone | GET /api/warehouses | 200, phone on all warehouses | pass |
+| 4 | POST answer shows phone | POST /api/warehouses, phone `01632 960123` | 201, phone in body | pass |
+| 1 | 40-character phone accepted | POST /api/warehouses, 40 characters | 201 | pass |
+| 1 | Numeric phone refused | POST /api/warehouses, phone `5` | 400 `invalid_input` | pass |
+| 5 | Existing warehouse shows `""` | GET /api/warehouses | Main (id 1) phone `""` | pass |
+| 6 | 41-character phone refused, nothing added | POST /api/warehouses, 41 characters, then GET | 400 `invalid_input`; list has no new warehouse | pass |
+| load | Concurrent saves | burst of 20 POST /api/warehouses, same name | 1 × 201, 19 × 409, no 5xx | pass |
+| 7 | Docs show phone | docs/api.md lines 140, 142, 148 | read in the file | pass (by code) |
 
-Criterion 7 (docs/api.md) was checked by reading the change, not by a request; see findings.json.
-
-Evidence files: none (no screenshots). Passed: 6. Failed: 0.
+Browser screenshots were not taken: the warehouse pages do not show the phone, and the criteria are about the API.

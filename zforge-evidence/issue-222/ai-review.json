@@ -1,10 +1,11 @@
 {
-  "round": 2,
-  "codeSig": "bae523749e6dda1ab88c8925f268fb20b8b08aea704060558854dde722abbdb6",
-  "at": "2026-12-30T10:53:28.521Z",
+  "round": 3,
+  "codeSig": "4cd083f4a1fd2cc7c0829407a66936f3193cc9546c0efcc73c111081bf6401b6",
+  "at": "2026-12-30T11:55:54.777Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [
+  "findings": [],
+  "bodyOnly": [
     {
       "id": "d-migration-number",
       "severity": "decision",
@@ -13,13 +14,11 @@
       "body": "The spec says 024 is the next free migration number. The pull request description says the workflow names 026 as the next free number, and that other branches may already use 024 or 025. The repository rule for migration files asks a person to settle a clash after deploy, so the number must be confirmed before the deploy runs.\n- **a)** Keep 024. Confirm that no other open change takes 024 or 025 before the deploy.\n- **b)** Rename the migration to the free number before the deploy. The change then waits for that rename.",
       "status": "open",
       "evidence": "pr.md line 33: \"The workflow names 026 as the next free number.\" spec.md line 49: \"If another change takes it first, the `numberedFiles` rule ... may need a person to decide the number before merge.\" zforge.yaml numberedFiles: afterDeploy: ask.",
-      "line": 2,
       "raisedRound": 1
     }
   ],
-  "bodyOnly": [],
   "e2e": {
-    "passed": 6,
+    "passed": 10,
     "failed": 0
   },
   "green": true,
@@ -49,35 +48,51 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "4cd083f4a1fd2cc7c0829407a66936f3193cc9546c0efcc73c111081bf6401b6",
+      "at": "2026-12-30T11:55:54.777Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: optional phone of at most 40 characters, refuses non-text. Live: a padded phone is accepted (201, trimmed to \"01632 960123\"); a numeric phone 5 gives 400 invalid_input \"Phone must be text\". The 40-character limit is checked in criterion 6.",
+      "evidence": "Spec: optional phone up to 40 characters, a non-text phone refused. Live: a phone of 40 characters gives 201; \"01632 960123\" gives 201; a numeric phone 5 gives 400 invalid_input \"Phone must be text\".",
       "by": "live",
       "answered": [
         201,
-        400
+        400,
+        409
       ]
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: a POST without phone stores and answers the empty text. Live: POST with no phone key answers 201 with \"phone\":\"\", and the later GET shows \"\" for that warehouse (id 3).",
+      "evidence": "Spec: no phone stores and answers the empty text. Live: POST without a phone key gives 201 with \"phone\":\"\", and the list afterwards shows \"\" for it.",
       "by": "live",
       "answered": [
         201,
-        400
+        400,
+        409
       ]
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: every warehouse in the list has phone. Live: GET answers 200 with phone on all three warehouses: Main \"\", Review North \"01632 960123\", Review Empty \"\".",
+      "evidence": "Spec: each warehouse in the list has phone. Live: 200, and every warehouse has a phone key (Main \"\", Review North \"01632 960123\", Review Forty 40 characters, Review Empty \"\").",
       "by": "live",
       "answered": [
+        401,
         200
       ]
     },
@@ -88,53 +103,48 @@
       "by": "live",
       "answered": [
         201,
-        400
+        400,
+        409
       ]
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: warehouses that existed before the change show the empty text. Live: the pre-existing Main warehouse (id 1, seeded before migration 024) answers phone \"\". The migration test also covers existing rows (test/warehouse-phone-migration.test.ts).",
+      "evidence": "Spec: warehouses existing before the change show the empty text. Live: the pre-existing Main (id 1) answers phone \"\". The migration test test/warehouse-phone-migration.test.ts covers existing rows too.",
       "by": "live",
       "answered": [
+        401,
         200
       ]
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: a phone longer than 40 characters gives 400 invalid_input and adds no warehouse. Live: a 41-character phone answers 400 {\"error\":{\"code\":\"invalid_input\",\"message\":\"Phone is too long (at most 40 characters)\"}}. The following GET lists only Main, Review North and Review Empty, so no warehouse was added.",
+      "evidence": "Spec: a phone over 40 characters gives 400 invalid_input and adds no warehouse. Live: a 41-character phone gives 400 \"Phone is too long (at most 40 characters)\"; the list afterwards has no new warehouse.",
       "by": "live",
       "answered": [
         201,
-        400
+        400,
+        409
       ]
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: docs/api.md shows phone in the warehouse examples and says it is optional. The diff adds phone to the GET description (line 140), to the POST description (line 142: optional, trimmed, at most 40, \"\" when left out) and to the POST example JSON (line 148).",
+      "evidence": "Spec: docs show phone and call it optional. docs/api.md line 140 lists phone for GET, line 142 says optional, trimmed and at most 40 characters, and line 148 shows phone in the POST example.",
       "by": "code",
       "why": "documentation text; nothing runs it"
     }
   ],
   "load": {
-    "needed": false,
-    "why": "The change adds one column with a constant default and one more value to a single-row INSERT. The unique index on lower(name) and its error handling are unchanged (src/warehouses/store.ts:53-65), and no lock, counter or shared row is added."
+    "needed": true,
+    "why": "Each warehouse save is a write that two people can hit at once, and the name must stay unique.",
+    "by": "burst",
+    "evidence": "20 concurrent POSTs with the same name: 1 gave 201, 19 gave 409 name_taken, no 5xx. Ready URL slowest 49 ms before, 80 ms during the burst."
   },
-  "prSha": "ecb0d433fcdd4c079fd9933285a27ad67b58f92d17e83c7f0320325b59c3e8e0",
+  "prSha": "59e0adfa67fde9d885bd381a2379111c892b585c04c7d1dd4b410d517bcde9e7",
   "inputsSha": "d91c289c9c04bb18f2902cc511f25e5f9def3416f9d244422b482a34ac674016",
   "answersSeen": {
     "d-migration-number": "2026-12-30T10:51:02.000Z"
-  },
-  "answerRound": {
-    "answers": [
-      {
-        "id": "d-migration-number",
-        "verdict": "settled",
-        "reason": "The person answered that 024 is free on main and should be kept. The migration is still db/migrations/024_warehouse_phone.sql, so the code already does what the answer says. The answer also says zforge may give the file another number by itself at landing; that is a zforge step, not a change to this code, so nothing is asked of the builder."
-      }
-    ],
-    "from": 1
   }
 }
