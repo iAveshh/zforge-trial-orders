@@ -1,24 +1,13 @@
-# End to end: GET /api/warehouses/:id
+# End to end: issue-224, read one warehouse (review round 2)
 
-The app was running at http://127.0.0.1:3000 and was checked over the API (`review http`). No screenshots were needed: the change is an API route.
+The app ran at http://127.0.0.1:3000. Each acceptance criterion was checked with `review http` (api). No screenshots were needed: the change adds no page.
 
-## Criterion 1: the answer has id, name and city. PASS
+| Criterion | Request sent | Result | Pass or fail |
+|---|---|---|---|
+| 1. Answers with id, name, city | `GET /api/warehouses/1` as admin | 200, `{"id":1,"name":"Main","city":"Millbrook","phone":""}` | pass (phone is extra; see decision f-1) |
+| 2. Unknown id gets the warehouse page's 404 not_found | `GET /api/warehouses/999999` as admin | 404 `not_found`, "Warehouse not found" | pass |
+| 3. Admin and staff read it; customer gets 403 not_allowed | `GET /api/warehouses/1` as admin, staff, customer, and with no session | admin 200, staff 200, customer 403 `not_allowed`, no session 401 `sign_in_required` | pass |
 
-- `GET /api/warehouses/1` with an admin session: 200, `{"id":1,"name":"Main","city":"Millbrook"}`.
+Also sent, for the malformed-id rule in the spec: `GET /api/warehouses/abc` as admin, answered 404 `not_found` ("Page not found"), as the spec describes.
 
-## Criterion 2: an unknown id gets 404 not_found. PASS
-
-- `GET /api/warehouses/999999` with an admin session: 404, `not_found`, "Warehouse not found".
-- `GET /api/warehouses/abc` with an admin session: 404, `not_found`.
-- `GET /api/warehouses/2147483648` (just above the largest accepted id) with an admin session: 404, `not_found`. No 5xx.
-
-## Criterion 3: admin and staff read it, customers get 403. PASS
-
-- `GET /api/warehouses/1` with a staff session: 200, same body as admin.
-- `GET /api/warehouses/1` with a customer session: 403, `not_allowed`.
-- `GET /api/warehouses/1` with no session: 401, `sign_in_required`.
-
-## Passed and failed
-
-- Passed: 7 checks (listed above).
-- Failed: 0.
+Burst: not sent. A read-only single-row lookup has no write path to stress.
