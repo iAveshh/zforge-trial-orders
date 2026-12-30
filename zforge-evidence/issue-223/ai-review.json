@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "16cb59a21613a3a70a4bd65e57b19dffeee4eaeea8d8609757c51c6db2712383",
-  "at": "2026-12-30T11:06:22.004Z",
+  "round": 3,
+  "codeSig": "437df56c3fac6a594ce68ea0da082ee24978af91d99701f546076b1cdfca19f5",
+  "at": "2026-12-30T11:32:19.936Z",
   "depth": "balanced",
   "restarts": 1,
   "findings": [
@@ -9,13 +9,14 @@
       "id": "f-order-pages-order",
       "severity": "medium",
       "file": "src/products/store.ts",
-      "line": 64,
       "title": "The order and price-list pages now list products by place, against the owner's answer",
-      "body": "The owner chose to keep the product pickers on the order and price-list pages in code order. This change sorts every product list by storage place, so those two pages show products in a new order. The product list and the API keep the place order the spec asks for.",
-      "suggestion": "Give listProducts an option that picks the sort, or add a separate code-order query for the order page and the price-list page. Keep place order for the product list and GET /api/products. Add a test that the order page and the price-list page keep code order.",
-      "status": "open",
-      "evidence": "src/products/store.ts:64: const order = `ORDER BY place = '', place COLLATE \"C\", code`; used by listProducts, which src/orders/routes.ts:193 and src/price-lists/routes.ts:61 call with no option.",
-      "raisedRound": 2
+      "body": "The order page and the price-list page are back in code order, as the owner chose. Only the product list and the API use place order.",
+      "status": "fixed",
+      "evidence": "src/orders/routes.ts:193 and src/price-lists/routes.ts:61 now call listProducts(pool, '', 'code'); src/products/store.ts:64 keeps place order as the default. test/product-code-order-pages.test.ts passed in the trusted run.",
+      "line": 64,
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [
@@ -25,28 +26,31 @@
       "file": "PR description",
       "title": "Should the order and price-list pages also list products by storage place?",
       "body": "On zforge-evidence/issue-223/spec.md (not a file this change touches):\n\nThe order page's product picker and the price-list page now list products by storage place, then code, not by code. The spec only names the product list, so this side effect is not settled.\n- **a)** Accept it: the pickers follow the walk through the store, and the spec note is updated to say so.\n- **b)** Keep these two pages in code order. The change waits for that.",
-      "status": "open",
-      "evidence": "src/orders/routes.ts:193 and src/price-lists/routes.ts:61 call listProducts, and listProducts now runs ORDER BY place = '', place COLLATE \"C\", code (src/products/store.ts:64).",
+      "status": "fixed",
       "outside": true,
-      "raisedRound": 1
+      "evidence": "src/orders/routes.ts:193 and src/price-lists/routes.ts:61 call listProducts, and listProducts now runs ORDER BY place = '', place COLLATE \"C\", code (src/products/store.ts:64).",
+      "raisedRound": 1,
+      "closedRound": 3,
+      "closedBy": "fix"
     },
     {
       "id": "f-pr-renumber",
       "severity": "low",
       "file": "PR description",
       "title": "The description advises renumbering the migration to 026, which the spec does not ask for",
-      "body": "The description says a run asked for 026 and that the branch looks behind, then advises a rename before merge. The spec keeps 024 and renumbers only if another change takes 024 first. Nothing in this review shows 024 is taken: db/migrations has no 026 and the only 02x file for this change is 024.",
-      "suggestion": "Replace the renumbering advice with the spec's rule: keep 024 unless another change has taken it when this change merges.",
-      "status": "open",
-      "evidence": "zforge-evidence/issue-223/pr.md, 'Risk and rollback': 'Before merge, rebase onto the default branch and renumber to 026'. zforge-evidence/issue-223/spec.md, Design: 'If another change takes number 024 first, zforge renumbers this file.'",
-      "raisedRound": 1
+      "body": "The description no longer advises renumbering to 026. It now says the number 024 is kept as the spec says, and a person checks it before merge.",
+      "status": "fixed",
+      "evidence": "zforge-evidence/issue-223/pr.md, 'Risk and rollback': 'The database change is numbered 024, as the approved spec says ... a person must check it'.",
+      "raisedRound": 1,
+      "closedRound": 3,
+      "closedBy": "fix"
     }
   ],
   "e2e": {
-    "passed": 6,
+    "passed": 8,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -80,54 +84,91 @@
         "low": 1,
         "decision": 1
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "437df56c3fac6a594ce68ea0da082ee24978af91d99701f546076b1cdfca19f5",
+      "at": "2026-12-30T11:32:19.936Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: optional place of at most 20 characters is stored. The test posts place A-03-2 and asserts 201 with that place answered. src/products/store.ts:165-175 inserts place. Live check: signed out, POST /api/products answers 401 sign_in_required, so no live proof.",
-      "by": "test"
+      "evidence": "Spec: optional place of at most 20 characters is stored. Live: a POST with place A-03-2 as admin answers 201 with place A-03-2. The test 'accepts a place and answers it' also passed.",
+      "by": "live",
+      "answered": [
+        201,
+        400,
+        409
+      ]
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: no place stores the empty text. The test posts without place and asserts place is ''. src/products/store.ts:175 uses product.place ?? ''. Live check: 401 sign_in_required.",
-      "by": "test"
+      "evidence": "Spec: no place stores the empty text. Live: a POST without place answers 201 with place \"\". The test 'stores the empty text when no place is given' also passed.",
+      "by": "live",
+      "answered": [
+        201,
+        400,
+        409
+      ]
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: GET /api/products returns place for each product. The test reads the list and the scan answer and asserts place on each. src/products/store.ts:30 selects place in COLUMNS. Live check: 401 sign_in_required.",
-      "by": "test"
+      "evidence": "Spec: GET /api/products returns place for each product. Live: every product in the list has a place field (A-03-2, A-10, empty text).",
+      "by": "live",
+      "answered": [
+        200
+      ]
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: product list on the page and GET /api/products ordered by place then code. The test asserts ORD-Y, ORD-Z, ORD-B, ORD-A on GET /api/products and the search answer. src/products/store.ts:64 orders by place. The page order is covered by test/products-place-page.test.ts 'lists the product with a place before the one without, on the page'. Live check: 401 sign_in_required.",
-      "by": "test"
+      "evidence": "Spec: product list on page and API in place order, then code. Live: GET /api/products lists RV-A (A-03-2), RV-B (A-10), RV-N (no place); GET /products shows the same row order in the HTML, with the Place column after Name.",
+      "by": "live",
+      "answered": [
+        200
+      ]
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: products without a place come after all products with one. ORD-A (no place) is asserted last after ORD-B (B-01). src/products/store.ts:64 uses place = '' as the first key. Live check: 401 sign_in_required.",
-      "by": "test"
+      "evidence": "Spec: products without a place come after all others. Live: RV-N with empty place is last in GET /api/products, after RV-B (A-10).",
+      "by": "live",
+      "answered": [
+        200
+      ]
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: a place over 20 characters is refused with invalid_input and nothing is added. The test asserts 400 invalid_input and the list length unchanged. src/http/input.ts readText enforces max 20 after trim. Live check: POST with 21 characters answers 401 sign_in_required, so no live proof.",
-      "by": "test"
+      "evidence": "Spec: a place over 20 characters is refused with invalid_input and nothing is added. Live: a 21-character place answers 400 invalid_input ('Place is too long (at most 20 characters)'); the product is absent from the next GET /api/products.",
+      "by": "live",
+      "answered": [
+        201,
+        400,
+        409
+      ]
     }
   ],
-  "prSha": "a5e5a2ae8469cb50e38772175736d5b2780adebe5f77e378069935e33644916c",
   "load": {
     "needed": true,
-    "why": "the write path adds a column to the product insert, which runs in one transaction with the stock row and a unique code",
-    "by": "code",
-    "evidence": "src/products/store.ts:161-195: one transaction; INSERT ... ON CONFLICT (code) DO NOTHING, so two identical creates give one row and a 409 code_taken; the new place column is a plain value with no lock. No burst was sent: while signed out, every POST /api/products answers 401 before the write, so a burst would not reach the insert."
+    "why": "the create path writes one product row, with its stock row, in one transaction and a unique code",
+    "by": "burst",
+    "evidence": "20 identical creates with a place sent at once: 1 answered 201, 19 answered 409 code_taken; the list shows one row; ready URL 41 ms before and 68 ms during the burst."
   },
   "dismissReadTo": 8218131486,
+  "prSha": "467c6012103b3786f7bb90c9bc456d42748c7af9bb572d1dd52e0f3cf76d0e09",
   "inputsSha": "403cfb341d3333d61d09e063039df85b465d517667e21678f49686c7087c2dd1",
   "answersSeen": {
     "d-order-pages": "2026-12-30T11:04:33.000Z"
