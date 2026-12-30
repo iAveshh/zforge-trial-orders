@@ -1,0 +1,7 @@
+{
+  "command": "bash scripts/test.sh && npm run build",
+  "exitCode": 0,
+  "durationMs": 94647,
+  "at": "2026-12-30T12:27:06.737Z",
+  "codeSig": "4cd083f4a1fd2cc7c0829407a66936f3193cc9546c0efcc73c111081bf6401b6"
+}
