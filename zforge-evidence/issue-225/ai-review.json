@@ -1,7 +1,7 @@
 {
-  "round": 4,
-  "codeSig": "ee161ba1f8da7194df5935c9ac47ab5559acf162509a7c47f4405d20016926e7",
-  "at": "2026-12-30T11:02:01.364Z",
+  "round": 5,
+  "codeSig": "1a96bec735aec1b0697aa3e84b975a09aade3669105497aca34f799bf3920cf5",
+  "at": "2026-12-30T12:17:14.156Z",
   "depth": "balanced",
   "restarts": 1,
   "findings": [],
@@ -53,7 +53,7 @@
     }
   ],
   "e2e": {
-    "passed": 12,
+    "passed": 11,
     "failed": 0
   },
   "green": true,
@@ -121,59 +121,88 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 5,
+      "codeSig": "1a96bec735aec1b0697aa3e84b975a09aade3669105497aca34f799bf3920cf5",
+      "at": "2026-12-30T12:17:14.156Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: customer page shows a Note heading and a form. src/customers/routes.ts:133-138 renders &lt;h2>Note&lt;/h2> and a form posting to /customers/:id/note. The test asserts both; the test run passed. Unsigned GET /customers/1 gets 303 to sign-in, so not seen signed in: the review sessions did not start.",
-      "by": "test"
+      "evidence": "Answers 200 with &lt;h2>Note&lt;/h2> and a form posting to /customers/1/note (review-customer page, before and after saves).",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: note over 500 characters is refused with a clear message, nothing saved. Test asserts 400, 'Note is too long (at most 500 characters)' and the stored note unchanged. Code: src/customers/routes.ts:233 readText max 500. Test run passed.",
+      "evidence": "Test asserts 400, 'Note is too long (at most 500 characters)' and the stored note unchanged; the file passed in test-output.txt. Live: a padded note was saved and trimmed (303, then shown trimmed). The 501-character case was not sent live.",
       "by": "test"
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: empty or spaces-only note removes the note; page shows No note. Test (it.each over spaces only and empty) asserts 303, stored note '' and 'No note' on the page. Code: readText optional trims to '' (src/http/input.ts). Test run passed.",
-      "by": "test"
+      "evidence": "POST answers 303; the following GET shows &lt;p>No note&lt;/p> and an empty input value.",
+      "by": "live",
+      "answered": [
+        303,
+        403
+      ]
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: customer without a note shows No note. Test asserts 'No note' on a new customer's page. Code: src/customers/routes.ts:134 renders 'No note' when note is ''. Test run passed.",
-      "by": "test"
+      "evidence": "Answers 200 with &lt;p>No note&lt;/p> under the Note heading.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: markup shown as text. Test saves &lt;b>x&lt;/b> and asserts the page holds &lt;b&gt;x&lt;/b&gt; and no raw &lt;b>x&lt;/b>. Code: src/web/html.ts escapes text and attribute values (quotes included). Test run passed.",
-      "by": "test"
+      "evidence": "Page shows &lt;b&gt;x&lt;/b&gt;&lt;script&gt;alert(1)&lt;/script&gt; as text; the input value is escaped too.",
+      "by": "live",
+      "answered": [
+        303,
+        403
+      ]
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: customer account never sees the note on any reachable page or answer. Test, signed in as customer, GETs 11 reachable paths and asserts status 200/303 and no marker. A sibling test asserts the note page, note route and accounts pages are refused (403). No whole-row or c.* select found in src (grep). Test run passed.",
+      "evidence": "Signed in as the customer, the test GETs every reachable page and API answer and finds no marker; the file passed (9 tests) in test-output.txt. Live: customer GET /customers/1 answers 403, customer POST /customers/1/note answers 403, customer GET /orders and GET /api/me show no note.",
       "by": "test"
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Spec: list, CSV, JSON answers and import leave the note out. Test walks every GET route of routeList() with the holder id; only /customers/:id shows the marker. Also asserts no note key in /api/customers and no marker in add and price-list answers. Import: src/customers/import.ts writes via addCustomer, whose column list has no note. Test run passed.",
+      "evidence": "Test walks every GET route with the holder id and finds the note only on /customers/:id; also checks no note key in /api/customers, and the add and price-list answers. Live: GET /api/customers (admin) lists customers with no note key.",
       "by": "test"
     }
   ],
   "load": {
     "needed": true,
-    "why": "saving the note is a write path two staff members can hit at once; no signed-in session exists in this run, so the write itself could not be burst",
-    "by": "code",
-    "evidence": "No signed-in session exists in this run, so the write path could not be burst. Code: one UPDATE of one row, no read before the write (src/customers/store.ts:104-108), so no lock order or pool hold to break. Burst of 20 unsigned posts to /customers/1/note: all 303 to sign-in, slowest 26 ms; ready URL slowest 32 ms before, 23 ms during."
+    "why": "saving the note is a write path that two staff members can hit at the same time",
+    "by": "burst",
+    "evidence": "20 concurrent staff POSTs to /customers/1/note: all 303, slowest 69 ms, median 62 ms; ready URL slowest 32 ms before and 54 ms during. Code: one single-row UPDATE with no read before it (src/customers/store.ts)."
   },
-  "prSha": "aec53e69ebb288255bb3c2d2fd638f3c4537dfa9a9f365a645ab93b8e38f48c8",
+  "prSha": "295fcbf8f469f47f224e6b8dcc108ac6fa8dce30060184d71d4df85cae84baef",
   "inputsSha": "e1a5440a9a7a3229383d8b79b74dff27e597af6de00b77fe4b4114cc47dafaf4",
   "answersSeen": {
     "d-1": "2026-12-30T10:54:46.000Z"

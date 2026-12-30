@@ -1,23 +1,22 @@
-# End to end: review of issue-225 (PR 231)
+# End to end checks: issue 225 (PR 231)
 
-The app answered at http://127.0.0.1:3000/health (database and invoice service ok). The review sign-in sessions did not start (app log: "No try-out sessions: sign in is not possible in this run"), so no signed-in check was made. Each criterion is proven by a passing test instead.
+The app ran at http://127.0.0.1:3000. Requests were sent with `review http` and one `review burst`. No screenshots were taken; the HTML of each page was checked instead.
 
-## Live checks (unsigned)
+## Criterion by criterion
 
-- **Health** (`GET /health`): pass. Answers 200 with database and invoice service ok.
-- **Customer page** (`GET /customers/1`): pass. Answers 303 to sign-in, so the staff page is closed to visitors without a session.
-- **Note form post** (`POST /customers/1/note`): pass. Answers 303 to sign-in; nothing is saved.
-- **Burst** (20 unsigned note posts at once): pass. All 303, slowest 26 ms; ready URL slowest 32 ms before, 23 ms during.
-- **Screenshot** (`review-e2e-1.png`, the staff customer page as an unsigned visitor): pass. Shows the sign-in page.
+- **1. Note heading and form on the customer page: pass.** Staff `GET /customers/1` answers 200 with `<h2>Note</h2>` and a form posting to `/customers/1/note`.
+- **2. At most 500 characters: pass by test, trimming pass live.** A padded note was saved and shown trimmed. The 501-character refusal is shown by the test `refuses a note of 501 characters, says so, and keeps the stored note`; it was not sent live.
+- **3. Empty or spaces-only note removes the note: pass.** Saving four spaces answers 303; the next page shows "No note".
+- **4. No note shows "No note": pass.** Shown on the page for a customer with no note.
+- **5. Markup shown as text: pass.** Saving `<b>x</b><script>alert(1)</script>` shows it escaped on the page.
+- **6. Customer account never sees the note: pass.** A customer session gets 403 on the customer page and on the note route, and no note on `/orders` or `/api/me`. The test `shows the note in no page or answer the customer may reach` covers every reachable page.
+- **7. Lists, JSON answers, exports and import leave the note out: pass.** `GET /api/customers` (admin) has no `note` key. The test `shows the note on the customer page and in no other GET answer` covers every GET route, both CSV exports and the import.
 
-## Acceptance criteria
+## Load
 
-1. Note heading and form on the customer page: pass, by test (customer-note.test.ts, "shows a Note heading and a form that posts to the note route").
-2. Note of at most 500 characters, longer one refused and nothing saved: pass, by test ("refuses a note of 501 characters, says so, and keeps the stored note").
-3. Empty or spaces-only note removes it and shows "No note": pass, by test ("removes the note when the value is empty", run for spaces only as well).
-4. Customer without a note shows "No note": pass, by test ("shows No note for a customer without a note").
-5. Markup shown as plain text: pass, by test ("shows markup in the note as text").
-6. Customer account never sees the note: pass, by test (access-customer.test.ts, "shows the note in no page or answer the customer may reach").
-7. List, CSV, JSON answers and import leave the note out: pass, by test ("shows the note on the customer page and in no other GET answer"). The import is also checked by reading the code.
+A burst of 20 concurrent staff note saves: all 303, slowest 69 ms. The ready URL stayed under 55 ms during the burst.
 
-Failed: none.
+## Notes
+
+- A first save sent as multipart form data (the CLI's `--form`) did not change the note; the same value sent as `application/x-www-form-urlencoded` did. Browsers send urlencoded forms, so this is a limit of the test tool, not a defect of the change.
+- The app started and answered throughout; its log shows no errors for these requests.
