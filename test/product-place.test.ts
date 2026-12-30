@@ -46,3 +46,19 @@ describe('adding a product with a storage place', () => {
     expect(await listed()).toHaveLength(before);
   });
 });
+
+describe('product answers show the storage place', () => {
+  it('lists the place of each product and answers it on add and on scan', async () => {
+    const created = await add('SH-1', { place: 'C-12', barcode: '4006381333931' });
+    expect(created.status).toBe(201);
+    expect(created.json.place).toBe('C-12');
+
+    const products = (await app.get('/api/products')).json.products as { code: string; place: string }[];
+    expect(products.find((product) => product.code === 'SH-1')?.place).toBe('C-12');
+    expect(products.find((product) => product.code === 'PL-2')?.place).toBe('');
+
+    const scanned = await app.post('/api/products/scan', { barcode: '4006381333931' });
+    expect(scanned.status).toBe(200);
+    expect(scanned.json.place).toBe('C-12');
+  });
+});
