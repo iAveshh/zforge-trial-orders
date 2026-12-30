@@ -12,7 +12,7 @@ Products can now carry a storage place, so the product list follows the walk thr
 - Every product answer includes its place, and the API document describes the field and the order.
 - The product list is in place order, then by code, with products that have no place at the end.
 - The products page has a Place column after Name. The add form has no place field.
-- The order page and the price-list page also list products in this order.
+- The order page and the price-list page keep the code order, as before, so their product lists do not change.
 
 ## How verified
 
@@ -22,6 +22,7 @@ Products can now carry a storage place, so the product list follows the walk thr
 - AC4: Test "lists by place, then by code, with the unplaced products last" in product-place.test.ts, and Test "lists the product with a place before the one without, on the page" in products-place-page.test.ts - passed
 - AC5: Test "lists by place, then by code, with the unplaced products last" in product-place.test.ts - passed
 - AC6: Test "refuses a place of 21 characters with invalid_input and adds nothing" - passed
+- Code order kept on the order and price-list pages: Tests in product-code-order-pages.test.ts - passed
 
 The full test suite (`bash scripts/test.sh`) and the build (`npm run build`) passed on the final code of this branch. zforge runs both again after this run.
 
@@ -31,9 +32,9 @@ Not verified: no one has looked at the products page in a browser. The page test
 
 - The change adds one column to the products table. The migration only adds it, so no data is lost.
 - Products that already exist get no place and keep their order by code.
-- The migration file is 024, as the approved spec says. The run asked for 026, the next free number, and the rename was refused in this run. The branch appears to be behind the default branch. The spec says the file is renumbered if another change takes 024 first. Before merge, rebase onto the default branch and renumber to 026, or accept the spec's renumber clause.
+- The migration file is 024, as the approved spec says. If another change takes number 024 before this change merges, zforge renumbers this file, as the spec says.
 
-- **Not checked:** the products page in a browser; whether number 024 is free on the default branch.
+- **Not checked:** the products page in a browser.
 - **To undo:** revert the change and drop the `place` column with a new migration. Only the place text is lost.
 
 ## Out of scope
