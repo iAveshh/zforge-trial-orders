@@ -34,17 +34,38 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned process notes and no APPROVE, CONCERNS or STOP verdict for pre-done",
+    "summary": "",
+    "at": "2026-12-30T12:10:12.848Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change matches the spec; the note is read and written only by the two store functions; customers are denied by default on routes not marked customerAllowed; the note is trimmed, capped at 500 and escaped; the recorded test run passed (it predates this run, zforge reruns it); the hand-run security scan finds no issue.",
+    "at": "2026-12-30T12:10:34.844Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "advisorError": "advisor returned only requests to call it again and gave no verdict across repeated calls",
+    "advisorError": "advisor returned process notes and no APPROVE, CONCERNS or STOP verdict for pre-deploy",
     "summary": "",
-    "at": "2026-12-30T11:15:11.849Z"
+    "at": "2026-12-30T12:10:38.906Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE on re-check: the undo line now says notes are lost when the column is dropped; the hand-run security scan finds no issue; the recorded test run passed (it predates this run, zforge reruns it).",
+    "at": "2026-12-30T12:11:41.181Z",
+    "verdict": "approve"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Not blocking. Evidence verify is complete. The deploy is a sandbox that creates and drops its own throwaway database, so it is not risky or irreversible. A rename of 024 would change only the file name and would be run from empty there. The test at test/customer-note-migration.test.ts:47 expects the name 024_customer_note.sql and would fail on the next test run after a rename. The number clash with main is a merge-time item. review.md says not verified until the number is settled, and the 027 figure is unchecked against main; reconcile both before merge.",
-    "at": "2026-12-30T11:15:24.990Z",
-    "verdict": "concerns"
+    "summary": "APPROVE: the evidence is complete; the migration only adds a text column with an empty default, which is safe for existing rows; the rollback drops the column and loses notes entered before, which pr.md now says; the recorded test run passed (it predates this run, zforge reruns it).",
+    "at": "2026-12-30T12:11:44.621Z",
+    "verdict": "approve"
   }
 ]

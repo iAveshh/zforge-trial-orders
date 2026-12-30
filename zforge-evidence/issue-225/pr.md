@@ -18,13 +18,13 @@ Staff can now keep one internal note on each customer and read it on the custome
 
 Automated tests: the full test suite, the type check and the build, with the result recorded in the evidence. Each criterion:
 
-- AC1: Test "shows a Note heading and a form that posts to the note route" - passed
-- AC2: Test "refuses a note of 501 characters, says so, and keeps the stored note" - passed
-- AC3: Test "removes the note when the value is empty" and "... spaces only" - passed
-- AC4: Test "shows No note for a customer without a note" - passed
-- AC5: Test "shows markup in the note as text" - passed
+- AC1: Test "shows a Note heading and a form that posts to the note route" in customer-note.test.ts - passed
+- AC2: Test "refuses a note of 501 characters, says so, and keeps the stored note" in customer-note.test.ts - passed
+- AC3: Test "removes the note when the value is spaces only" and "removes the note when the value is empty" in customer-note.test.ts - passed
+- AC4: Test "shows No note for a customer without a note" in customer-note.test.ts - passed
+- AC5: Test "shows markup in the note as text" in customer-note.test.ts - passed
 - AC6: Test "shows the note in no page or answer the customer may reach" in access-customer.test.ts - passed
-- AC7: Test "shows the note on the customer page and in no other GET answer" - passed
+- AC7: Tests "shows the note on the customer page and in no other GET answer", "gives the customers of the JSON list no note key" and "skips the holder row in the import and keeps the note" in customer-note.test.ts - passed
 
 Manual checks: none. Not verified: how the form looks in a browser; it was checked only through the HTML the tests read.
 
@@ -34,7 +34,7 @@ Manual checks: none. Not verified: how the form looks in a browser; it was check
 - The change adds one column with an empty default, so existing customers and their imports are not affected.
 
 - **Not checked:** how the note form looks in a real browser; the tests read the HTML only. Covered instead by the tests of the page markup and the escaping.
-- **To undo:** revert the change and drop the `note` column in a later migration. No other data depends on it, so no data needs restoring.
+- **To undo:** revert the change and drop the `note` column in a later migration. Notes entered before the undo are lost with the column, so restore them from a backup if they are still needed. No other data depends on the column.
 
 ## Out of scope
 
