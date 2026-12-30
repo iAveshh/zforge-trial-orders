@@ -12,5 +12,33 @@
     "summary": "Reviewer found the insert and NewWarehouse missing from the design, the non-text refusal untested, the tier wording contradictory and the migration numbering overstated. All applied: design now names the insert, NewWarehouse and typed fixtures; criteria 1 and 7 added; tier and numbering wording fixed.",
     "at": "2026-12-30T10:12:32.417Z",
     "verdict": "concerns"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor gave process advice and no APPROVE, CONCERNS or STOP verdict on pre-done after repeated questions; falling back to the reviewer subagent",
+    "summary": "",
+    "at": "2026-12-30T10:40:52.140Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Complete against the spec; tests and build passed on the recorded run (predates this run; zforge reruns them). Concern for a person before merge: the migration is 024 as the spec names; the workflow says 026 is next free; no fetched ref adds 024 or 025; unfetched remote branches not checked. Renumber to 026 if another change takes 024 or 025 first.",
+    "at": "2026-12-30T10:41:10.708Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "advisor returned process advice and no APPROVE, CONCERNS or STOP verdict on pre-deploy; falling back to the reviewer subagent",
+    "summary": "",
+    "at": "2026-12-30T10:42:27.728Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Evidence complete; test results predate this run and zforge reruns them. No present failure found. Deploy applies 024 to the protected database and locks the file name. Settle before the deploy runs: confirm the protected schema_migrations maximum is 023, or renumber to 026 (with spec, plan and tests) first. A clash fails the migration run before any change, so the deploy is not catastrophic.",
+    "at": "2026-12-30T10:42:48.501Z",
+    "verdict": "concerns"
   }
 ]
