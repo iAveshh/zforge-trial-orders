@@ -58,7 +58,7 @@ export const priceListRoutes: Route[] = [
     method: 'GET',
     path: '/price-lists/:id',
     handle: async ({ pool, id }) => {
-      const [list, products] = await Promise.all([getPriceList(pool, id), listProducts(pool)]);
+      const [list, products] = await Promise.all([getPriceList(pool, id), listProducts(pool, '', 'code')]);
       return { page: priceListPage(list, products) };
     },
   },

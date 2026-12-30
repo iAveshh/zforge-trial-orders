@@ -43,15 +43,18 @@ An account that is switched off cannot sign in: `POST /api/sign-in` and `POST /s
 
 ## Products
 
-`GET /api/products` returns `{ "products": [ ... ] }`. The optional `q` query parameter returns only the products whose name or code contains the text, ignoring case; `%` and `_` are matched literally; a `+` in the URL is read as a space (form encoding), so send a literal plus as `%2B`; an empty `q` returns all products. Text longer than 200 characters or containing a zero byte is refused with `invalid_input`.
+`GET /api/products` returns `{ "products": [ ... ] }`. The optional `q` query parameter returns only the products whose name or code contains the text, ignoring case; `%` and `_` are matched literally; a `+` in the URL is read as a space (form encoding), so send a literal plus as `%2B`; an empty `q` returns all products. The products are listed by storage place, then by code: the place is compared as bytes, so `A-03-2` comes before `A-10`, and products with no place (the empty `place`) come last. Text longer than 200 characters or containing a zero byte is refused with `invalid_input`.
 
-`POST /api/products` adds a product and returns it. The `stock` of a product in these answers is its count summed over all warehouses (see Stock). The `stock` given here is counted in the warehouse `Main`. Each product also has `available`: its stock over all warehouses minus the pieces of all placed orders. It is a whole number and can be negative.
+`POST /api/products` adds a product and returns it. `place` is optional: the storage place of the product, such as `A-03-2`, as text of at most 20 characters after trimming surrounding spaces. A missing value stores the empty text, which means no place; a longer value is `invalid_input` and nothing is added. Every product answer has `place`, which is text (empty when there is none). The `stock` of a product in these answers is its count summed over all warehouses (see Stock). The `stock` given here is counted in the warehouse `Main`. Each product also has `available`: its stock over all warehouses minus the pieces of all placed orders. It is a whole number and can be negative.
+
+`cold` is optional and is `true` or `false`; it is set only when the product is added, and a product without it is not cold. Any other value is refused with `invalid_input`. Every product answer carries `cold`.
 
 ```json
 {
   "code": "BOLT-M6",
   "name": "Hex bolt M6, box of 100",
   "barcode": "4006381333931",
+  "cold": false,
   "priceCents": 640,
   "taxRate": 2000,
   "stock": 120,
@@ -137,14 +140,15 @@ Any bad line refuses the whole file: a bad header, a bad price, an unknown code,
 
 ## Warehouses
 
-`GET /api/warehouses` returns `{ "warehouses": [ ... ] }`, oldest first. The first warehouse is `Main` in `Millbrook`.
+`GET /api/warehouses` returns `{ "warehouses": [ ... ] }`, oldest first. Each warehouse has `id`, `name`, `city` and `phone`. The first warehouse is `Main` in `Millbrook`.
 
-`POST /api/warehouses` adds a warehouse and returns it with status 201. Names are unique regardless of letter case.
+`POST /api/warehouses` adds a warehouse and returns it with status 201, including its `phone`. Names are unique regardless of letter case. `phone` is optional: it is trimmed, at most 40 characters, and the empty text `""` when left out or blank. A `phone` that is not text, or longer than 40 characters, is `invalid_input` (400) and adds no warehouse. Warehouses that existed before `phone` was added show `""`.
 
 ```json
 {
   "name": "North",
-  "city": "Eastford"
+  "city": "Eastford",
+  "phone": "01632 960123"
 }
 ```
 
