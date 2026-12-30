@@ -37,14 +37,14 @@ const insertWithoutNote = (name: string) =>
     [name],
   );
 
-describe('migration 025 customer_note', () => {
+describe('migration 024 customer_note', () => {
   it('gives existing customers, and inserts that do not name it, an empty note', async () => {
-    copyUpTo(24);
+    copyUpTo(23);
     await migrate(db.pool, folder);
     await insertWithoutNote('Before');
 
-    copyUpTo(25);
-    expect(await migrate(db.pool, folder)).toEqual(['025_customer_note.sql']);
+    copyUpTo(24);
+    expect(await migrate(db.pool, folder)).toEqual(['024_customer_note.sql']);
     await insertWithoutNote('After');
 
     const rows = (await db.pool.query('SELECT name, note FROM customers ORDER BY id')).rows;
