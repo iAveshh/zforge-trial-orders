@@ -94,6 +94,19 @@ export async function findCustomer(pool: pg.Pool, id: number): Promise<Customer 
   return (await pool.query(`SELECT ${COLUMNS} FROM customers WHERE id = $1`, [id])).rows[0];
 }
 
+/** The internal note of a customer, or '' when it has none. Only the staff customer page reads it. */
+export async function findCustomerNote(pool: pg.Pool, id: number): Promise<string> {
+  const result = await pool.query('SELECT note FROM customers WHERE id = $1', [id]);
+  return result.rows[0]?.note ?? '';
+}
+
+/** Saves the internal note of a customer; the text is checked by the route. Only the note column changes. */
+export async function setCustomerNote(pool: pg.Pool, id: number, note: string): Promise<void> {
+  if (id < 1 || id > MAX_ID) throw notFound('Customer');
+  const result = await pool.query('UPDATE customers SET note = $2 WHERE id = $1 RETURNING id', [id, note]);
+  if (!result.rows[0]) throw notFound('Customer');
+}
+
 export async function addCustomer(db: pg.Pool | pg.PoolClient, customer: NewCustomer): Promise<Customer> {
   const result = await db.query(
     `INSERT INTO customers (name, email, address_line1, address_line2, city, postcode, country, phone)

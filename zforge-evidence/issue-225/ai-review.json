@@ -1,0 +1,223 @@
+{
+  "round": 6,
+  "codeSig": "e0856227c3721ce1b2df214031fc80b2f8c9d5129bcbe6507160cd1b79d8a553",
+  "at": "2026-12-30T14:29:50.916Z",
+  "depth": "balanced",
+  "restarts": 1,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should staff notes about customers be cleared after a set time?",
+      "body": "Now: each customer's note is free text in the customers table. It has no end date and stays until staff change or clear it. Admin and staff accounts can read it on the customer page. Customer accounts cannot. Free text can hold personal details of a customer.\n\n- **a)** Accept it as built: notes are kept until someone clears them, and only admin and staff can read them.\n- **b)** Add a retention rule first, for example clearing notes a set time after the customer's last order. The change waits for that rule.",
+      "status": "open",
+      "evidence": "db/migrations/024_customer_note.sql: ADD COLUMN note text NOT NULL DEFAULT ''. src/customers/store.ts:101: UPDATE customers SET note = $2. The spec's non-goals and open questions do not set a retention rule.",
+      "raisedRound": 2
+    },
+    {
+      "id": "pr-migration-number",
+      "severity": "medium",
+      "file": "PR description",
+      "title": "The pull request description says the database change is numbered 025, but it is 024",
+      "body": "The description no longer contains the sentence that called the database change 025. The change adds 024, the number the spec asks for, so the description now matches the change.",
+      "status": "fixed",
+      "evidence": "zforge-evidence/issue-225/pr.md has no mention of 025. zforge-work/changed-files.txt lists db/migrations/024_customer_note.sql only.",
+      "raisedRound": 3,
+      "closedRound": 4,
+      "closedBy": "fix"
+    },
+    {
+      "id": "e2e-app-start",
+      "severity": "high",
+      "file": "PR description",
+      "title": "the app did not start",
+      "body": "The app exited before it answered (http://127.0.0.1:3000/health, waited 120 s). Last 40 log lines:\n\n\n> order-desk@​0.1.0 build\n> tsc -p tsconfig.build.json\n\nInvoice service on http://127.0.0.1:3100\nfile:///home/runner/work/_temp/home-zforge-code/review-app/dist/db/migrate.js:28\n            throw new Error(`Applied migration ${done.name} is missing`);\n                  ^\n\nError: Applied migration 025_customer_note.sql is missing\n    at pending (file:///home/runner/work/_temp/home-zforge-code/review-app/dist/db/migrate.js:28:19)\n    at migrate (file:///home/runner/work/_temp/home-zforge-code/review-app/dist/db/migrate.js:70:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///home/runner/work/_temp/home-zforge-code/review-app/dist/server.js:10:1\n\nNode.js v24.24.0",
+      "status": "fixed",
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "trusted"
+    },
+    {
+      "id": "f-1",
+      "severity": "medium",
+      "file": "db/migrations/025_customer_note.sql",
+      "title": "The new database change is numbered 025, but the spec asks for 024",
+      "body": "On db/migrations/025_customer_note.sql (not a file this change touches):\n\nThe spec sets the number of the customer note change to 024. The change now uses 024, and the 025 file is gone, so the numbering matches the spec.",
+      "status": "fixed",
+      "evidence": "changed-files.txt lists db/migrations/024_customer_note.sql only; commit c3f6711 renamed the file.",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    }
+  ],
+  "e2e": {
+    "passed": 11,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "d6b7c0281e040e26897fcac88292cee5c50a019b58323597ec028592dde0c5f5",
+      "at": "2026-12-30T10:44:36.702Z",
+      "open": [
+        "db/migrations/025_customer_note.sql\u0000The new database change is numbered 025, but the spec asks for 024"
+      ],
+      "serious": [
+        "db/migrations/025_customer_note.sql\u0000The new database change is numbered 025, but the spec asks for 024"
+      ],
+      "counts": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "ee161ba1f8da7194df5935c9ac47ab5559acf162509a7c47f4405d20016926e7",
+      "at": "2026-12-30T10:53:54.348Z",
+      "open": [
+        "PR description\u0000the app did not start"
+      ],
+      "serious": [
+        "PR description\u0000the app did not start"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "ee161ba1f8da7194df5935c9ac47ab5559acf162509a7c47f4405d20016926e7",
+      "at": "2026-12-30T10:58:57.455Z",
+      "open": [
+        "PR description\u0000The pull request description says the database change is numbered 025, but it is 024"
+      ],
+      "serious": [
+        "PR description\u0000The pull request description says the database change is numbered 025, but it is 024"
+      ],
+      "counts": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 4,
+      "codeSig": "ee161ba1f8da7194df5935c9ac47ab5559acf162509a7c47f4405d20016926e7",
+      "at": "2026-12-30T11:02:01.364Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 5,
+      "codeSig": "1a96bec735aec1b0697aa3e84b975a09aade3669105497aca34f799bf3920cf5",
+      "at": "2026-12-30T12:17:14.156Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 6,
+      "codeSig": "e0856227c3721ce1b2df214031fc80b2f8c9d5129bcbe6507160cd1b79d8a553",
+      "at": "2026-12-30T14:29:50.916Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: the customer page shows the note under a Note heading with a form. Live: staff GET answers 200 with &lt;h2>Note&lt;/h2> and a form posting to /customers/1/note.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: at most 500 characters, longer refused with a clear message, nothing saved. The test asserts 400, 'Note is too long (at most 500 characters)' and the stored note unchanged; it passed in test-output.txt. Live: a padded 2-space note was saved and trimmed (303). The 501-character case was not sent live.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: an empty or spaces-only note removes the note and the page shows No note. Live: a spaces-only urlencoded body answers 303; the following GET /customers/1 shows &lt;p>No note&lt;/p> and an empty input.",
+      "by": "live",
+      "answered": [
+        303,
+        403
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: a customer without a note shows No note. Live: the staff page for customer 1 with no note answers 200 with &lt;p>No note&lt;/p> under the Note heading.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: markup shows as text. Live: note &lt;b>x&lt;/b>&lt;script>alert(1)&lt;/script> saved (303); GET /customers/1 shows &lt;b&gt;x&lt;/b&gt;&lt;script&gt;alert(1)&lt;/script&gt; in the paragraph and escaped in the input value.",
+      "by": "live",
+      "answered": [
+        303,
+        403
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: a customer account never sees the note on any page or answer it can reach. The test signs in as the customer and GETs each reachable page and API answer, finding no marker; the file passed in test-output.txt. Live: customer GET /customers/1 answers 403, customer POST /customers/1/note answers 403, customer GET /orders and GET /api/me show no note.",
+      "by": "test"
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: list, CSV, JSON answers and import leave the note out. The test walks every GET route with the holder id and finds the note only on /customers/:id; it passed in test-output.txt. Live: staff GET /api/customers has no note key; staff GET /customers list page does not show the note.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "saving the note is a write path that two staff members can hit at the same time",
+    "by": "burst",
+    "evidence": "20 concurrent staff POSTs to /customers/1/note: all 303, slowest 83 ms, median 67 ms; ready URL slowest 38 ms before and 29 ms during. The write is one single-row UPDATE (src/customers/store.ts setCustomerNote) with no read first."
+  },
+  "prSha": "cc3e188b9c0e2802b5839f2e3a3de43448f637a827513d110e7efbb5c3506866",
+  "inputsSha": "e1a5440a9a7a3229383d8b79b74dff27e597af6de00b77fe4b4114cc47dafaf4",
+  "answersSeen": {
+    "d-1": "2026-12-30T10:54:46.000Z"
+  }
+}

@@ -141,3 +141,69 @@ describe('a customer account changes nothing and reads only its own list (criter
     expect((await send(app, 'GET', '/api/me', token)).status).toBe(401);
   });
 });
+
+describe('a customer account never sees the customer note (acceptance criterion 6)', () => {
+  const MARKER = 'Customer note 225';
+  let world: World;
+
+  beforeAll(async () => {
+    world = await setupWorld();
+    const { app, a } = world;
+    // Staff sets the note; the customer account then asks for every page and answer it may reach.
+    const saved = await app.form(`/customers/${a.customerId}/note`, { note: MARKER });
+    expect(saved.status).toBe(303);
+  });
+
+  afterAll(async () => {
+    await stopWorld(world);
+  });
+
+  const storedNote = async (app: World['app'], customerId: number) =>
+    (await app.db.pool.query('SELECT note FROM customers WHERE id = $1', [customerId])).rows[0].note;
+
+  it('refuses the customer page, the note route and the price-list route to the customer, and keeps the note', async () => {
+    const { app, a } = world;
+    for (const [method, path, body] of [
+      ['GET', `/customers/${a.customerId}`, undefined],
+      ['POST', `/customers/${a.customerId}/note`, { note: 'Changed by customer' }],
+      ['POST', `/customers/${a.customerId}/price-list`, { priceListId: null }],
+    ] as const) {
+      const answer = await send(app, method, path, a.token, body);
+      expect(refusedNotAllowed(answer, method), `${method} ${path}`).toBe(true);
+      expect(answer.text).not.toContain(MARKER);
+    }
+    expect(await storedNote(app, a.customerId)).toBe(MARKER);
+  });
+
+  it('shows the note in no page or answer the customer may reach', async () => {
+    const { app, a } = world;
+    const reachable = [
+      '/',
+      '/orders',
+      `/orders/${a.placed}`,
+      `/invoices/${a.invoice}`,
+      `/invoices/${a.invoice}/print`,
+      `/returns/${a.ret}/print`,
+      '/api/me',
+      '/api/orders',
+      '/api/orders.csv',
+      `/api/orders/${a.placed}`,
+      `/api/orders/${a.placed}/returns`,
+    ];
+    for (const path of reachable) {
+      const answer = await send(app, 'GET', path, a.token);
+      // The start page sends a customer on to its orders (303); every other path answers 200.
+      expect([200, 303], `GET ${path}`).toContain(answer.status);
+      expect(answer.text, `GET ${path}`).not.toContain(MARKER);
+    }
+  });
+
+  it('refuses the accounts pages to the customer, and they do not contain the note', async () => {
+    const { app, a } = world;
+    for (const path of ['/accounts', '/api/accounts']) {
+      const answer = await send(app, 'GET', path, a.token);
+      expect(refusedNotAllowed(answer, 'GET'), `GET ${path}`).toBe(true);
+      expect(answer.text).not.toContain(MARKER);
+    }
+  });
+});
