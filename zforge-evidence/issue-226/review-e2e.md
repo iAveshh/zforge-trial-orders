@@ -1,17 +1,17 @@
-# End to end: issue-226, PR 233
+# End to end check: issue-226 (PR 233)
 
-The app at http://127.0.0.1:3000 was running. I sent requests with the review-only admin session from the app log. The session value is not copied here.
+The app ran at http://127.0.0.1:3000. Requests used the review account's Cookie header from the app log. Requests were sent with `review http`, one `review burst`, and one `review screenshot`.
 
-| Criterion | Check | Result | Evidence |
-|---|---|---|---|
-| 1 | POST /api/products, cold left out, then cold true | pass | 201, cold false, then 201, cold true |
-| 2 | POST /api/products, cold null, "yes", 1 | pass | each 400 invalid_input; list afterwards shows no refused product |
-| 3 | GET /api/products | pass | cold on each product: false for REV-COLD-1, true for REV-COLD-2 |
-| 4 | POST /api/products/scan | pass | 200, cold true for REV-COLD-2 |
-| 5 | GET /products (HTML) | pass | "Review cold item Cold" only; the plain product has no mark |
-| 6 | Migration test | not exercised live | passed by test/product-cold-migration.test.ts (see findings.json) |
-| 7 | Hand scanners | not exercised | outside this repository; unverified |
+## Criterion by criterion
 
-Screenshot `review-e2e-1.png` shows the sign-in page, because the browser was not signed in. It does not show the products page, and it is not used as proof for criterion 5. The HTML response above is the proof.
+- **AC1 (add with optional cold; missing means not cold): pass.** `POST /api/products` with `cold: true` answered 201 with `cold: true`. The same request without `cold` answered 201 with `cold: false`.
+- **AC2 (refuse any other cold value): pass.** `POST /api/products` with `cold: null` and with `cold: "yes"` each answered 400 `invalid_input`, "Cold must be true or false".
+- **AC3 (list returns cold): pass.** `GET /api/products` answered 200. Each product has `cold`.
+- **AC4 (scan returns cold): pass.** `POST /api/products/scan` for barcode 9780306406157 answered 200 with `cold: true`.
+- **AC5 (Cold beside the name of cold products only): pass.** `GET /products` HTML shows `Review tofu Cold Low stock` for the cold product and `Review plain` with no mark for the other. Screenshot `review-e2e-1.png` shows the sign-in page, so it is not used as proof.
+- **AC6 (existing products not cold after migration): not run live.** Checked by `test/product-cold-migration.test.ts`, which passed.
+- **AC7 (pickers read the word on their hand scanners): not run.** The scanners are outside this repository.
 
-Counts: 5 passed, 0 failed.
+## Load
+
+- Burst of 20 concurrent adds of one new code: 1 × 201, 19 × 409, no 5xx. Ready URL slowest 60 ms during the burst.

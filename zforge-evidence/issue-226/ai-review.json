@@ -1,32 +1,30 @@
 {
-  "round": 1,
-  "codeSig": "e1d02cd1d2210c2c68ba090eff35d5b58688a80e224589d9db297c13c7095612",
-  "at": "2026-12-30T11:00:29.047Z",
+  "round": 2,
+  "codeSig": "6ad151ad8993bb33fad9a63a2914a6097d1d492293577235dcc82611767ffcdd",
+  "at": "2026-12-30T11:23:21.728Z",
   "depth": "balanced",
   "restarts": 1,
-  "findings": [
+  "findings": [],
+  "bodyOnly": [
     {
       "id": "f-migration-number",
       "severity": "medium",
       "file": "db/migrations/026_product_cold.sql",
-      "line": 1,
-      "criterion": 6,
       "title": "The new column's migration takes number 026, which the spec keeps free for other changes",
-      "body": "The spec f​ixes this change's migration at 030 and keeps 024 to 029 free for changes in progress. The file is numbered 026, so another change that takes 026 can clash with it at deploy. The pull request description also tells a person to rename it to 027, which the spec does not allow.",
-      "suggestion": "Rename the file to db/migrations/030_product_cold.sql. In test/product-cold-migration.test.ts, change copyUpTo(26) to copyUpTo(30), the expected name to '030_product_cold.sql', and the test's labels to 030. Then rerun the tests. Also correct the pull request description so it names 030.",
-      "status": "open",
-      "evidence": "db/migrations/026_product_cold.sql:1 reads `ALTER TABLE products ADD COLUMN cold boolean NOT NULL DEFAULT false;`. Spec Design: \"a new migration, db/migrations/030_product_cold.sql\", and \"024 to 029 are kept for changes in progress\". pr.md: \"a person must rename it to 027_product_cold.sql\".",
-      "raisedRound": 1
-    }
-  ],
-  "bodyOnly": [
+      "body": "On db/migrations/026_product_cold.sql (not a file this change touches):\n\nF​ixed: the migration is now numbered 030, as the spec asks, and the test follows it.",
+      "status": "fixed",
+      "evidence": "The change now has db/migrations/030_product_cold.sql (one line: ALTER TABLE products ADD COLUMN cold boolean NOT NULL DEFAULT false;). No 026 file is in changed-files.txt. Commit d92f413 is the f​ix.",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    },
     {
       "id": "criteria-unverified",
       "severity": "high",
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
-      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: Needs a check that the pickers can read the word Cold on their hand scanners. The scanners are outside this repository, so no request or test can show it. The reviewer's note says the pickers check it",
       "status": "open",
+      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: Spec: the pickers can read the word Cold on their hand scanners. The scanners are outside this repository, so no request, test or code can show it. The person's note in people.md says the pickers chec",
       "raisedRound": 1
     }
   ],
@@ -54,33 +52,52 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "6ad151ad8993bb33fad9a63a2914a6097d1d492293577235dcc82611767ffcdd",
+      "at": "2026-12-30T11:23:21.728Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Without cold the answer is 201 with cold false. With cold true it is 201 with cold true. Spec: optional cold, a product added without it is not cold.",
+      "evidence": "Spec: optional cold; left out means not cold. Live: without cold the answer is 201 with cold false; with cold true it is 201 with cold true (two requests).",
       "by": "live",
       "answered": [
         201,
-        400
+        400,
+        409
       ]
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Each of the three answers 400 invalid_input, \"Cold must be true or false\". GET /api/products afterwards lists only the two valid products, so the refused ones add nothing.",
+      "evidence": "Spec: refuse any cold value that is not true or false. Live: cold null and cold \"yes\" each answer 400 invalid_input, \"Cold must be true or false\". Code: readCold in src/products/store.ts:47-52 refuses non-boolean values before the insert.",
       "by": "live",
       "answered": [
         201,
-        400
+        400,
+        409
       ]
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "200. Each product has a cold field: REV-COLD-1 false, REV-COLD-2 true. Spec requires cold true or false on each product.",
+      "evidence": "Spec: GET /api/products returns cold for each product. Live: 200; each product has cold (R2-COLD-1 true, R2-PLAIN-1 false).",
       "by": "live",
       "answered": [
         200
@@ -89,7 +106,7 @@
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "200 with cold true for REV-COLD-2. Spec: the scan answer returns cold for the product found.",
+      "evidence": "Spec: the scan answer returns cold for the product it finds. Live: 200 for barcode 9780306406157, body has cold true. COLUMNS in src/products/store.ts:30 feeds findByBarcode.",
       "by": "live",
       "answered": [
         200
@@ -98,7 +115,7 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "200. The name cell reads \"Review cold item Cold\" for the cold product and \"Review plain item\" with no mark for the other. Spec: Cold beside each cold product and no mark beside any other. The screenshot review-e2e-1.png shows the sign-in page, so it is not used as proof.",
+      "evidence": "Spec: Cold beside the name of each cold product only. Live HTML: the cold product's cell reads \"Review tofu Cold Low stock\" (both marks); the other reads \"Review plain\" with no mark. The screenshot review-e2e-1.png shows the sign-in page and is not used as proof.",
       "by": "live",
       "answered": [
         200
@@ -107,23 +124,21 @@
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "The test inserts two products before migration 026, applies it, and checks both read cold false. Test run exit code 0 and the test passed. Spec: existing products after the migration are not cold.",
+      "evidence": "Spec: existing products are not cold after migration 030. The test inserts two rows before 030, applies it, and reads cold false for both. zforge's test run (exit 0, test-output.txt) lists this file as passed.",
       "by": "test"
     },
     {
       "criterion": 7,
       "verdict": "unverified",
-      "evidence": "Needs a check that the pickers can read the word Cold on their hand scanners. The scanners are outside this repository, so no request or test can show it. The reviewer's note says the pickers check it themselves. The criterion stays open until a person records that check."
+      "evidence": "Spec: the pickers can read the word Cold on their hand scanners. The scanners are outside this repository, so no request, test or code can show it. The person's note in people.md says the pickers check it themselves. This stays unverified until a person records that check."
     }
   ],
-  "prSha": "07b83465444da62767ad1ec88ed8c698cd37d096620dc0ca85dae1cb3b4e813f",
   "load": {
-    "needed": false,
-    "why": "The change adds one column to an existing insert that already runs in its own transaction. It takes no new lock, counter or unique value and does not change how rows are written together."
+    "needed": true,
+    "why": "addProduct is a write path that two people can hit at once: it inserts a unique code and barcode in one transaction. The change adds one column to that insert.",
+    "by": "burst",
+    "evidence": "20 concurrent POST /api/products with the same new code: 1 answered 201, 19 answered 409 code_taken, none 5xx. Ready URL slowest 60 ms during the burst (29 ms before)."
   },
-  "inputsSha": "5201034b1f710607dba1f3aae9cb4397261589a809188f77d7e11065d391c532",
-  "fixNoop": {
-    "codeSig": "e1d02cd1d2210c2c68ba090eff35d5b58688a80e224589d9db297c13c7095612",
-    "at": "2026-12-30T11:05:35.171Z"
-  }
+  "prSha": "e12b1463db81b76c49f485a2f9cd75deca3053db9271fc58795e7dceaa5dabba",
+  "inputsSha": "5201034b1f710607dba1f3aae9cb4397261589a809188f77d7e11065d391c532"
 }
