@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "advisor tool rate-limited; not used this turn",
+    "summary": "",
+    "at": "2026-12-30T10:12:04.158Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer found the insert and NewWarehouse missing from the design, the non-text refusal untested, the tier wording contradictory and the migration numbering overstated. All applied: design now names the insert, NewWarehouse and typed fixtures; criteria 1 and 7 added; tier and numbering wording fixed.",
+    "at": "2026-12-30T10:12:32.417Z",
+    "verdict": "concerns"
+  }
+]
