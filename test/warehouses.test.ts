@@ -38,14 +38,16 @@ describe('warehouses API', () => {
     app = await startApp();
     const response = await app.get('/api/warehouses');
     expect(response.status).toBe(200);
-    expect(response.json).toEqual({ warehouses: [{ id: expect.any(Number), name: 'Main', city: 'Millbrook' }] });
+    expect(response.json).toEqual({
+      warehouses: [{ id: expect.any(Number), name: 'Main', city: 'Millbrook', phone: '' }],
+    });
   });
 
   it('adds a warehouse with 201, and the list shows it after Main', async () => {
     app = await startApp();
     const created = await app.post('/api/warehouses', { name: 'North', city: 'Eastford' });
     expect(created.status).toBe(201);
-    expect(created.json).toEqual({ id: expect.any(Number), name: 'North', city: 'Eastford' });
+    expect(created.json).toEqual({ id: expect.any(Number), name: 'North', city: 'Eastford', phone: '' });
     const list = await app.get('/api/warehouses');
     expect(list.json.warehouses.map((warehouse: { name: string }) => warehouse.name)).toEqual(['Main', 'North']);
   });
