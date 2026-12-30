@@ -1,28 +1,23 @@
-# Review: read one warehouse by id
+# Review: read one warehouse over the API
 
-Result: no blocking problems; one open nit below. The change does what the spec asks and nothing else.
+## Result
 
-## What was checked
-
-- Spec compliance: all three acceptance criteria have a passing test.
-  - AC1 (the warehouse's id, name and city): the test "answers an admin or staff account with the id, name and city of a known warehouse" passed.
-  - AC2 (unknown id gets the same not-found error as the warehouse page): the test "answers 404 not_found for an unknown id" passed.
-  - AC3 (admin and staff may read; customers get 403 not_allowed): the tests "answers a staff account with the warehouse" and "refuses a customer account with 403 not_allowed" passed.
-- Correctness: the new route only calls the existing `getWarehouse` function and returns its row. A malformed id such as `abc` or `01` gets the generic 404, as the spec says.
-- Error paths: a signed-out request gets 401 (test passed).
-- Unrelated changes: none. The diff touches one route, one test file and three rows of `docs/api.md` (the new endpoint row, plus the not-found and internal-error rows that list it).
-- Dead code: none.
+The change does what the spec asks. One fix was needed and is committed. Nothing is left open.
 
 ## Findings
 
-### Open (not fixed)
+1. **Fixed: the answer had a field the tests did not expect.** The merged warehouse change (issue-222) added `phone`. The new route returns the stored warehouse row, so its answer now includes `phone`. Two tests and one line of the API reference listed only three fields. The tests failed on the current code. Fixed in commit `dad7a7f`. The tests now expect `phone`, and the reference lists it. All tests pass on the fixed code.
 
-- Nit, `docs/api.md`: the `not_found` row names the kinds of thing that can be missing ("the customer, product, price list, order, ... or e-mail named does not exist") and does not include "warehouse", though the row now lists the new warehouse call. The meaning is still right for the new call. Left open: fixing it would need a new commit and test run in this stage.
+2. **The answer has a fourth field, `phone`, and that is deliberate.** The spec says the route returns the warehouse row as JSON. Its acceptance criterion 1 names three fields. The merged change put `phone` on that row, so the answer carries it. This matches `GET /api/warehouses`.
 
-Nothing else was changed in this stage, so nothing needed a commit.
+3. **Other tickets merged in (issue-222, issue-223, issue-226).**
+   - No name or number clashes with this change. It adds no migration and writes no data.
+   - Issues 222 and 223 both name migration 024. Main already uses 025 and 026, so that is settled.
+   - Issue 226 reserves migration 030. This change does not use it.
+   - No rules contradict each other. The new route has the same access rule as `GET /api/warehouses`.
 
-## Test results (from the workflow's run on the build)
+## Checked against the spec
 
-- Test command `bash scripts/test.sh`: exit 0. 145 test files and 1957 tests passed, including the 6 new tests in `test/warehouse-by-id.test.ts`.
-- Build command `npm run build`: exit 0.
-- The test results are from before this stage. The workflow runs the tests again on the final code after this stage.
+- AC1 (the fields, with `phone` as in finding 2): met, tested.
+- AC2 (unknown id gets 404 `not_found`): met, tested. A malformed id gets the same answer.
+- AC3 (admin and staff may read, customer gets 403 `not_allowed`): met, tested. Signed-out requests get 401.

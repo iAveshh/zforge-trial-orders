@@ -41,17 +41,24 @@
     "verdict": "approve"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
-    "advisorError": "no APPROVE, CONCERNS or STOP verdict word was given on the pre-deploy question",
+    "advisorError": "advisor returned no APPROVE, CONCERNS or STOP word in repeated asks; replies were process notes",
     "summary": "",
-    "at": "2026-12-30T10:40:37.675Z"
+    "at": "2026-12-30T13:54:16.341Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Change complete; tests (1993) and build pass on the fixed code; security review clean. Concern for a human: the answer carries phone, which the spec's assumption (three fields) does not list, though the ticket says the fields of the warehouse and the merged issue-222 change added phone. Kept on purpose; a person should confirm.",
+    "at": "2026-12-30T13:54:40.094Z",
+    "verdict": "concerns"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Concerns, not blocking. The change is complete and matches the spec; the three acceptance criteria have passing tests, and the recorded test and build runs exit 0 (they predate this run; zforge re-runs them). Concern: the not_found row in docs/api.md does not name warehouses. Cosmetic, no behaviour change; already recorded as open in review.md. Deploy risk is low and reversible: one read-only route, no data change or migration.",
-    "at": "2026-12-30T10:40:55.213Z",
-    "verdict": "concerns"
+    "summary": "Read-only GET route and two docs rows; no data written, no migration. Customer 403 and signed-out 401 come from the default gate. Phone field exposes nothing new (the warehouse list already returns it to the same roles). Evidence verify complete; current-code tests and build pass. Undo: remove the route and its docs rows.",
+    "at": "2026-12-30T13:57:09.998Z",
+    "verdict": "approve"
   }
 ]

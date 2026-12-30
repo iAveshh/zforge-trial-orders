@@ -1,17 +1,13 @@
-# Security review: read one warehouse by id
+# Security review: read one warehouse over the API
 
-Scan performed. The diff against `origin/main` was read by hand.
+scan performed
 
-## Items examined
+Read against the base branch: `src/warehouses/routes.ts`, `src/warehouses/store.ts`, `test/warehouse-by-id.test.ts`, `docs/api.md`.
 
-- Injection: the id is passed as a bound parameter (`WHERE id = $1`) in `getWarehouse`, `src/warehouses/store.ts`. The route only accepts a whole number, so no SQL text is built from input. Result: no issue.
-- Access rules (who may call it): the new route sets no customer-access option, so the app's default rule applies. Customer accounts get 403 `not_allowed`, and signed-out requests get 401. The tests "refuses a customer account with 403 not_allowed" and "answers a signed-out request with 401" passed. Result: no issue.
-- Authentication: no change to sign-in, sessions or cookies. Result: not applicable.
-- Secrets in code or logs: the diff adds no secrets, tokens or environment values. The test file uses placeholder passwords that exist only inside the test. The new route adds no logging of its own; the app's request log records it with its path and status and no query string, as for every other route except the health check. Result: no issue.
-- Dependency changes: none. `package.json` and the lock file are unchanged. Result: no issue.
-- Unsafe deserialization or command execution: none. The response is the row returned by the database, serialized as JSON. Result: no issue.
-- Information exposure: the response holds only `id`, `name` and `city`, which the warehouse list already shows to admin and staff accounts. Result: no issue.
-
-## Result
-
-No security issue found in this change.
+- Injection: the lookup is `SELECT ... WHERE id = $1` with the id as a parameter. Result: no injection. The id comes from the router, which accepts only whole numbers without leading zeros.
+- Authorization: [REDACTED], so the app's default rule applies. Tests show customer accounts get 403 `not_allowed` and signed-out requests get 401. Result: no change in who may read. Admin and staff may read.
+- Authentication: no change to sign-in, sessions or cookies. Result: nothing to report.
+- Secrets in code or logs: no secret, token or environment value is added. The new code writes no log line. Result: nothing to report.
+- Data exposure: the answer is the warehouse row, which is the same data `GET /api/warehouses` already returns to the same accounts. Result: no new data exposed.
+- Dependencies: no change to `package.json` or the lock file. Result: nothing to report.
+- Unsafe deserialization or command execution: none added. Result: nothing to report.

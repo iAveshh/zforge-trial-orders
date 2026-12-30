@@ -1,33 +1,36 @@
-# Read one warehouse by its id
+# Read one warehouse over the API
 
 ## Why
 
-The driver app loads the whole warehouse list just to show one warehouse. A request for one warehouse by its id removes that extra load.
+The driver app loads the whole warehouse list just to show one warehouse. It can now ask for one warehouse directly.
 
 ## What changed
 
-The driver app can now get one warehouse with a single request.
+The driver app can read one warehouse with a single request. The answer holds the warehouse's id, name, city and phone number.
 
-- The answer gives the warehouse's id, name and city.
-- A new read-only request for one warehouse, by its id, in the API.
-- Admin and staff accounts may read it, as they may read the warehouse list.
-- Customer accounts get a "not allowed" answer; an unknown id gets the same "not found" answer as the warehouse page.
-- The API document lists the new request and its errors.
+- Admin and staff accounts can read a warehouse this way. Customer accounts are refused.
+- An unknown or malformed id gets the same "not found" answer as the warehouse page.
+- The answer includes the phone number, as the warehouse list already does. The ticket's example shows three fields; this is the one difference.
+- The API reference lists the new call and its possible errors.
+- The warehouse pages and the other warehouse calls are unchanged.
 
 ## How verified
 
-- AC1: Test "answers an admin or staff account with the id, name and city of a known warehouse" in warehouse-by-id.test.ts - passed
-- AC2: Test "answers 404 not_found for an unknown id" in warehouse-by-id.test.ts - passed
-- AC3: Test "answers a staff account with the warehouse" and "refuses a customer account with 403 not_allowed" in warehouse-by-id.test.ts - passed
+- AC1: Test "answers an admin or staff account with the id, name, city and phone of a known warehouse" - passed
+- AC2: Test "answers 404 not_found for an unknown id" - passed
+- AC3: Test "refuses a customer account with 403 not_allowed" - passed
 
-The full test suite and the build passed on the built code. Also checked: a non-numeric or leading-zero id gets "not found", and a signed-out request gets 401 (the existing access tests cover every route). The change was read by hand for security; no issue was found.
+The full test suite and the build passed on the final code. The security review of the change found no issue.
 
 ## Risk and rollback
 
-- Low risk: one read-only request and its documentation. No data changes and no migration.
-- **Not checked:** the largest id the request accepts is not tested on its own. The new API test checks the not-found error code for an unknown warehouse; the existing test "refuses an unknown warehouse with 404 not_found" in warehouses-page.test.ts checks the same code and message on the page.
-- **To undo:** remove the new request and its line in the API document. No data needs restoring.
+Low risk: one read-only route and one entry in the API reference. No data is changed and no migration is needed.
+
+- **Not checked:** the 404 test checks the error code, not the page's wording. The page and the new route share the same lookup. Formatting of the changed files was not run.
+- **To undo:** remove the new route and its entry in the API reference. No data needs restoring.
 
 ## Out of scope
 
-The warehouse pages, creating, listing and transferring warehouses, and any change to who may use which requests.
+- The warehouse pages.
+- Creating, listing and transferring warehouses.
+- New roles or access rules.
