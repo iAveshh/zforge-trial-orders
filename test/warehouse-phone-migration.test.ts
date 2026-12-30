@@ -33,13 +33,13 @@ function copyUpTo(last: number): void {
 const insertWithoutPhone = (name: string) =>
   db.pool.query(`INSERT INTO warehouses (name, city) VALUES ($1, 'Town')`, [name]);
 
-describe('migration 024 warehouse_phone', () => {
+describe('migration 025 warehouse_phone', () => {
   it('gives existing warehouses, and inserts that do not name it, an empty phone', async () => {
     copyUpTo(23);
     await migrate(db.pool, folder);
     await insertWithoutPhone('Before');
 
-    copyUpTo(24);
+    copyUpTo(25);
     expect(await migrate(db.pool, folder)).toEqual(['025_warehouse_phone.sql']);
     await insertWithoutPhone('After');
 
