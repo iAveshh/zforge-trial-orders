@@ -47,7 +47,7 @@ describe('warehouse store reads', () => {
   afterAll(() => app.stop());
 
   it('reads one warehouse by id', async () => {
-    expect(await getWarehouse(app.db.pool, main)).toEqual({ id: main, name: 'Main', city: 'Millbrook' });
+    expect(await getWarehouse(app.db.pool, main)).toEqual({ id: main, name: 'Main', city: 'Millbrook', phone: '' });
   });
 
   it('refuses an unknown warehouse with 404 not_found', async () => {
