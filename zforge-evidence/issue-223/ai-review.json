@@ -1,7 +1,7 @@
 {
-  "round": 3,
-  "codeSig": "437df56c3fac6a594ce68ea0da082ee24978af91d99701f546076b1cdfca19f5",
-  "at": "2026-12-30T11:32:19.936Z",
+  "round": 4,
+  "codeSig": "848a559c48b48ba4453fa08eb456ad0ca2ab6def08c5caa2e8da05ef29862320",
+  "at": "2026-12-30T13:21:16.994Z",
   "depth": "balanced",
   "restarts": 1,
   "findings": [
@@ -27,8 +27,8 @@
       "title": "Should the order and price-list pages also list products by storage place?",
       "body": "On zforge-evidence/issue-223/spec.md (not a file this change touches):\n\nThe order page's product picker and the price-list page now list products by storage place, then code, not by code. The spec only names the product list, so this side effect is not settled.\n- **a)** Accept it: the pickers follow the walk through the store, and the spec note is updated to say so.\n- **b)** Keep these two pages in code order. The change waits for that.",
       "status": "fixed",
-      "outside": true,
       "evidence": "src/orders/routes.ts:193 and src/price-lists/routes.ts:61 call listProducts, and listProducts now runs ORDER BY place = '', place COLLATE \"C\", code (src/products/store.ts:64).",
+      "outside": true,
       "raisedRound": 1,
       "closedRound": 3,
       "closedBy": "fix"
@@ -47,7 +47,7 @@
     }
   ],
   "e2e": {
-    "passed": 8,
+    "passed": 7,
     "failed": 0
   },
   "green": true,
@@ -97,13 +97,26 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "848a559c48b48ba4453fa08eb456ad0ca2ab6def08c5caa2e8da05ef29862320",
+      "at": "2026-12-30T13:21:16.994Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: optional place of at most 20 characters is stored. Live: a POST with place A-03-2 as admin answers 201 with place A-03-2. The test 'accepts a place and answers it' also passed.",
+      "evidence": "Spec: optional place of at most 20 characters is accepted and stored. Sent place A-03-2: answers 201 with place A-03-2; the list then shows it (src/products/store.ts readProduct, addProduct).",
       "by": "live",
       "answered": [
         201,
@@ -114,7 +127,7 @@
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: no place stores the empty text. Live: a POST without place answers 201 with place \"\". The test 'stores the empty text when no place is given' also passed.",
+      "evidence": "Spec: without place the empty text is stored. Sent a product with no place: answers 201 with place \"\" (store.ts addProduct uses product.place ?? '').",
       "by": "live",
       "answered": [
         201,
@@ -125,7 +138,7 @@
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: GET /api/products returns place for each product. Live: every product in the list has a place field (A-03-2, A-10, empty text).",
+      "evidence": "Spec: GET /api/products returns place for each product. Every product in the answer has a place field (A-03-2, A-10, B-01, empty text); COLUMNS in store.ts selects place.",
       "by": "live",
       "answered": [
         200
@@ -134,7 +147,7 @@
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: product list on page and API in place order, then code. Live: GET /api/products lists RV-A (A-03-2), RV-B (A-10), RV-N (no place); GET /products shows the same row order in the HTML, with the Place column after Name.",
+      "evidence": "Spec: product list on the page and in the API ordered by place, then code. API order: R223-ONE (A-03-2), R223-TEN (A-10), R223-BEE (B-01), R223-NONE (no place). GET /products shows the same row order, with the Place column after Name (routes.ts productsPage).",
       "by": "live",
       "answered": [
         200
@@ -143,7 +156,7 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: products without a place come after all others. Live: RV-N with empty place is last in GET /api/products, after RV-B (A-10).",
+      "evidence": "Spec: products without a place come after all others. R223-NONE (empty place) is last in GET /api/products, after the three placed products; store.ts sorts by place = '' first.",
       "by": "live",
       "answered": [
         200
@@ -152,7 +165,7 @@
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Spec: a place over 20 characters is refused with invalid_input and nothing is added. Live: a 21-character place answers 400 invalid_input ('Place is too long (at most 20 characters)'); the product is absent from the next GET /api/products.",
+      "evidence": "Spec: a place over 20 characters is refused with invalid_input and nothing is added. A 21-character place answers 400 invalid_input ('Place is too long (at most 20 characters)'); the following GET /api/products has no product with that code.",
       "by": "live",
       "answered": [
         201,
@@ -163,12 +176,12 @@
   ],
   "load": {
     "needed": true,
-    "why": "the create path writes one product row, with its stock row, in one transaction and a unique code",
+    "why": "the create path writes one product row and its stock row in one transaction, with a unique code and barcode",
     "by": "burst",
-    "evidence": "20 identical creates with a place sent at once: 1 answered 201, 19 answered 409 code_taken; the list shows one row; ready URL 41 ms before and 68 ms during the burst."
+    "evidence": "20 identical creates with a place sent at once: 1 answered 201, 19 answered 409; ready URL 30 ms before and 59 ms during the burst; the product list held one row for the code."
   },
   "dismissReadTo": 8218131486,
-  "prSha": "467c6012103b3786f7bb90c9bc456d42748c7af9bb572d1dd52e0f3cf76d0e09",
+  "prSha": "3540510f06e794f220faff8f35b80da135ffa715459baabbf5a7427a7e42b8f7",
   "inputsSha": "403cfb341d3333d61d09e063039df85b465d517667e21678f49686c7087c2dd1",
   "answersSeen": {
     "d-order-pages": "2026-12-30T11:04:33.000Z"
