@@ -19,7 +19,7 @@ The products page and the product API now list products by name, then by code, a
 - AC2: Test "lists the products by name, ignoring case, then by code" in test/products-search.test.ts, and the page test with the same order - passed
 - AC3: Tests "keeps the name order when searching, where code order would differ" (API) and "keeps the name order on the page when searching, where code order would differ" - passed
 - AC4: Test "orders products whose names differ only in case, or are equal, by code" - passed
-- AC5: No test asserts the whole order of the new-order picker, the price lists or the reports; the diff does not change their path - not verified
+- AC5: Test "lists the products in code order in the picker on the order page", and the price list picker and stock report tests in test/product-code-order-callers.test.ts - passed
 - AC6: Test "gives one product the same fields as before" - passed
 
 The test script and the build passed after the last change. zforge runs them again on the final code.
