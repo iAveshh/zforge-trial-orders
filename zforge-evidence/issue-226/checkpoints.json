@@ -1,0 +1,8 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor rounds: fixed the scanner claim (no scanner code in repo, so it is an open question), moved the device check out of the criteria, added the page-form decision as an open question, checked literal product objects (none typed Product; test/products-search.test.ts compares two API answers), added docs/api.md to the design, added a migration test for existing rows, and made the risk statement plain (above low). Final scope reading: API-only marking, since acceptance 1 names POST /api/products; the page checkbox stays open for a person. The advisor did not return a verdict on the final call; it asked for the call to be repeated.",
+    "at": "2026-12-30T10:20:19.932Z"
+  }
+]
