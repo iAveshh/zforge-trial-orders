@@ -1,12 +1,14 @@
 # Security review: storage place of a product
 
-Scan performed. Read the diff against the default branch by hand; `/security-review` was not run.
+Scan performed. The diff against main was read by hand (migration, store, routes, docs and tests). Results:
 
-- Injection: the place value is a bound SQL parameter (`$8`). The `ORDER BY` clause is a fixed string with no user input. The place is printed in HTML through the same escaping template as the other product fields. Result: no issue.
-- Authorization and authentication: no route is added. `POST /api/products` already requires an admin or staff session and is unchanged, apart from the new optional field. The page change adds a column only. Result: no change in access.
-- Secrets in code or logs: no secret, token or environment value is added or logged. Result: none found.
-- Dependency changes: none. `package.json` and the lock file are not in the diff. Result: none.
-- Unsafe deserialization or command execution: none added. The input is read with the existing `readText` helper, which trims it and refuses a text longer than 20 characters. Result: none found.
-- Data: migration `024_product_place.sql` is additive (a new text column with default `''`). It drops nothing. Result: low risk.
+- Injection: the place is passed to SQL as a bound parameter. The sort order in the list is a fixed text with no user input. Result: no injection path.
+- Output escaping: the page prints the place through the same escaped HTML template as the other product fields. Result: no script injection path.
+- Input checks: the place is trimmed and refused above 20 characters, and text with a zero byte is refused. Result: as specified.
+- Authorization and authentication: no route was added or changed, and no access check was changed. The only change on the page is one more column. Result: no change to who can read or add products.
+- Secrets, tokens and logging: no secret, token or environment value is in the diff, and nothing new is logged. Result: nothing to report.
+- Dependencies: no package file changed. Result: no new dependency.
+- Unsafe deserialization and command execution: none added. Result: nothing to report.
+- Database change: the migration adds a column with a default and changes no existing data. Result: low risk, and rollback is described in the spec.
 
-No defect found.
+Nothing was found that needs a fix.

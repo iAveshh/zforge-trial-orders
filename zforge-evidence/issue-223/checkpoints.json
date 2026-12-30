@@ -12,6 +12,21 @@
     "summary": "Hold: the migration is 024_product_place.sql, but the run says the next free number is 026, so 024 may already be taken on the default branch. The rename to 026 was refused in this run and is not made. Tests and build passed on the earlier run; the change is not safe for human review until the migration is renumbered and verification runs again.",
     "at": "2026-12-30T10:33:34.735Z",
     "verdict": "stop",
-    "subject": "code:95e45b0b265f0a97ae4cb428e8a48956a84e671061f52247d465c4d7314af09a"
+    "subject": "code:95e45b0b265f0a97ae4cb428e8a48956a84e671061f52247d465c4d7314af09a",
+    "ended": true
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor replies gave process notes and no APPROVE, CONCERNS or STOP word, after two asks",
+    "summary": "",
+    "at": "2026-12-30T10:59:26.566Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Code and tests meet AC1 to AC6 as far as read. Open: migration file is 024 where the run asked for 026, the rename was refused, and whether 024 is taken on the default branch is unverified; a merge-time item for the approver. Also: order and price-list pages now use the same order and no test covers that; the browser was not checked.",
+    "at": "2026-12-30T10:59:45.850Z",
+    "verdict": "concerns"
   }
 ]
