@@ -1,0 +1,119 @@
+{
+  "round": 3,
+  "codeSig": "2714bf211a74eb9cab75f3d0dff6fa651fd8d1e5ee6a99e3a89a1d8981840029",
+  "at": "2026-12-30T14:11:59.236Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "f-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the one-warehouse answer include the phone number?",
+      "body": "On zforge-evidence/issue-224/spec.md (not a file this change touches):\n\nThe new call returns the warehouse's phone number as well as its id, name and city. The spec says the answer has only those three fields, and it says so in two places. The merged change for warehouse phone numbers (issue-222) says the API shows the phone of every warehouse, so the phone now appears here too. The PR description calls this a deliberate difference.\n- **a)** Keep the phone. It matches the warehouse list and issue-222. The spec's three-field lines are updated to say so, and no code changes.\n- **b)** Return only id, name and city. The route then drops the phone, and the API reference row changes to match.",
+      "status": "open",
+      "evidence": "spec.md Goals/Assumptions: \"The response has only id, name and city\". Live: GET /api/warehouses/1 as admin returns {\"id\":1,\"name\":\"Main\",\"city\":\"Millbrook\",\"phone\":\"\"}. issue-222 spec Goals: \"The API shows the phone number of every warehouse.\" The phone comes from src/warehouses/store.ts:30 (SELECT id, name, city, phone).",
+      "outside": true,
+      "raisedRound": 2
+    }
+  ],
+  "e2e": {
+    "passed": 3,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "7759f132852f29810a26ffc2e8ecf18da917ac740bd98a55cf24e5fb363cb422",
+      "at": "2026-12-30T10:43:33.237Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "2714bf211a74eb9cab75f3d0dff6fa651fd8d1e5ee6a99e3a89a1d8981840029",
+      "at": "2026-12-30T14:01:10.741Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "2714bf211a74eb9cab75f3d0dff6fa651fd8d1e5ee6a99e3a89a1d8981840029",
+      "at": "2026-12-30T14:11:59.236Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: the answer has the fields id, name and city. Live, as admin: 200 with id 1, name Main, city Millbrook (phone is also present; see f-1).",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: an unknown id gets the same 404 not_found as the warehouse page. Live, as admin: 404 not_found, 'Warehouse not found'. The page uses the same lookup (src/warehouses/store.ts:31).",
+      "by": "live",
+      "answered": [
+        404
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: admin and staff may read it; customers get 403 not_allowed. Live: admin 200, staff 200, customer 403 not_allowed, no session 401 sign_in_required. Route has no customerAllowed flag (src/warehouses/routes.ts:53-57).",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "one read-only GET of one row by primary key; no lock, counter, transaction or write path"
+  },
+  "prSha": "15b49dc055f0eded714b452d8ed8e1a0d79749683a7fcece6198a54df36b2082",
+  "inputsSha": "ba31857e0d6ce92bc870dfe23ef6806b7288c35328167f1c66e7ee3db6e3d102",
+  "answersSeen": {
+    "f-1": "2026-12-30T14:08:49.000Z"
+  },
+  "answerRound": {
+    "answers": [
+      {
+        "id": "f-1",
+        "verdict": "settled",
+        "reason": "Answer a) keeps the phone number in the one-warehouse answer. The code already does that: the route returns the warehouse row from the same query as the warehouse list, which includes phone (src/warehouses/store.ts:30), and the phone is shown on GET /api/warehouses/1 as admin. No code change is needed. The spec's three-field lines (Goals, Assumptions) still say the answer has only id, name and city, so they should be updated to match, as the answer asks."
+      }
+    ],
+    "from": 2
+  }
+}
