@@ -1,5 +1,5 @@
 import { invalid, notFound } from '../http/errors.js';
-import { formWhole, MAX_ID, readWhole } from '../http/input.js';
+import { formWhole, MAX_ID, readText, readWhole } from '../http/input.js';
 import type { Route } from '../http/router.js';
 import { listOrdersOfCustomer, newestOrderByCustomer, type OrderSummary } from '../orders/store.js';
 import { listPriceListNames } from '../price-lists/store.js';
@@ -10,9 +10,11 @@ import { countByCountry } from './countries.js';
 import {
   addCustomer,
   findCustomer,
+  findCustomerNote,
   listCustomers,
   readCustomer,
   readPriceListId,
+  setCustomerNote,
   setCustomerPriceList,
   type Customer,
   type CustomerSort,
@@ -112,7 +114,12 @@ function readFormPriceList(fields: { priceListId?: unknown }): number | null {
   return readWhole({ priceListId: formWhole(text) }, 'priceListId', 'Price list', { min: 1, max: MAX_ID });
 }
 
-function customerPage(customer: Customer, orders: OrderSummary[], lists: { id: number; name: string }[]): Html {
+function customerPage(
+  customer: Customer,
+  orders: OrderSummary[],
+  lists: { id: number; name: string }[],
+  note: string,
+): Html {
   return layout(
     'Customer',
     html`<dl>
@@ -123,6 +130,12 @@ function customerPage(customer: Customer, orders: OrderSummary[], lists: { id: n
         <dt>Address</dt>
         <dd>${addressOf(customer)}</dd>
       </dl>
+      <h2>Note</h2>
+      <p>${note === '' ? 'No note' : note}</p>
+      <form class="fields" method="post" action="/customers/${customer.id}/note">
+        <label>Note <input name="note" maxlength="500" value="${note}" /></label>
+        <button>Save note</button>
+      </form>
       <h2>Price list</h2>
       <form class="fields" method="post" action="/customers/${customer.id}/price-list">
         <label>Price list
@@ -203,13 +216,22 @@ export const customerRoutes: Route[] = [
     method: 'GET',
     path: '/customers/:id',
     handle: async ({ pool, id }) => {
-      const [customer, orders, lists] = await Promise.all([
+      const [customer, orders, lists, note] = await Promise.all([
         findCustomer(pool, id),
         listOrdersOfCustomer(pool, id),
         listPriceListNames(pool),
+        findCustomerNote(pool, id),
       ]);
       if (!customer) throw notFound('Customer');
-      return { page: customerPage(customer, orders, lists) };
+      return { page: customerPage(customer, orders, lists, note) };
+    },
+  },
+  {
+    method: 'POST',
+    path: '/customers/:id/note',
+    handle: async ({ pool, id, fields }) => {
+      await setCustomerNote(pool, id, readText(fields, 'note', 'Note', { max: 500, optional: true }));
+      return { redirect: `/customers/${id}` };
     },
   },
   {
