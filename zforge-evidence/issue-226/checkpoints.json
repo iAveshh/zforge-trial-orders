@@ -40,10 +40,31 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned instructions, not APPROVE, CONCERNS or STOP, on repeated calls",
+    "summary": "",
+    "at": "2026-12-30T12:58:38.918Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. The seven changed paths match AC1 to AC6; migration 030 is a NOT NULL DEFAULT false column; the issue-222 migration 025 does not clash. Present code passes the tests (1973) and the build; the migration test now migrates through 029 first, assertion unchanged. AC7 is a manual scanner check; the tier is the classifier's call. No blocking defect.",
+    "at": "2026-12-30T12:59:14.176Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "advisor returned instructions, not APPROVE, CONCERNS or STOP, for the pre-deploy question",
+    "summary": "",
+    "at": "2026-12-30T13:00:41.699Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Reviewer approves for deploy: the migration is additive (NOT NULL DEFAULT false) and rollback is a code revert then a follow-up column drop; AC1 to AC6 are covered by tests; AC7 is a planned manual check on the pickers' scanners; this run's tests and build pass.",
-    "at": "2026-12-30T12:35:56.019Z",
-    "verdict": "approve"
+    "summary": "Reviewer: CONCERNS, no defect in the change. Migration 030 is additive and reversible (NOT NULL DEFAULT false; rollback by a follow-up migration). Concern: the migration runner refuses a lower number after a higher one has run, so 030 must not reach a real database before issue-222's 025. The sandbox deploy uses a temporary database, so this run's deploy is not affected; a person must confirm 025 is applied wherever this change is deployed. The concern is noted for the approver in the pull request, not a stop.",
+    "at": "2026-12-30T13:01:27.605Z",
+    "verdict": "concerns"
   }
 ]
