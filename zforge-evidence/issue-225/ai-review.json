@@ -1,0 +1,113 @@
+{
+  "round": 1,
+  "codeSig": "d6b7c0281e040e26897fcac88292cee5c50a019b58323597ec028592dde0c5f5",
+  "at": "2026-12-30T10:44:36.702Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "medium",
+      "file": "db/migrations/025_customer_note.sql",
+      "title": "The new database change is numbered 025, but the spec asks for 024",
+      "body": "The spec sets the number of the customer note change to 024, the next free number after 023. The change uses 025, so number 024 stays empty. Customers and their behaviour are not affected, but the spec and the code disagree, and the gap may confuse the next change.",
+      "status": "open",
+      "suggestion": "Either rename the file to 024_customer_note.sql and point test/customer-note-migration.test.ts at the new number, or change the spec to say 025.",
+      "evidence": "spec.md line 23: \"The migration is `024`, the next free number after `023`.\" db/migrations has 023_customer_phone.sql, then 025_customer_note.sql. The pull request description says the same mismatch.",
+      "line": 1,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 7,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "d6b7c0281e040e26897fcac88292cee5c50a019b58323597ec028592dde0c5f5",
+      "at": "2026-12-30T10:44:36.702Z",
+      "open": [
+        "db/migrations/025_customer_note.sql\u0000The new database change is numbered 025, but the spec asks for 024"
+      ],
+      "serious": [
+        "db/migrations/025_customer_note.sql\u0000The new database change is numbered 025, but the spec asks for 024"
+      ],
+      "counts": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: note under a Note heading with a form. The staff page answers 200 with &lt;h2>Note&lt;/h2> and a form posting to /customers/1/note.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: at most 500 characters, longer refused with a clear message, nothing saved. The test expects 400 with 'Note is too long (at most 500 characters)' and the old note kept. A 500-character save is also tested and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: an empty note removes it and the page shows 'No note'. A blank save answers 303; the next GET /customers/1 shows &lt;p>No note&lt;/p>.",
+      "by": "live",
+      "answered": [
+        303
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: a customer without a note shows 'No note'. Before any note was saved the page answered with &lt;p>No note&lt;/p>.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: markup shows as text. The test stores &lt;b>x&lt;/b> and expects &lt;b&gt;x&lt;/b&gt; on the page and no raw &lt;b>. Live markup could not be sent: the review command refuses the &lt; character.",
+      "by": "test"
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Spec: a customer never sees the note. The test checks each customer-reachable page and answer and expects no note text; it passed. Live: the customer account gets 403 on GET /customers/1 and POST /customers/1/note, and GET /orders, /api/me and /api/orders show no note.",
+      "by": "test"
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Spec: the list, its CSV export, every JSON answer and the import leave the note out. The admin JSON list has no note key, and the GET /customers list page shows no note text, with the note saved. The test for the import and the other answers passed.",
+      "by": "live",
+      "answered": [
+        200,
+        403
+      ]
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "saving the note is a write path that two staff can hit at the same time",
+    "by": "burst",
+    "evidence": "40 note saves sent at once: all answered 303. The ready URL answered in 33 ms before and 62 ms during. The code is a single UPDATE of one row with no shared lock."
+  },
+  "prSha": "bed26edc083b8a53f1cde2d667b785f5e1db9abaae8f7e226061758c7907bab3",
+  "inputsSha": "e1a5440a9a7a3229383d8b79b74dff27e597af6de00b77fe4b4114cc47dafaf4"
+}
