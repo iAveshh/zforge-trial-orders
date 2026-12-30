@@ -1,0 +1,195 @@
+{
+  "round": 5,
+  "codeSig": "c29c9c559f481314d1346dc9d0460cc7095f4a66db2382aa10627bc9ce596a03",
+  "at": "2026-12-30T13:38:25.318Z",
+  "depth": "balanced",
+  "restarts": 1,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "criteria-unverified",
+      "severity": "high",
+      "file": "PR description",
+      "title": "Acceptance criteria without a verdict",
+      "status": "open",
+      "body": "The spec lists 7 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 7:\n\n- Criterion 7: Spec: pickers can read the word Cold on their hand scanners. The scanners are outside this repository; no request, test or code here can show it. Stays unverified until the pickers record their check.",
+      "raisedRound": 1
+    },
+    {
+      "id": "f-migration-number",
+      "severity": "medium",
+      "file": "db/migrations/026_product_cold.sql",
+      "title": "The new column's migration takes number 026, which the spec keeps free for other changes",
+      "body": "On db/migrations/026_product_cold.sql (not a file this change touches):\n\nF​ixed: the migration is now numbered 030, as the spec asks, and the test follows it.",
+      "status": "fixed",
+      "evidence": "The change now has db/migrations/030_product_cold.sql (one line: ALTER TABLE products ADD COLUMN cold boolean NOT NULL DEFAULT false;). No 026 file is in changed-files.txt. Commit d92f413 is the f​ix.",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    }
+  ],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "e1d02cd1d2210c2c68ba090eff35d5b58688a80e224589d9db297c13c7095612",
+      "at": "2026-12-30T11:00:29.047Z",
+      "open": [
+        "db/migrations/026_product_cold.sql\u0000The new column's migration takes number 026, which the spec keeps free for other changes",
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "db/migrations/026_product_cold.sql\u0000The new column's migration takes number 026, which the spec keeps free for other changes",
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 1,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "6ad151ad8993bb33fad9a63a2914a6097d1d492293577235dcc82611767ffcdd",
+      "at": "2026-12-30T11:23:21.728Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "e11befe7cb08bded786b33a003b2bf85c4a3fe0eb488931a64c462c4e22fba8f",
+      "at": "2026-12-30T12:40:25.216Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 4,
+      "codeSig": "c29fd4478b9fa7c3c8ebaca7d52b66bcc3ecfb57f2545d261d6af23dab482f50",
+      "at": "2026-12-30T13:05:24.787Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 5,
+      "codeSig": "c29c9c559f481314d1346dc9d0460cc7095f4a66db2382aa10627bc9ce596a03",
+      "at": "2026-12-30T13:38:25.318Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: optional cold, true or false; left out means not cold. Live: add without cold answers 201 with cold false (RV3-PLAIN); add with cold true answers 201 with cold true (RV3-COLD); cold false answers 201 (RV3-FALSE). Code: readCold src/products/store.ts:50-55.",
+      "by": "live",
+      "answered": [
+        201,
+        400,
+        409
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: a cold value other than true or false is refused. Live: cold null and cold \"yes\" each answer 400 invalid_input, 'Cold must be true or false'; nothing added. Code: src/products/store.ts:53.",
+      "by": "live",
+      "answered": [
+        201,
+        400,
+        409
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: list returns cold for each product. Live: 200; each of the four products carries cold true or false. COLUMNS in src/products/store.ts:33 selects cold.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: scan returns cold for the product it finds. Live: barcode 4006381333931 answers 200 with cold true (RV3-COLD). findByBarcode in src/products/store.ts uses COLUMNS.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: Cold beside the name of each cold product only. Live signed-in HTML: 'Review cold Cold' and 'Review both Cold Low stock' carry the mark; 'Review false' and 'Review plain' do not. Render in src/products/routes.ts:69.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Test inserts two products before 030, applies 030, reads cold false for both; a new row without the column reads false. test-result.json exit 0; test-output.txt lists it as passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 7,
+      "verdict": "unverified",
+      "evidence": "Spec: pickers can read the word Cold on their hand scanners. The scanners are outside this repository; no request, test or code here can show it. Stays unverified until the pickers record their check."
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "addProduct is a write path two people can hit at once: it inserts a unique code and barcode in one transaction, and the change adds one column to that insert.",
+    "by": "burst",
+    "evidence": "Burst of 20 concurrent POST /api/products with one new code: 1 answered 201, 19 answered 409, none 5xx. Ready URL slowest 58 ms during the burst (27 ms before)."
+  },
+  "prSha": "2cbda81dd751af7ee665e76cc34af3825cd42693437b0453e621adc4dc4008dd",
+  "inputsSha": "5201034b1f710607dba1f3aae9cb4397261589a809188f77d7e11065d391c532"
+}

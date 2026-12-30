@@ -7,6 +7,7 @@ const { DatabaseError } = pg;
 export interface NewWarehouse {
   name: string;
   city: string;
+  phone: string;
 }
 
 export interface Warehouse extends NewWarehouse {
@@ -17,15 +18,16 @@ export function readWarehouse(fields: Fields): NewWarehouse {
   return {
     name: readText(fields, 'name', 'Name', { max: 100 }),
     city: readText(fields, 'city', 'City', { max: 100 }),
+    phone: readText(fields, 'phone', 'Phone', { max: 40, optional: true }),
   };
 }
 
 export async function listWarehouses(pool: pg.Pool): Promise<Warehouse[]> {
-  return (await pool.query('SELECT id, name, city FROM warehouses ORDER BY id')).rows;
+  return (await pool.query('SELECT id, name, city, phone FROM warehouses ORDER BY id')).rows;
 }
 
 export async function getWarehouse(pool: pg.Pool, id: number): Promise<Warehouse> {
-  const row = (await pool.query('SELECT id, name, city FROM warehouses WHERE id = $1', [id])).rows[0];
+  const row = (await pool.query('SELECT id, name, city, phone FROM warehouses WHERE id = $1', [id])).rows[0];
   if (!row) throw notFound('Warehouse');
   return row;
 }
@@ -51,8 +53,8 @@ export async function listWarehouseProducts(pool: pg.Pool, id: number): Promise<
 export async function addWarehouse(pool: pg.Pool, warehouse: NewWarehouse): Promise<Warehouse> {
   try {
     const result = await pool.query(
-      'INSERT INTO warehouses (name, city) VALUES ($1, $2) RETURNING id, name, city',
-      [warehouse.name, warehouse.city],
+      'INSERT INTO warehouses (name, city, phone) VALUES ($1, $2, $3) RETURNING id, name, city, phone',
+      [warehouse.name, warehouse.city, warehouse.phone],
     );
     return result.rows[0];
   } catch (error) {
