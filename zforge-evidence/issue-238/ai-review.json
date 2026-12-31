@@ -1,7 +1,7 @@
 {
-  "round": 4,
-  "codeSig": "168b901462e3d7253d6f99810a01621dac17cc11d7a358ed66820d7b72470457",
-  "at": "2026-12-31T08:13:22.995Z",
+  "round": 5,
+  "codeSig": "67f539cb1cdd91f952173f2b7d5a9f7321a885574d9333551c50f80ae8c834fa",
+  "at": "2026-12-31T08:25:46.555Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -10,12 +10,13 @@
       "severity": "low",
       "file": "test/order-warehouse-read.test.ts",
       "title": "The test file imports a helper it never uses",
-      "body": "The test file imports SHIPMENT and no test in it uses it. The unused name is dead code and adds nothing for a reader.",
-      "status": "open",
-      "suggestion": "Remove SHIPMENT from the import on line 7.",
-      "evidence": "test/order-warehouse-read.test.ts:7 imports SHIPMENT from ./helpers/orders.js; a search of the file finds no other use of it.",
+      "body": "The test file imported SHIPMENT and no test used it. The import is gone from the current file.",
+      "status": "fixed",
+      "evidence": "test/order-warehouse-read.test.ts:7 now imports only newOrder, newProduct and stockIn from ./helpers/orders.js.",
       "line": 7,
-      "raisedRound": 4
+      "raisedRound": 4,
+      "closedRound": 5,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [
@@ -46,7 +47,7 @@
     }
   ],
   "e2e": {
-    "passed": 4,
+    "passed": 2,
     "failed": 0
   },
   "green": false,
@@ -108,48 +109,57 @@
         "low": 1,
         "decision": 1
       }
+    },
+    {
+      "round": 5,
+      "codeSig": "67f539cb1cdd91f952173f2b7d5a9f7321a885574d9333551c50f80ae8c834fa",
+      "at": "2026-12-31T08:25:46.555Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: 200 with id, name, city, phone of the order's warehouse. Code: src/orders/routes.ts:114-122 returns the warehouse row of the order. The row also has hours, see d-hours. The test asserts 200 and the exact five keys with the warehouse's values. zforge's test run passed (test-result.json exit 0).",
+      "evidence": "Spec: 200 with id, name, city, phone of the order's warehouse. Code: src/orders/routes.ts:115-122 returns the order's warehouse row. Test asserts 200 and the warehouse's values; its key list also has hours (see d-hours). zforge's test run passed (test-result.json exit 0).",
       "by": "test"
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: unknown order gets the same 404 as GET /api/orders/:id. Live: 404 not_found, message 'Order not found', the same body as GET /api/orders/999999 with the same session.",
-      "by": "live",
-      "answered": [
-        404,
-        403
-      ]
+      "evidence": "Spec: unknown order gets the same 404 as GET /api/orders/:id. Code: getOrder throws notFound('Order') for an unknown id. Test asserts 404 and a body equal to GET /api/orders/&lt;unknown>. Passed in zforge's run. Live: GET /api/orders/999999/warehouse with no session answers 401 sign_in_required; the signed-in check could not run (see e2e.md).",
+      "by": "test"
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: admin or staff gets the answer of criterion 1 for any order. The test creates a staff session and asserts 200 with the same body as the admin answer. zforge's test run passed.",
+      "evidence": "Spec: admin or staff gets the answer of criterion 1 for any order. Test creates a staff session and asserts 200 with the same body as the warehouse of the placed order. Admin is covered by criterion 1's test. Passed in zforge's run.",
       "by": "test"
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: customer gets 403 not_allowed, also for its own order. The route has no customerAllowed flag (src/orders/routes.ts:114-122), and the router refuses a customer first (src/app.ts:210-211). The test checks its own and another customer's placed order. Live: a customer session on GET /api/orders/999999/warehouse answers 403 not_allowed. zforge's test run passed.",
+      "evidence": "Spec: customer gets 403 not_allowed, also for its own order. Code: the route has no customerAllowed flag (src/orders/routes.ts:115-122), so the router refuses a customer at src/app.ts:210-211. Test checks its own and another customer's placed order. Passed in zforge's run. Live: a customer session could not be made in this run.",
       "by": "test"
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: docs/api.md describes the call in the Orders table. docs/api.md:188 has the row after GET /api/orders/:id with not_found and not_allowed. The test reads the file and checks the row. zforge's test run passed.",
+      "evidence": "Spec: docs/api.md describes the call in the Orders table. docs/api.md:9 has the row after GET /api/orders/:id, naming not_found and not_allowed. Test reads the file and checks the row. Passed in zforge's run.",
       "by": "test"
     }
   ],
   "load": {
     "needed": false,
-    "why": "the call only reads: one order read and one warehouse read, with no write, lock, counter or unique value"
+    "why": "the call only reads: one order read and one warehouse read, with no write, lock, counter, unique value or transaction"
   },
-  "prSha": "4f9897fcc292f80b8ecc05d4203f23b4319c9285c01595cee40572971b1b2ce2",
+  "prSha": "edf54f09d2f8f536a7dbe399639643e8134ba464086d1012ea389c433733e863",
   "inputsSha": "b9872ec6e8e0a0d9f77ba993ad3aa95edda32ef626c633e2e8057df813e6c976"
 }
