@@ -117,8 +117,7 @@ export const orderRoutes: Route[] = [
     handle: async ({ pool, id }) => {
       const { warehouseId } = await getOrder(pool, id);
       if (warehouseId === null) throw notFound('Warehouse');
-      const { id: warehouse, name, city, phone } = await getWarehouse(pool, warehouseId);
-      return { json: { id: warehouse, name, city, phone } };
+      return { json: await getWarehouse(pool, warehouseId) };
     },
   },
   {
