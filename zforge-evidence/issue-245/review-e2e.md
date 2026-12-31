@@ -1,17 +1,17 @@
-# End to end check: GET /api/warehouses/:id/order-count
+# End to end check: shipped-order count of a warehouse (issue-245, PR 247)
 
-Run against the app at http://127.0.0.1:3000 with the api use. No screenshots: the change has no page.
+The app was running at http://127.0.0.1:3000. The change adds one API route and no page, so no screenshot was taken.
 
-| # | Request | Signed in as | Answer | Result | Criterion |
-|---|---------|--------------|--------|--------|-----------|
-| 1 | GET /api/warehouses | admin | 200, lists warehouse 1 (Main) | pass | context |
-| 2 | GET /api/warehouses/1/order-count | admin | 200 `{"count":0}` | pass | 5 |
-| 3 | GET /api/warehouses/1/order-count | staff | 200 `{"count":0}` | pass | 5 |
-| 4 | GET /api/warehouses/1/order-count | customer | 403 `not_allowed` | pass | 5 |
-| 5 | GET /api/warehouses/1/order-count | no session | 401 `sign_in_required` | pass | 5 |
-| 6 | GET /api/warehouses/999999/order-count | admin | 404 `not_found` | pass | 4 |
-| 7 | GET /api/warehouses/abc/order-count | admin | 404 `not_found` | pass | 4 (malformed id) |
+## Criterion by criterion
 
-The review database holds no shipped orders, so the live count is 0. The non-zero count (2 shipped orders beside draft, placed and cancelled ones) and the count of 0 for a new warehouse are checked by the test file `test/warehouse-order-count.test.ts`, which passed in the trusted test run. Criteria 1, 2 and 3 are verdict `met` by test.
+1. Count of shipped orders of the warehouse: **pass** by test "counts only the shipped orders of the warehouse, not drafts, placed or cancelled ones" (test/warehouse-order-count.test.ts). Not a live check: the running app holds no shipped orders for the warehouse.
+2. Draft, placed and cancelled orders not counted: **pass** by the same test (the setup holds one of each).
+3. Warehouse without orders answers 0: **pass** by test "answers 0 for a warehouse without orders".
+4. Unknown id answers 404 not_found: **pass** live. `GET /api/warehouses/999999/order-count` answered 404 `not_found` ("Warehouse not found"). A malformed id `abc` answered 404 `not_found`, as `GET /api/warehouses/abc` does.
+5. Roles: **pass** live.
+   - `GET /api/warehouses/1/order-count` with the admin session: 200 `{"count":0}`.
+   - With the staff session: 200 `{"count":0}`.
+   - With the customer session: 403 `not_allowed`.
+   - With no session: 401 `sign_in_required`.
 
-Passed: 7. Failed: 0.
+Requests sent: 6 live count checks above, plus comparison requests to `GET /api/warehouses` and `GET /api/warehouses/1` and `GET /api/warehouses/999999` for the same answers. All behaved as the spec requires.
