@@ -1,14 +1,14 @@
-# Security review
+# Security review: warehouse city and phone update
 
-Scan performed. Read the diff against the main branch by hand.
+Scan performed. The diff against the default branch was read by hand. Changed files: `docs/api.md`, `src/app.ts`, `src/http/router.ts`, `src/warehouses/routes.ts`, `src/warehouses/store.ts`, `test/staff-session.test.ts`, `test/warehouse-update.test.ts`.
 
-- **Injection:** the update is one SQL statement with the id, city and phone passed as parameters, not joined into the text. Scan: no issue.
-- **Authorization and authentication:** the route is closed to customer accounts by the access rule and refuses staff accounts in the handler, so only an admin changes a warehouse. The session check runs for every route, as before. Scan: no issue.
-- **Cross-site requests:** the origin check now covers `PUT` as well as `POST`, so a request from another site is refused with 403 before anything else. The session cookie is `SameSite=Lax` (checked in `src/accounts/cookie.ts`), a second guard. Scan: no issue.
-- **Input:** city and phone are read with the same text rules as the create call (type, length, required or optional). The body is parsed as JSON, and an oversized body is refused with 413. Scan: no issue.
-- **Secrets in code or logs:** no secret, token or password is added, logged or returned. The answer has four fields: id, name, city and phone. Scan: no issue.
-- **Dependencies:** no change to the dependency files in the diff. Scan: no issue.
-- **Unsafe deserialization or command execution:** none added. Scan: no issue.
-- **Data exposure:** the phone is a business contact number, as the create call already stores it, and any admin can read it in the same way. Scan: no issue.
+- **Injection:** the update runs one `UPDATE` with bound parameters for the id, city and phone. The id comes from the router and is checked as a positive whole number. Nothing is concatenated into SQL. Result: no issue.
+- **Authorization:[REDACTED], so staff accounts are refused too. The route has no customer flag, so the access rule refuses customers. The origin check now also covers PUT. Result: no issue.
+- **Origin check:** a PUT that names another site is refused with 403 `foreign_origin`. A PUT with no `Origin` header is not refused, the same as a POST. Browsers send `Origin` on cross-site PUT requests, and the session cookie is `SameSite=Lax`, so this is acceptable. Result: no issue.
+- **Secrets in code or logs:** no secret, token or environment value is added. The new code writes no log line. The city and phone are not logged. Result: no issue.
+- **Dependencies:** no package file, lock file or dependency changed. Result: no issue.
+- **Unsafe deserialization:** the body is read by the existing JSON reader and checked by the field rules (length, type, required). Result: no issue.
+- **Command execution:** none added. Result: no issue.
+- **Data exposure:** the answer has the same fields as the single-warehouse read. No new field exposes anything. Result: no issue.
 
-Result: no finding. Nothing needs a fix before a human review.
+Findings open: none.

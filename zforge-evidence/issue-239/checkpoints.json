@@ -32,12 +32,5 @@
     "summary": "Approve. Origin and body checks run before the admin check; staff and customers get 403 not_allowed with no row changed; the staff-session exemption is scoped to the PUT warehouse route; the docs match the code. The test output on disk predates this run and is not a reason for concern. Review and security files agree with the diff.",
     "at": "2026-12-31T06:15:14.085Z",
     "verdict": "approve"
-  },
-  {
-    "id": "pre-deploy",
-    "source": "reviewer-subagent",
-    "summary": "Approve. The evidence is complete and verify passes. The deploy has no migration and no changed answer field, and the rollback is a plain revert with stored data kept. The test output on disk predates this run and is not a reason for concern.",
-    "at": "2026-12-31T06:15:32.192Z",
-    "verdict": "approve"
   }
 ]
