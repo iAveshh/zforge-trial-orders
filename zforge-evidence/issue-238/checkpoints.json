@@ -19,5 +19,19 @@
     "summary": "Reviewer: all five acceptance criteria met by the route, tests and doc row; review and security files match the diff; no existing answer changed; no migration; the stored-warehouse-missing case is low risk.",
     "at": "2026-12-31T06:04:41.072Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "advisor tool call did not return a checkpoint answer; falling back to the reviewer subagent",
+    "summary": "",
+    "at": "2026-12-31T06:04:55.497Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: the evidence is complete for a read-only route with no migration and no stored-data change; the test run on disk predates this run and zforge reruns it; a plain revert is safe.",
+    "at": "2026-12-31T06:05:24.678Z",
+    "verdict": "approve"
   }
 ]
