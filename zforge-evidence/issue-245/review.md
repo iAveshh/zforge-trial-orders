@@ -1,6 +1,6 @@
 # Review
 
-The change is ready. Every acceptance criterion has a passing test, and nothing was found that needs a fix.
+The change is ready. Every acceptance criterion has a test, and no finding needs a fix.
 
 ## Spec compliance
 
@@ -12,13 +12,13 @@ The change is ready. Every acceptance criterion has a passing test, and nothing 
 
 ## Code quality
 
-- The count is read with a bound value, not text put together from input.
-- No existing answer changes. No warehouse, order or customer answer gains a field.
-- The API reference lists the new call beside the existing warehouse read, and the error table names it.
-- No unrelated change and no dead code.
+- The route and the count are read from the diff against the base branch (origin/main). The changes are the new route, one store function, the API reference rows and one test file.
+- The name search that main added (#246) is kept in the branch. The branch's warehouse files differ from origin/main only by this change.
+- The count takes the warehouse id as a bound value. No existing answer gains a field.
+- No dead code and no unrelated change.
 
 ## Findings
 
-1. Not fixed, left open: a malformed warehouse id (for example `abc`) is not tested on the new call. The router accepts only a positive whole number as an id (`src/http/router.ts`, line 59). Any other id gets the generic "not found" answer, as the existing warehouse read does today. Nothing in the change depends on it, so it is not a defect.
+1. Not fixed, left open: a malformed warehouse id (for example `abc`) is not tested on the new call. The router accepts only a positive whole number as an id, so any other id gets the generic "not found" answer, as the existing warehouse read does. Nothing in the change depends on it, so it is not a defect.
 
 No other findings.

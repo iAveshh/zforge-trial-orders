@@ -34,17 +34,31 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "Advisor returned advice with no APPROVE, CONCERNS or STOP verdict on the pre-done question; the reviewer subagent is asked next.",
+    "summary": "",
+    "at": "2026-12-31T11:14:07.739Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approves: the change is complete and safe for human review. The four changed files match spec criteria 1-5, the access gate refuses customers with 403 and signed-out callers with 401, and no existing answer gains a field. The test results on disk predate this run and the merge of main; zforge reruns them, so they are no reason to hold. Open, not blocking: a malformed id is not tested on the new route.",
+    "at": "2026-12-31T11:14:23.261Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "advisorError": "Advisor returned guidance with no APPROVE, CONCERNS or STOP verdict on the pre-deploy question; the reviewer subagent is asked next.",
+    "advisorError": "Advisor returned procedure guidance on the verify run and no APPROVE, CONCERNS or STOP verdict on the pre-deploy question; the reviewer subagent is asked next.",
     "summary": "",
-    "at": "2026-12-31T11:00:10.997Z"
+    "at": "2026-12-31T11:15:06.879Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Reviewer: the evidence is complete and the deploy is low risk: a read-only route, no migration or stored-data change, and a plain revert as the rollback. Test results predate this run and zforge reruns them.",
-    "at": "2026-12-31T11:00:20.902Z",
+    "summary": "Reviewer approves: the evidence is complete (evidence verify passes) and the deploy is low risk. It is a sandbox start and health check on a temporary database, with no migration and no stored-data write, so a revert is plain. The test results on disk predate this run and the merge of main; zforge reruns them, so they are no reason to hold. Open items (no index on warehouse_id, speed not measured, malformed id not tested) are known and do not block a read-only deploy.",
+    "at": "2026-12-31T11:15:20.752Z",
     "verdict": "approve"
   }
 ]

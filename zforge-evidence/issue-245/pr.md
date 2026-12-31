@@ -16,8 +16,7 @@ Staff and admin accounts can now get the number of orders shipped from one wareh
 
 ## How verified
 
-- Full test suite: passed.
-- Build: passed.
+- Test suite and build: the recorded run passed. It was made before the branch took in the latest main, and zforge runs both again on the final code after this run.
 - Manual checks in the app: none. The screen is out of scope, so the number was checked through the tests only.
 
 - AC1: Test "counts only the shipped orders of the warehouse, not drafts, placed or cancelled ones" in warehouse-order-count.test.ts - passed
