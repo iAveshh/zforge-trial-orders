@@ -1,36 +1,40 @@
-# Read the warehouse of an order over the API
+# Read the warehouse of an order in one call
 
 ## Why
 
-The driver app needs the address details of the warehouse that sends an order. Today it reads the whole warehouse list to find that one warehouse.
+The driver app needs the address of the warehouse that sends an order. Today it downloads the whole warehouse list to find that one warehouse. This adds a call that returns just that warehouse.
 
 ## What changed
 
-Driver apps can now get the warehouse of one order in a single call, with its id, name, city and phone.
+The driver app gets the sending warehouse of an order in one call, instead of the whole list.
 
-- New call `GET /api/orders/:id/warehouse`. Admin and staff accounts may read it for a placed order.
-- Customer accounts get 403 `not_allowed`, also for their own orders.
-- An unknown order gets the same 404 as the order call. An order not placed yet gets 404 `Warehouse not found`.
-- The API document has a row for the call in the Orders table.
-- No stored data changes, and the answers of the existing order calls stay the same.
+- Admin and staff accounts get the warehouse of any placed order.
+- Customer accounts are refused, also for their own orders.
+- An unknown order gets the same not-found answer as the order itself.
+- An order not placed yet has no warehouse, so the call answers not found.
+- The answer holds the warehouse's id, name, city and phone, the four fields the spec lists. The API document lists the call.
 
 ## How verified
 
-- AC1: Test "answers the warehouse of a placed order to an admin account, with exactly four keys" - passed
-- AC2: Test "answers an unknown order with the same error as GET /api/orders/:id" - passed
-- AC3: Test "answers a staff account the same warehouse for a placed order" - passed
-- AC4: Test "refuses a customer account with 403 not_allowed, also for its own order" - passed
+The full test command passed on the present code, and so did the build. The tests call the API directly.
+
+- AC1: Test "answers the warehouse of a placed order to an admin account, with exactly four keys" in order-warehouse-read.test.ts - passed
+- AC2: Test "answers an unknown order with the same error as GET /api/orders/:id" in order-warehouse-read.test.ts - passed
+- AC3: Test "answers a staff account the same warehouse for a placed order" in order-warehouse-read.test.ts - passed
+- AC4: Test "refuses a customer account with 403 not_allowed, also for its own order" in order-warehouse-read.test.ts - passed
 - AC5: Test "has an Orders row for the call that names its 404 and 403 answers" in order-warehouse-read.test.ts - passed
 
-The full test suite and the build passed on the branch. The type check passed too. No manual checks were run.
+Not verified: the driver app itself was not run against the new call. The end-to-end check and the AI review on record predate the latest change, so they are not counted here.
 
 ## Risk and rollback
 
-The call only reads data, so the risk is low. The main risk is a later edit that opens the call to customers; the customer tests catch that.
-
-- **Not checked:** the driver app itself does not use the new call yet, and no test covers a stored warehouse id with no matching row. Neither is covered by this change.
-- **To undo:** revert the commits. A plain revert is safe: no migration was added, and no stored data must be restored.
+- The call only reads data. It stores nothing and changes no stored data.
+- A later change that lets customers use the call would expose warehouses to them. The customer test catches that.
+- **Not checked:** the driver app was not run against the call. A warehouse row cannot be removed while orders point to it, because the database enforces that link.
+- **To undo:** revert this change. That removes the route, the API document row and the new test file. No data needs restoring, and this change adds no migration. Keep the opening-hours migration from the other change in place.
 
 ## Out of scope
 
-The web pages, the warehouse list, the single-warehouse call, and the answers of the order calls, which get no new field.
+- The web pages, the order answers and the warehouse list are unchanged.
+- The warehouse calls keep their opening hours. This call does not show them, as the spec lists four fields.
+- A draft order gets no warehouse until it is placed.

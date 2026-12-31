@@ -1,13 +1,13 @@
-# Security review of the warehouse call for orders
+# Security review
 
-Scan performed. I read the diff of the two code commits (route, test, API document) by hand.
+Scan performed. The diff against main was read by hand: `src/orders/routes.ts`, `docs/api.md`, and `test/order-warehouse-read.test.ts`, on the present code (commit `b30fafb`).
 
-- Injection: the order id comes from the path and is used through the existing order lookup, the same as `GET /api/orders/:id`. The warehouse id comes from the stored order. No SQL string is built from input. Result: no issue.
-- Access control (the authorization check): the new route is outside the customer allow-list, so a customer account gets 403 `not_allowed` before the handler runs. A test covers a customer on its own order and on another customer's order. Admin and staff accounts are allowed, as the spec requires. Result: no issue.
-- Authentication: the route sits behind the same session check as the other order routes; the access tests send it with no session and get the sign-in refusal. Result: no issue.
-- Secrets in code or logs: no secret, token or environment value is added or logged. Result: no issue.
-- Dependency changes: none. `package.json` and the lock file are not in the change. Result: no issue.
-- Unsafe deserialization or command execution: none added. The new test reads the API document from the repository with a fixed path. Result: no issue.
-- Data exposure: the answer has four fields (`id`, `name`, `city`, `phone`), the same as the existing warehouse call for admin and staff. No cost, stock or customer data is added. Result: no issue.
+- Injection: the order id comes from the URL. `getOrder` and `getWarehouse` pass it to the database as a query parameter (`$1`), not in the query text. Result: no injection path.
+- Authorization: [REDACTED], so the router refuses a customer with 403 `not_allowed` before the handler runs. Without a session the access-gate tests expect 401 or sign-in. Tests cover both. Result: correct.
+- Authentication: unchanged. The route uses the existing session check.
+- Secrets in code or logs: none added. The new code writes no log line and returns no password, hash or token. The handler returns only `id`, `name`, `city` and `phone`, picked explicitly from the warehouse row.
+- Dependencies: none added or changed.
+- Unsafe deserialization or command execution: none.
+- Data exposure: the answer shows the warehouse's `id`, `name`, `city` and `phone`. Staff already see these in `GET /api/warehouses`. Customers are refused. Result: nothing new is exposed.
 
-Nothing found that needs a fix.
+Result: no security issue found.
