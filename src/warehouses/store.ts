@@ -8,11 +8,11 @@ export interface NewWarehouse {
   name: string;
   city: string;
   phone: string;
+  hours: string;
 }
 
 export interface Warehouse extends NewWarehouse {
   id: number;
-  hours: string;
 }
 
 export function readWarehouse(fields: Fields): NewWarehouse {
@@ -20,6 +20,7 @@ export function readWarehouse(fields: Fields): NewWarehouse {
     name: readText(fields, 'name', 'Name', { max: 100 }),
     city: readText(fields, 'city', 'City', { max: 100 }),
     phone: readText(fields, 'phone', 'Phone', { max: 40, optional: true }),
+    hours: readText(fields, 'hours', 'Opening hours', { max: 60, optional: true }),
   };
 }
 
@@ -54,8 +55,8 @@ export async function listWarehouseProducts(pool: pg.Pool, id: number): Promise<
 export async function addWarehouse(pool: pg.Pool, warehouse: NewWarehouse): Promise<Warehouse> {
   try {
     const result = await pool.query(
-      'INSERT INTO warehouses (name, city, phone) VALUES ($1, $2, $3) RETURNING id, name, city, phone, hours',
-      [warehouse.name, warehouse.city, warehouse.phone],
+      'INSERT INTO warehouses (name, city, phone, hours) VALUES ($1, $2, $3, $4) RETURNING id, name, city, phone, hours',
+      [warehouse.name, warehouse.city, warehouse.phone, warehouse.hours],
     );
     return result.rows[0];
   } catch (error) {
