@@ -1,11 +1,22 @@
 {
-  "round": 2,
-  "codeSig": "c61db749ae1c337d94d246366584a6568354ea2241678339eab917d3ca3af689",
-  "at": "2026-12-31T06:21:49.811Z",
+  "round": 3,
+  "codeSig": "fb4cad87f450e214b446d3ee1afa4650933ff699ada56b003d44a6e637f59568",
+  "at": "2026-12-31T09:10:46.113Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
   "bodyOnly": [
+    {
+      "id": "d1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should a request without a phone clear the stored phone?",
+      "body": "On zforge-evidence/issue-239/spec.md (not a file this change touches):\n\nToday, an update that leaves out the phone stores an empty phone, so the old number is lost. The spec leaves this open, and no answer is recorded yet.\n\n- **a)** Accept it: a missing phone clears the stored phone. This is what the change does now.\n- **b)** Keep the stored phone when the field is left out. The code would need a change first.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md, Open questions; src/warehouses/routes.ts line 77 reads phone as optional; test 'stores an empty phone when the request leaves the phone out' passes in test/warehouse-update.test.ts.",
+      "raisedRound": 3
+    },
     {
       "id": "f-1",
       "severity": "low",
@@ -20,10 +31,10 @@
     }
   ],
   "e2e": {
-    "passed": 5,
+    "passed": 6,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -52,46 +63,77 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "fb4cad87f450e214b446d3ee1afa4650933ff699ada56b003d44a6e637f59568",
+      "at": "2026-12-31T09:10:46.113Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: PUT with city and phone changes both and answers 200 in the GET shape. Code: routes.ts PUT handler returns updateWarehouse (id, name, city, phone). Test asserts 200, the exact shape, and equality with GET. Test run passed (test-result.json exit 0, 2023 passed).",
-      "by": "test"
+      "evidence": "Admin PUT with city and phone answers 200 with id, name, city, phone and hours. GET /api/warehouses/1 then returns the same fields with the same values.",
+      "by": "live",
+      "answered": [
+        200,
+        400,
+        403
+      ]
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: same rules as POST, refused request changes nothing. Code: routes.ts uses readText with the same limits as readWarehouse (city 100 required, phone 40 optional). Test asserts 400 invalid_input and an unchanged row. Also covered by the city tests in the same file. Test run passed.",
+      "evidence": "Spec: same rules as POST, refused request changes nothing. routes.ts lines 76-77 use readText with the POST limits (city 100 required, phone 40 optional). The same file tests a 101-character city and a 41-character or numeric phone, each refused with 400 and no change. Live: PUT without city answers 400 invalid_input. The test run passed.",
       "by": "test"
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: a name in the request is ignored. Code: routes.ts reads no name field; updateWarehouse UPDATE sets only city and phone. Test asserts 200 with name Main. Test run passed.",
-      "by": "test"
+      "evidence": "Admin PUT with name 'Other', city 'Leeds' and a phone answers 200 with name 'Main' and city 'Leeds'. The name is not changed.",
+      "by": "live",
+      "answered": [
+        200,
+        400,
+        403
+      ]
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: staff or customer gets 403 not_allowed, nothing changes. Code: routes.ts line with role check throws AppError 403 not_allowed for non-admin; router customerAllowed unset for PUT. Tests for staff and customer both assert 403 not_allowed and an unchanged row. Test run passed.",
-      "by": "test"
+      "evidence": "Staff and customer PUTs with a valid body each answer 403 not_allowed. A later admin read still shows the last admin write (city Leeds), so nothing changed.",
+      "by": "live",
+      "answered": [
+        200,
+        400,
+        403
+      ]
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: unknown id answers 404 not_found. Code: updateWarehouse throws notFound('Warehouse') when no row matches. Test asserts 404 not_found for 999999, abc and a zero-prefixed id. Test run passed.",
-      "by": "test"
+      "evidence": "Admin PUT to an unknown id answers 404 not_found, with the text 'Warehouse not found'.",
+      "by": "live",
+      "answered": [
+        404
+      ]
     }
   ],
   "load": {
     "needed": true,
-    "why": "a write path two admins can hit at the same time on one warehouse row. No burst was sent: the app has no signed session in this run (app.log says sign-in is not possible), so every write would stop at the sign-in gate before reaching the row",
-    "by": "code",
-    "evidence": "src/warehouses/store.ts updateWarehouse runs one UPDATE by primary key with no read before it and no transaction, so the database row lock decides the order and the last write wins, as the spec says. The handler holds no lock and takes one pool connection for one query."
+    "why": "Two admins can write one warehouse row at the same time, so the write path needs a burst check.",
+    "by": "burst",
+    "evidence": "20 concurrent admin PUTs to warehouse 1: all 200. Slowest 150 ms. The ready URL answered in under 60 ms during the burst (slowest 57 ms)."
   },
-  "prSha": "9b027d86259ae3ab4331249f5bc76a1e2a14ce4467d9df28937b54c2b30d8f88",
+  "prSha": "123a6671db06c374ed87acfacf07ba820f1422648ba168db4bad58d54d2a0800",
   "inputsSha": "36d82870742a826ebe99bf7700f82930d0c03d65cbbaf8cd3113bd81f9c26de7"
 }
