@@ -153,7 +153,7 @@ Any bad line refuses the whole file: a bad header, a bad price, an unknown code,
 }
 ```
 
-`PUT /api/warehouses/:id` changes the `city` and `phone` of one warehouse and answers 200 with it, in the same form as `GET /api/warehouses/:id`. Only an admin may call it: a staff or customer account gets 403 `not_allowed` and nothing changes. `city` is required and at most 100 characters. `phone` is optional, at most 40 characters, and stored as `""` when left out or blank, as `POST` does. A `name` in the request is ignored, so the name stays the same. An unknown or malformed id answers 404 `not_found`, and a refused request changes nothing.
+`PUT /api/warehouses/:id` changes the `city` and `phone` of one warehouse and answers 200 with it, in the same form as `GET /api/warehouses/:id`. Only an admin may call it: with a valid body, a staff or customer account gets 403 `not_allowed` and nothing changes. `city` is required and at most 100 characters. `phone` is optional, at most 40 characters, and stored as `""` when left out or blank, as `POST` does. A `name` in the request is ignored, so the name stays the same. An unknown or malformed id answers 404 `not_found`, and a refused request changes nothing.
 
 ## Transfers
 
