@@ -56,17 +56,17 @@
     "at": "2026-12-31T08:08:45.159Z"
   },
   {
-    "id": "pre-deploy",
-    "source": "advisor",
-    "advisorError": "advisor tool reply in this run gave no verdict; it stated that no advisor call appears in the transcript",
-    "summary": "",
-    "at": "2026-12-31T08:09:28.346Z"
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: route, customer refusal and tests hold; no clash with issues 236 and 237. Concern, not a block: the call returns five fields (hours added) against the four in approved criterion 1. The approver is asked on the PR. The security file had a placeholder, now rewritten; the test script and build pass on HEAD 00d7672.",
+    "at": "2026-12-31T08:21:59.964Z",
+    "verdict": "concerns"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Non-blocking. Evidence is complete and consistent with the diff. The call returns five fields against the approved four; the approver should confirm. The AI review green predates the fix commit and was not rerun. The deploy is a sandbox run on a temporary database, with no migration and no stored data; a plain revert is the rollback.",
-    "at": "2026-12-31T08:09:41.928Z",
+    "summary": "Reviewer: the change is read-only, adds no migration and reverts cleanly; the evidence matches the code. Concern, not a block: the call returns five fields against the four in approved criterion 1. The approver must accept that before the deploy.",
+    "at": "2026-12-31T08:22:21.447Z",
     "verdict": "concerns"
   }
 ]
