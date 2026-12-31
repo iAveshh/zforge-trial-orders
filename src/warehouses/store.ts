@@ -40,6 +40,16 @@ export async function listWarehousesInCity(pool: pg.Pool, city: string): Promise
   ).rows;
 }
 
+/** The warehouses whose name holds the given text, ignoring letter case and spaces around it. */
+export async function listWarehousesByName(pool: pg.Pool, name: string): Promise<Warehouse[]> {
+  return (
+    await pool.query(
+      'SELECT id, name, city, phone, hours FROM warehouses WHERE strpos(lower(name), lower(btrim($1))) > 0 ORDER BY id',
+      [name],
+    )
+  ).rows;
+}
+
 export async function getWarehouse(pool: pg.Pool, id: number): Promise<Warehouse> {
   const row = (await pool.query('SELECT id, name, city, phone, hours FROM warehouses WHERE id = $1', [id])).rows[0];
   if (!row) throw notFound('Warehouse');
