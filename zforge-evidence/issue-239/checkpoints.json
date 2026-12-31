@@ -12,5 +12,11 @@
     "summary": "Reviewer: problem and scope understood; cited code exists. Concerns: AC4 read before the admin check gives 400/413 for bad bodies from staff (now stated in Assumptions); unknown id for staff answers 403 (now stated); phone-absent question kept open with default, reviewer thought AC2 closes it (kept open because AC2 covers value rules only); docs prose checked. No migration, so a plain revert is a safe rollback.",
     "at": "2026-12-31T05:45:45.244Z",
     "verdict": "concerns"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor found a staff-session test that the new PUT route would break (test/staff-session.test.ts admin-only list); added that edit to the build of the route. Requires adminSession for admin cases and a fetch helper for PUT. Moved the origin check task first. Confirmed no Errors-table test pins the origin sentence; road is normal, so the small-ticket limits do not cap this change.",
+    "at": "2026-12-31T05:53:18.251Z"
   }
 ]
