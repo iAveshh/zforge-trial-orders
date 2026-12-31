@@ -19,5 +19,33 @@
     "summary": "Advisor found the design sound. Checked the claims: no existing test calls the list with city; only test/warehouses.test.ts compares the whole list answer; readText trims; the router gives the handler the query. Changes: criterion 5 made one sentence; blank-city answer moved to Assumptions as decided in the revision; pr.md now says the tablet check is manual and drops the issue reference from its title.",
     "at": "2026-12-31T05:47:54.194Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned process guidance and no APPROVE, CONCERNS or STOP verdict on repeated calls",
+    "summary": "",
+    "at": "2026-12-31T06:17:34.604Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: approve. The change does what the spec asks: the city filter binds the text as a parameter, wildcards match nothing, blank or missing city gives the full list, and no field is added to any answer. Tests passed after the fix (155 of 155 files, 2016 of 2016), and the build printed no errors. Acceptance criterion 5 is a human check, not a blocker. security.md is absent on purpose (low tier).",
+    "at": "2026-12-31T06:17:43.689Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "advisor returned process guidance and no APPROVE, CONCERNS or STOP verdict on repeated calls during this run",
+    "summary": "",
+    "at": "2026-12-31T06:18:02.777Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: approve. The evidence is complete and the change is additive with no stored data change and no migration, so a plain revert is a clean rollback. Acceptance criterion 5 (drivers on tablets) is a human check still to be done, recorded as not verified. Test output on disk predates this run; zforge re-runs the tests on the final code.",
+    "at": "2026-12-31T06:18:13.678Z",
+    "verdict": "approve"
   }
 ]

@@ -2,38 +2,39 @@
 
 ## Why
 
-The driver app downloads every warehouse and picks out one city itself. The API should answer for one city, so the app receives only what it needs.
+The driver app downloads every warehouse and then picks out its own city. The API can now answer for one city, so the app receives only the list it needs.
 
 ## What changed
 
-Drivers' app can now ask the API for the warehouses of one city and get only those.
+Drivers' app can ask the warehouse list for one city, and gets only the warehouses of that city.
 
-- The warehouse list accepts an optional city. Without it, or with a blank one, the answer is the full list, as before.
-- The city match ignores letter case and spaces around the city.
-- Only the full city name matches. A partial name such as "Mill" gives an empty list.
-- The answer has the same fields and order as the full list.
-- The API documentation describes the new option.
+- The warehouse list accepts an optional city, for example `city=Millbrook`.
+- Only the full city name matches; a partial name such as "Mill" finds nothing.
+- Letter case and spaces around the city are ignored.
+- A city with no warehouse gives an empty list, not an error.
+- A blank city, or no city, gives the full list as before.
 
 ## How verified
 
-- AC1: Test "lists only the warehouses of the city asked for, equal to the matching entries of the full list" in warehouses-city.test.ts - passed
-- AC2: Test "ignores letter case and spaces around the city" in warehouses-city.test.ts - passed
-- AC3: Test "answers an empty list for a partial or unknown city, with status 200" in warehouses-city.test.ts - passed
-- AC4: Test "lists the Main warehouse with its id, name and city" in warehouses.test.ts - passed
+- The full test suite passed, and the build ran without errors.
+- AC1: Test "lists only the warehouses of the city asked for, equal to the matching entries of the full list" - passed
+- AC2: Test "ignores letter case and spaces around the city" - passed
+- AC3: Test "answers an empty list for a partial or unknown city" - passed
+- AC4: Test "lists the Main warehouse with its id, name and city" in test/warehouses.test.ts - passed
 - AC5: Drivers read the list on their tablets - not verified
-- AC6: Test "gives the full list for a blank city, the same as without city" in warehouses-city.test.ts - passed
+- AC6: Test "gives the full list for a blank city, the same as without city" - passed
 
-The full test run and the build passed before this verification. zforge runs them again on the final code.
+Manual checks: none. The tablet check (AC5) is a person's check and no test covers it.
 
 ## Risk and rollback
 
-- Low risk. No stored data changes, and no database migration is needed.
 - A city spelled differently, such as "Mill brook", gets an empty list. This is intended.
-- **Not checked:** drivers reading the list on their tablets. A person checks this on real tablets before drivers use the change. No automated test covers it.
-- **To undo:** revert the change. No data needs restoring.
+- Whether drivers can read the list on their tablets is not covered by any test.
+- **Not checked:** the tablet check (AC5). A person must confirm it on real tablets before drivers rely on the change.
+- **To undo:** revert the commits on this branch. No stored data changes and no migration exists, so no data must be restored.
 
 ## Out of scope
 
-- The warehouse pages of the web app.
-- The route that shows one warehouse, and the route that creates a warehouse.
-- Partial city names such as "Mill", which do not match.
+- The warehouse pages of the web app stay as they are.
+- The route for one warehouse and the route that creates a warehouse stay as they are.
+- Partial city names, such as "Mill", do not match.
