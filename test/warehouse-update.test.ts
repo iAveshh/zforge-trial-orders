@@ -87,4 +87,82 @@ describe('warehouses API: update one warehouse by PUT', () => {
     expect(answer.json.error.code).toBe('not_allowed');
     expect(await mainRow(app)).toEqual(before);
   });
+
+  it('refuses a missing, empty or blank city with 400 invalid_input and changes no row', async () => {
+    app = await startApp();
+    const id = await mainId(app);
+    const before = await mainRow(app);
+    const token = await adminSession(app);
+    for (const body of [{ phone: '555' }, { city: '', phone: '555' }, { city: '   ', phone: '555' }]) {
+      const answer = await putWith(app.base, `/api/warehouses/${id}`, body, token);
+      expect(answer.status).toBe(400);
+      expect(answer.json.error.code).toBe('invalid_input');
+    }
+    expect(await mainRow(app)).toEqual(before);
+  });
+
+  it('accepts a city of 100 characters and refuses one of 101', async () => {
+    app = await startApp();
+    const id = await mainId(app);
+    const token = await adminSession(app);
+    const long = await putWith(app.base, `/api/warehouses/${id}`, { city: 'c'.repeat(101), phone: '' }, token);
+    expect(long.status).toBe(400);
+    expect(long.json.error.code).toBe('invalid_input');
+    const exact = await putWith(app.base, `/api/warehouses/${id}`, { city: 'c'.repeat(100), phone: '' }, token);
+    expect(exact.status).toBe(200);
+    expect(exact.json.city).toBe('c'.repeat(100));
+  });
+
+  it('refuses a phone of 41 characters or a phone that is a number, and changes no row', async () => {
+    app = await startApp();
+    const id = await mainId(app);
+    const before = await mainRow(app);
+    const token = await adminSession(app);
+    for (const phone of ['1'.repeat(41), 555]) {
+      const answer = await putWith(app.base, `/api/warehouses/${id}`, { city: 'Reading', phone }, token);
+      expect(answer.status).toBe(400);
+      expect(answer.json.error.code).toBe('invalid_input');
+    }
+    expect(await mainRow(app)).toEqual(before);
+  });
+
+  it('stores an empty phone when the request leaves the phone out', async () => {
+    app = await startApp();
+    const id = await mainId(app);
+    const token = await adminSession(app);
+    await putWith(app.base, `/api/warehouses/${id}`, { city: 'Reading', phone: '0118 555 0100' }, token);
+    const answer = await putWith(app.base, `/api/warehouses/${id}`, { city: 'Leeds' }, token);
+    expect(answer.status).toBe(200);
+    expect(answer.json).toEqual({ id, name: 'Main', city: 'Leeds', phone: '' });
+  });
+
+  it('ignores a name in the request, and the name stays Main', async () => {
+    app = await startApp();
+    const id = await mainId(app);
+    const token = await adminSession(app);
+    const answer = await putWith(app.base, `/api/warehouses/${id}`, { name: 'Other', city: 'Reading', phone: '' }, token);
+    expect(answer.status).toBe(200);
+    expect(answer.json).toEqual({ id, name: 'Main', city: 'Reading', phone: '' });
+  });
+
+  it('answers 404 not_found for an unknown id or a malformed id, for an admin', async () => {
+    app = await startApp();
+    const id = await mainId(app);
+    const token = await adminSession(app);
+    for (const path of ['/api/warehouses/999999', '/api/warehouses/abc', `/api/warehouses/0${id}`]) {
+      const answer = await putWith(app.base, path, { city: 'Reading', phone: '' }, token);
+      expect(answer.status).toBe(404);
+      expect(answer.json.error.code).toBe('not_found');
+    }
+  });
+
+  it('answers a staff account 403 not_allowed for an unknown id, because the admin check comes first', async () => {
+    app = await startApp();
+    const hash = await hashPassword('helper-secret');
+    const staffId = await createAccount(app.db.pool, 'staff-unknown@helper.example.com', hash, 'staff', null);
+    const token = await createSession(app.db.pool, staffId);
+    const answer = await putWith(app.base, '/api/warehouses/999999', { city: 'Reading', phone: '' }, token);
+    expect(answer.status).toBe(403);
+    expect(answer.json.error.code).toBe('not_allowed');
+  });
 });
