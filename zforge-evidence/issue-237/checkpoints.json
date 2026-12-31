@@ -35,17 +35,31 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned no answer on three calls in this run",
+    "summary": "",
+    "at": "2026-12-31T06:51:02.554Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: approve. The city filter code, docs and tests match the spec; the whole-answer tests already expect the hours field from the merged change; no migration change; AC5 stays a person's check.",
+    "at": "2026-12-31T06:51:22.373Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "advisorError": "advisor returned process guidance and no APPROVE, CONCERNS or STOP verdict on repeated calls during this run",
+    "advisorError": "advisor tool call returned no answer in this run (the tool answered with prompts to call it again instead of a verdict)",
     "summary": "",
-    "at": "2026-12-31T06:18:02.777Z"
+    "at": "2026-12-31T06:52:53.983Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Reviewer: approve. The evidence is complete and the change is additive with no stored data change and no migration, so a plain revert is a clean rollback. Acceptance criterion 5 (drivers on tablets) is a human check still to be done, recorded as not verified. Test output on disk predates this run; zforge re-runs the tests on the final code.",
-    "at": "2026-12-31T06:18:13.678Z",
-    "verdict": "approve"
+    "summary": "Reviewer: concerns, not blocking. No defect in the city change. The deploy also runs migration 032 from issue-236, which adds a NOT NULL hours column to the deploy database; reverting this change does not undo it. Confirm that issue-236 ships with it and that the column add is acceptable before deploying.",
+    "at": "2026-12-31T06:53:06.051Z",
+    "verdict": "concerns"
   }
 ]

@@ -6,7 +6,7 @@ The driver app downloads every warehouse and then picks out its own city. The AP
 
 ## What changed
 
-Drivers' app can ask the warehouse list for one city, and gets only the warehouses of that city.
+The warehouse list can now be asked for one city, and returns only the warehouses of that city.
 
 - The warehouse list accepts an optional city, for example `city=Millbrook`.
 - Only the full city name matches; a partial name such as "Mill" finds nothing.
@@ -16,22 +16,23 @@ Drivers' app can ask the warehouse list for one city, and gets only the warehous
 
 ## How verified
 
-- The full test suite passed, and the build ran without errors.
+The full test suite passed and the build ran without errors.
+
 - AC1: Test "lists only the warehouses of the city asked for, equal to the matching entries of the full list" - passed
 - AC2: Test "ignores letter case and spaces around the city" - passed
 - AC3: Test "answers an empty list for a partial or unknown city" - passed
-- AC4: Test "lists the Main warehouse with its id, name and city" in test/warehouses.test.ts - passed
+- AC4: Test "lists the Main warehouse with its id, name and city" in warehouses.test.ts - passed
 - AC5: Drivers read the list on their tablets - not verified
 - AC6: Test "gives the full list for a blank city, the same as without city" - passed
 
-Manual checks: none. The tablet check (AC5) is a person's check and no test covers it.
+Manual checks: none. The tablet check (AC5) is a person's check, and no test covers it.
 
 ## Risk and rollback
 
 - A city spelled differently, such as "Mill brook", gets an empty list. This is intended.
 - Whether drivers can read the list on their tablets is not covered by any test.
 - **Not checked:** the tablet check (AC5). A person must confirm it on real tablets before drivers rely on the change.
-- **To undo:** revert the commits on this branch. No stored data changes and no migration exists, so no data must be restored.
+- **To undo:** revert the change on this branch. No stored data changes and no migration is part of this change, so no data must be restored.
 
 ## Out of scope
 
