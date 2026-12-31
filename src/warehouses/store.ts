@@ -54,7 +54,7 @@ export async function updateWarehouse(
 ): Promise<Warehouse> {
   const row = (
     await pool.query(
-      'UPDATE warehouses SET city = $2, phone = $3 WHERE id = $1 RETURNING id, name, city, phone',
+      'UPDATE warehouses SET city = $2, phone = $3 WHERE id = $1 RETURNING id, name, city, phone, hours',
       [id, change.city, change.phone],
     )
   ).rows[0];

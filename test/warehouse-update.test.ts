@@ -57,7 +57,7 @@ describe('warehouses API: update one warehouse by PUT', () => {
     const token = await adminSession(app);
     const answer = await putWith(app.base, `/api/warehouses/${id}`, { city: 'Reading', phone: '0118 555 0100' }, token);
     expect(answer.status).toBe(200);
-    expect(answer.json).toEqual({ id, name: 'Main', city: 'Reading', phone: '0118 555 0100' });
+    expect(answer.json).toEqual({ id, name: 'Main', city: 'Reading', phone: '0118 555 0100', hours: '' });
     expect(answer.json).toEqual((await app.get(`/api/warehouses/${id}`)).json);
   });
 
@@ -133,7 +133,7 @@ describe('warehouses API: update one warehouse by PUT', () => {
     await putWith(app.base, `/api/warehouses/${id}`, { city: 'Reading', phone: '0118 555 0100' }, token);
     const answer = await putWith(app.base, `/api/warehouses/${id}`, { city: 'Leeds' }, token);
     expect(answer.status).toBe(200);
-    expect(answer.json).toEqual({ id, name: 'Main', city: 'Leeds', phone: '' });
+    expect(answer.json).toEqual({ id, name: 'Main', city: 'Leeds', phone: '', hours: '' });
   });
 
   it('ignores a name in the request, and the name stays Main', async () => {
@@ -142,7 +142,7 @@ describe('warehouses API: update one warehouse by PUT', () => {
     const token = await adminSession(app);
     const answer = await putWith(app.base, `/api/warehouses/${id}`, { name: 'Other', city: 'Reading', phone: '' }, token);
     expect(answer.status).toBe(200);
-    expect(answer.json).toEqual({ id, name: 'Main', city: 'Reading', phone: '' });
+    expect(answer.json).toEqual({ id, name: 'Main', city: 'Reading', phone: '', hours: '' });
   });
 
   it('answers 404 not_found for an unknown id or a malformed id, for an admin', async () => {
