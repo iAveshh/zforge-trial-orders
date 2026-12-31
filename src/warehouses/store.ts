@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { conflict, notFound } from '../http/errors.js';
+import { conflict, invalid, notFound } from '../http/errors.js';
 import { readText, type Fields } from '../http/input.js';
 
 const { DatabaseError } = pg;
@@ -8,6 +8,7 @@ export interface NewWarehouse {
   name: string;
   city: string;
   phone: string;
+  hours: string;
 }
 
 export interface Warehouse extends NewWarehouse {
@@ -15,19 +16,22 @@ export interface Warehouse extends NewWarehouse {
 }
 
 export function readWarehouse(fields: Fields): NewWarehouse {
+  // readText reads a null as missing; a null hours is not text, so it is refused here.
+  if (fields.hours === null) throw invalid('Opening hours must be text');
   return {
     name: readText(fields, 'name', 'Name', { max: 100 }),
     city: readText(fields, 'city', 'City', { max: 100 }),
     phone: readText(fields, 'phone', 'Phone', { max: 40, optional: true }),
+    hours: readText(fields, 'hours', 'Opening hours', { max: 60, optional: true }),
   };
 }
 
 export async function listWarehouses(pool: pg.Pool): Promise<Warehouse[]> {
-  return (await pool.query('SELECT id, name, city, phone FROM warehouses ORDER BY id')).rows;
+  return (await pool.query('SELECT id, name, city, phone, hours FROM warehouses ORDER BY id')).rows;
 }
 
 export async function getWarehouse(pool: pg.Pool, id: number): Promise<Warehouse> {
-  const row = (await pool.query('SELECT id, name, city, phone FROM warehouses WHERE id = $1', [id])).rows[0];
+  const row = (await pool.query('SELECT id, name, city, phone, hours FROM warehouses WHERE id = $1', [id])).rows[0];
   if (!row) throw notFound('Warehouse');
   return row;
 }
@@ -53,8 +57,8 @@ export async function listWarehouseProducts(pool: pg.Pool, id: number): Promise<
 export async function addWarehouse(pool: pg.Pool, warehouse: NewWarehouse): Promise<Warehouse> {
   try {
     const result = await pool.query(
-      'INSERT INTO warehouses (name, city, phone) VALUES ($1, $2, $3) RETURNING id, name, city, phone',
-      [warehouse.name, warehouse.city, warehouse.phone],
+      'INSERT INTO warehouses (name, city, phone, hours) VALUES ($1, $2, $3, $4) RETURNING id, name, city, phone, hours',
+      [warehouse.name, warehouse.city, warehouse.phone, warehouse.hours],
     );
     return result.rows[0];
   } catch (error) {

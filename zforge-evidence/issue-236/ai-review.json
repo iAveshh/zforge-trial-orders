@@ -1,0 +1,115 @@
+{
+  "round": 1,
+  "codeSig": "432fd4dc28bf08b4619b4715c50dac127eeb4ee6abf8c1082566027ff0680385",
+  "at": "2026-12-31T06:07:45.025Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 11,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "432fd4dc28bf08b4619b4715c50dac127eeb4ee6abf8c1082566027ff0680385",
+      "at": "2026-12-31T06:07:45.025Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Adding a warehouse with no hours answers 201 with \"hours\":\"\" (warehouse id 2).",
+      "by": "live",
+      "answered": [
+        201,
+        400,
+        409
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Adding a warehouse with hours \"Mon-Fri 7:00-16:00\" answers 201 with the same hours; GET /api/warehouses/3 returns them too.",
+      "by": "live",
+      "answered": [
+        201,
+        400,
+        409
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "A 61-character hours answers 400 invalid_input (too long), and hours of the number 5 answers 400 invalid_input (must be text). The list afterwards holds only Main and the two warehouses from criteria 1 and 2.",
+      "by": "live",
+      "answered": [
+        201,
+        400,
+        409
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "GET /api/warehouses lists hours on all three warehouses (Main \"\", id 2 \"\", id 3 \"Mon-Fri 7:00-16:00\"); GET /api/warehouses/1, /2 and /3 each hold hours.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "The signed-in page shows &lt;p>Opening hours: Mon-Fri 7:00-16:00&lt;/p> after &lt;p class=\"count\">, before &lt;div class=\"table\">.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Main, seeded by migration 007 before migration 032 adds the column, answers hours \"\". Migration test in test/warehouse-hours-migration.test.ts also passed.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "The signed-in page of the warehouse with no hours shows &lt;p>Opening hours: not given&lt;/p> in the same place. Test 'shows \"not given\" when the warehouse has no hours' also passed.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Line 143 names hours for GET /api/warehouses; line 145 for POST and line 188 for GET /api/warehouses/:id.",
+      "by": "code",
+      "why": "a documentation sentence; nothing runs it"
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "POST /api/warehouses is a write path two people can hit at once; the name must stay unique",
+    "by": "burst",
+    "evidence": "20 concurrent adds of one name: 1 x 201, 19 x 409, no 5xx; ready URL slowest 53 ms during the burst."
+  },
+  "prSha": "6586b26ca6e8df976806b78446043036ffebae2fbaabd567a102d51e630bde79",
+  "inputsSha": "882181fff721fc7b4d3b39fac2463619855a79e7ffb11a3e8c351c1222e72b5f"
+}

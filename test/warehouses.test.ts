@@ -39,7 +39,7 @@ describe('warehouses API', () => {
     const response = await app.get('/api/warehouses');
     expect(response.status).toBe(200);
     expect(response.json).toEqual({
-      warehouses: [{ id: expect.any(Number), name: 'Main', city: 'Millbrook', phone: '' }],
+      warehouses: [{ id: expect.any(Number), name: 'Main', city: 'Millbrook', phone: '', hours: '' }],
     });
   });
 
@@ -47,7 +47,7 @@ describe('warehouses API', () => {
     app = await startApp();
     const created = await app.post('/api/warehouses', { name: 'North', city: 'Eastford' });
     expect(created.status).toBe(201);
-    expect(created.json).toEqual({ id: expect.any(Number), name: 'North', city: 'Eastford', phone: '' });
+    expect(created.json).toEqual({ id: expect.any(Number), name: 'North', city: 'Eastford', phone: '', hours: '' });
     const list = await app.get('/api/warehouses');
     expect(list.json.warehouses.map((warehouse: { name: string }) => warehouse.name)).toEqual(['Main', 'North']);
   });

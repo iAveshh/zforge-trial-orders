@@ -4,8 +4,8 @@ import type { Warehouse } from '../src/warehouses/store.js';
 import { startApp, type TestApp } from './helpers/app.js';
 
 const warehouses: Warehouse[] = [
-  { id: 1, name: 'Main', city: 'Millbrook', phone: '' },
-  { id: 2, name: 'North', city: 'Eastford', phone: '' },
+  { id: 1, name: 'Main', city: 'Millbrook', phone: '', hours: '' },
+  { id: 2, name: 'North', city: 'Eastford', phone: '', hours: '' },
 ];
 
 describe('stock report rows', () => {
