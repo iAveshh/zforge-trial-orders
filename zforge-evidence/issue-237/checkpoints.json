@@ -19,5 +19,33 @@
     "summary": "Advisor found the design sound. Checked the claims: no existing test calls the list with city; only test/warehouses.test.ts compares the whole list answer; readText trims; the router gives the handler the query. Changes: criterion 5 made one sentence; blank-city answer moved to Assumptions as decided in the revision; pr.md now says the tablet check is manual and drops the issue reference from its title.",
     "at": "2026-12-31T05:47:54.194Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor answers gave no APPROVE, CONCERNS or STOP verdict on the pre-done question; falling back to the reviewer subagent",
+    "summary": "",
+    "at": "2026-12-31T06:06:18.610Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Diff matches the spec: blank or missing city keeps the old list, the match ignores case and outer spaces, no field added, no migration. Test result is from before this run and zforge reruns it. Criterion 5 is a human check.",
+    "at": "2026-12-31T06:06:30.506Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "advisor answers gave no APPROVE, CONCERNS or STOP verdict on the pre-deploy question; falling back to the reviewer subagent",
+    "summary": "",
+    "at": "2026-12-31T06:06:43.397Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Evidence is complete for a low-tier change: spec, plan, review, pr.md, test result and cost are present. The change is a read-only optional parameter with no migration, so a plain revert undoes it. Criterion 5 is a recorded human check.",
+    "at": "2026-12-31T06:07:00.626Z",
+    "verdict": "approve"
   }
 ]
