@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "advisor returned only instructions to call it again, with no verdict, over several calls in this run",
+    "summary": "",
+    "at": "2026-12-31T05:40:52.722Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Scope and repository facts hold; no field added, plain revert correct. Applied: name the SQL (lower/btrim, no ILIKE) so wildcards stay literal; name the docs line 143 change; move the tablet check out of the criteria to a manual check; blank city became an open question with its default; tests to cover blank and wildcard cities.",
+    "at": "2026-12-31T05:41:21.971Z",
+    "verdict": "concerns"
+  }
+]
