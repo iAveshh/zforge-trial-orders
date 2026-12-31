@@ -46,6 +46,22 @@ export async function getWarehouse(pool: pg.Pool, id: number): Promise<Warehouse
   return row;
 }
 
+/** Changes the city and phone of one warehouse. The name is never changed here. */
+export async function updateWarehouse(
+  pool: pg.Pool,
+  id: number,
+  change: { city: string; phone: string },
+): Promise<Warehouse> {
+  const row = (
+    await pool.query(
+      'UPDATE warehouses SET city = $2, phone = $3 WHERE id = $1 RETURNING id, name, city, phone, hours',
+      [id, change.city, change.phone],
+    )
+  ).rows[0];
+  if (!row) throw notFound('Warehouse');
+  return row;
+}
+
 export interface WarehouseProduct {
   id: number;
   code: string;

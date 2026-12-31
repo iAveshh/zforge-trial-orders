@@ -83,7 +83,7 @@ const HEALTH: Route = {
   },
 };
 
-/** A browser sends Origin with every POST. One from another site is refused. */
+/** A browser sends Origin with every POST and PUT. One from another site is refused. */
 function isForeign(request: IncomingMessage): boolean {
   const origin = request.headers.origin;
   if (origin === undefined) return false;
@@ -188,7 +188,7 @@ export function createApp(options: AppOptions): Server {
     // Set once the session lookup has run, so the error path never looks the same session up twice.
     let looked = false;
     try {
-      if (method === 'POST' && isForeign(request)) {
+      if ((method === 'POST' || method === 'PUT') && isForeign(request)) {
         throw new AppError(403, 'foreign_origin', 'The request came from another site');
       }
       // The body checks run for every caller and every method, before the session check.

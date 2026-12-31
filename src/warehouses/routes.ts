@@ -1,3 +1,5 @@
+import { AppError } from '../http/errors.js';
+import { readText } from '../http/input.js';
 import type { Route } from '../http/router.js';
 import { readTransfer } from '../transfers/input.js';
 import { transferStock } from '../transfers/store.js';
@@ -9,6 +11,7 @@ import {
   listWarehouses,
   listWarehousesInCity,
   readWarehouse,
+  updateWarehouse,
 } from './store.js';
 
 export const warehouseRoutes: Route[] = [
@@ -64,5 +67,15 @@ export const warehouseRoutes: Route[] = [
     method: 'POST',
     path: '/api/warehouses',
     handle: async ({ pool, fields }) => ({ status: 201, json: await addWarehouse(pool, readWarehouse(fields)) }),
+  },
+  {
+    method: 'PUT',
+    path: '/api/warehouses/:id',
+    handle: async ({ pool, id, fields, account }) => {
+      if (account?.role !== 'admin') throw new AppError(403, 'not_allowed', 'Only an admin can change a warehouse');
+      const city = readText(fields, 'city', 'City', { max: 100 });
+      const phone = readText(fields, 'phone', 'Phone', { max: 40, optional: true });
+      return { json: await updateWarehouse(pool, id, { city, phone }) };
+    },
   },
 ];

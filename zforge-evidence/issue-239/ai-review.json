@@ -1,0 +1,155 @@
+{
+  "round": 4,
+  "codeSig": "32b71018de140b24d24e3ff9ae970094fe4368c591f804b5418c86e504ce8005",
+  "at": "2026-12-31T09:40:11.036Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should a request without a phone clear the stored phone?",
+      "body": "On zforge-evidence/issue-239/spec.md (not a file this change touches):\n\nToday, an update that leaves out the phone stores an empty phone, so the old number is lost. The spec leaves this open, and no answer is recorded yet.\n\n- **a)** Accept it: a missing phone clears the stored phone. This is what the change does now.\n- **b)** Keep the stored phone when the field is left out. The code would need a change first.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md, Open questions; src/warehouses/routes.ts line 77 reads phone as optional; test 'stores an empty phone when the request leaves the phone out' passes in test/warehouse-update.test.ts.",
+      "raisedRound": 3
+    },
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "PR description",
+      "title": "The description leaves out a test change",
+      "body": "The description now names the staff-session test change, so the earlier gap is c​losed.",
+      "status": "fixed",
+      "evidence": "zforge-evidence/issue-239/pr.md line 25 names test/staff-session.test.ts and the PUT call it now skips in its comparisons.",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    }
+  ],
+  "e2e": {
+    "passed": 11,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "c61db749ae1c337d94d246366584a6568354ea2241678339eab917d3ca3af689",
+      "at": "2026-12-31T06:19:07.946Z",
+      "open": [
+        "PR description\u0000The description leaves out a test change"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "c61db749ae1c337d94d246366584a6568354ea2241678339eab917d3ca3af689",
+      "at": "2026-12-31T06:21:49.811Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "fb4cad87f450e214b446d3ee1afa4650933ff699ada56b003d44a6e637f59568",
+      "at": "2026-12-31T09:10:46.113Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 4,
+      "codeSig": "32b71018de140b24d24e3ff9ae970094fe4368c591f804b5418c86e504ce8005",
+      "at": "2026-12-31T09:40:11.036Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Admin PUT with city Reading and phone 0118 555 0100 answers 200 with id, name, city, phone and hours; the same warehouse read back shows the same values. Spec requires the same form as GET: src/warehouses/store.ts line 57 returns the same four fields plus hours as getWarehouse.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        400
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "A 101-character city answers 400 invalid_input ('City is too long (at most 100 characters)'); a 41-character phone answers 400 invalid_input ('Phone is too long (at most 40 characters)'). Read back after both: city and phone unchanged. Rules match POST: src/warehouses/routes.ts lines 76-77 use readText with max 100 and max 40 optional.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        400
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Admin PUT with name 'Other' answers 200 with name 'Main'; the name is never read (src/warehouses/routes.ts lines 74-78 read only city and phone).",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        400
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Live: staff and customer PUTs with a valid body each answered 403 not_allowed (staff: 'Only an admin can change a warehouse'; customer: 'Not allowed for a customer account') and the row did not change. The test passed in the trusted run (test-result.json exit 0).",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Admin PUT to an unknown id answers 404 not_found ('Warehouse not found'), per src/warehouses/store.ts line 61 throwing notFound('Warehouse').",
+      "by": "live",
+      "answered": [
+        404
+      ]
+    }
+  ],
+  "load": {
+    "needed": true,
+    "why": "Two admins can write the same warehouse row at the same time; the write path is one UPDATE of one row.",
+    "by": "burst",
+    "evidence": "20 concurrent PUTs to warehouse 1, two different bodies: all 200. Slowest 78 ms. Ready URL slowest 33 ms before and 33 ms during the burst. Read back afterwards: one complete write (Leeds with its phone), no mixed values, no lost write."
+  },
+  "prSha": "bbf8c145558d66ae00f0a9cfa6dbf41edadbcaf6a0cf1ef10156b3758bdc3187",
+  "inputsSha": "36d82870742a826ebe99bf7700f82930d0c03d65cbbaf8cd3113bd81f9c26de7",
+  "answersSeen": {
+    "d1": "2026-12-31T09:23:52.000Z"
+  }
+}
