@@ -107,6 +107,7 @@ jobs:
     outputs:
       stage: ${{ steps.harness.outputs.stage }}
       code: ${{ steps.harness.outputs.code }}
+      local: ${{ steps.resolve.outputs.local }}
       ai_stage: ${{ steps.harness.outputs.ai_stage }}
       iterations: ${{ steps.harness.outputs.iterations }}
       out_of_time: ${{ steps.harness.outputs.out_of_time }}
@@ -153,7 +154,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           ZFORGE_COMMANDS: c62befae53d659bbd591d1e7d41bf5b0aa9c0ad707e4c9772bb8da97dfa2bc75
-          ZFORGE_PRELUDE: 296948c5f134a41fe640165b531feb641d0300aee9f182176421f450b3437d14
+          ZFORGE_PRELUDE: 6315249e6ce9289f8e328f6f171b2246e57e3f2dc7cb1ff641d9e441457907c8
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -587,7 +588,9 @@ jobs:
             echo "ZFORGE_PR=$PR"
             echo "ZFORGE_BRANCH=$BR"
             echo "ZFORGE_LOCAL=$LOCAL"
+            echo "ZFORGE_CHANGE_START_TIP=$(git rev-parse HEAD)"
           } >> "$GITHUB_ENV"
+          echo "local=$LOCAL" >> "$GITHUB_OUTPUT"
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
       - id: early
         name: Say that the run stopped early
@@ -860,7 +863,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "296948c5f134a41fe640165b531feb641d0300aee9f182176421f450b3437d14" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "6315249e6ce9289f8e328f6f171b2246e57e3f2dc7cb1ff641d9e441457907c8" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -928,7 +931,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "296948c5f134a41fe640165b531feb641d0300aee9f182176421f450b3437d14" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "6315249e6ce9289f8e328f6f171b2246e57e3f2dc7cb1ff641d9e441457907c8" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -1036,7 +1039,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "296948c5f134a41fe640165b531feb641d0300aee9f182176421f450b3437d14" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "6315249e6ce9289f8e328f6f171b2246e57e3f2dc7cb1ff641d9e441457907c8" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -1145,6 +1148,7 @@ jobs:
             [[ "$REVIEW_INTEGRITY" =~ ^[0-9]+,[0-9]+,[0-9]+,[0-9]+$ ]] || REVIEW_INTEGRITY=unknown
             REVIEW_ANSWERS="$(tcli review answer-round --change "$ID" --code "$TIP_CODE" --config "$ZFORGE_CONFIG")" || REVIEW_ANSWERS=""
             [[ "$REVIEW_ANSWERS" =~ $re ]] || REVIEW_ANSWERS=""
+            [ -z "${NEEDS_REVIEW:-}" ] || [ "$TIP_CODE" = "${OWN_REVIEWED:-}" ] || REVIEW_ANSWERS=""
             j="$(tcli harness-args --stage ai-review --harness claude-code --config "$ZFORGE_CONFIG" ${ZFORGE_CREDENTIAL_ENV:+--secret-env "$ZFORGE_CREDENTIAL_ENV"})" || return 1
             REVIEW_HARNESS="$j"
             REVIEW_APP_STARTED=yes
@@ -1155,7 +1159,7 @@ jobs:
           }
           review_prompt() {
             local facts argv
-            facts="$(tcli review facts --change "$ID" --app-started "$REVIEW_APP_STARTED" --config "$ZFORGE_CONFIG" --integrity "$REVIEW_INTEGRITY" ${REVIEW_ANSWERS:+--answer-round="$REVIEW_ANSWERS"})" || return 1
+            facts="$(tcli review facts --change "$ID" --app-started "$REVIEW_APP_STARTED" --config "$ZFORGE_CONFIG" --integrity "$REVIEW_INTEGRITY" ${REVIEW_ANSWERS:+--answer-round="$REVIEW_ANSWERS"} ${FACTS:+--facts "$FACTS"})" || return 1
             [ -n "$facts" ] || return 0
             argv="$(mktemp "$RUNNER_TEMP/argv.XXXXXX")" || return 1
             printf '%s' "$REVIEW_HARNESS" | ZFORGE_PROMPT="$ZFORGE_PROMPT $facts" node -e 'const j=JSON.parse(require("fs").readFileSync(0,"utf8"));const ok=(s)=>typeof s==="string"&&!s.includes("\0");const e=j&&j.env&&typeof j.env==="object"?Object.entries(j.env):[];if(!j||!/^[A-Za-z0-9._-]+$/.test(j.command)||!Array.isArray(j.args)||!j.args.every(ok)||!e.every(([k,v])=>/^[A-Z_][A-Z0-9_]*$/.test(k)&&ok(v)))process.exit(1);const out=[...e.map(([k,v])=>k+"="+v),j.command,...j.args.map((a)=>a==="__ZFORGE_PROMPT__"?process.env.ZFORGE_PROMPT:a)];process.stdout.write(out.map((x)=>x+"\0").join(""))' > "$argv" || { rm -f -- "$argv"; echo "::error::harness-args gave no usable reviewer command"; return 1; }
@@ -1288,7 +1292,7 @@ jobs:
               { [ ! -f "$CMD_IN/feedback.md" ] || cp -- "$CMD_IN/feedback.md" zforge-work/; } && { [ ! -f "$CMD_IN/human-findings.json" ] || { mkdir -p zforge-work/review && cp -- "$CMD_IN/human-findings.json" zforge-work/review/; }; } || return 1
             fi
             case "$stage" in
-              build | verify | ai-review | ai-fix)
+              draft-plan | build | verify | ai-review | ai-fix)
                 if [ -n "$PR" ]; then
                   rm -f -- "$RUNS/people-$ITER.md"
                   PNOTE="$(tcli command people --repo "$GITHUB_REPOSITORY" --pr "$PR" --stage "$stage" --facts "$FACTS" --out "$RUNS/people-$ITER.md")" || echo "::warning::what people wrote could not be read"
@@ -1875,7 +1879,7 @@ jobs:
               PERSIST_SENT="${PERSIST_SENT:--}"
               if own="$(own_sha)" && persist_evidence "ticket${1:+-changed}" "$own"; then
                 PERSIST_SENT=""
-                [ -z "$1" ] || gate ticket-changed --from "$RUNNER_TEMP/ticket-snapshot.json" --sig "$ZFORGE_TICKET_SIG" --record "$t/old" ${PLAN_AT:+--planned}
+                [ -z "$1" ] || gate ticket-changed --from "$RUNNER_TEMP/ticket-snapshot.json" --sig "$ZFORGE_TICKET_SIG" --record "$t/old" --facts "${FACTS:-}" ${PLAN_AT:+--planned}
                 return 0
               fi
               [ -n "$PERSIST_LEASE_FAIL${PERSIST_NET_FAIL:-}" ] || { PERSIST_SENT=""; return 1; }
@@ -2051,7 +2055,7 @@ jobs:
             if [ "$HUMAN_FIX" = 1 ]; then
               fix_done "$at" "$changed" "$credited" || ok=1
             elif [[ "$PERSISTED" =~ ^[0-9a-f]{40}$ ]]; then
-              tcli command done --repo "$GITHUB_REPOSITORY" --pr "$PR" --kind "${CMD%% *}" --comment "${CMD#* }" --commit "$at" --changed "$changed" --threads "$CMD_IN/threads.json" || echo "::warning::the answer to the /zforge command could not be posted"
+              tcli command done --repo "$GITHUB_REPOSITORY" --pr "$PR" --kind "${CMD%% *}" --comment "${CMD#* }" --commit "$at" --changed "$changed" --threads "$CMD_IN/threads.json" --facts "$FACTS" || echo "::warning::the answer to the /zforge command could not be posted"
             fi
             CMD=""
             CMD_IN=""
@@ -2140,10 +2144,45 @@ jobs:
           UNSTAMPED=""
           OWN_VERIFIED=""
           NEEDS_VERIFY=""
-          OWN_GREEN=""
-          own_green() {
-            OWN_GREEN=""
-            if node -e 'const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); process.exit(r.green === true && r.answerRound === undefined && r.codeSig === process.argv[2] ? 0 : 1)' "$EV/ai-review.json" "${TIP_CODE:-}" 2> /dev/null; then OWN_GREEN="$TIP_CODE"; fi
+          OWN_REVIEWED=""
+          OWN_REVIEW=""
+          NEEDS_REVIEW=""
+          PROOF_DONE=""
+          own_review() {
+            [ -z "$REVIEW_ANSWERS" ] || return 0
+            OWN_REVIEWED="$TIP_CODE"
+            OWN_REVIEW="$(tcli review own --record "$EV/ai-review.json" --code "$TIP_CODE")" || OWN_REVIEW=""
+          }
+          handed_on() {
+            local re='^([0-9a-f]{64})(\+(green|accepted:[0-9]{1,3}(,[0-9]{1,3}){0,19}))?$'
+            [[ "${ZFORGE_VERIFIED_SIG:-}" =~ $re ]] && [ "${BASH_REMATCH[1]}" = "$TIP_CODE" ] || return 0
+            OWN_VERIFIED="$TIP_CODE"
+            [ -z "${BASH_REMATCH[3]}" ] || { OWN_REVIEWED="$TIP_CODE"; OWN_REVIEW="${BASH_REMATCH[3]}"; }
+          }
+          line_proof() {
+            local d
+            PROOF_OUT=""
+            d="$(mktemp -d "$RUNNER_TEMP/proof.XXXXXX")" && printf '%s\0' "${PROTECTED[@]}" > "$d/protected" && fetch_tip && base_full \
+              && PROOF_OUT="$(tcli line proof --repo "$GITHUB_REPOSITORY" --pr "$PR" --change "$ID" --tier "$TIER" --git-dir "$d/git" --tip "$RTIP" --base "$BASE_SHA" --protected-file "$d/protected" --config "$ZFORGE_CONFIG" "$@")" \
+              || PROOF_OUT=""
+          }
+          only_accepted() {
+            node -e 'const a = JSON.parse(process.argv[1]).aiReview || {}; process.exit(a.green !== true && a.accepted ? 0 : 1)' "$FACTS"
+          }
+          proof_wanted() {
+            [ -z "$PROOF_DONE$MERGE_RUN$LOCAL_MODE" ] && [ -n "$PR" ] || return 1
+            [ "$TIP_CODE" != "$OWN_VERIFIED" ] || [ "$TIP_CODE" != "$OWN_REVIEWED" ] || return 1
+            [ "$TIP_CODE" = "$OWN_VERIFIED" ] || { [ "$SECONDS" -lt "$AI_TIME_BUDGET" ] && [ "$i" -lt 6 ]; } || return 1
+            node -e 'const a = JSON.parse(process.argv[1]).aiReview || {}; process.exit(a.green === true || a.accepted ? 0 : 1)' "$FACTS" || return 1
+            PROOF_DONE=1
+            local only=""
+            ! only_accepted || only=1
+            line_proof ${only:+--accepted}
+            [ "$PROOF_OUT" = proof ] || return 1
+            [ "$TIP_CODE" = "$OWN_VERIFIED" ] || NEEDS_VERIFY=1
+            [ "$TIP_CODE" = "$OWN_REVIEWED" ] || NEEDS_REVIEW=1
+            CI_WAITED=no
+            echo "::notice::the change holds a small repair: this run tests and reviews it before it finishes"
           }
           own_verified() {
             OWN_VERIFIED=""
@@ -2235,7 +2274,7 @@ jobs:
             local line="" verified=""
             if [[ "${TIP_CODE:-}" =~ ^[0-9a-f]{64}$ ]] && [ "$TIP_CODE" = "$OWN_VERIFIED" ]; then
               verified="$TIP_CODE"
-              [ "$TIP_CODE" != "$OWN_GREEN" ] || verified+=+green
+              [ "$TIP_CODE" != "$OWN_REVIEWED" ] || [ -z "$OWN_REVIEW" ] || verified+="+$OWN_REVIEW"
             fi
             [ "${STAGE:-}" != done ] || ! ckpt_blocked done || STAGE=stopped
             STAGE="$(road_wait "${STAGE:-}")"
@@ -2326,7 +2365,9 @@ jobs:
             fi
             if [ "$STAGE" = await-decision ] && [ "$before" = "$(cat -- "$EV/ai-review-decisions.json" 2> /dev/null || true)" ]; then
               posts="$(ai_post_sig)"
-              tcli review waiting --change "$ID" --pr "$PR" --repo "$GITHUB_REPOSITORY" ${REQUESTERS:+--mention "$REQUESTERS"} ${LOCAL_MODE:+--local} --config "$ZFORGE_CONFIG" || rc=$?
+              local PROOF_OUT=""
+              [ -n "$LOCAL_MODE" ] || line_proof --files $(! only_accepted || echo --accepted)
+              tcli review waiting --change "$ID" --pr "$PR" --repo "$GITHUB_REPOSITORY" ${REQUESTERS:+--mention "$REQUESTERS"} ${LOCAL_MODE:+--local} ${PROOF_OUT:+--repair "$PROOF_OUT"} --config "$ZFORGE_CONFIG" || rc=$?
               ai_persist_posts "$posts" || return 1
               [ "$rc" -eq 0 ] || return 1
             fi
@@ -2393,11 +2434,7 @@ jobs:
               DONE=1
               break
             fi
-            V="${ZFORGE_VERIFIED_SIG:-}"
-            if [ "$i" = 1 ] && [ "${GITHUB_EVENT_NAME:-}" = workflow_dispatch ] && [[ "$TIP_CODE" =~ ^[0-9a-f]{64}$ ]] && [ "${V%+green}" = "$TIP_CODE" ]; then
-              OWN_VERIFIED="$TIP_CODE"
-              [ "$V" = "$TIP_CODE" ] || OWN_GREEN="$TIP_CODE"
-            fi
+            if [ "$i" = 1 ] && [ "${GITHUB_EVENT_NAME:-}" = workflow_dispatch ]; then handed_on; fi
             if [ "$i" = 1 ] && [ -n "$TURN" ] && [ -n "$PR" ]; then
               case "$(line_wanted)" in
                 "turn "*" verify")
@@ -2483,7 +2520,7 @@ jobs:
               break
             fi
             if [ "$STAGE" != draft-spec ] && [ -n "$SPEC_AT" ] && [[ "${ZFORGE_TICKET_SIG:-}" =~ ^[0-9a-f]{64}$ ]] \
-              && { [ -n "$TICKET_DIFF" ] || { [ -z "$TICKET_SNAP" ] && [ "$STAGE" = await-spec-approval ]; }; }; then
+              && { [ -n "$TICKET_DIFF" ] || { [ -z "$TICKET_SNAP" ] && [[ "$STAGE" = @(await-spec-approval|await-spec-answer) ]]; }; }; then
               if ! ticket_record "$TICKET_DIFF"; then
                 stopped "the ticket #$ISSUE changed or has no record yet, and it could not be recorded" "$(try_again)" "The agent was not run."
                 FAILED=1
@@ -2494,9 +2531,9 @@ jobs:
               compute_stage
               echo "iteration $i: the ticket was recorded; stage $STAGE"
             fi
-            if [ "$STAGE" = await-spec-approval ] && [ -n "$TICKET_SNAP" ] && [ "$TICKET_SNAP" = "${ZFORGE_TICKET_SIG:-}" ] \
+            if [[ "$STAGE" = @(await-spec-approval|await-spec-answer) ]] && [ -n "$TICKET_SNAP" ] && [ "$TICKET_SNAP" = "${ZFORGE_TICKET_SIG:-}" ] \
               && [ "$(fgit log -1 --format=%s refs/remotes/tip --not "$BASE_SHA" -- "$EV/ticket.md" 2> /dev/null || true)" = "zforge: evidence for $ID (ticket-changed)" ]; then
-              gate ticket-changed --from "$RUNNER_TEMP/ticket-snapshot.json" --sig "$ZFORGE_TICKET_SIG" --record /dev/null ${PLAN_AT:+--planned}
+              gate ticket-changed --from "$RUNNER_TEMP/ticket-snapshot.json" --sig "$ZFORGE_TICKET_SIG" --record /dev/null --facts "$FACTS" ${PLAN_AT:+--planned}
             fi
             if [ -n "$PR" ] && [ -z "$LOCAL_MODE" ]; then cmd_pending; fi
             if [ -n "$PR" ] && [ -n "$LOCAL_MODE" ] && [ "$i" = 1 ]; then
@@ -2544,6 +2581,7 @@ jobs:
               build) if ckpt_blocked build; then DONE=1; break; fi ;;
               await-review | await-deploy-approval | deploy | done) if ckpt_blocked done; then DONE=1; break; fi ;;
             esac
+            if [ "$STAGE" = done ] && proof_wanted; then LAST=""; continue; fi
             case "$STAGE" in
               draft-spec) SKILL=zforge-intake ;;
               draft-plan) SKILL=zforge-plan ;;
@@ -2569,9 +2607,10 @@ jobs:
                 DONE=1
                 break
                 ;;
-              await-spec-approval | await-plan-approval | done)
-                if [ "$STAGE" = await-spec-approval ] && [ -z "$PR" ]; then open_pr || { echo "::error::could not open the pull request"; FAILED=1; break; }; fi
+              await-spec-approval | await-spec-answer | await-plan-approval | done)
+                if [[ "$STAGE" = @(await-spec-approval|await-spec-answer) ]] && [ -z "$PR" ]; then open_pr || { echo "::error::could not open the pull request"; FAILED=1; break; }; fi
                 if [ "$STAGE" = await-spec-approval ]; then gate spec-ready --at "${SPEC_AT:-unknown}" --facts "$FACTS" --doc "$(doc_of spec.md)"; fi
+                if [ "$STAGE" = await-spec-answer ]; then gate spec-question --at "${SPEC_AT:-unknown}" --facts "$FACTS" --doc "$(doc_of spec.md)" ${ZFORGE_ASKED:+--asked}; fi
                 if [ "$STAGE" = await-plan-approval ]; then gate plan-ready --at "${PLAN_AT:-unknown}" --facts "$FACTS" --doc "$(doc_of plan.md)"; fi
                 if [ "$STAGE" = done ]; then review_gate review-ready; fi
                 DONE=1
@@ -2665,7 +2704,7 @@ jobs:
             if [ -n "$CMD" ] && ! cmd_done; then FAILED=1; break; fi
             if [ "$STAGE" = ai-review ] || [ "$STAGE" = ai-fix ]; then AI_RAN=1; fi
             if [ "$STAGE" = ai-review ]; then AI_REVIEWED="$(ai_answers_sig)"; fi
-            if [ "$STAGE" = ai-review ]; then own_green; ai_post || { FAILED=1; break; }; fi
+            if [ "$STAGE" = ai-review ]; then own_review; ai_post || { FAILED=1; break; }; fi
             if [ "$STAGE" = draft-spec ] && [ -z "$PR" ]; then open_pr || { echo "::error::could not open the pull request"; FAILED=1; break; }; fi
             [ ! -s "$CKPT_NOTE" ] || comment "$(cat -- "$CKPT_NOTE")"
             case "$CKPT" in
@@ -2946,6 +2985,8 @@ jobs:
       cancel-in-progress: false
       queue: max
     environment: staging
+    outputs:
+      local: ${{ steps.resolve.outputs.local }}
     permissions:
       contents: write
       pull-requests: write
@@ -2997,7 +3038,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           ZFORGE_COMMANDS: c62befae53d659bbd591d1e7d41bf5b0aa9c0ad707e4c9772bb8da97dfa2bc75
-          ZFORGE_PRELUDE: 296948c5f134a41fe640165b531feb641d0300aee9f182176421f450b3437d14
+          ZFORGE_PRELUDE: 6315249e6ce9289f8e328f6f171b2246e57e3f2dc7cb1ff641d9e441457907c8
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -3410,7 +3451,9 @@ jobs:
             echo "ZFORGE_PR=$PR"
             echo "ZFORGE_BRANCH=$BR"
             echo "ZFORGE_LOCAL=$LOCAL"
+            echo "ZFORGE_CHANGE_START_TIP=$(git rev-parse HEAD)"
           } >> "$GITHUB_ENV"
+          echo "local=$LOCAL" >> "$GITHUB_OUTPUT"
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
       - id: early
         name: Say that the run stopped early
@@ -3567,7 +3610,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "296948c5f134a41fe640165b531feb641d0300aee9f182176421f450b3437d14" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "6315249e6ce9289f8e328f6f171b2246e57e3f2dc7cb1ff641d9e441457907c8" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -3698,7 +3741,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "296948c5f134a41fe640165b531feb641d0300aee9f182176421f450b3437d14" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "6315249e6ce9289f8e328f6f171b2246e57e3f2dc7cb1ff641d9e441457907c8" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -3785,7 +3828,7 @@ jobs:
               { [ ! -f "$CMD_IN/feedback.md" ] || cp -- "$CMD_IN/feedback.md" zforge-work/; } && { [ ! -f "$CMD_IN/human-findings.json" ] || { mkdir -p zforge-work/review && cp -- "$CMD_IN/human-findings.json" zforge-work/review/; }; } || return 1
             fi
             case "$stage" in
-              build | verify | ai-review | ai-fix)
+              draft-plan | build | verify | ai-review | ai-fix)
                 if [ -n "$PR" ]; then
                   rm -f -- "$RUNS/people-$ITER.md"
                   PNOTE="$(tcli command people --repo "$GITHUB_REPOSITORY" --pr "$PR" --stage "$stage" --facts "$FACTS" --out "$RUNS/people-$ITER.md")" || echo "::warning::what people wrote could not be read"
@@ -4055,7 +4098,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "296948c5f134a41fe640165b531feb641d0300aee9f182176421f450b3437d14" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "6315249e6ce9289f8e328f6f171b2246e57e3f2dc7cb1ff641d9e441457907c8" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4127,7 +4170,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "296948c5f134a41fe640165b531feb641d0300aee9f182176421f450b3437d14" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "6315249e6ce9289f8e328f6f171b2246e57e3f2dc7cb1ff641d9e441457907c8" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4224,7 +4267,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "296948c5f134a41fe640165b531feb641d0300aee9f182176421f450b3437d14" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "6315249e6ce9289f8e328f6f171b2246e57e3f2dc7cb1ff641d9e441457907c8" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4319,9 +4362,549 @@ jobs:
           name: zforge-evidence-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/zforge-evidence-artifact
           if-no-files-found: ignore
+  settle:
+    needs:
+      - gate
+      - run
+    if: always() && needs.gate.outputs.change != '' && needs.run.result != 'success' && needs.run.result != 'skipped' && needs.run.outputs.local != '1'
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - id: config
+        name: Take zforge.yaml from the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GH_TOKEN: ${{ github.token }}
+          ZFORGE_COMMANDS: c62befae53d659bbd591d1e7d41bf5b0aa9c0ad707e4c9772bb8da97dfa2bc75
+        run: |
+          set -euo pipefail
+          TP=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          for t in gh git node; do
+            p="$(command -v "$t")" || { echo "::error::$t not found on PATH"; exit 1; }
+            p="$(readlink -f -- "$p")"
+            case "$t" in gh) FGH="$p" ;; git) FGT="$p" ;; node) FND="$p" ;; esac
+            d="${p%/*}"
+            case "$d" in "$HOME/.local/bin" | "$HOME/bin") continue ;; esac
+            case ":$TP:" in *":$d:"*) ;; *) TP="$TP:$d" ;; esac
+          done
+          SUMS="$(sha256sum -- "$FGH" "$FGT" "$FND" | cut -d' ' -f1 | tr '\n' ' ')"
+          {
+            echo "ZFORGE_GH=$FGH"
+            echo "ZFORGE_GIT=$FGT"
+            echo "ZFORGE_NODE=$FND"
+            echo "ZFORGE_TRUSTED_PATH=$TP"
+            echo "ZFORGE_TOOL_SUMS=$SUMS"
+          } >> "$GITHUB_ENV"
+          export ZFORGE_GH="$FGH" ZFORGE_GIT="$FGT" ZFORGE_NODE="$FND" ZFORGE_TRUSTED_PATH="$TP" ZFORGE_TOOL_SUMS="$SUMS"
+          SP="${ZFORGE_TOOL_DIRS:+$ZFORGE_TOOL_DIRS:}$TP:$HOME/.local/bin:$HOME/.cargo/bin"
+          {
+            echo "ZFORGE_STACK_HOME=$HOME"
+            echo "ZFORGE_STACK_PATH=$SP"
+          } >> "$GITHUB_ENV"
+          export ZFORGE_STACK_HOME="$HOME" ZFORGE_STACK_PATH="$SP"
+          if [ -z "${ZFORGE_GH:-}" ] || [ -z "${ZFORGE_GIT:-}" ] || [ -z "${ZFORGE_NODE:-}" ] || [ -z "${ZFORGE_TRUSTED_PATH:-}" ]; then
+            echo "::error::trusted tool paths are missing (the config step resolves them)"
+            exit 1
+          fi
+          export PATH="$ZFORGE_TRUSTED_PATH"
+          if [ "$(sha256sum -- "$ZFORGE_GH" "$ZFORGE_GIT" "$ZFORGE_NODE" | cut -d' ' -f1 | tr '\n' ' ')" != "${ZFORGE_TOOL_SUMS:-}" ]; then
+            echo "::error::a trusted tool binary (gh, git or node) changed since the config step; refusing"
+            exit 1
+          fi
+          DIRTY_GH=""
+          DIRTY_GIT=""
+          DIRTY_NODE=""
+          tools_dirty() {
+            DIRTY_GH=1
+            DIRTY_GIT=1
+            DIRTY_NODE=1
+          }
+          tool_ok() {
+            local v="DIRTY_$1" p i
+            [ -n "${!v:-}" ] || return 0
+            case "$1" in GH) p="$ZFORGE_GH" i=1 ;; GIT) p="$ZFORGE_GIT" i=2 ;; *) p="$ZFORGE_NODE" i=3 ;; esac
+            if [ "$(sha256sum -- "$p" | cut -d' ' -f1)" != "$(printf '%s' "$ZFORGE_TOOL_SUMS" | cut -d' ' -f"$i")" ]; then
+              echo "::error::a trusted tool binary (gh, git or node) changed during this step; refusing"
+              exit 1
+            fi
+            printf -v "$v" '%s' ""
+          }
+          gh() {
+            tool_ok GH
+            "$ZFORGE_GH" "$@"
+          }
+          git() {
+            tool_ok GIT
+            tool_ok GH
+            if [ -n "${NET_LIMIT:-}" ]; then timeout -k 5 "$NET_LIMIT" "$ZFORGE_GIT" "$@"; else "$ZFORGE_GIT" "$@"; fi
+          }
+          node() {
+            tool_ok NODE
+            tool_ok GIT
+            tool_ok GH
+            "$ZFORGE_NODE" "$@"
+          }
+          net_try() {
+            local n rc out err limit="" t0=$SECONDS down="$RUNNER_TEMP/net-down"
+            tool_ok GIT
+            tool_ok GH
+            case " $* " in *" ls-remote "*) limit=60 ;; esac
+            err="$(mktemp "$RUNNER_TEMP/net.XXXXXX")" || return 1
+            for n in 1 2 3; do
+              rc=0
+              out="$(NET_LIMIT="$limit" "$@" 2> "$err")" || rc=$?
+              if [ "$rc" -eq 0 ]; then
+                rm -rf -- "$down" 2> /dev/null || true
+                break
+              fi
+              if [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ] && { grep -qE 'returned error: 4[0-9][0-9]' "$err" \
+                || ! grep -qE 'unable to access|Could not resolve|timed out|Connection (reset|refused)|early EOF|RPC failed|unexpected disconnect|shallow file has changed since we read it' "$err"; }; then break; fi
+              if [ "$n" -eq 3 ] || [ -e "$down" ] || [ $((SECONDS - t0)) -gt 320 ]; then
+                touch -- "$down" 2> /dev/null || true
+                echo "::warning::could not reach GitHub (try $n, the last)" >&2
+                break
+              fi
+              cat -- "$err" >&2
+              echo "::warning::could not reach GitHub (try $n); trying again" >&2
+              sleep "$((n * 5))"
+            done
+            cat -- "$err" >&2
+            rm -f -- "$err"
+            [ -z "$out" ] || printf '%s\n' "$out"
+            return "$rc"
+          }
+          gh auth setup-git
+          net_try git fetch origin "$DEFAULT_BRANCH"
+          if ! git show "origin/$DEFAULT_BRANCH:zforge.yaml" > "$RUNNER_TEMP/zforge.yaml"; then
+            echo "::error::zforge.yaml is missing on the default branch"
+            exit 1
+          fi
+          if ! git show "origin/$DEFAULT_BRANCH:.zforge/zforge.mjs" > "$RUNNER_TEMP/zforge-trusted.mjs"; then
+            echo "::error::.zforge/zforge.mjs is missing on the default branch; install zforge first"
+            exit 1
+          fi
+          git show "origin/$DEFAULT_BRANCH:.zforge/prelude.sh" > "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null || rm -f -- "$RUNNER_TEMP/zforge-prelude.sh"
+          PRELUDE_OK=1
+          if [ -n "${ZFORGE_PRELUDE:-}" ] && [ "$(printf '%s' "$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null || true)" | sha256sum | cut -d' ' -f1)" != "$ZFORGE_PRELUDE" ]; then
+            echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files"
+            PRELUDE_OK=""
+          fi
+          node $RUNNER_TEMP/zforge-trusted.mjs validate-config --config "$RUNNER_TEMP/zforge.yaml"
+          if [ -z "$PRELUDE_OK" ] || ! node $RUNNER_TEMP/zforge-trusted.mjs sign-in-check --config "$RUNNER_TEMP/zforge.yaml" --commands="${ZFORGE_COMMANDS:-}"; then
+            if [[ "${PR_NUMBER:-}" =~ ^[0-9]+$ ]] && [[ "${PR_BRANCH:-}" == zforge/* ]]; then
+              echo "told=1" >> "$GITHUB_OUTPUT"
+              TIP="$(git rev-parse "origin/$DEFAULT_BRANCH")"
+              MARK="<!-- zforge:old-workflow $TIP -->"
+              N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
+              if [ "${N:-0}" = 0 ]; then
+                gh pr comment "$PR_NUMBER" --body "$MARK
+          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+
+          **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
+
+          > [!WARNING]
+          > **What to do:** a person with write access comments \`/zforge\`. Such a run takes the workflow of \`$DEFAULT_BRANCH\`.
+
+          zforge was installed again with other commands or another zforge version. Nothing was run.
+
+          If this stop comes back, merge \`$DEFAULT_BRANCH\` into this branch once: \`gh pr update-branch $PR_NUMBER\`. On a branch that is up to date, run the zforge install again. [Run log](${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-})" > /dev/null || echo "::warning::could not post the comment"
+              fi
+            fi
+            exit 1
+          fi
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
+      - id: settle
+        name: Take back what the job left unchecked (trusted)
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          CHANGE: ${{ needs.gate.outputs.change }}
+          JOB: run
+        run: |
+          set -euo pipefail
+          if [ -z "${ZFORGE_GH:-}" ] || [ -z "${ZFORGE_GIT:-}" ] || [ -z "${ZFORGE_NODE:-}" ] || [ -z "${ZFORGE_TRUSTED_PATH:-}" ]; then
+            echo "::error::trusted tool paths are missing (the config step resolves them)"
+            exit 1
+          fi
+          export PATH="$ZFORGE_TRUSTED_PATH"
+          if [ "$(sha256sum -- "$ZFORGE_GH" "$ZFORGE_GIT" "$ZFORGE_NODE" | cut -d' ' -f1 | tr '\n' ' ')" != "${ZFORGE_TOOL_SUMS:-}" ]; then
+            echo "::error::a trusted tool binary (gh, git or node) changed since the config step; refusing"
+            exit 1
+          fi
+          DIRTY_GH=""
+          DIRTY_GIT=""
+          DIRTY_NODE=""
+          tools_dirty() {
+            DIRTY_GH=1
+            DIRTY_GIT=1
+            DIRTY_NODE=1
+          }
+          tool_ok() {
+            local v="DIRTY_$1" p i
+            [ -n "${!v:-}" ] || return 0
+            case "$1" in GH) p="$ZFORGE_GH" i=1 ;; GIT) p="$ZFORGE_GIT" i=2 ;; *) p="$ZFORGE_NODE" i=3 ;; esac
+            if [ "$(sha256sum -- "$p" | cut -d' ' -f1)" != "$(printf '%s' "$ZFORGE_TOOL_SUMS" | cut -d' ' -f"$i")" ]; then
+              echo "::error::a trusted tool binary (gh, git or node) changed during this step; refusing"
+              exit 1
+            fi
+            printf -v "$v" '%s' ""
+          }
+          gh() {
+            tool_ok GH
+            "$ZFORGE_GH" "$@"
+          }
+          git() {
+            tool_ok GIT
+            tool_ok GH
+            if [ -n "${NET_LIMIT:-}" ]; then timeout -k 5 "$NET_LIMIT" "$ZFORGE_GIT" "$@"; else "$ZFORGE_GIT" "$@"; fi
+          }
+          node() {
+            tool_ok NODE
+            tool_ok GIT
+            tool_ok GH
+            "$ZFORGE_NODE" "$@"
+          }
+          export GH_REPO="$GITHUB_REPOSITORY"
+          export GH_CONFIG_DIR="$(mktemp -d "$RUNNER_TEMP/gh.XXXXXX")"
+          fail() {
+            echo "::error::zforge could not settle zforge/$CHANGE: $1. Do not count on its verification or AI review: run this job again, or push a change of the code."
+            exit 1
+          }
+          [[ "$CHANGE" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]] || fail "that is no change id"
+          fgit() {
+            GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git --git-dir="$FR" -c core.hooksPath=/dev/null -c credential.helper= -c 'credential.helper=!"$ZFORGE_GH" auth git-credential' -c gc.auto=0 "$@"
+          }
+          ORIGIN_URL="$(git config --get remote.origin.url)"
+          BASE="$(git rev-parse "origin/$DEFAULT_BRANCH")"
+          for attempt in 1 2 3 4 5; do
+            FR="$(mktemp -d "$RUNNER_TEMP/settle.XXXXXX")"
+            fgit init -q --bare "$FR"
+            if ! { REFS="$(fgit ls-remote "$ORIGIN_URL" "refs/heads/zforge/$CHANGE")" && { [ -z "$REFS" ] || fgit fetch -q --no-tags "$ORIGIN_URL" "+refs/heads/zforge/$CHANGE:refs/remotes/tip" "$BASE"; }; }; then
+              [ "$attempt" != 5 ] || fail "the branch could not be read"
+              sleep "$((attempt * 5))"
+              continue
+            fi
+            [ -n "$REFS" ] || exit 0
+            TIP="$(fgit rev-parse refs/remotes/tip)"
+            COMMIT="$(node $RUNNER_TEMP/zforge-trusted.mjs settle --change "$CHANGE" --job "$JOB" --repo "$GITHUB_REPOSITORY" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --git-dir "$FR" --tip "$TIP" --base "$BASE")" || fail "the commit could not be made"
+            [ -n "$COMMIT" ] || exit 0
+            if fgit push -q --force-with-lease="refs/heads/zforge/$CHANGE:$TIP" "$ORIGIN_URL" "$COMMIT:refs/heads/zforge/$CHANGE"; then break; fi
+            [ "$attempt" != 5 ] || fail "the branch kept moving, or the push was refused"
+          done
+          PR="$(gh pr list --head "zforge/$CHANGE" --state open --limit 1000 --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)][0].number // empty' || true)"
+          [ -n "$PR" ] || exit 0
+          AGAIN=""
+          if grep -q '^Zforge-Evidence-Changed:' <<< "$(fgit log -1 --format=%B "$COMMIT")"; then AGAIN=", and an approval of the spec or the plan given before may have to be given again"; fi
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+
+          What was pushed during a job that did not end with success does not count as verified or reviewed. zforge checks this code again in its next run. The work stays$AGAIN." > /dev/null || echo "::warning::could not post the comment"
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
+      - id: unsettled
+        name: Say that it could not be taken back
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CHANGE: ${{ needs.gate.outputs.change }}
+        run: |
+          set -euo pipefail
+          PR="$(gh pr list --head "zforge/$CHANGE" --state open --limit 1000 --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)][0].number // empty')"
+          [ -n "$PR" ] || exit 0
+          gh pr comment "$PR" --repo "$GH_REPO" --body "<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+
+          **zforge could not take back what an unfinished job left.** The verification and the AI review shown on this change cannot be counted on.
+
+          > [!IMPORTANT]
+          > **Your turn:** run the failed jobs of the [run]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID) again, or push a change of the code."
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
+  settle-deploy:
+    needs:
+      - gate
+      - deploy
+    if: always() && needs.gate.outputs.change != '' && needs.deploy.result != 'success' && needs.deploy.result != 'skipped' && needs.deploy.outputs.local != '1'
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - id: config
+        name: Take zforge.yaml from the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GH_TOKEN: ${{ github.token }}
+          ZFORGE_COMMANDS: c62befae53d659bbd591d1e7d41bf5b0aa9c0ad707e4c9772bb8da97dfa2bc75
+        run: |
+          set -euo pipefail
+          TP=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          for t in gh git node; do
+            p="$(command -v "$t")" || { echo "::error::$t not found on PATH"; exit 1; }
+            p="$(readlink -f -- "$p")"
+            case "$t" in gh) FGH="$p" ;; git) FGT="$p" ;; node) FND="$p" ;; esac
+            d="${p%/*}"
+            case "$d" in "$HOME/.local/bin" | "$HOME/bin") continue ;; esac
+            case ":$TP:" in *":$d:"*) ;; *) TP="$TP:$d" ;; esac
+          done
+          SUMS="$(sha256sum -- "$FGH" "$FGT" "$FND" | cut -d' ' -f1 | tr '\n' ' ')"
+          {
+            echo "ZFORGE_GH=$FGH"
+            echo "ZFORGE_GIT=$FGT"
+            echo "ZFORGE_NODE=$FND"
+            echo "ZFORGE_TRUSTED_PATH=$TP"
+            echo "ZFORGE_TOOL_SUMS=$SUMS"
+          } >> "$GITHUB_ENV"
+          export ZFORGE_GH="$FGH" ZFORGE_GIT="$FGT" ZFORGE_NODE="$FND" ZFORGE_TRUSTED_PATH="$TP" ZFORGE_TOOL_SUMS="$SUMS"
+          SP="${ZFORGE_TOOL_DIRS:+$ZFORGE_TOOL_DIRS:}$TP:$HOME/.local/bin:$HOME/.cargo/bin"
+          {
+            echo "ZFORGE_STACK_HOME=$HOME"
+            echo "ZFORGE_STACK_PATH=$SP"
+          } >> "$GITHUB_ENV"
+          export ZFORGE_STACK_HOME="$HOME" ZFORGE_STACK_PATH="$SP"
+          if [ -z "${ZFORGE_GH:-}" ] || [ -z "${ZFORGE_GIT:-}" ] || [ -z "${ZFORGE_NODE:-}" ] || [ -z "${ZFORGE_TRUSTED_PATH:-}" ]; then
+            echo "::error::trusted tool paths are missing (the config step resolves them)"
+            exit 1
+          fi
+          export PATH="$ZFORGE_TRUSTED_PATH"
+          if [ "$(sha256sum -- "$ZFORGE_GH" "$ZFORGE_GIT" "$ZFORGE_NODE" | cut -d' ' -f1 | tr '\n' ' ')" != "${ZFORGE_TOOL_SUMS:-}" ]; then
+            echo "::error::a trusted tool binary (gh, git or node) changed since the config step; refusing"
+            exit 1
+          fi
+          DIRTY_GH=""
+          DIRTY_GIT=""
+          DIRTY_NODE=""
+          tools_dirty() {
+            DIRTY_GH=1
+            DIRTY_GIT=1
+            DIRTY_NODE=1
+          }
+          tool_ok() {
+            local v="DIRTY_$1" p i
+            [ -n "${!v:-}" ] || return 0
+            case "$1" in GH) p="$ZFORGE_GH" i=1 ;; GIT) p="$ZFORGE_GIT" i=2 ;; *) p="$ZFORGE_NODE" i=3 ;; esac
+            if [ "$(sha256sum -- "$p" | cut -d' ' -f1)" != "$(printf '%s' "$ZFORGE_TOOL_SUMS" | cut -d' ' -f"$i")" ]; then
+              echo "::error::a trusted tool binary (gh, git or node) changed during this step; refusing"
+              exit 1
+            fi
+            printf -v "$v" '%s' ""
+          }
+          gh() {
+            tool_ok GH
+            "$ZFORGE_GH" "$@"
+          }
+          git() {
+            tool_ok GIT
+            tool_ok GH
+            if [ -n "${NET_LIMIT:-}" ]; then timeout -k 5 "$NET_LIMIT" "$ZFORGE_GIT" "$@"; else "$ZFORGE_GIT" "$@"; fi
+          }
+          node() {
+            tool_ok NODE
+            tool_ok GIT
+            tool_ok GH
+            "$ZFORGE_NODE" "$@"
+          }
+          net_try() {
+            local n rc out err limit="" t0=$SECONDS down="$RUNNER_TEMP/net-down"
+            tool_ok GIT
+            tool_ok GH
+            case " $* " in *" ls-remote "*) limit=60 ;; esac
+            err="$(mktemp "$RUNNER_TEMP/net.XXXXXX")" || return 1
+            for n in 1 2 3; do
+              rc=0
+              out="$(NET_LIMIT="$limit" "$@" 2> "$err")" || rc=$?
+              if [ "$rc" -eq 0 ]; then
+                rm -rf -- "$down" 2> /dev/null || true
+                break
+              fi
+              if [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ] && { grep -qE 'returned error: 4[0-9][0-9]' "$err" \
+                || ! grep -qE 'unable to access|Could not resolve|timed out|Connection (reset|refused)|early EOF|RPC failed|unexpected disconnect|shallow file has changed since we read it' "$err"; }; then break; fi
+              if [ "$n" -eq 3 ] || [ -e "$down" ] || [ $((SECONDS - t0)) -gt 320 ]; then
+                touch -- "$down" 2> /dev/null || true
+                echo "::warning::could not reach GitHub (try $n, the last)" >&2
+                break
+              fi
+              cat -- "$err" >&2
+              echo "::warning::could not reach GitHub (try $n); trying again" >&2
+              sleep "$((n * 5))"
+            done
+            cat -- "$err" >&2
+            rm -f -- "$err"
+            [ -z "$out" ] || printf '%s\n' "$out"
+            return "$rc"
+          }
+          gh auth setup-git
+          net_try git fetch origin "$DEFAULT_BRANCH"
+          if ! git show "origin/$DEFAULT_BRANCH:zforge.yaml" > "$RUNNER_TEMP/zforge.yaml"; then
+            echo "::error::zforge.yaml is missing on the default branch"
+            exit 1
+          fi
+          if ! git show "origin/$DEFAULT_BRANCH:.zforge/zforge.mjs" > "$RUNNER_TEMP/zforge-trusted.mjs"; then
+            echo "::error::.zforge/zforge.mjs is missing on the default branch; install zforge first"
+            exit 1
+          fi
+          git show "origin/$DEFAULT_BRANCH:.zforge/prelude.sh" > "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null || rm -f -- "$RUNNER_TEMP/zforge-prelude.sh"
+          PRELUDE_OK=1
+          if [ -n "${ZFORGE_PRELUDE:-}" ] && [ "$(printf '%s' "$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null || true)" | sha256sum | cut -d' ' -f1)" != "$ZFORGE_PRELUDE" ]; then
+            echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files"
+            PRELUDE_OK=""
+          fi
+          node $RUNNER_TEMP/zforge-trusted.mjs validate-config --config "$RUNNER_TEMP/zforge.yaml"
+          if [ -z "$PRELUDE_OK" ] || ! node $RUNNER_TEMP/zforge-trusted.mjs sign-in-check --config "$RUNNER_TEMP/zforge.yaml" --commands="${ZFORGE_COMMANDS:-}"; then
+            if [[ "${PR_NUMBER:-}" =~ ^[0-9]+$ ]] && [[ "${PR_BRANCH:-}" == zforge/* ]]; then
+              echo "told=1" >> "$GITHUB_OUTPUT"
+              TIP="$(git rev-parse "origin/$DEFAULT_BRANCH")"
+              MARK="<!-- zforge:old-workflow $TIP -->"
+              N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
+              if [ "${N:-0}" = 0 ]; then
+                gh pr comment "$PR_NUMBER" --body "$MARK
+          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+
+          **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
+
+          > [!WARNING]
+          > **What to do:** a person with write access comments \`/zforge\`. Such a run takes the workflow of \`$DEFAULT_BRANCH\`.
+
+          zforge was installed again with other commands or another zforge version. Nothing was run.
+
+          If this stop comes back, merge \`$DEFAULT_BRANCH\` into this branch once: \`gh pr update-branch $PR_NUMBER\`. On a branch that is up to date, run the zforge install again. [Run log](${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-})" > /dev/null || echo "::warning::could not post the comment"
+              fi
+            fi
+            exit 1
+          fi
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
+      - id: settle
+        name: Take back what the job left unchecked (trusted)
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          CHANGE: ${{ needs.gate.outputs.change }}
+          JOB: deploy
+        run: |
+          set -euo pipefail
+          if [ -z "${ZFORGE_GH:-}" ] || [ -z "${ZFORGE_GIT:-}" ] || [ -z "${ZFORGE_NODE:-}" ] || [ -z "${ZFORGE_TRUSTED_PATH:-}" ]; then
+            echo "::error::trusted tool paths are missing (the config step resolves them)"
+            exit 1
+          fi
+          export PATH="$ZFORGE_TRUSTED_PATH"
+          if [ "$(sha256sum -- "$ZFORGE_GH" "$ZFORGE_GIT" "$ZFORGE_NODE" | cut -d' ' -f1 | tr '\n' ' ')" != "${ZFORGE_TOOL_SUMS:-}" ]; then
+            echo "::error::a trusted tool binary (gh, git or node) changed since the config step; refusing"
+            exit 1
+          fi
+          DIRTY_GH=""
+          DIRTY_GIT=""
+          DIRTY_NODE=""
+          tools_dirty() {
+            DIRTY_GH=1
+            DIRTY_GIT=1
+            DIRTY_NODE=1
+          }
+          tool_ok() {
+            local v="DIRTY_$1" p i
+            [ -n "${!v:-}" ] || return 0
+            case "$1" in GH) p="$ZFORGE_GH" i=1 ;; GIT) p="$ZFORGE_GIT" i=2 ;; *) p="$ZFORGE_NODE" i=3 ;; esac
+            if [ "$(sha256sum -- "$p" | cut -d' ' -f1)" != "$(printf '%s' "$ZFORGE_TOOL_SUMS" | cut -d' ' -f"$i")" ]; then
+              echo "::error::a trusted tool binary (gh, git or node) changed during this step; refusing"
+              exit 1
+            fi
+            printf -v "$v" '%s' ""
+          }
+          gh() {
+            tool_ok GH
+            "$ZFORGE_GH" "$@"
+          }
+          git() {
+            tool_ok GIT
+            tool_ok GH
+            if [ -n "${NET_LIMIT:-}" ]; then timeout -k 5 "$NET_LIMIT" "$ZFORGE_GIT" "$@"; else "$ZFORGE_GIT" "$@"; fi
+          }
+          node() {
+            tool_ok NODE
+            tool_ok GIT
+            tool_ok GH
+            "$ZFORGE_NODE" "$@"
+          }
+          export GH_REPO="$GITHUB_REPOSITORY"
+          export GH_CONFIG_DIR="$(mktemp -d "$RUNNER_TEMP/gh.XXXXXX")"
+          fail() {
+            echo "::error::zforge could not settle zforge/$CHANGE: $1. Do not count on its verification or AI review: run this job again, or push a change of the code."
+            exit 1
+          }
+          [[ "$CHANGE" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]] || fail "that is no change id"
+          fgit() {
+            GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git --git-dir="$FR" -c core.hooksPath=/dev/null -c credential.helper= -c 'credential.helper=!"$ZFORGE_GH" auth git-credential' -c gc.auto=0 "$@"
+          }
+          ORIGIN_URL="$(git config --get remote.origin.url)"
+          BASE="$(git rev-parse "origin/$DEFAULT_BRANCH")"
+          for attempt in 1 2 3 4 5; do
+            FR="$(mktemp -d "$RUNNER_TEMP/settle.XXXXXX")"
+            fgit init -q --bare "$FR"
+            if ! { REFS="$(fgit ls-remote "$ORIGIN_URL" "refs/heads/zforge/$CHANGE")" && { [ -z "$REFS" ] || fgit fetch -q --no-tags "$ORIGIN_URL" "+refs/heads/zforge/$CHANGE:refs/remotes/tip" "$BASE"; }; }; then
+              [ "$attempt" != 5 ] || fail "the branch could not be read"
+              sleep "$((attempt * 5))"
+              continue
+            fi
+            [ -n "$REFS" ] || exit 0
+            TIP="$(fgit rev-parse refs/remotes/tip)"
+            COMMIT="$(node $RUNNER_TEMP/zforge-trusted.mjs settle --change "$CHANGE" --job "$JOB" --repo "$GITHUB_REPOSITORY" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --git-dir "$FR" --tip "$TIP" --base "$BASE")" || fail "the commit could not be made"
+            [ -n "$COMMIT" ] || exit 0
+            if fgit push -q --force-with-lease="refs/heads/zforge/$CHANGE:$TIP" "$ORIGIN_URL" "$COMMIT:refs/heads/zforge/$CHANGE"; then break; fi
+            [ "$attempt" != 5 ] || fail "the branch kept moving, or the push was refused"
+          done
+          PR="$(gh pr list --head "zforge/$CHANGE" --state open --limit 1000 --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)][0].number // empty' || true)"
+          [ -n "$PR" ] || exit 0
+          AGAIN=""
+          if grep -q '^Zforge-Evidence-Changed:' <<< "$(fgit log -1 --format=%B "$COMMIT")"; then AGAIN=", and an approval of the spec or the plan given before may have to be given again"; fi
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+
+          What was pushed during a job that did not end with success does not count as verified or reviewed. zforge checks this code again in its next run. The work stays$AGAIN." > /dev/null || echo "::warning::could not post the comment"
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
+      - id: unsettled
+        name: Say that it could not be taken back
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CHANGE: ${{ needs.gate.outputs.change }}
+        run: |
+          set -euo pipefail
+          PR="$(gh pr list --head "zforge/$CHANGE" --state open --limit 1000 --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)][0].number // empty')"
+          [ -n "$PR" ] || exit 0
+          gh pr comment "$PR" --repo "$GH_REPO" --body "<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+
+          **zforge could not take back what an unfinished job left.** The verification and the AI review shown on this change cannot be counted on.
+
+          > [!IMPORTANT]
+          > **Your turn:** run the failed jobs of the [run]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID) again, or push a change of the code."
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
   restart:
-    needs: run
-    if: always() && needs.run.outputs.ai_stage != ''
+    needs:
+      - run
+      - settle
+    if: always() && needs.run.outputs.ai_stage != '' && (needs.settle.result == 'success' || needs.settle.result == 'skipped')
     permissions:
       contents: read
       actions: write
@@ -4548,6 +5131,8 @@ jobs:
       - run
       - deploy
       - restart
+      - settle
+      - settle-deploy
     if: always() && (github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'zforge/')) || github.event.inputs.turn != '' || needs.run.outputs.line != '')
     concurrency:
       group: zforge-line
