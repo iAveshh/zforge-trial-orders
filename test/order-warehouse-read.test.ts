@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createAccount, createSession } from '../src/accounts/store.js';
 import { hashPassword } from '../src/accounts/passwords.js';
@@ -83,5 +84,15 @@ describe('the warehouse of an order over the API', () => {
 
     const other = await send(world.app, 'GET', `/api/orders/${b.placed}/warehouse`, a.token);
     expect(refusedNotAllowed(other, 'GET')).toBe(true);
+  });
+});
+
+describe('the API document lists the warehouse call', () => {
+  it('has an Orders row for the call that names its 404 and 403 answers', () => {
+    const doc = readFileSync(new URL('../docs/api.md', import.meta.url), 'utf8');
+    const row = doc.split('\n').find((line) => line.startsWith('| `GET /api/orders/:id/warehouse` |'));
+    expect(row, 'the Orders row of the warehouse call').toBeDefined();
+    expect(row).toContain('not_found');
+    expect(row).toContain('not_allowed');
   });
 });
