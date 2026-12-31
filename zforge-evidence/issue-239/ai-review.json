@@ -1,7 +1,7 @@
 {
-  "round": 3,
-  "codeSig": "fb4cad87f450e214b446d3ee1afa4650933ff699ada56b003d44a6e637f59568",
-  "at": "2026-12-31T09:10:46.113Z",
+  "round": 4,
+  "codeSig": "32b71018de140b24d24e3ff9ae970094fe4368c591f804b5418c86e504ce8005",
+  "at": "2026-12-31T09:40:11.036Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -31,10 +31,10 @@
     }
   ],
   "e2e": {
-    "passed": 6,
+    "passed": 11,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -76,52 +76,65 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "32b71018de140b24d24e3ff9ae970094fe4368c591f804b5418c86e504ce8005",
+      "at": "2026-12-31T09:40:11.036Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Admin PUT with city and phone answers 200 with id, name, city, phone and hours. GET /api/warehouses/1 then returns the same fields with the same values.",
+      "evidence": "Admin PUT with city Reading and phone 0118 555 0100 answers 200 with id, name, city, phone and hours; the same warehouse read back shows the same values. Spec requires the same form as GET: src/warehouses/store.ts line 57 returns the same four fields plus hours as getWarehouse.",
       "by": "live",
       "answered": [
         200,
-        400,
-        403
+        403,
+        400
       ]
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: same rules as POST, refused request changes nothing. routes.ts lines 76-77 use readText with the POST limits (city 100 required, phone 40 optional). The same file tests a 101-character city and a 41-character or numeric phone, each refused with 400 and no change. Live: PUT without city answers 400 invalid_input. The test run passed.",
-      "by": "test"
+      "evidence": "A 101-character city answers 400 invalid_input ('City is too long (at most 100 characters)'); a 41-character phone answers 400 invalid_input ('Phone is too long (at most 40 characters)'). Read back after both: city and phone unchanged. Rules match POST: src/warehouses/routes.ts lines 76-77 use readText with max 100 and max 40 optional.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        400
+      ]
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Admin PUT with name 'Other', city 'Leeds' and a phone answers 200 with name 'Main' and city 'Leeds'. The name is not changed.",
+      "evidence": "Admin PUT with name 'Other' answers 200 with name 'Main'; the name is never read (src/warehouses/routes.ts lines 74-78 read only city and phone).",
       "by": "live",
       "answered": [
         200,
-        400,
-        403
+        403,
+        400
       ]
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Staff and customer PUTs with a valid body each answer 403 not_allowed. A later admin read still shows the last admin write (city Leeds), so nothing changed.",
-      "by": "live",
-      "answered": [
-        200,
-        400,
-        403
-      ]
+      "evidence": "Live: staff and customer PUTs with a valid body each answered 403 not_allowed (staff: 'Only an admin can change a warehouse'; customer: 'Not allowed for a customer account') and the row did not change. The test passed in the trusted run (test-result.json exit 0).",
+      "by": "test"
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Admin PUT to an unknown id answers 404 not_found, with the text 'Warehouse not found'.",
+      "evidence": "Admin PUT to an unknown id answers 404 not_found ('Warehouse not found'), per src/warehouses/store.ts line 61 throwing notFound('Warehouse').",
       "by": "live",
       "answered": [
         404
@@ -130,10 +143,13 @@
   ],
   "load": {
     "needed": true,
-    "why": "Two admins can write one warehouse row at the same time, so the write path needs a burst check.",
+    "why": "Two admins can write the same warehouse row at the same time; the write path is one UPDATE of one row.",
     "by": "burst",
-    "evidence": "20 concurrent admin PUTs to warehouse 1: all 200. Slowest 150 ms. The ready URL answered in under 60 ms during the burst (slowest 57 ms)."
+    "evidence": "20 concurrent PUTs to warehouse 1, two different bodies: all 200. Slowest 78 ms. Ready URL slowest 33 ms before and 33 ms during the burst. Read back afterwards: one complete write (Leeds with its phone), no mixed values, no lost write."
   },
-  "prSha": "123a6671db06c374ed87acfacf07ba820f1422648ba168db4bad58d54d2a0800",
-  "inputsSha": "36d82870742a826ebe99bf7700f82930d0c03d65cbbaf8cd3113bd81f9c26de7"
+  "prSha": "bbf8c145558d66ae00f0a9cfa6dbf41edadbcaf6a0cf1ef10156b3758bdc3187",
+  "inputsSha": "36d82870742a826ebe99bf7700f82930d0c03d65cbbaf8cd3113bd81f9c26de7",
+  "answersSeen": {
+    "d1": "2026-12-31T09:23:52.000Z"
+  }
 }
