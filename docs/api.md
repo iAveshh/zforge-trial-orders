@@ -140,15 +140,16 @@ Any bad line refuses the whole file: a bad header, a bad price, an unknown code,
 
 ## Warehouses
 
-`GET /api/warehouses` returns `{ "warehouses": [ ... ] }`, oldest first. Each warehouse has `id`, `name`, `city` and `phone`. The first warehouse is `Main` in `Millbrook`.
+`GET /api/warehouses` returns `{ "warehouses": [ ... ] }`, oldest first. Each warehouse has `id`, `name`, `city`, `phone` and `hours`. The first warehouse is `Main` in `Millbrook`.
 
-`POST /api/warehouses` adds a warehouse and returns it with status 201, including its `phone`. Names are unique regardless of letter case. `phone` is optional: it is trimmed, at most 40 characters, and the empty text `""` when left out or blank. A `phone` that is not text, or longer than 40 characters, is `invalid_input` (400) and adds no warehouse. Warehouses that existed before `phone` was added show `""`.
+`POST /api/warehouses` adds a warehouse and returns it with status 201, including its `phone` and `hours`. Names are unique regardless of letter case. `phone` is optional: it is trimmed, at most 40 characters, and the empty text `""` when left out or blank. A `phone` that is not text, or longer than 40 characters, is `invalid_input` (400) and adds no warehouse. Warehouses that existed before `phone` was added show `""`. `hours` (the opening hours, for example `Mon-Fri 7:00-16:00`) is optional too: it is trimmed, at most 60 characters, and `""` when left out or blank. A `hours` that is not text, or longer than 60 characters, is `invalid_input` (400) and adds no warehouse. Warehouses that existed before `hours` was added show `""`.
 
 ```json
 {
   "name": "North",
   "city": "Eastford",
-  "phone": "01632 960123"
+  "phone": "01632 960123",
+  "hours": "Mon-Fri 7:00-16:00"
 }
 ```
 
@@ -184,7 +185,7 @@ The calls below return the order with its `deliveryNote` (`null` when there is n
 | Call | Body | What it does |
 |---|---|---|
 | `GET /api/orders/:id` | none | returns one order. A customer may read only its own orders; an unknown id, or for a customer another customer's order, answers 404 `not_found` |
-| `GET /api/warehouses/:id` | none | returns one warehouse with its `id`, `name`, `city` and `phone` (`""` when it has none). An unknown or malformed id answers 404 `not_found`. Admin and staff accounts may read it; a customer account gets 403 `not_allowed` |
+| `GET /api/warehouses/:id` | none | returns one warehouse with its `id`, `name`, `city`, `phone` and `hours` (`""` when it has none). An unknown or malformed id answers 404 `not_found`. Admin and staff accounts may read it; a customer account gets 403 `not_allowed` |
 | `POST /api/orders` | `{ "customerId": 1, "note": "", "deliveryNote": "", "discountCode": "", "source": "phone" }` | starts a draft; `note`, `deliveryNote`, `discountCode` and `source` are optional. `deliveryNote` is at most 200 characters, a note for the driver such as "ring at the back door". `discountCode` is at most 20 characters; a blank value means no code. A code does not change any price, total or invoice. `source` is `phone` when left out or `null`: `phone`, `email` or `web`, and any other value answers 400 `invalid_input` and creates no order |
 | `POST /api/orders/:id/lines` | `{ "productId": 1, "quantity": 5 }` | adds a line to a draft |
 | `POST /api/orders/:id/note` | `{ "note": "Ring first" }` | changes the note of a draft and returns the order; `note` is required, is trimmed, is at most 500 characters (a `\r\n` is stored and counted as `\n`), and an empty text removes it. Any other status answers 409 `not_draft`. Admin and staff only |
