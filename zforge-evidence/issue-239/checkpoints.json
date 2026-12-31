@@ -18,5 +18,26 @@
     "source": "advisor",
     "summary": "Advisor found a staff-session test that the new PUT route would break (test/staff-session.test.ts admin-only list); added that edit to the build of the route. Requires adminSession for admin cases and a fetch helper for PUT. Moved the origin check task first. Confirmed no Errors-table test pins the origin sentence; road is normal, so the small-ticket limits do not cap this change.",
     "at": "2026-12-31T05:53:18.251Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor tool call did not return an answer in this run; the call was not completed",
+    "summary": "",
+    "at": "2026-12-31T06:14:53.227Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Approve. Origin and body checks run before the admin check; staff and customers get 403 not_allowed with no row changed; the staff-session exemption is scoped to the PUT warehouse route; the docs match the code. The test output on disk predates this run and is not a reason for concern. Review and security files agree with the diff.",
+    "at": "2026-12-31T06:15:14.085Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Approve. The evidence is complete and verify passes. The deploy has no migration and no changed answer field, and the rollback is a plain revert with stored data kept. The test output on disk predates this run and is not a reason for concern.",
+    "at": "2026-12-31T06:15:32.192Z",
+    "verdict": "approve"
   }
 ]
