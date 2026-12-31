@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "Advisor returned no APPROVE, CONCERNS or STOP verdict on three calls; it returned procedure text instead",
+    "summary": "",
+    "at": "2026-12-31T10:32:07.897Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Advisor gave no verdict after three calls, so the reviewer answered. Concerns: the test sentence left out placed orders, and the claim that test/docs.test.ts checks the warehouse rows was wrong. Both fixed in the spec and re-stored. Verified: the route, store function, customer gate, docs rows, migration 012 without an index, and the rollback.",
+    "at": "2026-12-31T10:32:44.781Z",
+    "verdict": "concerns"
+  }
+]
