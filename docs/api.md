@@ -144,8 +144,6 @@ Any bad line refuses the whole file: a bad header, a bad price, an unknown code,
 
 `POST /api/warehouses` adds a warehouse and returns it with status 201, including its `phone` and `hours`. Names are unique regardless of letter case. `phone` is optional: it is trimmed, at most 40 characters, and the empty text `""` when left out or blank. A `phone` that is not text, or longer than 40 characters, is `invalid_input` (400) and adds no warehouse. Warehouses that existed before `phone` was added show `""`. `hours` (the opening hours, for example `Mon-Fri 7:00-16:00`) is optional too: it is trimmed, at most 60 characters, and `""` when left out or blank. A `hours` that is not text, or longer than 60 characters, is `invalid_input` (400) and adds no warehouse. Warehouses that existed before `hours` was added show `""`.
 
-`PUT /api/warehouses/:id` changes the `city` and `phone` of one warehouse and answers 200 with it, in the same form as `GET /api/warehouses/:id`. Only an admin may call it: a staff or customer account gets 403 `not_allowed` and nothing changes. `city` is required and at most 100 characters. `phone` is optional, at most 40 characters, and stored as `""` when left out or blank, as `POST` does. A `name` in the request is ignored, so the name stays the same. An unknown or malformed id answers 404 `not_found`, and a refused request changes nothing.
-
 ```json
 {
   "name": "North",
@@ -154,6 +152,8 @@ Any bad line refuses the whole file: a bad header, a bad price, an unknown code,
   "hours": "Mon-Fri 7:00-16:00"
 }
 ```
+
+`PUT /api/warehouses/:id` changes the `city` and `phone` of one warehouse and answers 200 with it, in the same form as `GET /api/warehouses/:id`. Only an admin may call it: a staff or customer account gets 403 `not_allowed` and nothing changes. `city` is required and at most 100 characters. `phone` is optional, at most 40 characters, and stored as `""` when left out or blank, as `POST` does. A `name` in the request is ignored, so the name stays the same. An unknown or malformed id answers 404 `not_found`, and a refused request changes nothing.
 
 ## Transfers
 
