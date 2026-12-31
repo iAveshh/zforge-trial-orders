@@ -21,17 +21,31 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned no verdict on three calls; it only asked for the call to be repeated",
+    "summary": "",
+    "at": "2026-12-31T07:44:30.832Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Route, doc row and tests match the spec and the plan; customers are refused before the handler; the answer has exactly four fields; no existing answer gains a field; no migration, so the plain revert is a valid rollback. Security record covers the route, unchanged since b30fafb. Tests (159 files, 2037 tests) and build pass on the present code. Open for a person: whether this PR carries the issue-237 city filter. AC3 covers placed orders only; drafts answer 404 as decided.",
+    "at": "2026-12-31T07:44:46.331Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "advisorError": "advisor tool call did not return a checkpoint answer; falling back to the reviewer subagent",
+    "advisorError": "advisor returned only requests to make the call, with no verdict, for the pre-deploy question",
     "summary": "",
-    "at": "2026-12-31T06:04:55.497Z"
+    "at": "2026-12-31T07:45:59.842Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Reviewer: the evidence is complete for a read-only route with no migration and no stored-data change; the test run on disk predates this run and zforge reruns it; a plain revert is safe.",
-    "at": "2026-12-31T06:05:24.678Z",
+    "summary": "Evidence is complete: spec, plan, review, PR text and security record match the three changed files, and evidence verify printed complete. Nothing risky or irreversible: the route is a read-only GET, no migration is added so the plain revert is valid, and the sandbox deploy builds, checks health and stops. Caveats for a person: the working tree holds uncommitted evidence edits, and security.md has a garbled authorization line. The open decision is whether PR 241 carries the issue 237 city filter.",
+    "at": "2026-12-31T07:46:14.397Z",
     "verdict": "approve"
   }
 ]

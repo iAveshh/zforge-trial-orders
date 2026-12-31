@@ -1,40 +1,36 @@
-# Read the warehouse of an order in one call
+# Show the warehouse of an order over the API
 
 ## Why
 
-The driver app needs the address of the warehouse that sends an order. Today it downloads the whole warehouse list to find that one warehouse. This adds a call that returns just that warehouse.
+The driver app needs the address of the warehouse that sends an order. Today it reads the whole warehouse list to find that one warehouse. A single call now gives it.
 
 ## What changed
 
-The driver app gets the sending warehouse of an order in one call, instead of the whole list.
+The driver app can read the warehouse of one order in one call.
 
-- Admin and staff accounts get the warehouse of any placed order.
-- Customer accounts are refused, also for their own orders.
-- An unknown order gets the same not-found answer as the order itself.
-- An order not placed yet has no warehouse, so the call answers not found.
-- The answer holds the warehouse's id, name, city and phone, the four fields the spec lists. The API document lists the call.
+- A new call returns the warehouse of a placed order: its id, name, city and phone.
+- Admin and staff accounts may read it. A customer account is refused.
+- An unknown order gets the same not-found answer as the order itself. A draft order has no warehouse yet, so it gets not found too.
+- The API document lists the call in its Orders table, with who may read it.
+- Merging this pull request also ships a warehouse city filter from an earlier change on this branch. It is not on the default branch yet, and a person decides whether it belongs here.
 
 ## How verified
 
-The full test command passed on the present code, and so did the build. The tests call the API directly.
+The full test suite and the build pass on the present code. The tests of the city filter are in `test/warehouses-city.test.ts`, and they pass too.
 
-- AC1: Test "answers the warehouse of a placed order to an admin account, with exactly four keys" in order-warehouse-read.test.ts - passed
-- AC2: Test "answers an unknown order with the same error as GET /api/orders/:id" in order-warehouse-read.test.ts - passed
-- AC3: Test "answers a staff account the same warehouse for a placed order" in order-warehouse-read.test.ts - passed
-- AC4: Test "refuses a customer account with 403 not_allowed, also for its own order" in order-warehouse-read.test.ts - passed
-- AC5: Test "has an Orders row for the call that names its 404 and 403 answers" in order-warehouse-read.test.ts - passed
-
-Not verified: the driver app itself was not run against the new call. The end-to-end check and the AI review on record predate the latest change, so they are not counted here.
+- AC1: Test "answers the warehouse of a placed order to an admin account, with exactly four keys" - passed
+- AC2: Test "answers an unknown order with the same error as GET /api/orders/:id" - passed
+- AC3: Test "answers a staff account the same warehouse for a placed order" (a draft answers 404 as decided) - passed
+- AC4: Test "refuses a customer account with 403 not_allowed, also for its own order" - passed
+- AC5: Test "has an Orders row for the call that names its 404 and 403 answers" - passed
 
 ## Risk and rollback
 
-- The call only reads data. It stores nothing and changes no stored data.
-- A later change that lets customers use the call would expose warehouses to them. The customer test catches that.
-- **Not checked:** the driver app was not run against the call. A warehouse row cannot be removed while orders point to it, because the database enforces that link.
-- **To undo:** revert this change. That removes the route, the API document row and the new test file. No data needs restoring, and this change adds no migration. Keep the opening-hours migration from the other change in place.
+- The call only reads data. It stores nothing, so no data changes and no migration is needed.
+- The customer refusal depends on the route not being open to customers. A later change that opens it would let a customer read the warehouse of any order, including other customers' orders. The customer test catches that.
+- **Not checked:** the call is not tried in the running application with a real driver account. The tests cover it through the same app code.
+- **To undo:** revert the change. It removes the route, the document row and the new test file. No stored data needs restoring. The city filter from the earlier change is undone separately.
 
 ## Out of scope
 
-- The web pages, the order answers and the warehouse list are unchanged.
-- The warehouse calls keep their opening hours. This call does not show them, as the spec lists four fields.
-- A draft order gets no warehouse until it is placed.
+- No change to the order answers, the warehouse list's default answer, the single-warehouse call or the web pages.
