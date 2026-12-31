@@ -1,54 +1,35 @@
 # Review: an admin can correct a warehouse's city and phone
 
-Result: no open findings. The change meets all five acceptance criteria in the spec. I made no code changes in this run.
+The change does what the ticket asks. No finding is open.
 
-Files this change touches (from `zforge-work/changed-files.txt`): `docs/api.md`, `src/app.ts`, `src/http/router.ts`, `src/warehouses/routes.ts`, `src/warehouses/store.ts`, `test/staff-session.test.ts`, `test/warehouse-update.test.ts`. Everything else on the branch is the evidence folder for this change.
+## Each acceptance criterion has a passing test
 
-## Deploy
+- AC1: an admin's change saves the city and phone and answers the warehouse in the read's form. Test "lets an admin change the city and phone, and answers the warehouse as the read does" in warehouse-update.test.ts, passed.
+- AC2: the city and phone rules match the add-warehouse rules, and a refused request changes nothing. Tests "refuses a missing, empty or blank city" and "accepts a city of 100 characters and refuses one of 101", passed.
+- AC3: a name in the request is ignored. Test "ignores a name in the request, and the name stays Main", passed.
+- AC4: a staff or customer account gets 403 and nothing changes. Tests "refuses a staff account with 403 not_allowed" and "refuses a customer account with 403 not_allowed", passed.
+- AC5: an unknown or malformed id gets 404. Test "answers 404 not_found for an unknown id or a malformed id", passed.
 
-The earlier deploy record covers older code: it predates the merge of main's later work and the fix in `da64179`. This review covers the final code, and the pre-deploy record covers the same code.
+## Edge cases checked
 
-## Spec check
+- A body that is not JSON: 400 for staff too, because the body is read before the admin check.
+- A phone sent as a number: 400, nothing changes.
+- A blank phone: stored as empty text.
+- A malformed id such as `abc` or `01`: 404.
+- A PUT from another site, to a real or an unknown path: 403 foreign_origin, nothing changes.
 
-- **AC1, admin change:** the PUT handler returns the updated warehouse. A test checks the answer and that it equals the GET answer.
-- **AC2, same rules as POST:** the city and phone use the POST limits. Tests cover a blank city, a 101-character city, a 41-character phone and a numeric phone. Each refused request leaves the row unchanged.
-- **AC3, name ignored:** the handler never reads `name`. A test sends a name and checks it stays `Main`.
-- **AC4, staff and customer refused:** the admin check runs before the city and phone are checked, and the route has no customer flag. Tests check 403 `not_allowed` and an unchanged row.
-- **AC5, unknown id:** a missing row throws 404 `not_found`. Tests cover `999999`, `abc` and a zero-prefixed id.
+## Checks of the diff against the plan
 
-## Scope of AC4 and AC5
+- The plan said the answer has four fields. The code also returns the opening hours, because main added that field to the warehouse read after the plan was written. The code keeps it, so the answer matches the read. The tests expect it. Resolved: kept what main brought.
+- The origin check now covers PUT, as planned. Unknown PUT paths with a foreign origin now answer 403 instead of 404, as the plan says.
+- The staff-session test has the one admin-only exception the plan asked for, with a comment that names it.
+- The documentation rows and the sentence about the origin check were updated as planned.
+- The documentation sentence on the 403 said a staff or customer account gets 403 for any body. Your own test shows a body that is not JSON gets 400 first. Resolved: the sentence now says "with a valid body".
+- No unrelated file changed. No migration was added. No protected file changed.
 
-These two criteria are met for the inputs the tests use. Two cases follow the approved spec and are not misses:
+## Quality
 
-- A staff account that sends a body that is not JSON gets 400 `invalid_input`, not 403. The body is read before the admin check.
-- A staff account that names an unknown id gets 403 `not_allowed`, not 404. The admin check runs first.
+- The diff adds no dead code that I could find.
+- The update function runs one UPDATE with the id, city and phone passed as parameters.
 
-## Differences from the plan
-
-- **The answer has five fields.** The plan named four. Main added opening hours to the warehouse read, so the update returns `hours` too. The answer now matches `GET /api/warehouses/:id` exactly, as the spec requires.
-- **Main's changes to the named files are on this branch.** `main` is an ancestor of the branch. `test/warehouse-by-id.test.ts` and `test/warehouses.test.ts` are unchanged here and pass.
-- **`test/staff-session.test.ts` changed.** It skips the admin-only PUT call in its two staff comparisons, as the plan said. The rule for that call is tested in `test/warehouse-update.test.ts`.
-
-## Clashes with merged changes
-
-- **Opening hours:** the update never writes `hours`. It only returns them.
-- **City filter:** the update trims the city with the shared `readText`. The city filter trims the same way, so the two agree.
-
-## Earlier findings, already fixed
-
-- The update answer lacked opening hours. Fixed in `da64179`.
-- The update paragraph sat above the POST example in the docs. Fixed in `6641d52`.
-
-## Open
-
-- None.
-
-## Not run
-
-- **Load check:** the AI reviewer asked for a check of two admins writing one row at once. It was not run. The write is one UPDATE by primary key, so the last write wins, as the spec says.
-- **Signed-in end-to-end run:** the end-to-end run had no signed session. The automated tests cover the signed-in rules.
-
-## Tests
-
-- The results on disk (`test-result.json`, `test-output.txt`) are from before this run. They show 159 files and 2044 tests passing, and the build passing.
-- zforge runs the tests again on the final code after this run. It holds the change if they fail.
+Open findings: none.

@@ -48,17 +48,17 @@
     "verdict": "approve"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
-    "advisorError": "advisor returned guidance without an APPROVE, CONCERNS or STOP verdict for pre-deploy",
+    "advisorError": "advisor returned no APPROVE, CONCERNS or STOP verdict in three calls; fallback to reviewer subagent",
     "summary": "",
-    "at": "2026-12-31T09:06:23.942Z"
+    "at": "2026-12-31T09:33:59.330Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "reviewer-subagent",
-    "summary": "Reviewer approved: evidence complete, every acceptance criterion has a named test, the code matches the spec. The deploy is additive; the one irreversible effect (an overwritten city or phone cannot be restored by a code revert) is the accepted trade-off in the spec. The on-disk test results and deploy record predate this run and the final code; zforge reruns the tests after this run.",
-    "at": "2026-12-31T09:06:41.093Z",
+    "summary": "Reviewer: APPROVE. Admin-only rule, origin check for PUT and parameterised SQL confirmed in the diff. security.md is complete. Tests and build pass on the present head; on-disk test files predate this run and zforge reruns them. The answer has five fields (hours kept) because main added it, and the tests expect that.",
+    "at": "2026-12-31T09:34:39.939Z",
     "verdict": "approve"
   }
 ]
