@@ -10,6 +10,7 @@ import {
   getWarehouse,
   listWarehouseProducts,
   listWarehouses,
+  listWarehousesByName,
   listWarehousesInCity,
   readWarehouse,
   updateWarehouse,
@@ -55,7 +56,12 @@ export const warehouseRoutes: Route[] = [
     path: '/api/warehouses',
     handle: async ({ pool, query }) => {
       const city = (query.get('city') ?? '').trim();
-      const warehouses = city ? await listWarehousesInCity(pool, city) : await listWarehouses(pool);
+      const name = (query.get('name') ?? '').trim();
+      let warehouses = city ? await listWarehousesInCity(pool, city) : await listWarehouses(pool);
+      if (name) {
+        const named = new Set((await listWarehousesByName(pool, name)).map((w) => w.id));
+        warehouses = warehouses.filter((w) => named.has(w.id));
+      }
       return { json: { warehouses } };
     },
   },
