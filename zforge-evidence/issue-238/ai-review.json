@@ -1,11 +1,37 @@
 {
-  "round": 3,
-  "codeSig": "19d1411b2c5d3fad383b7c0061f210a22b15daee900d626c3009081fe800912b",
-  "at": "2026-12-31T07:51:42.619Z",
+  "round": 4,
+  "codeSig": "168b901462e3d7253d6f99810a01621dac17cc11d7a358ed66820d7b72470457",
+  "at": "2026-12-31T08:13:22.995Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [],
+  "findings": [
+    {
+      "id": "f-test-unused-import",
+      "severity": "low",
+      "file": "test/order-warehouse-read.test.ts",
+      "title": "The test file imports a helper it never uses",
+      "body": "The test file imports SHIPMENT and no test in it uses it. The unused name is dead code and adds nothing for a reader.",
+      "status": "open",
+      "suggestion": "Remove SHIPMENT from the import on line 7.",
+      "evidence": "test/order-warehouse-read.test.ts:7 imports SHIPMENT from ./helpers/orders.js; a search of the file finds no other use of it.",
+      "line": 7,
+      "raisedRound": 4
+    }
+  ],
   "bodyOnly": [
+    {
+      "id": "d-hours",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the order's warehouse call also show opening hours?",
+      "body": "On zforge-evidence/issue-238/spec.md (not a file this change touches):\n\nThe call now returns five fields: id, name, city, phone and hours. The spec named four. Opening hours were added to every warehouse answer after the spec was written, and the new call picks them up. Drivers will see an extra field.\n- **a)** Accept five fields. This matches every other warehouse answer, and the test that checks five keys stays as it is.\n- **b)** Return only the four named fields. The call then builds its own answer without hours, and the test and the API document change.",
+      "status": "open",
+      "outside": true,
+      "criterion": 1,
+      "suggestion": "Answer a) or b). With a), no code change is needed; with b), the call selects id, name, city and phone only.",
+      "evidence": "src/orders/routes.ts:114-122 returns getWarehouse's row; src/warehouses/store.ts:43-47 selects hours; test/order-warehouse-read.test.ts:84 expects exactly five keys; zforge-evidence/issue-238/spec.md:38 names four fields; zforge-evidence/issue-236/spec.md goal 'Every warehouse answer of the API shows the opening hours'.",
+      "raisedRound": 4
+    },
     {
       "id": "f-1",
       "severity": "medium",
@@ -20,10 +46,10 @@
     }
   ],
   "e2e": {
-    "passed": 3,
+    "passed": 4,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -67,44 +93,63 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "168b901462e3d7253d6f99810a01621dac17cc11d7a358ed66820d7b72470457",
+      "at": "2026-12-31T08:13:22.995Z",
+      "open": [
+        "test/order-warehouse-read.test.ts\u0000The test file imports a helper it never uses"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: 200 with id, name, city, phone of the order's warehouse. Code: src/orders/routes.ts:114-123 returns getOrder's warehouseId read through getWarehouse, with only those four keys. Test asserts 200, exactly four keys and the warehouse values. Trusted run exit 0 (test-result.json).",
+      "evidence": "Spec: 200 with id, name, city, phone of the order's warehouse. Code: src/orders/routes.ts:114-122 returns the warehouse row of the order. The row also has hours, see d-hours. The test asserts 200 and the exact five keys with the warehouse's values. zforge's test run passed (test-result.json exit 0).",
       "by": "test"
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: unknown order gets the same 404 as GET /api/orders/:id. Code: getOrder throws notFound('Order') (src/orders/store.ts:189). Test asserts status 404 and a body equal to the body of GET /api/orders/:id. Trusted run passed.",
-      "by": "test"
+      "evidence": "Spec: unknown order gets the same 404 as GET /api/orders/:id. Live: 404 not_found, message 'Order not found', the same body as GET /api/orders/999999 with the same session.",
+      "by": "live",
+      "answered": [
+        404,
+        403
+      ]
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: admin or staff gets the criterion 1 answer for any order. Test creates a staff account with createSession and asserts 200 with the same body. Trusted run passed.",
+      "evidence": "Spec: admin or staff gets the answer of criterion 1 for any order. The test creates a staff session and asserts 200 with the same body as the admin answer. zforge's test run passed.",
       "by": "test"
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: customer gets 403 not_allowed, also for its own order. The route has no customerAllowed flag (src/orders/routes.ts:114-123). Test checks refusedNotAllowed and error code not_allowed for the customer's own and another customer's placed order. Trusted run passed. Live: unsigned requests answer 401 from the sign-in gate; review sessions could not be created in this run, so no signed-in customer request was sent.",
+      "evidence": "Spec: customer gets 403 not_allowed, also for its own order. The route has no customerAllowed flag (src/orders/routes.ts:114-122), and the router refuses a customer first (src/app.ts:210-211). The test checks its own and another customer's placed order. Live: a customer session on GET /api/orders/999999/warehouse answers 403 not_allowed. zforge's test run passed.",
       "by": "test"
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: docs/api.md describes the call in the Orders table. The diff adds the row after GET /api/orders/:id (docs/api.md:188) with not_found and not_allowed. Test reads the file and checks the row. Trusted run passed.",
+      "evidence": "Spec: docs/api.md describes the call in the Orders table. docs/api.md:188 has the row after GET /api/orders/:id with not_found and not_allowed. The test reads the file and checks the row. zforge's test run passed.",
       "by": "test"
     }
   ],
   "load": {
     "needed": false,
-    "why": "the call only reads: two SELECTs in getOrder and one in getWarehouse, no write, no lock, no counter and no unique value"
+    "why": "the call only reads: one order read and one warehouse read, with no write, lock, counter or unique value"
   },
-  "prSha": "44866cd3f945671cb7643298d261ae4e5311dcc4f6b7796632d5d174b52848e4",
+  "prSha": "4f9897fcc292f80b8ecc05d4203f23b4319c9285c01595cee40572971b1b2ce2",
   "inputsSha": "b9872ec6e8e0a0d9f77ba993ad3aa95edda32ef626c633e2e8057df813e6c976"
 }
