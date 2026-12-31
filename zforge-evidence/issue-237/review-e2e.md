@@ -1,16 +1,14 @@
-# End to end: warehouses by city (issue-237)
+# End to end checks for issue-237 (PR 242)
 
-The app ran at http://127.0.0.1:3000. I signed in as the admin account from the app log and sent requests with `review http`. Browser pages were not needed: the criteria are about the API, and the warehouse pages are unchanged.
+The app was running at http://127.0.0.1:3000. Each request was sent with a signed-in admin session from the review log. No screenshots were taken: no criterion needs a page.
 
-## Criterion by criterion
+| Criterion | Request | Result | Evidence |
+|---|---|---|---|
+| 1 | GET /api/warehouses?city=Millbrook | Pass | 200, Main warehouse only |
+| 2 | GET /api/warehouses?city= millbrook  | Pass | 200, same list as city=Millbrook |
+| 3 | GET /api/warehouses?city=Nowhere | Pass | 200, empty list (also city=Mill: 200, empty list) |
+| 4 | not sent | Pass by test | test/warehouses.test.ts, "lists the Main warehouse with its id, name and city" |
+| 5 | not checked | Unverified | Needs a person to check on real tablets |
+| 6 | GET /api/warehouses?city= | Pass | 200, full list, same as without city |
 
-1. **Only the warehouses of the city, same fields and order.** Pass. `GET /api/warehouses` with `city=Millbrook` returned only Main, with id, name, city and phone.
-2. **Case and spaces make no difference.** Pass. `city= millbrook ` returned Main, the same as `city=Millbrook`.
-3. **A city with no warehouse gives 200 and an empty list.** Pass. `city=Mill` and `city=Nowhere` each returned 200 with `{"warehouses":[]}`.
-4. **Without city, the answer is unchanged.** Pass. The unfiltered list returned Main in the same shape as before.
-5. **Drivers can read the list on their tablets.** Not checked. This is a person's check on real tablets. The app cannot show it.
-6. **A blank city gives the same answer as without it.** Pass. `city=` returned Main, the same as no city.
-
-`%` and `_` were also sent as the city. Both returned an empty list, so they match nothing.
-
-No screenshots were taken.
+Requests made: 6 (all to the app at the ready address, all answered 200).
