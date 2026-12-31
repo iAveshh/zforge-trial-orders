@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "c61db749ae1c337d94d246366584a6568354ea2241678339eab917d3ca3af689",
-  "at": "2026-12-31T06:19:07.946Z",
+  "at": "2026-12-31T06:21:49.811Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -11,18 +11,19 @@
       "severity": "low",
       "file": "PR description",
       "title": "The description leaves out a test change",
-      "body": "The change also edits the staff-session test, so that it skips the new PUT call in its staff-and-admin comparison. The description does not name this edit, so a reader of the description would not know the existing test was changed.",
-      "status": "open",
-      "suggestion": "Add one line to pr.md saying the staff-session test now exempts the admin-only PUT call from its comparisons, and why.",
-      "evidence": "test/staff-session.test.ts:161 and :178 exempt PUT /api/warehouses/:id; zforge-evidence/issue-239/pr.md names no test file besides test/warehouse-update.test.ts.",
-      "raisedRound": 1
+      "body": "The description now names the staff-session test change, so the earlier gap is c​losed.",
+      "status": "fixed",
+      "evidence": "zforge-evidence/issue-239/pr.md line 25 names test/staff-session.test.ts and the PUT call it now skips in its comparisons.",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
   "e2e": {
-    "passed": 7,
+    "passed": 5,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -38,69 +39,59 @@
         "low": 1,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "c61db749ae1c337d94d246366584a6568354ea2241678339eab917d3ca3af689",
+      "at": "2026-12-31T06:21:49.811Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Admin PUT with city and phone answers 200 with {id,name,city,phone}; GET /api/warehouses/1 returns the same values.",
-      "by": "live",
-      "answered": [
-        200,
-        400,
-        403
-      ]
+      "evidence": "Spec: PUT with city and phone changes both and answers 200 in the GET shape. Code: routes.ts PUT handler returns updateWarehouse (id, name, city, phone). Test asserts 200, the exact shape, and equality with GET. Test run passed (test-result.json exit 0, 2023 passed).",
+      "by": "test"
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Admin PUT with an empty city answers 400 invalid_input ('City is required'); the following GET shows the row unchanged. The limits match readWarehouse (src/warehouses/store.ts:17-23) through the same readText calls (src/warehouses/routes.ts:71-72).",
-      "by": "live",
-      "answered": [
-        200,
-        400,
-        403
-      ]
+      "evidence": "Spec: same rules as POST, refused request changes nothing. Code: routes.ts uses readText with the same limits as readWarehouse (city 100 required, phone 40 optional). Test asserts 400 invalid_input and an unchanged row. Also covered by the city tests in the same file. Test run passed.",
+      "by": "test"
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Admin PUT with name 'Other' and city 'Leeds' answers 200 with name 'Main' and city 'Leeds'; the name is ignored.",
-      "by": "live",
-      "answered": [
-        200,
-        400,
-        403
-      ]
+      "evidence": "Spec: a name in the request is ignored. Code: routes.ts reads no name field; updateWarehouse UPDATE sets only city and phone. Test asserts 200 with name Main. Test run passed.",
+      "by": "test"
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Staff session answers 403 not_allowed and customer session answers 403 not_allowed, both with a valid body; the following GET shows the warehouse unchanged (Leeds).",
-      "by": "live",
-      "answered": [
-        200,
-        400,
-        403
-      ]
+      "evidence": "Spec: staff or customer gets 403 not_allowed, nothing changes. Code: routes.ts line with role check throws AppError 403 not_allowed for non-admin; router customerAllowed unset for PUT. Tests for staff and customer both assert 403 not_allowed and an unchanged row. Test run passed.",
+      "by": "test"
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Admin PUT to an unknown id answers 404 not_found ('Warehouse not found').",
-      "by": "live",
-      "answered": [
-        404
-      ]
+      "evidence": "Spec: unknown id answers 404 not_found. Code: updateWarehouse throws notFound('Warehouse') when no row matches. Test asserts 404 not_found for 999999, abc and a zero-prefixed id. Test run passed.",
+      "by": "test"
     }
   ],
   "load": {
     "needed": true,
-    "why": "a write path that two people can hit at the same time, on one warehouse row",
-    "by": "burst",
-    "evidence": "20 concurrent admin PUTs to warehouse 1: all 200; slowest 107 ms, median 83 ms; ready URL slowest 27 ms before and 50 ms during the burst. A single-row UPDATE with no lock, so nothing else was checked."
+    "why": "a write path two admins can hit at the same time on one warehouse row. No burst was sent: the app has no signed session in this run (app.log says sign-in is not possible), so every write would stop at the sign-in gate before reaching the row",
+    "by": "code",
+    "evidence": "src/warehouses/store.ts updateWarehouse runs one UPDATE by primary key with no read before it and no transaction, so the database row lock decides the order and the last write wins, as the spec says. The handler holds no lock and takes one pool connection for one query."
   },
-  "prSha": "915b827adfd9bd29e1e16cbece62363f1c5a62031ab9013cbddda3c1f9d64f52",
+  "prSha": "9b027d86259ae3ab4331249f5bc76a1e2a14ce4467d9df28937b54c2b30d8f88",
   "inputsSha": "36d82870742a826ebe99bf7700f82930d0c03d65cbbaf8cd3113bd81f9c26de7"
 }
