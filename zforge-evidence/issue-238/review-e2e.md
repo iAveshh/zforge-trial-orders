@@ -1,18 +1,18 @@
-# End to end checks: issue-238
+# End to end check: the warehouse of an order
 
-The app answered at http://127.0.0.1:3000. Signed-in checks could not run: the sign-in of the review sessions failed in this run (zforge-work/e2e/app.log: "No try-out sessions: sign in is not possible in this run"). So no request carried an admin, staff or customer session.
-
-## Requests sent
-
-- `GET /health`: pass. Answers 200 with database and invoice service ok.
-- `GET /api/orders/999999/warehouse` with no session: pass for the sign-in gate. Answers 401 `sign_in_required`. This shows the route is behind sign-in; it does not show the 404 or 403 answers.
+The app ran at the ready address. Requests were sent with `review http`; no screenshot was needed because the change adds no page. Accounts are the review accounts from the app log.
 
 ## Criteria
 
-1. Warehouse of a placed order, 200 with id, name, city, phone: pass by test. Signed-in check not run.
-2. Unknown order, same 404 as the order itself: pass by test. Signed-in check not run.
-3. Staff gets the same answer: pass by test. Signed-in check not run.
-4. Customer gets 403 not_allowed: pass by test. Signed-in check not run.
-5. docs/api.md lists the call in the Orders table: pass by test (docs/api.md:9).
+- **Criterion 1 (200 with id, name, city, phone):** pass. Admin, `GET /api/orders/1/warehouse` on placed order 1 answers 200 with id 2, name Review East, city Harwick, phone and hours. The API document and the spec name four fields; the approver accepted five (d-hours).
+- **Criterion 2 (unknown order gets the same 404):** pass. `GET /api/orders/999999/warehouse` answers 404 `not_found` "Order not found", the same as `GET /api/orders/999999`.
+- **Criterion 3 (staff gets the answer for any order):** pass. Staff, `GET /api/orders/1/warehouse` answers 200 with the same body as admin.
+- **Criterion 4 (customer gets 403, also for its own order):** pass. The customer owns placed order 1 and gets 403 `not_allowed`.
+- **Criterion 5 (document row):** pass by test, not live. The test `has an Orders row for the call that names its 404 and 403 answers` passed in zforge's run.
 
-No screenshot was taken: the criteria are API behaviour.
+## Other checks
+
+- No session: 401 `sign_in_required`.
+- Draft order (not placed yet): 404 `not_found` "Warehouse not found", as the spec says.
+
+Review data written to the review database: warehouse 2, product 1, stock for product 1 in warehouse 2, draft and placed order 1 with one line. The database is thrown away after the review.
