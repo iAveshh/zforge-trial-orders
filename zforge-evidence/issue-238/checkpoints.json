@@ -63,10 +63,31 @@
     "verdict": "concerns"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned no verdict: each reply only asked for another call, with no APPROVE, CONCERNS or STOP",
+    "summary": "",
+    "at": "2026-12-31T09:15:51.320Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: the three changed files meet all five acceptance criteria as the tests show. The five fields follow the settled d-hours decision (answer a) and are not raised again. The docs row and the security claims match the code, and no existing answer gained a field. The recorded test run and this stage's rerun both passed 159 files and 2037 tests. Not blocking: the d-hours finding still reads open in the AI review finding list while the answer record marks it settled.",
+    "at": "2026-12-31T09:16:06.576Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "advisor returned no verdict: each reply asked for another call, with no APPROVE, CONCERNS or STOP",
+    "summary": "",
+    "at": "2026-12-31T09:17:07.643Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Reviewer: the change is read-only, adds no migration and reverts cleanly; the evidence matches the code. Concern, not a block: the call returns five fields against the four in approved criterion 1. The approver must accept that before the deploy.",
-    "at": "2026-12-31T08:22:21.447Z",
+    "summary": "Reviewer: no concern makes this deploy risky or irreversible. The change is one read-only route with no migration and no stored data; undo is a plain revert. Concerns, none blocking: the five-field answer is the recorded d-hours decision, not a gap; the AI review green flag conflicts with the run facts and is left to zforge's gate; the advisor-error record beside this one is not a verdict.",
+    "at": "2026-12-31T09:17:22.530Z",
     "verdict": "concerns"
   }
 ]
