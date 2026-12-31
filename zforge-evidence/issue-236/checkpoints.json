@@ -1,0 +1,36 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor found three gaps in the first draft: the no-hours page contradicted itself, the list of warehouse answers was unverified, and the migration claim was unverified. Checked: orders, products, transfers and reports read only the warehouse name; stock-report fixtures are typed Warehouse[]; migrations run at server start and a failure stops startup. Spec corrected: no-hours line 'Opening hours: not given' in goals, design, criteria 7 and open question; migration and scope claims made precise.",
+    "at": "2026-12-31T05:38:43.551Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "advisor rate-limited on the re-check of the corrected spec",
+    "summary": "",
+    "at": "2026-12-31T05:38:44.538Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer found no contradictions. Its checks: the four ticket criteria are covered, and the code claims hold (032 is the next free number; readText trims; migrations run at startup; the toEqual lines match). Its one loose point, the wording of the page criterion, is tightened to 'as typed, in a line under the piece count'.",
+    "at": "2026-12-31T05:39:13.487Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "Approved for human review. Commit 77d50f0 refuses null as opening hours, as AC3 asks. Typecheck, the full test suite and the build pass on the fixed code. Every acceptance criterion has a test or, for AC8, a read of the docs diff. The shared null gap for phone predates this change and is recorded, not changed. Test files on disk predate the fix; zforge reruns them after this run.",
+    "at": "2026-12-31T06:02:30.360Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "Approved for deploy. The migration only adds one column with an empty default and runs before the new code; the old code ignores it, and a code revert keeps it. The whole-answer tests pass on the fixed code. Nothing suggests the protected database already has a hours column. The test results on disk predate this run; zforge reruns them on the final code.",
+    "at": "2026-12-31T06:04:22.128Z",
+    "verdict": "approve"
+  }
+]

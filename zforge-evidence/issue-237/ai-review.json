@@ -1,0 +1,115 @@
+{
+  "round": 2,
+  "codeSig": "16fe957a0f5ac61615555384c1f3467637519dcb686d60c5b3982c76967aea64",
+  "at": "2026-12-31T06:56:57.877Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "criteria-unverified",
+      "severity": "high",
+      "file": "PR description",
+      "title": "Acceptance criteria without a verdict",
+      "status": "open",
+      "body": "The spec lists 6 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 5:\n\n- Criterion 5: Requires drivers to read the list on real tablets. This is a check by people; no request, test or code can show it. The spec and the pull request both say it is not yet verified. A person must decide",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "6ee91a567bdc26b42a5beca29fee7de3100937af8f1ce95fbc99959fb973c1e2",
+      "at": "2026-12-31T06:21:33.897Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "16fe957a0f5ac61615555384c1f3467637519dcb686d60c5b3982c76967aea64",
+      "at": "2026-12-31T06:56:57.877Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Signed in as admin, answers 200 with only the Main warehouse in Millbrook, in the same fields as the full list (src/warehouses/routes.ts:52-56). Only one warehouse exists on the review database; the test test/warehouses-city.test.ts 'lists only the warehouses of the city asked for, equal to the matching entries of the full list' covers the exclusion of other cities.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spaced, lower-case city answers 200 with the same single Main warehouse as city=Millbrook. The SQL uses lower(btrim(city)) (src/warehouses/store.ts:37).",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Answers 200 with {\"warehouses\":[]} for a city with no warehouse. A partial city (city=Mill) also answers 200 with an empty list.",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "The unfiltered GET /api/warehouses goes through listWarehouses, which is unchanged (src/warehouses/store.ts:29-31), and the test asserts status 200 and the exact list with the Main warehouse. Test run passed (test-result.json exitCode 0).",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "unverified",
+      "evidence": "Requires drivers to read the list on real tablets. This is a check by people; no request, test or code can show it. The spec and the pull request both say it is not yet verified. A person must decide before this change is treated as done."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "A blank city answers 200 with the full list (Main), the same as GET /api/warehouses without city. A city of two spaces (city=%20%20) is covered by test/warehouses-city.test.ts 'gives the full list for a blank city, the same as without city'. The route trims the value before choosing the path (src/warehouses/routes.ts:53-54).",
+      "by": "live",
+      "answered": [
+        200
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "The change adds a read-only SELECT for the list. It takes no lock, writes no row and keeps no counter or unique value."
+  },
+  "prSha": "338a0ca21e4e7bd200f53b859517735ab49c67b5cef3e27a1f2eeb54df3e2c37",
+  "inputsSha": "1db6e51374dd85aeea647fcae8f5f572fdc96f3277d05eb91d98545d232bc72e"
+}

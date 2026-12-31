@@ -9,6 +9,7 @@ import {
   getWarehouse,
   listWarehouseProducts,
   listWarehouses,
+  listWarehousesInCity,
   readWarehouse,
   updateWarehouse,
 } from './store.js';
@@ -51,7 +52,11 @@ export const warehouseRoutes: Route[] = [
   {
     method: 'GET',
     path: '/api/warehouses',
-    handle: async ({ pool }) => ({ json: { warehouses: await listWarehouses(pool) } }),
+    handle: async ({ pool, query }) => {
+      const city = (query.get('city') ?? '').trim();
+      const warehouses = city ? await listWarehousesInCity(pool, city) : await listWarehouses(pool);
+      return { json: { warehouses } };
+    },
   },
   {
     method: 'GET',
