@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Checked the existing route tests (access-gate, access-customer, docs) against the new staff-only route: they pass unchanged, and the spec now names them under Design. Kept the 404 for a draft order as the default open question. Confirmed the small-ticket sentence applies.",
+    "at": "2026-12-31T05:39:16.579Z",
+    "verdict": "concerns"
+  }
+]
