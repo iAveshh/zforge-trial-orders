@@ -351,6 +351,49 @@ records_save() {
     if [ -f "$EV/$n" ] && [ ! -L "$EV/$n" ]; then cp -- "$EV/$n" "$REC_HOLD/$n" || return 1; fi
   done
 }
+# A settle commit (W128) that came while this job worked: what it took back does not come back with the copies this job
+# holds from before (`settle --held`, src/review/settled.ts: a commit's subject can be anyone's, so this only removes).
+# The held copies are compared with the records at the commit they came from (SETTLE_SINCE), never with a parent the
+# pusher chose. $1: the branch's tip. That commit not known, or more settle commits than a queue can give: the held
+# records are treated as removed.
+SETTLE_SINCE="${ZFORGE_CHANGE_START_TIP:-}"
+settled_record() {
+  local s list n f was left
+  [ -z "$SETTLE_SINCE" ] || fgit cat-file -e "$SETTLE_SINCE^{commit}" 2> /dev/null || SETTLE_SINCE=""
+  list="$(fgit log -E --topo-order -6 --format=%H --grep="^zforge: settle for $ID\$" "$1" --not "$BASE_SHA" ${SETTLE_SINCE:+"$SETTLE_SINCE"})" || return 1
+  [ -n "$list" ] || return 0
+  if [ -z "$SETTLE_SINCE" ] || [ "$(wc -l <<< "$list")" -gt 5 ]; then list=all; fi
+  for s in $list; do
+    for n in ai-review.json ai-review-replies.json ai-review-decisions.json ai-review-posted.json baseline.json network.json checkpoints.json; do
+      f="$EV/$n"
+      [ -f "$f" ] && [ ! -L "$f" ] || continue
+      was="$RUNS/settle-was/$n"
+      left="$RUNS/settle-now/$n"
+      mkdir -p "$RUNS/settle-was" "$RUNS/settle-now"
+      rm -f -- "$was" "$left"
+      if [ "$s" = all ]; then
+        cp -- "$f" "$was" || return 1
+      else
+        fgit cat-file blob "$SETTLE_SINCE:$f" > "$was" 2> /dev/null || continue
+        fgit cat-file blob "$s:$f" > "$left" 2> /dev/null || rm -f -- "$left"
+      fi
+      tcli settle --held "$f" --was "$was" --left "$left" || return 1
+    done
+  done
+}
+# True when the only Zforge-Verified-Code lines of $1..$2 (less what is under a commit in $3) are the "none" of settle commits (W128): they take trust away.
+settle_only() {
+  local c b list lines
+  list="$(fgit rev-list "$1..$2" --not "$BASE_SHA" "${@:3}")" || return 1
+  for c in $list; do
+    b="$(fgit log -1 --format=%B "$c")" || return 1
+    grep -q '^Zforge-Verified-Code' <<< "$b" || continue
+    [ "${b%%$'\n'*}" = "zforge: settle for $ID" ] || return 1
+    # No pipe into grep -q: it ends at the first match, and under pipefail the writer's SIGPIPE would hide the match.
+    lines="$(grep -a '^Zforge-Verified-Code' <<< "$b")" || return 1
+    ! grep -a -q -v -x 'Zforge-Verified-Code: none' <<< "$lines" || return 1
+  done
+}
 records_restore() {
   local n
   [ -n "$REC_HOLD" ] || return 0
@@ -1125,7 +1168,8 @@ compute_facts() {
   if [ -n "${VERIFIED_AT:-}" ]; then args+=(--code-verified-at "$VERIFIED_AT"); fi
   if [ -n "${TICKET_CHANGED_AT:-}" ]; then args+=(--ticket-changed-at "$TICKET_CHANGED_AT"); fi
   # The tip's CODE SIG: an AI review record counts only for the code it reviewed (AI review on: FX_AI).
-  if [ -n "$FX_AI" ] && [[ "$TIP_CODE" =~ ^[0-9a-f]{64}$ ]]; then args+=(--code "$TIP_CODE"); fi
+  # Without --code nothing counts as reviewed: so a review this job still owes (NEEDS_REVIEW) runs, over the whole change.
+  if [ -n "$FX_AI" ] && [[ "$TIP_CODE" =~ ^[0-9a-f]{64}$ ]] && { [ -z "${NEEDS_REVIEW:-}" ] || [ "$TIP_CODE" = "${OWN_REVIEWED:-}" ]; }; then args+=(--code "$TIP_CODE"); fi
   # The branch for what a person accepted (stillAccepted); fetched again when a push since emptied the fresh repo.
   if [ -n "$FX_AI" ] && [ -n "${TIP_SHA:-}" ]; then
     fgit cat-file -e "$TIP_SHA^{commit}" 2> /dev/null || { base_full && fgit fetch -q --no-tags "$ORIGIN_URL" "$TIP_SHA"; } 2> /dev/null || true
@@ -1201,6 +1245,7 @@ persist_evidence() {
     # BASE_SHA's history: the trailer scans read only this change's own commits (M1).
     base_full || return 1
     base="$tip"
+    settled_record "$base" || return 1
     ev_follow "$base" || return 1
   else
     fetch_base || return 1
@@ -1237,11 +1282,14 @@ persist_evidence() {
     vcode=none
   elif [ "$ref" != "$base" ]; then
     # While conflicts are solved, the commits under the marker merge are zforge's own (a renaming among them). Without
-    # the marker the range cannot be read.
+    # the marker the range cannot be read. A settle commit's "none" is no forgery. It takes trust away: only a verify run,
+    # whose own tests decide, records then.
     [ -z "${RESOLVING:-}" ] || resolve_marker || true
-    if ! n="$(fgit log --format=%B "$ref..$base" --not "$BASE_SHA" ${RESOLVING:+"$RESOLVE_AT"})" || grep -q '^Zforge-Verified-Code' <<< "$n"; then
+    if ! n="$(fgit log --format=%B "$ref..$base" --not "$BASE_SHA" ${RESOLVING:+"$RESOLVE_AT"})"; then
       PERSIST_FORGED=1
       vcode=none
+    elif grep -q '^Zforge-Verified-Code' <<< "$n"; then
+      if ! settle_only "$ref" "$base" ${RESOLVING:+"$RESOLVE_AT"}; then PERSIST_FORGED=1 vcode=none; elif [ "$stage" != verify ]; then vcode=none; fi
     fi
     # I2: a commit pushed during an agent run that carries a Zforge-Command-Handled, -Ticket-Sig, -Usage-Limit, -Fix-Unanswered or -Fix-Answer line (only
     # zforge writes them; zforge run refuses them too) fails the persist, and the run is rewound.
@@ -1343,6 +1391,8 @@ persist_evidence() {
 # The trusted commit $1 (in $FR) is on the remote.
 persist_landed() {
   [ -z "$EV_AT" ] || EV_AT="$1"
+  # Its records are settled ones: an older settle commit has nothing to say about them.
+  SETTLE_SINCE="$1"
   PERSISTED="$1"
   PERSIST_CREATED="$1"
   tgit fetch -q --no-tags "$FR" "$1" || return 1
@@ -2396,7 +2446,9 @@ net_agent_report() {
 net_prompt() {
   net_active || return 0
   local l
-  l="$(tcli net line --record "$EV/network.json" --mode "$(cat -- "$NETD/mode")" 2> /dev/null | head -n 1)" || l=""
+  # Its first line. No pipe into head: head ends early, and under pipefail the writer's SIGPIPE would lose the note.
+  l="$(tcli net line --record "$EV/network.json" --mode "$(cat -- "$NETD/mode")" 2> /dev/null)" || l=""
+  l="${l%%$'\n'*}"
   [ -n "$l" ] || return 0
   printf -v ZFORGE_PROMPT '%s
 
