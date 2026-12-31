@@ -12,5 +12,12 @@
     "summary": "Scope and repository facts hold; no field added, plain revert correct. Applied: name the SQL (lower/btrim, no ILIKE) so wildcards stay literal; name the docs line 143 change; move the tablet check out of the criteria to a manual check; blank city became an open question with its default; tests to cover blank and wildcard cities.",
     "at": "2026-12-31T05:41:21.971Z",
     "verdict": "concerns"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "Advisor found the design sound. Checked the claims: no existing test calls the list with city; only test/warehouses.test.ts compares the whole list answer; readText trims; the router gives the handler the query. Changes: criterion 5 made one sentence; blank-city answer moved to Assumptions as decided in the revision; pr.md now says the tablet check is manual and drops the issue reference from its title.",
+    "at": "2026-12-31T05:47:54.194Z",
+    "verdict": "approve"
   }
 ]
