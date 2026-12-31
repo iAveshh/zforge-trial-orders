@@ -5,6 +5,7 @@ import { notFound } from '../http/errors.js';
 import { formWhole, type Fields } from '../http/input.js';
 import type { Context, Route } from '../http/router.js';
 import { totalsOf } from '../pricing/totals.js';
+import { getWarehouse } from '../warehouses/store.js';
 import { listProducts } from '../products/store.js';
 import { listReturnRows } from '../returns/store.js';
 import { shippingZone } from '../shared/shipping-zone.js';
@@ -108,6 +109,15 @@ export const orderRoutes: Route[] = [
     handle: async ({ pool, id, account }) => {
       await assertOrderOf(pool, account, id);
       return { json: await getOrder(pool, id) };
+    },
+  },
+  {
+    method: 'GET',
+    path: '/api/orders/:id/warehouse',
+    handle: async ({ pool, id }) => {
+      const { warehouseId } = await getOrder(pool, id);
+      if (warehouseId === null) throw notFound('Warehouse');
+      return { json: await getWarehouse(pool, warehouseId) };
     },
   },
   {
