@@ -34,7 +34,7 @@ export async function listWarehouses(pool: pg.Pool): Promise<Warehouse[]> {
 export async function listWarehousesInCity(pool: pg.Pool, city: string): Promise<Warehouse[]> {
   return (
     await pool.query(
-      'SELECT id, name, city, phone FROM warehouses WHERE lower(btrim(city)) = lower(btrim($1)) ORDER BY id',
+      'SELECT id, name, city, phone, hours FROM warehouses WHERE lower(btrim(city)) = lower(btrim($1)) ORDER BY id',
       [city],
     )
   ).rows;

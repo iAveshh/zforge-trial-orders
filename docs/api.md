@@ -140,11 +140,7 @@ Any bad line refuses the whole file: a bad header, a bad price, an unknown code,
 
 ## Warehouses
 
-<<<<<<< 0895a0c2e6af792705733d362ec3ebfd236251b1
-`GET /api/warehouses` returns `{ "warehouses": [ ... ] }`, oldest first. Each warehouse has `id`, `name`, `city` and `phone`. The first warehouse is `Main` in `Millbrook`. The optional query `city` lists only the warehouses of that city, in the same form and order, for example `GET /api/warehouses?city=Millbrook`. Letter case and spaces around the city are ignored, and the whole city name must match. A blank `city` lists all warehouses.
-=======
-`GET /api/warehouses` returns `{ "warehouses": [ ... ] }`, oldest first. Each warehouse has `id`, `name`, `city`, `phone` and `hours`. The first warehouse is `Main` in `Millbrook`.
->>>>>>> ccf23d863563bf9b26beb4fcb90d6eb06a37a516
+`GET /api/warehouses` returns `{ "warehouses": [ ... ] }`, oldest first. Each warehouse has `id`, `name`, `city`, `phone` and `hours`. The first warehouse is `Main` in `Millbrook`. The optional query `city` lists only the warehouses of that city, in the same form and order, for example `GET /api/warehouses?city=Millbrook`. Letter case and spaces around the city are ignored, and the whole city name must match. A blank `city` lists all warehouses.
 
 `POST /api/warehouses` adds a warehouse and returns it with status 201, including its `phone` and `hours`. Names are unique regardless of letter case. `phone` is optional: it is trimmed, at most 40 characters, and the empty text `""` when left out or blank. A `phone` that is not text, or longer than 40 characters, is `invalid_input` (400) and adds no warehouse. Warehouses that existed before `phone` was added show `""`. `hours` (the opening hours, for example `Mon-Fri 7:00-16:00`) is optional too: it is trimmed, at most 60 characters, and `""` when left out or blank. A `hours` that is not text, or longer than 60 characters, is `invalid_input` (400) and adds no warehouse. Warehouses that existed before `hours` was added show `""`.
 

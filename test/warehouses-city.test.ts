@@ -24,7 +24,7 @@ describe('warehouses of one city over the API', () => {
     expect(response.status).toBe(200);
     expect(response.json).toEqual({ warehouses: expected });
     expect(response.json.warehouses.map((w: { name: string }) => w.name)).toEqual(['Main', 'South']);
-    expect(Object.keys(response.json.warehouses[0]).sort()).toEqual(['city', 'id', 'name', 'phone']);
+    expect(Object.keys(response.json.warehouses[0]).sort()).toEqual(['city', 'hours', 'id', 'name', 'phone']);
   });
 
   it('ignores letter case and spaces around the city', async () => {
