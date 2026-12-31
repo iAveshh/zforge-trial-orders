@@ -1,15 +1,19 @@
-# End to end review: issue-238 (PR 241)
+# End-to-end review, issue-238
 
-The app ran at http://127.0.0.1:3000. The database is thrown away, so the review created one draft order (order 1, customer 1). No placed order exists in it, so the 200 answer was not repeated live.
+The app answered at http://127.0.0.1:3000. Its log says the review sign-in sessions could not be created in this run ("No try-out sessions"), so no signed-in request was sent. The signed-in checks of criteria 1 to 4 rest on tests in the trusted run, not on the app.
 
-| Criterion | Check | Result | Evidence |
-|---|---|---|---|
-| 1 | Placed order gives 200 with four fields | pass by test | test "answers the warehouse of a placed order to an admin account, with exactly four keys" passed |
-| 2 | Unknown order gives the same 404 as the order | pass live | `GET /api/orders/999999/warehouse`: 404 `not_found`, "Order not found"; `GET /api/orders/999999`: the same body |
-| 3 | Admin and staff get the answer for any order | pass by test, checked live for a draft | staff and admin on draft order 1: 404 "Warehouse not found"; placed-order 200 is covered by the passing staff test |
-| 4 | Customer gets 403 `not_allowed`, also for its own order | pass live | `GET /api/orders/1/warehouse` with the customer session (its own order): 403 `not_allowed` |
-| 5 | docs/api.md lists the call in the Orders table | pass by test | test "has an Orders row for the call that names its 404 and 403 answers" passed |
+## Requests sent
 
-Also checked live:
-- Draft order 1, admin and staff: 404 `not_found`, "Warehouse not found" (the decision approved with the spec).
-- No session: 401 `sign_in_required`.
+- `GET /health`: pass. Answers 200 with database and invoice service `ok`.
+- `GET /api/orders/999999/warehouse` with no session: pass as a gate check. Answers 401 `sign_in_required`. This does not show the 404 or the 403 that the criteria ask for.
+- `GET /api/orders/999999` with no session: pass as a gate check. Answers 401 `sign_in_required`, the same gate.
+
+## Criteria
+
+1. Warehouse of a placed order, 200 with four fields: pass by test (`answers the warehouse of a placed order to an admin account, with exactly four keys`). Not tried live.
+2. Unknown order, same 404 as the order: pass by test (`answers an unknown order with the same error as GET /api/orders/:id`). Not tried live.
+3. Staff gets the same answer: pass by test (`answers a staff account the same warehouse for a placed order`). Not tried live.
+4. Customer gets 403 `not_allowed`: pass by test (`refuses a customer account with 403 not_allowed, also for its own order`). Not tried live with a customer session.
+5. `docs/api.md` lists the call: pass by test (`has an Orders row for the call that names its 404 and 403 answers`), and the row is in the diff at docs/api.md:188.
+
+No screenshots were taken: the change has no web page.
