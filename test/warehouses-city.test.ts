@@ -48,6 +48,8 @@ describe('warehouses of one city over the API', () => {
     app = await withWarehouses();
     expect((await app.get('/api/warehouses?city=%25')).json).toEqual({ warehouses: [] });
     expect((await app.get('/api/warehouses?city=_')).json).toEqual({ warehouses: [] });
+    expect((await app.get('/api/warehouses?city=Millbro_k')).json).toEqual({ warehouses: [] });
+    expect((await app.get('/api/warehouses?city=Mill%25')).json).toEqual({ warehouses: [] });
   });
 
   it('gives the full list for a blank city, the same as without city', async () => {
