@@ -1,7 +1,7 @@
 {
-  "round": 5,
+  "round": 6,
   "codeSig": "67f539cb1cdd91f952173f2b7d5a9f7321a885574d9333551c50f80ae8c834fa",
-  "at": "2026-12-31T08:25:46.555Z",
+  "at": "2026-12-31T09:01:16.589Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -24,13 +24,13 @@
       "id": "d-hours",
       "severity": "decision",
       "file": "PR description",
+      "criterion": 1,
       "title": "Should the order's warehouse call also show opening hours?",
       "body": "On zforge-evidence/issue-238/spec.md (not a file this change touches):\n\nThe call now returns five fields: id, name, city, phone and hours. The spec named four. Opening hours were added to every warehouse answer after the spec was written, and the new call picks them up. Drivers will see an extra field.\n- **a)** Accept five fields. This matches every other warehouse answer, and the test that checks five keys stays as it is.\n- **b)** Return only the four named fields. The call then builds its own answer without hours, and the test and the API document change.",
-      "status": "open",
-      "outside": true,
-      "criterion": 1,
       "suggestion": "Answer a) or b). With a), no code change is needed; with b), the call selects id, name, city and phone only.",
+      "status": "open",
       "evidence": "src/orders/routes.ts:114-122 returns getWarehouse's row; src/warehouses/store.ts:43-47 selects hours; test/order-warehouse-read.test.ts:84 expects exactly five keys; zforge-evidence/issue-238/spec.md:38 names four fields; zforge-evidence/issue-236/spec.md goal 'Every warehouse answer of the API shows the opening hours'.",
+      "outside": true,
       "raisedRound": 4
     },
     {
@@ -50,7 +50,7 @@
     "passed": 2,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -122,6 +122,19 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 6,
+      "codeSig": "67f539cb1cdd91f952173f2b7d5a9f7321a885574d9333551c50f80ae8c834fa",
+      "at": "2026-12-31T09:01:16.589Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
@@ -161,5 +174,18 @@
     "why": "the call only reads: one order read and one warehouse read, with no write, lock, counter, unique value or transaction"
   },
   "prSha": "edf54f09d2f8f536a7dbe399639643e8134ba464086d1012ea389c433733e863",
-  "inputsSha": "b9872ec6e8e0a0d9f77ba993ad3aa95edda32ef626c633e2e8057df813e6c976"
+  "inputsSha": "b9872ec6e8e0a0d9f77ba993ad3aa95edda32ef626c633e2e8057df813e6c976",
+  "answersSeen": {
+    "d-hours": "2026-12-31T08:58:19.000Z"
+  },
+  "answerRound": {
+    "answers": [
+      {
+        "id": "d-hours",
+        "verdict": "settled",
+        "reason": "iAveshh answered a): accept five fields, including opening hours. The code does that: the order's warehouse call returns the warehouse row as getWarehouse reads it (id, name, city, phone, hours), and the test checks those five keys. No code change is needed."
+      }
+    ],
+    "from": 5
+  }
 }
