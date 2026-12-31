@@ -1,40 +1,36 @@
-# Review: the warehouse of an order
+# Review: the warehouse of an order over the API
 
-The change does what the spec asks. On the present code, this run's tests pass: 159 test files and 2037 tests. The build prints no errors. Nothing needs fixing.
+## Result
 
-## Spec check
+The call returns five fields, not the four the spec names. The fifth, `hours`, is there because issue 236 made every warehouse answer show the opening hours. One clash with that change was found and fixed. The rest of the spec is met.
 
-- Every acceptance criterion has a test, and every test passed. The AC3 test covers placed orders; see the note below.
-- AC1: a placed order returns the warehouse with four fields: `id`, `name`, `city` and `phone`.
-- AC2: an unknown order gets the same error as the order itself.
-- AC3: an admin or staff account gets the answer for a placed order. The spec says "any order"; a draft answers 404 as the spec decides, so this is not a gap.
-- AC4: a customer gets 403 `not_allowed`, also for its own order.
-- AC5: the API document has a row for the call in the Orders table.
-- A draft order that is not placed yet gets 404 `not_found` with `Warehouse not found`, as the spec decides.
+## Findings
 
-## Correctness
+### 1. The new call dropped the opening hours (fixed)
 
-- The call returns exactly four fields. The plan's first sketch of the route returned the whole warehouse, hours included. The spec asks for four, so the narrower answer is correct.
-- A draft has no warehouse, so the call gives the not-found answer.
-- `src/orders/routes.ts` has not changed since the security review commit, `b30fafb`.
+Issue 236 says every warehouse answer shows the opening hours. The new call picked four fields and left `hours` out, so it broke that rule.
 
-## Code quality
+Fix: the call now returns the whole warehouse as the warehouse read returns it, with `hours` included. The test that checked the exact keys now expects five. The API document row names `hours` too.
 
-- The route and the new test file contain no dead code and no unrelated lines.
-- The documentation test checks the row for its start and its two error codes. It does not count rows.
+Committed as `4fb1d19` and pushed to the PR branch. The test suite and the build pass on that code.
 
-## Documentation
+### 2. The spec and the plan still say four fields (open, for the approver)
 
-- The API document keeps the text that other changes brought: the opening-hours sentence and the city-filter sentence in the Warehouses section.
-- The new row sits after the row for the order itself.
+Acceptance criterion 1 of the spec and the plan's first task still name four fields. The call answers five. The spec's Assumptions say the fields match the single-warehouse answer, which has carried `hours` since issue 236, so five is the spec's intent. The spec is a record that zforge writes, so it was not edited here. The approver should read criterion 1 as "id, name, city, phone and hours".
 
-## Open
+## Acceptance criteria
 
-- Not fixed, left for a person: the branch also carries a warehouse city filter from an earlier change. It is not on the default branch yet, so merging this pull request would ship it too. It is unrelated to this change. Removing it would rewrite the branch, so a person decides.
+- AC1 (200 with the warehouse fields): test passes; checks five keys, see finding 1.
+- AC2 (unknown order gets the same 404 as the order call): test passes.
+- AC3 (admin and staff read any order): test passes for the staff account.
+- AC4 (customer gets 403, also for its own order): test passes.
+- AC5 (API document lists the call in the Orders table): test passes.
 
-## The city filter, as read in this review
+## Clashes with the changes merged in
 
-- The branch also carries the warehouse city filter from an earlier change.
-- The list route reads the `city` query, trims it, and passes it to a store function. That function matches the city in lower case, ignores spaces at the ends, and binds the value as a query parameter.
-- The filter's test file covers the matching rules, the empty list for a partial or unknown city, `%` and `_` as plain characters, and a blank city giving the full list. These tests pass on the present code.
-- My own read of this part finds no security issue: the value is a bound parameter, and the route adds no data to the answer. This is my reading only. No security scan was run on it.
+- Issue 236 (opening hours): finding 1, fixed. Its migration `032` adds the `hours` column; this change does not touch it and stores nothing.
+- Issue 237 (city filter on the warehouse list): no shared names or numbers. The new call does not use the list route.
+
+## Data
+
+This change writes no data and converts none. Reading the warehouse of an order does not depend on any rule the other changes added, apart from the `hours` field.

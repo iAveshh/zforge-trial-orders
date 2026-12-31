@@ -35,17 +35,38 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor tool returned no verdict (APPROVE, CONCERNS or STOP) after repeated asks in this run; falling back to the reviewer subagent",
+    "summary": "",
+    "at": "2026-12-31T08:06:36.425Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Non-blocking. The call returns five fields (id, name, city, phone, hours) against the approved four, because issue 236 makes every warehouse answer show hours; the spec and plan still say four and the approver must confirm. The whole-warehouse toEqual tests already expect hours, and the suite is green. The AI review green predates the fix commit (its evidence says four keys). Criteria 1 to 5 are met by code and tests.",
+    "at": "2026-12-31T08:06:54.045Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor call in this run returned no verdict: the reply asked for another call instead of an APPROVE, CONCERNS or STOP",
+    "summary": "",
+    "at": "2026-12-31T08:08:45.159Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
-    "advisorError": "advisor returned only requests to make the call, with no verdict, for the pre-deploy question",
+    "advisorError": "advisor tool reply in this run gave no verdict; it stated that no advisor call appears in the transcript",
     "summary": "",
-    "at": "2026-12-31T07:45:59.842Z"
+    "at": "2026-12-31T08:09:28.346Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Evidence is complete: spec, plan, review, PR text and security record match the three changed files, and evidence verify printed complete. Nothing risky or irreversible: the route is a read-only GET, no migration is added so the plain revert is valid, and the sandbox deploy builds, checks health and stops. Caveats for a person: the working tree holds uncommitted evidence edits, and security.md has a garbled authorization line. The open decision is whether PR 241 carries the issue 237 city filter.",
-    "at": "2026-12-31T07:46:14.397Z",
-    "verdict": "approve"
+    "summary": "Non-blocking. Evidence is complete and consistent with the diff. The call returns five fields against the approved four; the approver should confirm. The AI review green predates the fix commit and was not rerun. The deploy is a sandbox run on a temporary database, with no migration and no stored data; a plain revert is the rollback.",
+    "at": "2026-12-31T08:09:41.928Z",
+    "verdict": "concerns"
   }
 ]
