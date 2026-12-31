@@ -22,6 +22,7 @@ An admin can now change the city and phone of a warehouse with one API call, and
 - AC3: Test "ignores a name in the request, and the name stays Main" in warehouse-update.test.ts - passed
 - AC4: Tests "refuses a staff account with 403 not_allowed and changes no row" and "refuses a customer account with 403 not_allowed and changes no row" in warehouse-update.test.ts - passed
 - AC5: Test "answers 404 not_found for an unknown id or a malformed id, for an admin" in warehouse-update.test.ts - passed
+- The existing staff-session test (test/staff-session.test.ts) now skips the warehouse update call (PUT /api/warehouses/:id) in its staff-and-admin comparisons, because that call is admin-only by design; warehouse-update.test.ts checks it instead.
 
 Not run by hand: the warehouse pages in the web interface, which this change does not touch.
 
