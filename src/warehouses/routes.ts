@@ -6,6 +6,7 @@ import { transferStock } from '../transfers/store.js';
 import { fromTransferForm, warehousePage, warehousesPage } from './pages.js';
 import {
   addWarehouse,
+  countShippedOrders,
   getWarehouse,
   listWarehouseProducts,
   listWarehouses,
@@ -68,6 +69,14 @@ export const warehouseRoutes: Route[] = [
     method: 'GET',
     path: '/api/warehouses/:id',
     handle: async ({ pool, id }) => ({ json: await getWarehouse(pool, id) }),
+  },
+  {
+    method: 'GET',
+    path: '/api/warehouses/:id/order-count',
+    handle: async ({ pool, id }) => {
+      await getWarehouse(pool, id);
+      return { json: { count: await countShippedOrders(pool, id) } };
+    },
   },
   {
     method: 'POST',

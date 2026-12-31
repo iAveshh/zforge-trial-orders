@@ -1,0 +1,88 @@
+{
+  "round": 2,
+  "codeSig": "1770742296182c3b80e59ec234eaac9c33da520eb2c766ba01711d2f305fae37",
+  "at": "2026-12-31T11:18:18.011Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "3513b4be74d1eab10919609d164c4101c746e9c37d5b518e125b8b46e19000a6",
+      "at": "2026-12-31T11:03:47.479Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "1770742296182c3b80e59ec234eaac9c33da520eb2c766ba01711d2f305fae37",
+      "at": "2026-12-31T11:18:18.011Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: 200 with { count: n }, n = shipped orders of that warehouse. Code: countShippedOrders in src/warehouses/store.ts counts warehouse_id and status = 'shipped'; route in src/warehouses/routes.ts. The test asserts 200 and { count: 2 } for two shipped orders. Test run exit 0 (test-result.json).",
+      "by": "test"
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: draft, placed and cancelled orders are not counted. The setup holds a draft, a placed and a cancelled order beside two shipped ones, and the test expects { count: 2 }. Test run exit 0.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: a warehouse without orders answers count 0. The test creates warehouse West and expects 200 { count: 0 }. Test run exit 0; the file's 6 tests all passed in test-output.txt.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: unknown id answers 404 not_found, as GET /api/warehouses/:id does. Live: 404 not_found, message 'Warehouse not found', the same as GET /api/warehouses/999999. Malformed id abc answers 404 not_found, as the existing warehouse route does.",
+      "by": "live",
+      "answered": [
+        404
+      ]
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: admin and staff may call; customer gets 403 not_allowed; signed-out gets 401. Live with the role sessions from the app log: admin 200 { count: 0 }; staff 200 { count: 0 }; customer 403 not_allowed; no session 401 sign_in_required.",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "The change adds one read-only count. It writes no row, takes no lock and touches no counter, queue or pool beyond one SELECT."
+  },
+  "prSha": "0915405631e2fab4e3736580c5b2261a769b56ff1c01b4fea3bd67d558f8723a",
+  "inputsSha": "9ad5912f44d0d1438da77bb087bfcb806dce6f3f3e48176ccdcb68f43fc267c5"
+}

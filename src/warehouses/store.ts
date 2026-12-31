@@ -90,6 +90,14 @@ export async function listWarehouseProducts(pool: pg.Pool, id: number): Promise<
   ).rows;
 }
 
+/** The number of orders that have shipped from the warehouse. Drafts, placed and cancelled orders are not counted. */
+export async function countShippedOrders(pool: pg.Pool, id: number): Promise<number> {
+  const row = (
+    await pool.query("SELECT count(*) AS count FROM orders WHERE warehouse_id = $1 AND status = 'shipped'", [id])
+  ).rows[0];
+  return Number(row.count);
+}
+
 export async function addWarehouse(pool: pg.Pool, warehouse: NewWarehouse): Promise<Warehouse> {
   try {
     const result = await pool.query(

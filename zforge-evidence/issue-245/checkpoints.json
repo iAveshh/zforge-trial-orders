@@ -1,0 +1,64 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "Advisor returned no APPROVE, CONCERNS or STOP verdict on three calls; it returned procedure text instead",
+    "summary": "",
+    "at": "2026-12-31T10:32:07.897Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Advisor gave no verdict after three calls, so the reviewer answered. Concerns: the test sentence left out placed orders, and the claim that test/docs.test.ts checks the warehouse rows was wrong. Both fixed in the spec and re-stored. Verified: the route, store function, customer gate, docs rows, migration 012 without an index, and the rollback.",
+    "at": "2026-12-31T10:32:44.781Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "Advisor reviewed the draft three times. Checked the docs tests and the access helper for breakage: none pins the new rows; the router matches whole segments, so the new route is reachable. Changes made: the cancel call now uses the send helper with the admin token; the staff and customer accounts in the tests get their own emails and the customer id; titles lead with what the planner gets; the docs task names every test it checked.",
+    "at": "2026-12-31T10:41:19.932Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "Advisor returned advice with no APPROVE, CONCERNS or STOP verdict on the pre-done question; the reviewer subagent is asked next.",
+    "summary": "",
+    "at": "2026-12-31T10:58:18.025Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: the change is complete and safe for human review. Route, store function, docs rows and six-test file match the spec; the tests read from disk predate this run and zforge reruns them.",
+    "at": "2026-12-31T10:58:31.824Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "Advisor returned advice with no APPROVE, CONCERNS or STOP verdict on the pre-done question; the reviewer subagent is asked next.",
+    "summary": "",
+    "at": "2026-12-31T11:14:07.739Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approves: the change is complete and safe for human review. The four changed files match spec criteria 1-5, the access gate refuses customers with 403 and signed-out callers with 401, and no existing answer gains a field. The test results on disk predate this run and the merge of main; zforge reruns them, so they are no reason to hold. Open, not blocking: a malformed id is not tested on the new route.",
+    "at": "2026-12-31T11:14:23.261Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "Advisor returned procedure guidance on the verify run and no APPROVE, CONCERNS or STOP verdict on the pre-deploy question; the reviewer subagent is asked next.",
+    "summary": "",
+    "at": "2026-12-31T11:15:06.879Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approves: the evidence is complete (evidence verify passes) and the deploy is low risk. It is a sandbox start and health check on a temporary database, with no migration and no stored-data write, so a revert is plain. The test results on disk predate this run and the merge of main; zforge reruns them, so they are no reason to hold. Open items (no index on warehouse_id, speed not measured, malformed id not tested) are known and do not block a read-only deploy.",
+    "at": "2026-12-31T11:15:20.752Z",
+    "verdict": "approve"
+  }
+]
