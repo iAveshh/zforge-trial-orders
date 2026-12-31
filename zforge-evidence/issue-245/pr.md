@@ -1,21 +1,42 @@
-# Count the orders of a warehouse over the API (issue-245, #245)
+# Show how many orders a warehouse has shipped
 
 ## Why
 
-The planner opens every order to see how much work a warehouse has. A single number from the API saves that work.
+The planner opens every order to see how much work a warehouse has. One number from the API removes that step.
 
 ## What changed
 
-Planned: a read-only route `GET /api/warehouses/:id/order-count` that answers the number of shipped orders of one warehouse. Staff and admin accounts may read it; customer accounts may not. No stored data changes.
+Staff and admin accounts can now get the number of orders shipped from one warehouse with one request.
+
+- Only shipped orders count: drafts, placed orders and cancelled orders are left out.
+- A warehouse with no orders shows 0.
+- Customer accounts cannot read the number.
+- A new read-only API call returns the count as a single number.
+- The API reference and its error table name the new call.
 
 ## How verified
 
-Not built yet. The plan is to test each acceptance criterion in a new test file, and to run the full test suite.
+- Full test suite: passed.
+- Build: passed.
+- Manual checks in the app: none. The screen is out of scope, so the number was checked through the tests only.
+
+- AC1: Test "counts only the shipped orders of the warehouse, not drafts, placed or cancelled ones" in warehouse-order-count.test.ts - passed
+- AC2: Test "counts only the shipped orders of the warehouse, not drafts, placed or cancelled ones" in warehouse-order-count.test.ts - passed
+- AC3: Test "answers 0 for a warehouse without orders" in warehouse-order-count.test.ts - passed
+- AC4: Test "answers 404 not_found for an unknown id" in warehouse-order-count.test.ts - passed
+- AC5: Tests "answers a staff account with the count", "refuses a customer account with 403 not_allowed" and "answers a signed-out request with 401" in warehouse-order-count.test.ts - passed
 
 ## Risk and rollback
 
-No stored data changes and no migration. A plain revert of the commit is a safe rollback.
+- The change adds a read-only call. It does not write to the database.
+- The count reads every order row, because no index covers the warehouse column. An index can come later.
+- The count shows no customer and no order contents.
+
+- **Not checked:** the speed of the count on a large order table was never measured. A malformed id, such as `abc`, was not tested on the new call; it gets the same "not found" answer as the existing warehouse read.
+- **To undo:** revert the commit. No stored data changed, so nothing needs restoring.
 
 ## Out of scope
 
-No page for the number, no split by status, date or customer, and no change to the order list.
+- No screen or page for the number.
+- No split of the number by status, date or customer.
+- No change to the order list or to the stored orders.
