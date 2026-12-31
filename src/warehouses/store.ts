@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { conflict, notFound } from '../http/errors.js';
+import { conflict, invalid, notFound } from '../http/errors.js';
 import { readText, type Fields } from '../http/input.js';
 
 const { DatabaseError } = pg;
@@ -16,6 +16,8 @@ export interface Warehouse extends NewWarehouse {
 }
 
 export function readWarehouse(fields: Fields): NewWarehouse {
+  // readText reads a null as missing; a null hours is not text, so it is refused here.
+  if (fields.hours === null) throw invalid('Opening hours must be text');
   return {
     name: readText(fields, 'name', 'Name', { max: 100 }),
     city: readText(fields, 'city', 'City', { max: 100 }),

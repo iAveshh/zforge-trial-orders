@@ -39,13 +39,13 @@ describe('adding a warehouse with opening hours', () => {
     expect(answer.json.hours).toBe('x'.repeat(60));
   });
 
-  it.each([undefined, null, '', '   '])('answers empty hours for %j', async (hours) => {
+  it.each([undefined, '', '   '])('answers empty hours for %j', async (hours) => {
     const answer = await add({ hours });
     expect(answer.status).toBe(201);
     expect(answer.json.hours).toBe('');
   });
 
-  it.each(['x'.repeat(61), 5, 'a\u0000b'])('refuses %j and adds no warehouse', async (hours) => {
+  it.each(['x'.repeat(61), 5, null, 'a\u0000b'])('refuses %j and adds no warehouse', async (hours) => {
     const before = (await listed()).length;
     const answer = await add({ hours });
     expect(answer.status).toBe(400);
