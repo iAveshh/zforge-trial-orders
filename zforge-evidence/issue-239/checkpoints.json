@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "advisor call returned repeated instructions to call again and no review, on every attempt",
+    "summary": "",
+    "at": "2026-12-31T05:44:36.112Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: problem and scope understood; cited code exists. Concerns: AC4 read before the admin check gives 400/413 for bad bodies from staff (now stated in Assumptions); unknown id for staff answers 403 (now stated); phone-absent question kept open with default, reviewer thought AC2 closes it (kept open because AC2 covers value rules only); docs prose checked. No migration, so a plain revert is a safe rollback.",
+    "at": "2026-12-31T05:45:45.244Z",
+    "verdict": "concerns"
+  }
+]
