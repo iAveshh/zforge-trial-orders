@@ -23,7 +23,7 @@ describe('the warehouse of an order over the API', () => {
     app = undefined;
   });
 
-  it('answers the warehouse of a placed order to an admin account, with exactly five keys', async () => {
+  it('answers the warehouse of a placed order to an admin account, with exactly four keys', async () => {
     app = await startApp();
     const east = await warehouse(app, 'East', 'Harwick');
     const product = await newProduct(app, { stock: 0 });
@@ -35,8 +35,8 @@ describe('the warehouse of an order over the API', () => {
 
     const answer = await app.get(`/api/orders/${order.id}/warehouse`);
     expect(answer.status).toBe(200);
-    expect(Object.keys(answer.json).sort()).toEqual(['city', 'hours', 'id', 'name', 'phone']);
-    expect(answer.json).toEqual({ id: east.id, name: 'East', city: 'Harwick', phone: east.phone, hours: '' });
+    expect(Object.keys(answer.json).sort()).toEqual(['city', 'id', 'name', 'phone']);
+    expect(answer.json).toEqual({ id: east.id, name: 'East', city: 'Harwick', phone: east.phone });
   });
 
   it('answers 404 not_found with Warehouse not found for an order not placed yet', async () => {
@@ -71,7 +71,7 @@ describe('the warehouse of an order over the API', () => {
     const token = await createSession(app.db.pool, accountId);
     const answer = await send(app, 'GET', `/api/orders/${order.id}/warehouse`, token);
     expect(answer.status).toBe(200);
-    expect(answer.json).toEqual({ id: east.id, name: 'East', city: 'Harwick', phone: east.phone, hours: '' });
+    expect(answer.json).toEqual({ id: east.id, name: 'East', city: 'Harwick', phone: east.phone });
   });
 
   it('refuses a customer account with 403 not_allowed, also for its own order', async () => {
