@@ -74,6 +74,19 @@ describe('warehouses API: update one warehouse by PUT', () => {
     expect(await mainRow(app)).toEqual(before);
   });
 
+  it('answers a staff account with a body that is not JSON 400 invalid_input, and changes no row', async () => {
+    app = await startApp();
+    const id = await mainId(app);
+    const before = await mainRow(app);
+    const hash = await hashPassword('helper-secret');
+    const staffId = await createAccount(app.db.pool, 'staff-badbody@helper.example.com', hash, 'staff', null);
+    const token = await createSession(app.db.pool, staffId);
+    const answer = await putWith(app.base, `/api/warehouses/${id}`, 'not json', token);
+    expect(answer.status).toBe(400);
+    expect(answer.json.error.code).toBe('invalid_input');
+    expect(await mainRow(app)).toEqual(before);
+  });
+
   it('refuses a customer account with 403 not_allowed and changes no row', async () => {
     app = await startApp();
     const id = await mainId(app);
