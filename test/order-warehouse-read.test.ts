@@ -4,7 +4,7 @@ import { createAccount, createSession } from '../src/accounts/store.js';
 import { hashPassword } from '../src/accounts/passwords.js';
 import { type TestApp, startApp } from './helpers/app.js';
 import { refusedNotAllowed, send, setupWorld, stopWorld, UNKNOWN_ID, type World } from './helpers/access.js';
-import { newOrder, newProduct, SHIPMENT, stockIn } from './helpers/orders.js';
+import { newOrder, newProduct, stockIn } from './helpers/orders.js';
 
 /** Adds a warehouse through the API and answers its id. */
 async function warehouse(app: TestApp, name: string, city: string): Promise<{ id: number; name: string; city: string; phone: string; hours: string }> {
