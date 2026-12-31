@@ -1,0 +1,72 @@
+{
+  "round": 1,
+  "codeSig": "3513b4be74d1eab10919609d164c4101c746e9c37d5b518e125b8b46e19000a6",
+  "at": "2026-12-31T11:03:47.479Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 7,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "3513b4be74d1eab10919609d164c4101c746e9c37d5b518e125b8b46e19000a6",
+      "at": "2026-12-31T11:03:47.479Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Spec: 200 with {count: n}, n = shipped orders of that warehouse. Code: src/warehouses/store.ts countShippedOrders counts status = 'shipped' and warehouse_id; route in src/warehouses/routes.ts:67-74. The test asserts 200 and {count: 2} for two shipped orders; zforge test run exit 0.",
+      "by": "test"
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Spec: draft, placed and cancelled orders are not counted. Setup holds one draft, one placed and one cancelled order beside two shipped ones; the test expects {count: 2}. zforge test run exit 0.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Spec: a warehouse without orders answers count 0. The test creates warehouse West and expects 200 {count: 0}. Live check also returned {\"count\":0} for warehouse 1. zforge test run exit 0.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Spec: unknown id answers 404 not_found. Code calls getWarehouse first (routes.ts:71). The test expects 404 and error code not_found. Live: GET /api/warehouses/999999/order-count answered 404 not_found; malformed id abc answered 404 not_found.",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Spec: admin and staff may call; customer gets 403 not_allowed; signed-out gets 401. Live: admin 200 {count:0}; staff 200 {count:0}; customer 403 not_allowed; no session 401 sign_in_required. Test file also covers staff 200, customer 403 and signed-out 401 (zforge test run exit 0).",
+      "by": "live",
+      "answered": [
+        200,
+        403,
+        401
+      ]
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "read-only count route: it writes no row, takes no lock and touches no counter or queue"
+  },
+  "prSha": "b4f8611bba4ad3af95b5d54d6785a09c4263bc3a987de7d20987b59a1886b818",
+  "inputsSha": "9ad5912f44d0d1438da77bb087bfcb806dce6f3f3e48176ccdcb68f43fc267c5"
+}
