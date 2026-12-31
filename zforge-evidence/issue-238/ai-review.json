@@ -1,16 +1,28 @@
 {
-  "round": 1,
-  "codeSig": "014ca6f1f88a46c6a6bfaa488cdf8f8fe732f75ed337576281854f4838b9018e",
-  "at": "2026-12-31T06:09:37.915Z",
+  "round": 2,
+  "codeSig": "19d1411b2c5d3fad383b7c0061f210a22b15daee900d626c3009081fe800912b",
+  "at": "2026-12-31T07:49:35.430Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
-  "bodyOnly": [],
+  "bodyOnly": [
+    {
+      "id": "f-1",
+      "severity": "medium",
+      "file": "PR description",
+      "title": "The description says a city filter ships with this change, but the change does not add one",
+      "body": "The description says merging this pull request also ships a warehouse city filter, and that its tests pass. The changed files add no such filter, and the spec does not ask for one. A reader would expect a feature in this merge that is not in it.",
+      "status": "open",
+      "suggestion": "Remove the city-filter sentences and the line about test/warehouses-city.test.ts from the description. If the filter belongs in a later pull request, say so there instead.",
+      "evidence": "zforge-evidence/issue-238/pr.md line 15: \"Merging this pull request also ships a warehouse city filter from an earlier change on this branch.\" zforge-work/changed-files.txt lists only docs/api.md, src/orders/routes.ts and test/order-warehouse-read.test.ts.",
+      "raisedRound": 2
+    }
+  ],
   "e2e": {
     "passed": 6,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -24,65 +36,70 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "19d1411b2c5d3fad383b7c0061f210a22b15daee900d626c3009081fe800912b",
+      "at": "2026-12-31T07:49:35.430Z",
+      "open": [
+        "PR description\u0000The description says a city filter ships with this change, but the change does not add one"
+      ],
+      "serious": [
+        "PR description\u0000The description says a city filter ships with this change, but the change does not add one"
+      ],
+      "counts": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Spec: 200 with id, name, city, phone of the order's warehouse. Live: placed order 1 answers 200 {\"id\":1,\"name\":\"Main\",\"city\":\"Millbrook\",\"phone\":\"\"}, which matches GET /api/warehouses/1. Route in src/orders/routes.ts:114-122.",
-      "by": "live",
-      "answered": [
-        404,
-        403,
-        401,
-        200
-      ]
+      "evidence": "Spec: 200 with id, name, city, phone of the order's warehouse. The test places an order, asserts 200 and an exact body equal to the warehouse. The run passed (test-output.txt, test-result.json exit 0). Route: src/orders/routes.ts:114-123.",
+      "by": "test"
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Spec: unknown order gets the same 404 as GET /api/orders/:id. Live: 404 not_found, message \"Order not found\", the same body as GET /api/orders/999999 (404 not_found, \"Order not found\"). getOrder throws notFound('Order') in src/orders/store.ts.",
+      "evidence": "Spec: unknown order gets the same 404 as GET /api/orders/:id. Live: 404 not_found, \"Order not found\", the same body as GET /api/orders/999999 (404 not_found, \"Order not found\").",
       "by": "live",
       "answered": [
-        404
+        404,
+        403
       ]
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Spec: admin or staff gets the criterion 1 answer for any order. Live: staff account (review-staff) gets 200 with the same body as admin for placed order 1. The route is not customerAllowed, and only customers are refused in src/app.ts.",
-      "by": "live",
-      "answered": [
-        404,
-        403,
-        401,
-        200
-      ]
+      "evidence": "Spec: admin or staff gets the criterion 1 answer for any order. The test signs in a staff account and asserts 200 with the same body. The run passed (test-output.txt). Live: staff gets the same 404 as admin for the draft order 1.",
+      "by": "test"
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Spec: customer gets 403 not_allowed, also for its own order. Live: customer account (customer 1, owner of placed order 1) gets 403 not_allowed. Also 403 for a draft order, and 401 sign_in_required when signed out.",
+      "evidence": "Spec: customer gets 403 not_allowed, also for its own order. Live: the customer account, customer 1 and owner of order 1, gets 403 not_allowed. The route has no customerAllowed flag (src/orders/routes.ts:114-123).",
       "by": "live",
       "answered": [
         404,
         403,
-        401,
-        200
+        401
       ]
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Spec: docs/api.md describes the call in the Orders table. The row is at docs/api.md:187, directly after GET /api/orders/:id. The test reads the file and checks the row names not_found and not_allowed. Trusted test run exit code 0 (test-result.json); the file's 6 tests ran in test-output.txt.",
+      "evidence": "Spec: docs/api.md describes the call in the Orders table. The row is at docs/api.md:188, after GET /api/orders/:id. The test reads the file and checks the row names not_found and not_allowed. The run passed (test-output.txt).",
       "by": "test"
     }
   ],
   "load": {
     "needed": false,
-    "why": "the change only reads: GET /api/orders/:id/warehouse runs two SELECTs and writes nothing, takes no lock and touches no shared counter or unique value"
+    "why": "the call only reads: two SELECTs, no write, no lock, no counter and no unique value"
   },
-  "prSha": "9413d8e6ad1e888ba06d987163d9e00cc957082ee55d6476464e206beb126df5",
+  "prSha": "a5cc2cf4c5cda98f3b55852b18886e24f18a144de345b5ed25c4d31c75da124d",
   "inputsSha": "b9872ec6e8e0a0d9f77ba993ad3aa95edda32ef626c633e2e8057df813e6c976"
 }
