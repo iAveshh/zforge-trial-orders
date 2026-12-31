@@ -4,12 +4,14 @@ import { createAccount, createSession } from '../src/accounts/store.js';
 import { isOpenRoute, routeList, send, spellings } from './helpers/access.js';
 import { startApp, type TestApp } from './helpers/app.js';
 
-// The admin accounts page is the one page that is admin-only: its GET answers admin 200 and staff 403, and its
-// Accounts link is in the admin navigation only. Nothing else is exempt from the comparisons below.
+// The admin accounts page is admin-only: its GET answers admin 200 and staff 403, and its Accounts link is in the
+// admin navigation only. The admin-only API calls are POST /api/accounts, the switch form and PUT of one warehouse.
 const ADMIN_PAGE = '/admin/accounts';
 const ACCOUNTS_LINK = /\s*<a href="\/admin\/accounts">Accounts<\/a>/;
 // The switch form, with the id spelled as a number (the spellings use id 1).
 const SWITCH = /^\/admin\/accounts\/\d+\/active$/;
+// The warehouse update, with the id spelled as a number.
+const WAREHOUSE_UPDATE = /^\/api\/warehouses\/\d+$/;
 
 // This file makes its own admin and staff sessions, so it checks the same thing in the admin run and the staff run.
 describe('a staff session answers every route as an admin does (criterion 3)', () => {
@@ -36,6 +38,8 @@ describe('a staff session answers every route as an admin does (criterion 3)', (
       if (route.method !== 'GET' || isOpenRoute(route.method, route.path) || route.path === '/api/me') continue;
       for (const attempt of spellings(route.method, route.path)) {
         if (attempt.method === 'GET' && attempt.path.split('?')[0] === ADMIN_PAGE) continue;
+        // An admin-only call answers differently for the two accounts by design; warehouse-update.test.ts checks it.
+        if (attempt.method === 'PUT' && WAREHOUSE_UPDATE.test(attempt.path.split('?')[0])) continue;
         const asAdmin = await send(app, attempt.method, attempt.path, admin);
         const asStaff = await send(app, attempt.method, attempt.path, staff);
         const adminText = asAdmin.text.replace(ACCOUNTS_LINK, '');
@@ -47,7 +51,7 @@ describe('a staff session answers every route as an admin does (criterion 3)', (
     expect(failures).toEqual([]);
   });
 
-  it('never answers a staff session 401 or 403, on any route, except POST /api/accounts (an admin-only rule)', async () => {
+  it('never answers a staff session 401 or 403, on any route, except the admin-only calls', async () => {
     const failures: string[] = [];
     for (const route of routeList()) {
       if (isOpenRoute(route.method, route.path)) continue;
@@ -56,6 +60,7 @@ describe('a staff session answers every route as an admin does (criterion 3)', (
         const plain = attempt.path.split('?')[0];
         const adminOnly =
           (attempt.method === 'POST' && (plain === '/api/accounts' || plain === ADMIN_PAGE || SWITCH.test(plain))) ||
+          (attempt.method === 'PUT' && WAREHOUSE_UPDATE.test(plain)) ||
           (attempt.method === 'GET' && plain === ADMIN_PAGE);
         if (answer.status === 401) failures.push(`${attempt.method} ${attempt.path}: 401`);
         if (answer.status === 403 && !adminOnly) failures.push(`${attempt.method} ${attempt.path}: 403`);

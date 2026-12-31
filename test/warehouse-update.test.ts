@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { startApp, type TestApp } from './helpers/app.js';
+import { hashPassword } from '../src/accounts/passwords.js';
+import { createAccount, createSession } from '../src/accounts/store.js';
+import { adminSession, startApp, type TestApp } from './helpers/app.js';
+import { CUSTOMER } from './helpers/fixtures.js';
 
 describe('warehouses API: update one warehouse by PUT', () => {
   let app: TestApp | undefined;
@@ -46,5 +49,42 @@ describe('warehouses API: update one warehouse by PUT', () => {
     const answer = await putWith(app.base, '/api/nope', {}, app.session, { origin: 'http://evil.example' });
     expect(answer.status).toBe(403);
     expect(answer.json.error.code).toBe('foreign_origin');
+  });
+
+  it('lets an admin change the city and phone, and answers the warehouse as the read does', async () => {
+    app = await startApp();
+    const id = await mainId(app);
+    const token = await adminSession(app);
+    const answer = await putWith(app.base, `/api/warehouses/${id}`, { city: 'Reading', phone: '0118 555 0100' }, token);
+    expect(answer.status).toBe(200);
+    expect(answer.json).toEqual({ id, name: 'Main', city: 'Reading', phone: '0118 555 0100' });
+    expect(answer.json).toEqual((await app.get(`/api/warehouses/${id}`)).json);
+  });
+
+  it('refuses a staff account with 403 not_allowed and changes no row', async () => {
+    app = await startApp();
+    const id = await mainId(app);
+    const before = await mainRow(app);
+    const hash = await hashPassword('helper-secret');
+    const staffId = await createAccount(app.db.pool, 'staff-update@helper.example.com', hash, 'staff', null);
+    const token = await createSession(app.db.pool, staffId);
+    const answer = await putWith(app.base, `/api/warehouses/${id}`, { city: 'Reading', phone: '555' }, token);
+    expect(answer.status).toBe(403);
+    expect(answer.json.error.code).toBe('not_allowed');
+    expect(await mainRow(app)).toEqual(before);
+  });
+
+  it('refuses a customer account with 403 not_allowed and changes no row', async () => {
+    app = await startApp();
+    const id = await mainId(app);
+    const before = await mainRow(app);
+    const customer = (await app.post('/api/customers', { ...CUSTOMER, name: 'Update Customer', email: 'update-customer@example.com' })).json;
+    const hash = await hashPassword('customer-secret');
+    const accountId = await createAccount(app.db.pool, 'update-customer@example.com', hash, 'customer', customer.id);
+    const token = await createSession(app.db.pool, accountId);
+    const answer = await putWith(app.base, `/api/warehouses/${id}`, { city: 'Reading', phone: '555' }, token);
+    expect(answer.status).toBe(403);
+    expect(answer.json.error.code).toBe('not_allowed');
+    expect(await mainRow(app)).toEqual(before);
   });
 });

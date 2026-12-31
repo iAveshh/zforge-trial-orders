@@ -28,7 +28,7 @@ export type Reply =
   | { status: 204; empty: true; headers?: Headers };
 
 export interface Route {
-  method: 'GET' | 'POST';
+  method: 'GET' | 'POST' | 'PUT';
   /** A path such as /orders/:id/lines. */
   path: string;
   /** True when a customer account may call this route. Every other route answers 403 to a customer. */
