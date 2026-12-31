@@ -34,10 +34,31 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "advisor returned guidance without an APPROVE, CONCERNS or STOP verdict for pre-done",
+    "summary": "",
+    "at": "2026-12-31T09:03:18.839Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved: code matches the spec; all five acceptance criteria have tests; review and security files match the diff. Test results on disk predate this run and are not a reason for concern.",
+    "at": "2026-12-31T09:03:40.975Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "advisor returned guidance without an APPROVE, CONCERNS or STOP verdict for pre-deploy",
+    "summary": "",
+    "at": "2026-12-31T09:06:23.942Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Approve. The evidence is complete and verify passes. The deploy has no migration and no changed answer field, and the rollback is a plain revert with stored data kept. The test output on disk predates this run and is not a reason for concern.",
-    "at": "2026-12-31T06:15:32.192Z",
+    "summary": "Reviewer approved: evidence complete, every acceptance criterion has a named test, the code matches the spec. The deploy is additive; the one irreversible effect (an overwritten city or phone cannot be restored by a code revert) is the accepted trade-off in the spec. The on-disk test results and deploy record predate this run and the final code; zforge reruns the tests after this run.",
+    "at": "2026-12-31T09:06:41.093Z",
     "verdict": "approve"
   }
 ]
